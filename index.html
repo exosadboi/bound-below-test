@@ -2724,6 +2724,7 @@ body:has(#app .sheet, #holdz.on, #app .forge) #cfx{display:none}
 #app .sc.dghost{display:block;aspect-ratio:auto;background:none;box-shadow:none;overflow:visible;padding:0} .dghost{transform:rotate(-4deg) scale(1.15);filter:drop-shadow(0 12px 16px rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(242,212,138,.6));animation:dpick .16s ease-out} @keyframes dpick{from{transform:rotate(0) scale(1)}} .dghost .dcheck{display:none} #app .dghost .acard{width:100%;margin:0}
 body.ddin #app .dk2 .dchain{box-shadow:inset 0 0 0 2px rgba(242,212,138,.7)} #app .dk2 .dchain.dhot{background:rgba(242,212,138,.14)}
 body.ddout.ddrop .dghost{filter:grayscale(1) brightness(.55) drop-shadow(0 10px 14px rgba(0,0,0,.8))}
+#app .ecopy{margin:4px 0 0;text-align:center;font-size:12px;color:#a69cad} #app .fall{width:100%;margin:0 0 8px}
 #app .door{position:relative} #app .door .dprize{position:absolute;top:4px;right:4px;width:22px;height:22px;display:grid;place-items:center;filter:drop-shadow(0 0 6px rgba(255,200,90,.8));animation:dprz 1.8s ease-in-out infinite alternate} #app .door .dprize .pi{width:18px;height:18px} @keyframes dprz{to{filter:drop-shadow(0 0 2px rgba(255,200,90,.3))}}
 #app .erow .eaff{display:inline-grid;place-items:center;width:15px;height:15px;margin-right:2px;background:rgba(40,8,8,.85);box-shadow:0 0 0 1px #a83a2a;font-style:normal} #app .erow .eaff .pi{width:11px;height:11px}
 
@@ -2841,7 +2842,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri) 16 / 12px stretch;box-shad
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.133-test'; // bump for every build you send to testers
+const VERSION = '0.134-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3181,7 +3182,7 @@ const COMPANIONS = {
     combo:{on:'atk', need:3, n:'Maul', d:() => `Play 3 attacks in a turn: deal ${cs(6)} to the target`, go: p => { const t = F().en[F().tgt]; if (t && t.hp > 0) pureHit(t, cs(6), 'Ashfang mauls: '); }},
     spell:{n:'Howl', m:2, cd:3, e:{all:1, st:[['weak',1,1]]}},
     secret:'Extra loot from elites. Loyalty 3: the Wolf Den. Loyalty 5: more from the Twin Seraph.',
-    door:{n:'The Wolf Den', t:'Ashfang growls at a gap in the rocks. Something big sleeps inside.', o:[{l:'Let it hunt', d:'Lose 6 life, take an epic reward', ok: () => P().hp > 6, go: () => { hurt(6); eventDrop('epic', 'The den gives up its hoard'); }}]}},
+    door:{n:'The Wolf Den', t:'Ashfang growls at a gap in the rocks. Something big sleeps inside.', o:[{l:'Let it hunt', d:'Fight the den beast. Its chest holds an epic', go: () => { S.forceEpic = 1; startFight('elite'); }}]}},
   cat:{n:'Omen', kind:'Black cat', cost:260, tag:'lucky', boss:'witch',
     focus:() => `Crits: +${4 + 3 * compLv()}% crit chance. Once a run, survive a killing blow.`,
     combo:{on:'crit', need:2, n:'Lucky streak', d:() => '2 crits in a turn: draw 1', go: p => { draw(1); }},
@@ -3223,7 +3224,7 @@ const COMPANIONS = {
     combo:{on:'card', need:5, n:'Copycat', d:() => 'Play 5 cards in a turn: your next card plays twice', go: p => { p.twice = 1; }},
     spell:{n:'Snap', m:1, cd:1, e:{dmg:5}},
     secret:'Chests sometimes hold an extra item. Loyalty 3: the Mimic. Loyalty 5: more from the Fallen Archon.',
-    door:{n:'A Grinning Chest', t:'Coffer is nose to lid with another chest. They seem to know each other.', o:[{l:'Open it', d:'Lose 8 life, take an epic reward', ok: () => P().hp > 8, go: () => { hurt(8); eventDrop('epic', 'The chest bites, then gives'); }}]}},
+    door:{n:'A Grinning Chest', t:'Coffer is nose to lid with another chest. They seem to know each other.', o:[{l:'Open it', d:'It bites back. Beat it for an epic', go: () => { S.forceEpic = 1; startFight('elite'); }}]}},
   vesper:{n:'Vesper', kind:'Chained moth', cost:300, tag:'tolls', duo:'fallen', boss:'guardian',
     focus:() => '+1 Judgement and +1 Sin at the start of each turn. Both drain 1 less.',
     combo:{on:'meter', need:1, n:'Vespers', d:() => `Spend a meter: ${cs(6)} block and ${cs(6)} damage to the target`, go: p => { p.blk += cs(6); const t = F().en[F().tgt]; if (t && t.hp > 0) pureHit(t, cs(6), 'Vesper tolls: '); }},
@@ -3393,6 +3394,7 @@ async function shareRun() { const R = runSummary(), W = 540, H = 720, [cv, g] = 
 function dailyScore() { return Math.max(0, (((S.act || 1) - 1) * (ACT_STEPS + 1) + S.step - 1) * 100 + (S.won ? 1000 : 0) + (S.won && S.p ? S.p.hp * 5 : 0) + (S.fights || 0) * 20); }
 /* ---------- boons: run-only relics. One omen at the start of a run, more after elites, the Gatekeeper and some events. ---------- */
 const BOONS = [
+  {id:'pactdebt', hide:1, n:'The Pact', art:'skull', f:'demon', d:'Lose 3 life at the start of each fight'},
   {id:'tr_hunter', tr:1, n:'Trophy Hunter', art:'skull', f:'demon', d:'+20% damage to elites, gatekeepers and bosses'},
   {id:'tr_rush', tr:1, n:'Blood Rush', art:'rage', f:'demon', d:'Each kill gives 1 energy'},
   {id:'tr_wind', tr:1, n:'Second Wind', art:'heart', f:'angel', d:'Once per fight, below half life, heal 15'},
@@ -3490,7 +3492,7 @@ const boon = id => !!(S && S.boons && S.boons.includes(id));
 const isKey = id => !!(BOONS.find(b => b.id === id) || {}).k;
 const boonFits = b => !b.duo || b.duo === (HEATD() ? 'ember' : 'fallen'); // Ember never sees Poison, Doom or Holy boons; the Fallen never see Heat ones
 const trophyPicks = () => shuffle(BOONS.filter(b => b.tr && !(S.boons || []).includes(b.id) && (!b.comp || S.comp))).slice(0, 3).map(b => b.id);
-const boonPicks = key => { if (S.f && S.fromFight && S.f.kind === 'elite' && !S.endless) { const t = trophyPicks(); if (t.length) return t; } const own = S.boons || [], ks = shuffle(BOONS.filter(b => b.k && !b.tr && !own.includes(b.id) && boonFits(b))), rest = shuffle(BOONS.filter(b => !b.k && !b.tr && !own.includes(b.id) && boonFits(b)));
+const boonPicks = key => { if (S.trophyNow) { S.trophyNow = 0; const t = trophyPicks(); if (t.length) return t; } if (S.f && S.fromFight && S.f.kind === 'elite' && !S.endless) { const t = trophyPicks(); if (t.length) return t; } const own = S.boons || [], ks = shuffle(BOONS.filter(b => b.k && !b.tr && !b.hide && !own.includes(b.id) && boonFits(b))), rest = shuffle(BOONS.filter(b => !b.k && !b.tr && !b.hide && !own.includes(b.id) && boonFits(b)));
   const withKey = own.filter(isKey).length < 2 && ks.length && (key || Math.random() < .15);
   return (withKey ? [ks[0]] : []).concat(rest).slice(0, 3).map(b => b.id); };
 function offerBoon(title, then) { S.boonPick = boonPicks(!!(S.f && S.fromFight && (S.f.kind === 'guardian' || S.f.kind === 'boss')));
@@ -4438,6 +4440,7 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
   if (S.comp && COMPANIONS[S.comp] && eqd('bellcollar')) p.echoes = gstp('bellcollar', 1, 5);
   if (S.comp && boon('tr_echo')) p.echoes = Math.min(echoCap(), (p.echoes || 0) + 2);
   if (boon('tr_iron')) p.blk += 15;
+  if (boon('pactdebt')) { loseHp(3, 'the Pact'); log('The Pact takes its due: 3 life.'); }
   if (S.comp && eqd('blanket')) p.blk += 4 + Math.floor((ilv('blanket') - 1) / 2);
   if (eqd('thornring')) addSt(p, 'thorns', gsr('thornring', 3, .5), 3);
   if (boon('brambles')) addSt(p, 'thorns', 4, 3);
@@ -4944,7 +4947,7 @@ function legRoll(k) { if (S.daily || (k !== 'boss' && k !== 'guardian')) return 
   const ch = k === 'boss' ? .05 + .02 * META.lchest : .015; if (Math.random() >= ch) { if (k === 'boss') META.lchest++; return null; } META.lchest = 0; return shuffle(pool)[0]; }
 // the Codex tally: every enemy slain in a won fight, counted once whether the chest is opened or not
 function countKills() { const f = F(); if (!f || f.counted) return; f.counted = 1; META.kills = META.kills || {}; f.en.forEach(e => { if (e.hp <= 0 && FOES[e.id]) META.kills[e.id] = (META.kills[e.id] || 0) + 1; }); }
-function winChest() { countKills(); if (FAST || S.screen !== 'fight') return winFight(); const k = F().kind, lg = legRoll(k); S.chestT = lg ? 3 : k === 'boss' ? 2 : k === 'elite' || k === 'guardian' ? 1 : 0; S.preLoot = lg ? [lg] : rollLoot(k); S.lootTakes = F().bound ? 2 : S.preLoot.length >= 2 && Math.random() < (k === 'boss' || k === 'elite' || k === 'guardian' ? .22 : .12) + (compOn('cat') ? .08 : 0) ? 2 : 1; S.chest = 'drop'; S.chestAt = performance.now(); render(); }
+function winChest() { countKills(); if (FAST || S.screen !== 'fight') return winFight(); const k = F().kind, lg = legRoll(k); S.chestT = lg ? 3 : k === 'boss' ? 2 : k === 'elite' || k === 'guardian' ? 1 : 0; S.preLoot = lg ? [lg] : rollLoot(k); S.lootTakes = F().bound || k === 'boss' || k === 'guardian' ? 2 : S.preLoot.length >= 2 && Math.random() < (k === 'boss' || k === 'elite' || k === 'guardian' ? .22 : .12) + (compOn('cat') ? .08 : 0) ? 2 : 1; S.chest = 'drop'; S.chestAt = performance.now(); render(); }
 function winFight() {
   chainStep();
   countKills();
@@ -5016,18 +5019,19 @@ function makeDrop(r, taken) {
     const sp = boon('stormheart') ? null : pick(DUO_DEF().spells.filter(s => !own.includes(s.id)).map(s => ({r, t:'spell', v:s.id}))); // Storm Heart: no spells, so none offered
     const nc = (id => id && {r, t:'card', v:id})(rarPick(DUO_DEF().pool.filter(id => !DUO().coll[id] && baseRar(id) !== 'legendary'), 1)[0]);
     if (sp && (empty ? Math.random() < .7 : Math.random() < .35)) return sp;
-    return nc || sp || copies(2 + rnd(4)) || goldPile(40);
+    return nc || sp || goldPile(40);
   }
-  const opts = [goldPile(15 + rnd(16)), copies(1 + rnd(3))];
+  const opts = [goldPile(15 + rnd(16))]; /* forge copies come from the cards you play, not from chests */
   if (p.pots.length < 3) opts.push({r, t:'pot', v:'hma'[rnd(3)]});
   if (empty && !boon('stormheart')) { const sp = pick(DUO_DEF().spells.filter(s => !own.includes(s.id)).map(s => ({r:'rare', t:'spell', v:s.id}))); if (sp) opts.push(sp); }
   return shuffle(opts.filter(Boolean))[0];
 }
 function rollLoot(k) {
-  const n = (F() && F().bound ? 2 : 1) * (k === 'boss' || k === 'guardian' ? 3 : k === 'elite' ? 2 + rnd(2) : 1 + rnd(2)) + (compOn('wolf') && (k === 'elite' || k === 'guardian') ? 1 : 0) + (compOn('mimic') && Math.random() < .15 ? 1 : 0), out = [];
+  const n = (F() && F().bound ? 2 : 1) * (k === 'boss' || k === 'guardian' ? 4 : k === 'elite' ? 3 : 2) + (compOn('wolf') && (k === 'elite' || k === 'guardian') ? 1 : 0) + (compOn('mimic') && Math.random() < .15 ? 1 : 0), out = [];
   for (let i = 0, tries = 0; out.length < n && tries < 30; tries++) {
-    const d = makeDrop(rollRarity(k, i === 0 ? (k === 'boss' ? 'epic' : k === 'guardian' || (F() && F().bell) ? 'rare' : null) : null), out);
+    const d = makeDrop((rr => k === 'fight' && rr === 'epic' && !S.endless ? 'rare' : rr)(rollRarity(k, i === 0 ? (S.forceEpic || k === 'boss' ? 'epic' : k === 'guardian' || (F() && F().bell) ? 'rare' : null) : null)), out);
     if (d && !out.some(t => t.t === d.t && t.v === d.v)) { out.push(d); i++; } }
+  S.forceEpic = 0;
   { const b = k === 'fight' && S.doorBon; if (b === 'gold') out.push({r: 'rare', t: 'gold', v: gold(45 * (1 + .1 * (S.heat || 0)))}); else if (b === 'pot' && P().pots.length < 3) out.push({r: 'rare', t: 'pot', v: 'hma'[rnd(3)]}); else if (b === 'rare' && out[0]) { const d = makeDrop('rare', out.slice(1)); if (d) out[0] = d; } S.doorBon = b === 'spell' ? 'spell' : null; }
   const p = P(), own = [...p.spells.angel, ...p.spells.demon].filter(Boolean).map(s => s.id), fin = k === 'boss' && !S.endless && (S.act || 1) >= (S.runLen || 1);
   if (fin) out.forEach((d, i) => { if (d.t !== 'spell' && d.t !== 'pot') return; for (let t = 0; t < 20; t++) { const x = makeDrop(d.r, out); if (x && x.t !== 'spell' && x.t !== 'pot' && !out.some(y => y.t === x.t && y.v === x.v)) { out[i] = x; return; } } }); // the last boss: nothing that only helps a run that's over
@@ -5056,7 +5060,7 @@ function takeDrop(d, stay) {
   if ((d.t === 'card' || d.t === 'copies') && hardChest()) p.deck.push({id: d.v, u: ++uid, lv: cLv(d.v)}); // an elite or gatekeeper chest also arms this run
   if (d.t === 'copies') { const c = DUO().coll[d.v]; if (c) { c.c += d.n; S.copies += d.n; } }
   if (d.t === 'gear') { const g = ALL_GEAR().find(x => x.id === d.v), had = +META.arm.own[d.v] || 0;
-    if (had >= (d.il || 1)) { META.dust = (META.dust || 0) + dupVal(d.il || 1); S.dustRun = (S.dustRun || 0) + dupVal(d.il || 1); } else { META.arm.own[d.v] = d.il || 1; if (!META.arm.eq[g.s]) META.arm.eq[g.s] = d.v; } }
+    if (had >= (d.il || 1)) { META.dust = (META.dust || 0) + dupVal(d.il || 1); S.dustRun = (S.dustRun || 0) + dupVal(d.il || 1); } else { META.arm.own[d.v] = d.il || 1; if (!META.arm.eq[g.s]) META.arm.eq[g.s] = d.v; else (S.gearNew = S.gearNew || []).push(d.v); } }
   if (d.t === 'comp') { META.comps[d.v] = 1; if (!META.comp) META.comp = d.v; S.newComp = d.v; S.compDrop = 1; }
   save();
   if (d.t === 'spell') { const s = DUO_DEF().spells.find(x => x.id === d.v), k = p.spells[s.f].indexOf(null); META.seen.sp[s.id] = 1;
@@ -5084,7 +5088,7 @@ function openDoor(i) {
   if (k === 'rest') { S.restDone = false; S.restPick = null; S.msg = null; S.screen = 'rest'; } // the fire offers one of three: rest, sharpen a card, or let a card go
   if (k === 'hood') { S.burns = 0; S.burnPick = null; S.trade = null; S.screen = 'hood'; }
   if (k === 'shop') openShop();
-  if (k === 'chance') { const seen = S.evSeen || (S.evSeen = []), all = Object.keys(EVENTS).filter(x => !EVENTS[x].door && (!EVENTS[x].need || EVENTS[x].need())), pool = all.filter(x => !seen.includes(x)), local = pool.filter(x => EVENTS[x].place);
+  if (k === 'chance') { const seen = S.evSeen || (S.evSeen = []), all = Object.keys(EVENTS).filter(x => !EVENTS[x].door && !EVENTS[x].off && (!EVENTS[x].need || EVENTS[x].need())), pool = all.filter(x => !seen.includes(x)), local = pool.filter(x => EVENTS[x].place);
     S.ev = local.length && Math.random() < .35 ? local[0] : shuffle(pool.length ? pool : all)[0]; seen.push(S.ev); S.msg = null; S.altar = null; S.scale = null; S.screen = 'chance'; }
   render();
 }
@@ -5117,11 +5121,11 @@ const EVENTS = {
     {l:'Weigh it down', d:"Copy a card for this run, lose 6 max life", ok: () => P().maxHp > 26, go: () => { S.scale = 'dup'; }}]},
   bell: {door:1, n:'The Bell Tower', t:'A rope hangs in the dark. Ring it, and something comes.', o:[
     {l:'Ring the bell', d:'Fight an elite for a rare or better. From now on, enemies have 8% more life', ok: () => P().hp > 10, go: () => { S.tolls = (S.tolls || 0) + 1; log('The bell answers. Something below wakes.'); startFight('elite'); F().bell = 1; }}]},
-  font: {n:'A black font', t:'Black water in a stone bowl. Breath won\'t stir it.', o:[
+  font: {off:1, n:'A black font', t:'Black water in a stone bowl. Breath won\'t stir it.', o:[
     {l:'Drink', d:'Even odds: heal 12 or lose 6', go: () => rnd(2) ? 'Cool and clean. Healed ' + heal(12) + '.' : (hurt(6), 'It burns going down. Lost 6 life.')}]},
   idol: {n:'A whispering idol', t:'It wants blood. In return, a card.', o:[
     {l:'Offer 5 life', d:'Choose a card', ok: () => P().hp > 5, go: () => { hurt(5); S.picks = cardPicks(); S.screen = 'reward'; }}]},
-  statue: {n:'The Weeping Statue', t:'An angel of stone weeps black water into the dust.', o:[
+  statue: {off:1, n:'The Weeping Statue', t:'An angel of stone weeps black water into the dust.', o:[
     {l:'Pray', d:'Heal 20, lose 3 max life', ok: () => P().maxHp > 30, go: () => { const p = P(); p.maxHp -= 3; p.hp = Math.min(p.hp, p.maxHp); const h = heal(20); return 'The tears are warm, and take something with them. Healed ' + h + '. 3 max life lost.'; }},
     {l:'Smash it', d:'Take 30 gold and 8 damage', ok: () => P().hp > 8, go: () => { hurt(8); S.smashed = 1; const g = gold(30); S.gold += g; S.goldRun = (S.goldRun || 0) + g; save(); return 'Stone bites back. Lost 8 life, found ' + g + ' gold inside.'; }}]},
   altar: {n:'The Two-faced Altar', t:'One face smiles, one snarls. It eats one card to feed another.', o:[
@@ -5132,30 +5136,42 @@ const EVENTS = {
   angel: {n:'A wounded Angel', t:'It lies in the ash, wings broken, and reaches for you.', ember:{n:'A guttering spirit', t:'A wisp of flame gutters in the frost. It reaches for you.'}, o:[
     {l:'Help it', d:'Lose 8 life, choose a card', ok: () => P().hp > 8, go: () => { hurt(8); S.picks = cardPicks(); S.screen = 'reward'; }},
     {l:'Finish it', d:'Fully charge your ultimate', go: () => { const p = P(); p.ult = p.ultNeed; return 'Its last light pours into you. Your ultimate is ready.'; }}]},
-  mirror: {n:'The Mirror Pool', t:'Your reflection wears your other face, and smiles.', o:[
+  mirror: {off:1, n:'The Mirror Pool', t:'Your reflection wears your other face, and smiles.', o:[
     {l:'Step in', d:'Switch to your other side. Next fight: +2 energy on turn 1', go: () => { const p = P(); p.form = p.form === 'angel' ? 'demon' : 'angel'; p.stack = 0; p.mirrorAp = 2; S.morph = true;
       return 'You rise as the ' + FN(p.form) + '. Your next fight starts with 2 extra energy.'; }}]},
   shrine: {n:'A forgotten shrine', t:'Candles still burn before a faceless saint.', o:[
     {l:'Kneel', d:'Lose 6 max life, choose a boon', ok: () => P().maxHp > 26, go: () => { const p = P(); p.maxHp -= 6; p.hp = Math.min(p.hp, p.maxHp); offerBoon('The shrine answers', 'event'); }},
     {l:'Light a candle', d:'Heal 8', go: () => 'The flame steadies you. Healed ' + heal(8) + '.'}]},
-  merchant: {n:'A wandering merchant', t:'"Trinkets, trophies, terrible bargains."', o:[
+  merchant: {off:1, n:'A wandering merchant', t:'"Trinkets, trophies, terrible bargains."', o:[
     {l:'Buy a boon', d:'60 gold', ok: () => S.gold >= 60, go: () => { S.gold -= 60; save(); offerBoon('A strange trinket', 'event'); }},
     {l:'Buy a remedy', d:'25 gold · a healing potion', ok: () => S.gold >= 25 && P().pots.length < 3, go: () => { S.gold -= 25; save(); P().pots.push('h'); return 'You tuck the potion away.'; }}]},
   library: {n:'The drowned library', t:'Shelves of ruined books. One page is still dry.', o:[
     {l:'Study', d:'Add one of three cards to your deck', go: () => { S.draft = draftPicks(); S.screen = 'draft'; }},
     {l:'Rest among the shelves', d:'Heal 10', go: () => 'You doze among the pages. Healed ' + heal(10) + '.'}]},
-  duel: {n:'A fallen knight', t:'"Face me, and take what I guard."', o:[
-    {l:'Accept the duel', d:'Fight an elite for its spoils and a boon', go: () => { startFight('elite'); }}]},
-  bloodmoon: {n:'The blood moon', t:'The sky turns red. Your blood sings.', o:[
+  duel: {n:'The Challenger', t:'A knight blocks the road. "Face me, and take what I guard."', o:[
+    {l:'Accept the duel', d:'Fight an elite for its chest and a trophy', go: () => { startFight('elite'); }}]},
+  pact: {n:'The Pact', pic:'confessor', t:'A voice in the dark offers you something old and terrible, for a price that never ends.', o:[
+    {l:'Sign it', d:'Choose a legendary card. Lose 3 life at the start of every fight this run', go: () => { const L = DUO_DEF().pool.filter(id => baseRar(id) === 'legendary'); if (!L.length) return 'The voice falls silent.'; S.boons = (S.boons || []).concat('pactdebt'); S.picks = shuffle(L).slice(0, 3); S.screen = 'reward'; }},
+    {l:'Walk away', d:'Nothing happens', go: () => 'You leave the voice in the dark.'}]},
+  marked: {n:'The Marked Path', pic:'watcher', t:'Fresh claw marks lead deeper. Whatever made them is waiting for you.', o:[
+    {l:'Follow the marks', d:"Take a trophy. This act's boss gains a trait", go: () => { S.hunted = S.act; S.trophyNow = 1; offerBoon('The path remembers', 'event'); }},
+    {l:'Take the long way', d:'Nothing happens', go: () => 'You give the marks a wide berth.'}]},
+  knife: {n:"The Binder's Knife", pic:'binder', t:'A knife lies on a stone, still warm. It cuts away what you carry.', o:[
+    {l:'Cut deep', d:'Remove 2 cards from your deck this run. Lose 10 max life', ok: () => P().deck.length > 7 && P().maxHp > 30, go: () => { const p = P(); p.maxHp -= 10; p.hp = Math.min(p.hp, p.maxHp); S.scale = 'cut'; S.cut2 = 1; }},
+    {l:'Leave it', d:'Nothing happens', go: () => 'The knife stays on the stone.'}]},
+  stray: {n:'The Stray', pic:'hood', t:'A stranger offers to trade companions for the road ahead.', need: () => !!S.comp, o:[
+    {l:'Trade', d:'Swap your companion for a random one this run', go: () => { const o = Object.keys(COMPANIONS).filter(k => k !== S.comp && (!COMPANIONS[k].duo || COMPANIONS[k].duo === DUO_DEF().id)); if (!o.length) return 'No one takes the deal.'; S.comp = shuffle(o)[0]; P().echoes = 0; return COMPANIONS[S.comp].n + ' joins you for the rest of the run.'; }},
+    {l:'Keep yours', d:'Nothing happens', go: () => 'You keep your old friend close.'}]},
+  bloodmoon: {off:1, n:'The blood moon', t:'The sky turns red. Your blood sings.', o:[
     {l:'Bathe in it', d:'+6 max life, lose 10 life', ok: () => P().hp > 10, go: () => { P().maxHp += 6; hurt(10); return 'Your heart beats harder. +6 max life.'; }}]},
-  wellspring: {n:'A mana spring', t:'Blue light pools between the stones.', o:[
+  wellspring: {off:1, n:'A mana spring', t:'Blue light pools between the stones.', o:[
     {l:'Drink deep', d:'Restore all your mana', go: () => { P().mana = P().maxMana; return 'Your mind clears. Mana restored.'; }},
     {l:'Fill a flask', d:'Take a mana potion', ok: () => P().pots.length < 3, no:'Your potion belt is full.', go: () => { P().pots.push('m'); return 'You cork the flask. It glows faintly.'; }}]},
-  chest: {n:'A locked chest', t:'Old iron, older blood. The lock wants payment.', o:[
+  chest: {off:1, n:'A locked chest', t:'Old iron, older blood. The lock wants payment.', o:[
     {l:'Pay 8 life', ok: () => P().hp > 8, go: () => { hurt(8); eventDrop('rare', 'The lock gives'); }},
     {l:'Pay 40 gold', ok: () => S.gold >= 40, go: () => { S.gold -= 40; save(); eventDrop('rare', 'The lock gives'); }}]},
 
-  confessor: {n:'The Confessor', t:'A hooded figure waits behind a grille. "Tell me what you carry."', ember:{n:'The Kiln', t:'A furnace mouth glows in the rock. It wants feeding.', o:[
+  confessor: {off:1, n:'The Confessor', t:'A hooded figure waits behind a grille. "Tell me what you carry."', ember:{n:'The Kiln', t:'A furnace mouth glows in the rock. It wants feeding.', o:[
     {l:'Feed it', d:'Lose 5 life. Start your next fight with 5 Heat', ok: () => P().hp > 5, go: () => { hurt(5); S.evMet = {heat: 5}; return 'The fire takes its share. Your next fight starts hot.'; }}]}, o:[
     {l:'Confess', d:'Lose 5 life. Start your next fight with 3 Judgement and 3 Sin', ok: () => P().hp > 5, go: () => { hurt(5); S.evMet = {judg: 3, sin: 3}; return 'The grille shuts. You carry both now. They\'re heavy.'; }}]},
   binder: {n:"The Binder's Voice", need: () => S.chain != null, t:'The chain hums. A voice runs along it: "Which way, little ones?"', ember:{o:[
@@ -5163,9 +5179,9 @@ const EVENTS = {
     {l:'Toward the frost', d:'Move the Chain 1 toward Rime', go: () => { S.chain = Math.min(4, S.chain + 1); return 'The chain slides. The cold is closer.'; }}]}, o:[
     {l:'Toward the light', d:'Move the Chain 1 toward the Angel', go: () => { S.chain = Math.max(-4, S.chain - 1); return 'The chain slides. The light is closer.'; }},
     {l:'Toward the dark', d:'Move the Chain 1 toward the Demon', go: () => { S.chain = Math.min(4, S.chain + 1); return 'The chain slides. The dark is closer.'; }}]},
-  shadow: {n:'Your Shadow', pic:'mirror', need: () => FOES.mirror && S.step > 1, t:'It has your face. It wants your place.', o:[
+  shadow: {off:1, n:'Your Shadow', pic:'mirror', need: () => FOES.mirror && S.step > 1, t:'It has your face. It wants your place.', o:[
     {l:'Face it', d:'Fight an elite for its spoils', go: () => { startFight('elite', ['mirror']); }}]},
-  tithe: {n:'The Tithe', t:'A collection box bolted to a pillar. Scratched above it: GIVE NOW, GET MORE.', o:[
+  tithe: {off:1, n:'The Tithe', t:'A collection box bolted to a pillar. Scratched above it: GIVE NOW, GET MORE.', o:[
     {l:'Pay 30 gold', d:'Get 70 gold after your next fight', ok: () => S.gold >= 30, no:'Not enough gold.', go: () => { S.gold -= 30; S.tithe = (S.tithe || 0) + 70; save(); return 'The coins drop a long way down.'; }}]},
   dice: {n:'Bone Dice', t:'Three knucklebones on a stone. One throw.', o:[
     {l:'Throw', d:'1–2: lose 8 life · 3–4: 40 gold · 5–6: choose a card', ok: () => P().hp > 8, go: () => { const r = 1 + rnd(6);
@@ -5175,10 +5191,10 @@ const EVENTS = {
   forge: {n:'The Cold Forge', t:'An anvil, long cold. The hammer still hangs on its hook.', o:[
     {l:'Work the anvil', d:'Raise a card 1 level this run', go: () => { S.scale = 'up1'; }},
     {l:'Quench it in blood', d:'Raise a card 2 levels, lose 8 life', ok: () => P().hp > 8, go: () => { S.scale = 'up2'; }}]},
-  grudge: {n:'A Grudge in Stone', pic:'statue', need: () => S.smashed && !S.grudged, t:'The statue you broke stands again, cracks glowing. It remembers you.', o:[
+  grudge: {off:1, n:'A Grudge in Stone', pic:'statue', need: () => S.smashed && !S.grudged, t:'The statue you broke stands again, cracks glowing. It remembers you.', o:[
     {l:'Fight it', d:'Fight an elite for its spoils', go: () => { S.grudged = 1; startFight('elite', ['gargoyle']); }},
     {l:'Pay it back', d:'30 gold', ok: () => S.gold >= 30, go: () => { S.grudged = 1; S.gold -= 30; save(); return 'The cracks go dark. It lets you pass.'; }}]},
-  ferryman: {n:'The Ferryman', need: () => !S.endless && S.step + 1 < ACT_STEPS && S.step + 1 !== GUARD_STEP, t:'A boat on black water. A hand held out, palm up.', o:[
+  ferryman: {off:1, n:'The Ferryman', need: () => !S.endless && S.step + 1 < ACT_STEPS && S.step + 1 !== GUARD_STEP, t:'A boat on black water. A hand held out, palm up.', o:[
     {l:'Pay 35 gold', d:'Skip the next door', ok: () => S.gold >= 35, no:'Not enough gold.', go: () => { S.gold -= 35; S.step++; save(); return 'The far shore comes fast. One door fewer.'; }}]},
   // place events: each only happens in its own place
   opengrave: {n:'The Grave Angel', place:'graves', need: () => biome() === BIOMES.graves, t:'A stone angel stands over fresh earth. A hand reaches out of it.', o:[
@@ -5187,13 +5203,13 @@ const EVENTS = {
   lastcoal: {n:'The Last Coal', place:'city', need: () => biome() === BIOMES.city, t:'An ember spirit, curled in the ash. It asks for one more breath.', o:[
     {l:'Give it breath', d:'Lose 8 max life. Choose a boon', ok: () => P().maxHp > 30, go: () => { const p = P(); p.maxHp -= 8; p.hp = Math.min(p.hp, p.maxHp); offerBoon('The coal burns bright', 'event'); }},
     {l:'Take its warmth', d:'Take 25 gold', go: () => { const g = gold(25); S.gold += g; S.goldRun = (S.goldRun || 0) + g; save(); return 'It gutters out. ' + g + ' gold glints in the ash.'; }}]},
-  bogspring: {n:'The Bog Spring', place:'fens', need: () => biome() === BIOMES.fens, t:'Green water bubbles through the moss. It smells of rot and herbs.', o:[
+  bogspring: {off:1, n:'The Bog Spring', place:'fens', need: () => biome() === BIOMES.fens, t:'Green water bubbles through the moss. It smells of rot and herbs.', o:[
     {l:'Drink deep', d:'Heal to full, lose 4 max life', ok: () => P().maxHp > 30, go: () => { const p = P(); p.maxHp -= 4; p.hp = p.maxHp; return 'Bitter, then warm. Fully healed. 4 max life lost.'; }},
     {l:'Fill a flask', d:'Take a Healing Potion', ok: () => P().pots.length < 3, no:'Your potion belt is full.', go: () => { P().pots.push('h'); return 'You cork the flask. It smells awful.'; }}]},
   frozenfont: {n:'The Frozen Font', place:'abbey', need: () => biome() === BIOMES.abbey, t:'Holy water, frozen mid-pour. Something glints under the ice.', o:[
     {l:'Break the ice', d:'Lose 6 life. Temper a card for this run', ok: () => P().hp > 6 && P().deck.some(canUp), go: () => { hurt(6); S.scale = 'up'; }},
     {l:'Pray', d:'Restore all your mana', go: () => { P().mana = P().maxMana; return 'The cold clears your head. Mana restored.'; }}]},
-  watcher: {n:'The Watcher', place:'abyss', need: () => biome() === BIOMES.abyss, t:'Red eyes open in the stone. It has been waiting for you.', o:[
+  watcher: {off:1, n:'The Watcher', place:'abyss', need: () => biome() === BIOMES.abyss, t:'Red eyes open in the stone. It has been waiting for you.', o:[
     {l:'Meet its eyes', d:'Fight an elite for a rare or better', go: () => { startFight('elite'); F().bell = 1; }},
     {l:'Bow your head', d:'Lose 6 life, take 40 gold', ok: () => P().hp > 6, go: () => { hurt(6); const g = gold(40); S.gold += g; S.goldRun = (S.goldRun || 0) + g; save(); return 'The eyes close. ' + g + ' gold lies at its feet.'; }}]},
   echo: {n:'Echo of a Lost Run', need: () => !S.daily && (DUO().echo || []).length > 0, t:'Your own bones. You died here last time, or somewhere very like it.', o:[
@@ -5241,6 +5257,11 @@ function endRun(won) {
   S.xp += Math.max(0, depth - 1) * 2;
   S.xp = Math.round(S.xp * (1 + 0.1 * ((S.heat || 0) + penRew()) + Math.min(.3, .02 * AT('insight'))));
   if (hRew() && won) META.heatBest = Math.max(META.heatBest || 0, S.heat);
+  /* forge copies from play: your three most-played cards each gain one, and a win gives the most-played one more */
+  if (!S.daily && !FAST) { const C = DUO().coll, top = Object.entries(S.plays || {}).filter(([id]) => C[id]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+    S.copyGain = top.map((id, i) => { const n = 1 + (won && i === 0 ? 1 : 0); C[id].c = (C[id].c || 0) + n; return {id, n}; }); }
+  /* spare gear: a new piece no better than what you wear in that slot turns into bone dust */
+  { let n = 0; const d0 = META.dust || 0; (S.gearNew || []).forEach(id => { const it = ALL_GEAR().find(x => x.id === id), w = it && META.arm.eq[it.s]; if (it && META.arm.own[id] && w && w !== id && ilv(w) >= ilv(id)) { SHOP.sell(id); n++; } }); S.autoSalv = n ? {n, dust: (META.dust || 0) - d0} : null; S.gearNew = []; }
   chainPay(); S.lvBefore = duoLevel(DUO().xp).L; DUO().xp += S.xp; S.lvAfter = duoLevel(DUO().xp).L; META.runs++; if (won) META.wins++; if (!S.endless) { S.prevBest = META.best || 0; META.best = Math.max(META.best || 0, depth); } save();
   if (!won && !S.daily && !S.endless && S.p) { const seen = {}; DUO().echo = S.p.deck.slice().sort((a, b) => (b.lv || 1) - (a.lv || 1)).map(c => c.id).filter(id => !seen[id] && (seen[id] = 1) && baseRar(id) !== 'legendary').slice(0, 3); }
   if (!won && S.lastFoe && !S.endless) { const D = STATS().deaths; D[S.lastFoe] = (D[S.lastFoe] || 0) + 1; }
@@ -7530,7 +7551,8 @@ function vForgeHub() {
     const slot = id => { const c = C[id], need = forgeNeed(c), ok = canForge(c), dim = !live.includes(id);
       return `<div class="cslot${ok ? ' fready' : ''}${dim ? ' fidle' : ''}">${bigCard(id, 'peek', id)}<span class="lvrow"><span class="frg"><i style="width:${Math.round(100 * Math.min(1, c.c / need))}%"></i></span><small>${Math.min(c.c, need)}/${need}</small></span>
         ${vowDue(id) ? `<button class="mini up glow" data-act="vowopen" data-i="${id}">Choose vow</button>` : ok ? `<button class="mini up glow" data-act="upg" data-i="${id}">Forge</button>` : `<small class="fnext">${cRank(id) >= cardMax(id) ? 'Max rank' : '→ +' + (cRank(id) + 1)}</small>`}</div>`; };
-    body = `${faceBar()}${live.length ? `<div class="cgrid q4 fgrid">${live.map(slot).join('')}</div>` : '<div class="aempty">No copies yet. Chests and card picks bring them.</div>'}
+    const nReady = ids.filter(id => canForge(C[id]) && !vowDue(id)).length;
+    body = `${faceBar()}${nReady > 1 ? `<button class="btn pri fall" data-act="forgeall">Forge all · ${nReady}</button>` : ''}${live.length ? `<div class="cgrid q4 fgrid">${live.map(slot).join('')}</div>` : '<div class="aempty">No copies yet. Your three most-played cards earn copies after each run.</div>'}
       ${idle.length ? `<div class="mksec"><span>No copies</span></div><div class="cgrid q4 fgrid">${idle.map(slot).join('')}</div>` : ''}`; }
   else body = gearHub(t === 'curios' ? ARM : COMP_GEAR, t === 'curios' ? CURIO_SLOTS : COMP_SLOTS);
   return `<div class="screen armory forgehub${S.gmode === 'salv' && t !== 'cards' ? ' salving' : ''}"><div class="ahead">${hback('camp')}${sprite('gear-forge', 'arack')}<div><h2>The Forge</h2><span class="agold">${dust()} <b>${dn}</b> bone dust</span></div></div>
@@ -8944,6 +8966,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.134', d: '29 Nov', n: ["Fewer, bigger events, and four new ones: The Pact, The Marked Path, The Binder's Knife, The Stray", "The Wolf Den and the Grinning Chest are fights now", "Every chest is a real choice: fights offer 2, elites 3, gatekeepers and bosses 4 and you take 2", "Forge copies come from your three most-played cards after each run, not from chests", "Forge all button", "Spare gear you won't wear turns into bone dust by itself"]},
   {v: '0.133', d: '29 Nov', n: ["Dread traits: elites, gatekeepers and bosses gain traits like Thorned, Swift and Vengeful as Dread rises", "Elites now drop a trophy: a strong power only they give. Their doors show it", "Skip two elite doors in an act and the boss hunts you", "Dread 11 to 20 hit harder"]},
   {v: '0.132', d: '29 Nov', n: ["Chain perks now work in every form and anywhere on the Chain, at a lower rank", "Fights last longer: enemies have more life but hit a little softer", "Levels past 10 take more experience; Quick Study caps at +30%", "Runs and bounties pay fewer souls", "Higher Dread gives better loot"]},
   {v: '0.131', d: '29 Nov', n: ["Every Dread level now adds real danger: 1 to 5 climb steadily, 11 to 20 hit much harder"]},
@@ -9014,7 +9037,7 @@ function vOptions() {
 // the run in one glance: how many fights, the biggest hit, and the deck you ended with (hold a card to read it)
 function endRecap() {
   if (!S.p || !S.p.deck) return ''; const R = S.rs || {}, fights = (R.fight || 0) + (R.elite || 0) + (R.guardian || 0) + (R.boss || 0), face = S.p.form || 'angel';
-  return `<div class="erecap"><div class="erstats"><div><b>${fights}</b><small>fights won</small></div><div><b>${S.bigHit || 0}</b><small>biggest hit</small></div><div><b>${S.p.deck.length}</b><small>cards</small></div></div>${(m => m ? `<div class="emvp">${archCard(faceOf(m.id, (S.p.deck.find(c => c.id === m.id) || {}).lv || 1, face).e, face, false, {act: 'peek', i: m.id, cls: 'emc'})}<p>MVP <b>${CARDS[m.id].a.n}</b><br>${m.v} total</p></div>` : '')(mvpOf())}</div>`;
+  return `<div class="erecap"><div class="erstats"><div><b>${fights}</b><small>fights won</small></div><div><b>${S.bigHit || 0}</b><small>biggest hit</small></div><div><b>${S.p.deck.length}</b><small>cards</small></div></div>${(m => m ? `<div class="emvp">${archCard(faceOf(m.id, (S.p.deck.find(c => c.id === m.id) || {}).lv || 1, face).e, face, false, {act: 'peek', i: m.id, cls: 'emc'})}<p>MVP <b>${CARDS[m.id].a.n}</b><br>${m.v} total</p></div>` : '')(mvpOf())}${S.copyGain && S.copyGain.length ? `<p class="ecopy">Forge copies · ${S.copyGain.map(x => `${CARDS[x.id].a.n} +${x.n}`).join(' · ')}</p>` : ''}${S.autoSalv ? `<p class="ecopy">${S.autoSalv.n} spare gear salvaged · +${S.autoSalv.dust} bone dust</p>` : ''}</div>`;
 }
 function vEnd() {
   const sa = Pix.get(DK('duo-angel')), sd = Pix.get(DK('duo-demon')), won = S.won;
@@ -9995,6 +10018,7 @@ const ACT = {
   dname: () => { const i = curDeckI(), v = prompt('Name this deck', deckName(i)); if (v == null) return; (DUO().deckNames = DUO().deckNames || [])[i] = v.trim().slice(0, 22); save(); render(); },
   upg: d => { const c = DUO().coll[d.i]; cRank(d.i); if (!canForge(c)) return render(); const from = rarLabel(d.i), nx = rankNextHTML(d.i, cLv(d.i)); c.c -= forgeNeed(c); c.r = (c.r || 0) + 1;
     save(); sfx('win'); buzz([30, 40, 80]); if (vowDue(d.i)) S.vowPick = {id: d.i, from}; else S.forge = {id: d.i, from, to: rarLabel(d.i), next: nx}; render(); },
+  forgeall: () => { const C = DUO().coll; let n = 0; DUO_DEF().cards.forEach(id => { const c = C[id]; if (!c) return; cRank(id); while (canForge(c) && !vowDue(id)) { c.c -= forgeNeed(c); c.r = (c.r || 0) + 1; n++; } }); if (!n) return; save(); sfx('win'); buzz([30, 40, 80]); toast(`Forged ${n} rank${n > 1 ? 's' : ''}`); render(); },
   vowopen: d => { S.vowPick = {id: d.i, from: rarLabel(d.i)}; render(); }, vowlater: () => { S.vowPick = null; render(); },
   vowpick: d => { const P2 = S.vowPick, c = P2 && DUO().coll[P2.id]; if (!c || !vowDue(P2.id) || !VOWS[d.i]) return; (c.vows = c.vows || []).push(d.i); save(); S.vowPick = null; S.forge = {id: P2.id, from: P2.from, to: VOWS[d.i].n + ' · ' + rarLabel(P2.id)}; sfx('win'); buzz([30, 40, 80]); render(); },
   forgex: () => { S.forge = null; render(); },
@@ -10065,7 +10089,7 @@ const ACT = {
   drft: d => takeDraft(+d.i), drftforge: d => { S.confirm = null; takeDraft(+d.i, true); }, drftskip: () => { S.draft = null; afterLoot(); }, bpick: d => takeBoon(d.i), boons: () => { S.sheet = 'boons'; render(); },
   pickburn: d => { S.burnPick = +d.i; S.trade = null; render(); }, unpick: () => { S.burnPick = null; S.trade = null; render(); }, burn: () => burn(), htrade: () => hoodTrade(), htake: d => hoodTake(+d.i), chance: chance,
   altpick: d => altarDo(d.i), altseal: altarSeal,
-  scalepick: d => { const p = P(), c = p.deck[+d.i]; if (!c || !S.scale) return; const n = faceOf(c.id, c.lv, S.face || 'angel').e.n; if (S.scale === 'cut') { p.deck.splice(+d.i, 1); S.msg = `The pan rises. ${n} is gone from this run.`; } else if (S.scale[0] === 'u') { const up = S.scale === 'up2' ? 2 : 1; if (up === 2) hurt(8); runUp(c, up); S.msg = `Sparks fly. ${n} rises to level ${c.lv}.`; } else { p.deck.push({id: c.id, u: ++uid, lv: c.lv}); p.maxHp -= 6; p.hp = Math.min(p.hp, p.maxHp); S.msg = `The pan sinks. A second ${n} joins your deck. 6 max life lost.`; } S.scale = null; render(); },
+  scalepick: d => { const p = P(), c = p.deck[+d.i]; if (!c || !S.scale) return; const n = faceOf(c.id, c.lv, S.face || 'angel').e.n; if (S.scale === 'cut') { p.deck.splice(+d.i, 1); S.msg = `The pan rises. ${n} is gone from this run.`; if (S.cut2) { S.cut2 = 0; S.msg = `${n} is cut away. One more.`; render(); return; } } else if (S.scale[0] === 'u') { const up = S.scale === 'up2' ? 2 : 1; if (up === 2) hurt(8); runUp(c, up); S.msg = `Sparks fly. ${n} rises to level ${c.lv}.`; } else { p.deck.push({id: c.id, u: ++uid, lv: c.lv}); p.maxHp -= 6; p.hp = Math.min(p.hp, p.maxHp); S.msg = `The pan sinks. A second ${n} joins your deck. 6 max life lost.`; } S.scale = null; render(); },
   scaleback: () => { S.scale = null; render(); },
   rest: d => { if (S.restDone || S.screen !== 'rest') return; const p = P(); if (d.i === 'heal') { const h = restHeal(); if (!h && !compOn('tortoise')) return; if (compOn('tortoise')) { p.maxHp += 4; } p.hp += h; S.restDone = true; S.msg = 'You sleep by the fire. Healed ' + h + '.'; sfx('chime'); } else { S.restPick = d.i; } render(); },
   restpick: d => { const p = P(), c = p.deck[+d.i]; if (!c || !S.restPick) return; const n = faceOf(c.id, c.lv, S.face || 'angel').e.n; if (S.restPick === 'up') { if (!canUp(c)) return; runUp(c, 1); S.msg = `${n} is sharper.`; sharpFx(c, 'By the fire'); } else { if (p.deck.length <= 6) return; p.deck.splice(+d.i, 1); S.msg = `You let ${n} go.`; } S.restPick = null; S.restDone = true; sfx('chime'); render(); },
@@ -10324,7 +10348,7 @@ const FTIPS = [
 // a played card's output: damage dealt (enemy life and block lost), block gained, life healed. Real runs only.
 { const pc = playCard; playCard = function (i) { const f = S.f, c = f && f.hand && f.hand[i]; if (!c || S.practice || FAST) return pc.apply(this, arguments);
     const p = P(), hp0 = p.hp, b0 = p.blk, sum = L => L.reduce((a, e) => a + Math.max(0, e.hp) + (e.blk || 0), 0), e0 = sum(f.en), out = pc.apply(this, arguments);
-    try { const o = Math.max(0, e0 - sum(f.en)) + Math.max(0, p.blk - b0) + Math.max(0, p.hp - hp0), R = CREC()[c.id] || (CREC()[c.id] = {p: 0, o: 0, r: 0, w: 0}); R.p++; R.o += o; (S.mvp = S.mvp || {})[c.id] = (S.mvp[c.id] || 0) + o; } catch (x) {}
+    try { const o = Math.max(0, e0 - sum(f.en)) + Math.max(0, p.blk - b0) + Math.max(0, p.hp - hp0), R = CREC()[c.id] || (CREC()[c.id] = {p: 0, o: 0, r: 0, w: 0}); R.p++; R.o += o; (S.mvp = S.mvp || {})[c.id] = (S.mvp[c.id] || 0) + o; (S.plays = S.plays || {})[c.id] = (S.plays[c.id] || 0) + 1; } catch (x) {}
     return out; }; }
 { const nr = newRun; newRun = function () { const out = nr.apply(this, arguments); if (S && S.p && !S.daily && !S.endless) S.deckIdx = DUO().deckSel; return out; }; }
 { const er = endRun; endRun = function (won) { if (S && S.practice) return practiceDone();
