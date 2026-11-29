@@ -2839,7 +2839,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri) 16 / 12px stretch;box-shad
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.130.11-test'; // bump for every build you send to testers
+const VERSION = '0.130.12-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -8900,6 +8900,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.130.12', d: '29 Nov', n: ["Fixed: the screen shake could replay or get stuck"]},
   {v: '0.130.11', d: '29 Nov', n: ["Multi-hits land on a steady beat, with a flinch and a sound for every blow", "Numbers fan out instead of stacking", "Only the finishing blow freezes the frame and shakes the screen"]},
   {v: '0.130.10', d: '29 Nov', n: ["Tapping a chest while it drops now opens it when it lands, no jolt"]},
   {v: '0.130.9', d: '29 Nov', n: ["Damage numbers land one after another instead of in a pile", "Your companion's echo strikes after you", "Each damage type has its own colour: holy, shadow, physical, burn, poison, doom", "The Codex lectern turns toward the fire"]},
@@ -9142,7 +9143,7 @@ function paginate(root) {
   kids.forEach(c => { if (c === foot) return; if (c === split) { inHead = false; c.remove(); return; } (inHead ? head : body).appendChild(c); });
   root.classList.add('page'); if (head.childNodes.length) root.insertBefore(head, foot); root.insertBefore(body, foot); if (foot) foot.classList.add('pg-foot'); else root.classList.add('nofoot');
 }
-let SHK_AT = 0;
+let SHK_AT = 0, SHK_T = 0;
 function render() {
   const v = {act:vAct, shop:vShop, journal:vJournal, edraft:vEDraft, board:vBoard, draft:vDraft, boon:vBoon, camp:vCamp, armory:vArmory, companions:vCompanions, market:vMarket, forge:vForgeHub, options:vOptions, deckcheck:vDeckCheck, descent:vDescent, heatsel:vHeatSel, decks:vDecks, codex:vCodex, talents:vTalents, doors:vDoors, fight:vFight, reward:vReward, loot:vLoot, hood:vHood, chance:vChance, end:vEnd,
     rest: vRest}[S.screen];
@@ -9171,7 +9172,7 @@ function render() {
   document.body.classList.toggle('calm', S.screen !== 'fight' && S.screen !== 'camp' && !S.reveal); // ambient dust sits behind the text outside fights
   const ts = tutStep(); if (ts && ts.scr === S.screen) $app.querySelectorAll(ts.hl).forEach(el => el.classList.add('coach-hl'));
   if (S.screen === 'fight') fitStage();
-  FX_FIN = 0; animBars(); fxAfterRender(snap); if (shk) { const go = () => { const nw = performance.now(); if (nw - SHK_AT > 400) { SHK_AT = nw; $app.classList.remove('shake'); void $app.offsetWidth; $app.classList.add('shake'); } }; FX_FIN && !FAST ? setTimeout(go, FX_FIN * 1000) : go(); } /* the screen shakes on the finishing blow, not when the card is played */ Scene.layout(); if (FX.lowHp()) FX.start();
+  FX_FIN = 0; animBars(); fxAfterRender(snap); if (shk) { const go = () => { const nw = performance.now(); if (nw - SHK_AT > 400) { SHK_AT = nw; $app.classList.remove('shake'); void $app.offsetWidth; $app.classList.add('shake'); clearTimeout(SHK_T); SHK_T = setTimeout(() => $app.classList.remove('shake'), 300); } }; /* the class comes off when the shake ends, so no later restyle can replay it */ FX_FIN && !FAST ? setTimeout(go, FX_FIN * 1000) : go(); } /* the screen shakes on the finishing blow, not when the card is played */ Scene.layout(); if (FX.lowHp()) FX.start();
   startFire();
 }
 
@@ -9202,7 +9203,7 @@ const FX = (() => {
   const sheet = (k, px, py, sc, o) => { const V = VFX_SHEETS[k]; if (!V) return; add(Object.assign({type: 'sheet', k, x: px, y: py, sc: Math.max(1, Math.round(sc)), life: V.n * V.ms / 1000, flip: false}, o)); };
   let W = 0, H = 0, dpr = 1, parts = [], on = false, last = 0, vig = 0, flash = null, stopUntil = 0, tailUntil = 0;
   // freeze the world for a beat on heavy hits: particles crawl, CSS animations pause
-  function hitstop(delay, ms, tail) { setTimeout(() => { const n = performance.now(); stopUntil = Math.max(stopUntil, n + ms); tailUntil = Math.max(tailUntil, n + ms + (tail ? 160 : 0)); $app.classList.add('hitstop'); clearTimeout(hitstop.t); hitstop.t = setTimeout(() => $app.classList.remove('hitstop'), stopUntil - n); }, delay * 1000); }
+  function hitstop(delay, ms, tail) { setTimeout(() => { const n = performance.now(); stopUntil = Math.max(stopUntil, n + ms); tailUntil = Math.max(tailUntil, n + ms + (tail ? 160 : 0)); $app.classList.add('hitstop'); clearTimeout(hitstop.t); hitstop.t = setTimeout(() => $app.classList.remove('hitstop'), Math.min(400, stopUntil - n)); }, delay * 1000); }
   function size() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
   // particles stay chunky: a hard-stepped 8px glow, scaled without smoothing and snapped to a 3px grid
   const blocky = {}, G3 = v => Math.round(v / 3) * 3;
@@ -10337,6 +10338,7 @@ function practiceDone() { const pr = S.practice; if (!pr) return; const e = S.f 
       while (q.length && n < 4 && performance.now() - t0 < 10) { const [id, f, k] = q.shift(); if (!CARDS[id]) continue; const e = faceOf(id, cLv(id), f).e; const pa = Pix.get('art-' + artFor(e) + '-' + artK(f)); if (!pa || !CardFace.pre(pa.url)) { if ((k || 0) < 30) q.push([id, f, (k || 0) + 1]); n++; continue; } archCard(e, f, false, {}); n++; } /* art loads on first ask: retry it later */
       if (q.length) idle(step); } catch (x) {} };
   setTimeout(() => idle(step), 2500); }
+$app.addEventListener('animationend', ev => { if (ev.target === $app && ev.animationName === 'appshake') $app.classList.remove('shake'); });
 addEventListener('pagehide', saveRun); document.addEventListener('visibilitychange', () => { if (document.hidden) saveRun(); });
 { let r = null; try { r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); } catch (e) {}
   if (r && r.S && r.S.p) { S = r.S; uid = Math.max(uid, r.uid || 0); if (r.duo && DUOS[r.duo]) META.duoSel = r.duo; busy = false; S.opening = false;
