@@ -2839,7 +2839,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri) 16 / 12px stretch;box-shad
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.130.9-test'; // bump for every build you send to testers
+const VERSION = '0.130.10-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4902,7 +4902,7 @@ function legRoll(k) { if (S.daily || (k !== 'boss' && k !== 'guardian')) return 
   const ch = k === 'boss' ? .05 + .02 * META.lchest : .015; if (Math.random() >= ch) { if (k === 'boss') META.lchest++; return null; } META.lchest = 0; return shuffle(pool)[0]; }
 // the Codex tally: every enemy slain in a won fight, counted once whether the chest is opened or not
 function countKills() { const f = F(); if (!f || f.counted) return; f.counted = 1; META.kills = META.kills || {}; f.en.forEach(e => { if (e.hp <= 0 && FOES[e.id]) META.kills[e.id] = (META.kills[e.id] || 0) + 1; }); }
-function winChest() { countKills(); if (FAST || S.screen !== 'fight') return winFight(); const k = F().kind, lg = legRoll(k); S.chestT = lg ? 3 : k === 'boss' ? 2 : k === 'elite' || k === 'guardian' ? 1 : 0; S.preLoot = lg ? [lg] : rollLoot(k); S.lootTakes = F().bound ? 2 : S.preLoot.length >= 2 && Math.random() < (k === 'boss' || k === 'elite' || k === 'guardian' ? .22 : .12) + (compOn('cat') ? .08 : 0) ? 2 : 1; S.chest = 'drop'; render(); }
+function winChest() { countKills(); if (FAST || S.screen !== 'fight') return winFight(); const k = F().kind, lg = legRoll(k); S.chestT = lg ? 3 : k === 'boss' ? 2 : k === 'elite' || k === 'guardian' ? 1 : 0; S.preLoot = lg ? [lg] : rollLoot(k); S.lootTakes = F().bound ? 2 : S.preLoot.length >= 2 && Math.random() < (k === 'boss' || k === 'elite' || k === 'guardian' ? .22 : .12) + (compOn('cat') ? .08 : 0) ? 2 : 1; S.chest = 'drop'; S.chestAt = performance.now(); render(); }
 function winFight() {
   chainStep();
   countKills();
@@ -8900,6 +8900,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.130.10', d: '29 Nov', n: ["Tapping a chest while it drops now opens it when it lands, no jolt"]},
   {v: '0.130.9', d: '29 Nov', n: ["Damage numbers land one after another instead of in a pile", "Your companion's echo strikes after you", "Each damage type has its own colour: holy, shadow, physical, burn, poison, doom", "The Codex lectern turns toward the fire"]},
   {v: '0.130.8', d: '28 Nov', n: ["Shorter screen shake on big hits", "Decks and Flip open much faster", "Card art loading no longer redraws every card"]},
   {v: '0.130.7', d: '28 Nov', n: ["Fixed: the card you drag in Decks was invisible", "Holding a card lifts it under your finger"]},
@@ -9868,7 +9869,8 @@ const ACT = {
   pick: d => { S.sheet = {pick: d.i}; render(); },
   bfilt: d => { S.bfilt = d.i === 'all' ? null : d.i; render(); },
   // the legendary chest: the room darkens, the chest shakes, three chains snap in violet bursts, then it opens
-  chest: () => { if (S.chest !== 'drop') return; if (S.chestT === 3 && !S.lgBroke && !REDUCED && !FAST) { const el = document.querySelector('.chest2'); if (!el || el.classList.contains('break')) return;
+  chest: () => { if (S.chest !== 'drop') return; { const wait = (S.chestAt || 0) + 720 - performance.now(); if (wait > 0 && !FAST && !REDUCED) { if (!S.chestQ) { S.chestQ = 1; const s0 = S; setTimeout(() => { if (S === s0) { S.chestQ = 0; ACT.chest(); } }, wait); } return; } } /* a tap while it is still dropping opens it once it lands, so it never jumps mid-fall */
+    if (S.chestT === 3 && !S.lgBroke && !REDUCED && !FAST) { const el = document.querySelector('.chest2'); if (!el || el.classList.contains('break')) return;
       el.classList.add('break'); const dk = document.createElement('div'); dk.className = 'lgdark'; el.parentElement.insertBefore(dk, el); sfx('legend'); buzz([40, 120, 40, 120, 40, 120, 200]);
       [0, 450, 900].forEach((t, i) => setTimeout(() => { const r = el.getBoundingClientRect(); FX.spawn({k: 'chest', tier: i, cc: '190,120,255', quiet: 1}, r, null); FX.start(); sfx('hit'); }, t));
       return setTimeout(() => { S.lgBroke = true; dk.classList.add('flash'); setTimeout(() => dk.remove(), 900); ACT.chest(); }, 1400); }
