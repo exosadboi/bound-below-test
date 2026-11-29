@@ -2724,6 +2724,8 @@ body:has(#app .sheet, #holdz.on, #app .forge) #cfx{display:none}
 #app .sc.dghost{display:block;aspect-ratio:auto;background:none;box-shadow:none;overflow:visible;padding:0} .dghost{transform:rotate(-4deg) scale(1.15);filter:drop-shadow(0 12px 16px rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(242,212,138,.6));animation:dpick .16s ease-out} @keyframes dpick{from{transform:rotate(0) scale(1)}} .dghost .dcheck{display:none} #app .dghost .acard{width:100%;margin:0}
 body.ddin #app .dk2 .dchain{box-shadow:inset 0 0 0 2px rgba(242,212,138,.7)} #app .dk2 .dchain.dhot{background:rgba(242,212,138,.14)}
 body.ddout.ddrop .dghost{filter:grayscale(1) brightness(.55) drop-shadow(0 10px 14px rgba(0,0,0,.8))}
+#app .door{position:relative} #app .door .dprize{position:absolute;top:4px;right:4px;width:22px;height:22px;display:grid;place-items:center;filter:drop-shadow(0 0 6px rgba(255,200,90,.8));animation:dprz 1.8s ease-in-out infinite alternate} #app .door .dprize .pi{width:18px;height:18px} @keyframes dprz{to{filter:drop-shadow(0 0 2px rgba(255,200,90,.3))}}
+#app .erow .eaff{display:inline-grid;place-items:center;width:15px;height:15px;margin-right:2px;background:rgba(40,8,8,.85);box-shadow:0 0 0 1px #a83a2a;font-style:normal} #app .erow .eaff .pi{width:11px;height:11px}
 
 .fstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 6px} .fstrip .acard{width:100%;margin:0} .fstrip.f10{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px} .fstrip .fse{aspect-ratio:40/58;background:rgba(0,0,0,.35);box-shadow:inset 0 0 10px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.07)}
 #app .emvp{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 2px} #app .emvp .acard{width:72px;flex:none;margin:0} #app .emvp p{margin:0;text-align:left;font-size:13px;line-height:1.5;color:#a69cad} #app .emvp b{color:var(--gold);font-weight:400}
@@ -2839,7 +2841,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri) 16 / 12px stretch;box-shad
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.132-test'; // bump for every build you send to testers
+const VERSION = '0.133-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3391,6 +3393,18 @@ async function shareRun() { const R = runSummary(), W = 540, H = 720, [cv, g] = 
 function dailyScore() { return Math.max(0, (((S.act || 1) - 1) * (ACT_STEPS + 1) + S.step - 1) * 100 + (S.won ? 1000 : 0) + (S.won && S.p ? S.p.hp * 5 : 0) + (S.fights || 0) * 20); }
 /* ---------- boons: run-only relics. One omen at the start of a run, more after elites, the Gatekeeper and some events. ---------- */
 const BOONS = [
+  {id:'tr_hunter', tr:1, n:'Trophy Hunter', art:'skull', f:'demon', d:'+20% damage to elites, gatekeepers and bosses'},
+  {id:'tr_rush', tr:1, n:'Blood Rush', art:'rage', f:'demon', d:'Each kill gives 1 energy'},
+  {id:'tr_wind', tr:1, n:'Second Wind', art:'heart', f:'angel', d:'Once per fight, below half life, heal 15'},
+  {id:'tr_iron', tr:1, n:'Iron Welcome', art:'shield', f:'angel', d:'Start each fight with 15 block'},
+  {id:'tr_brutal', tr:1, n:'Brutal', art:'slash', f:'demon', d:'Attacks deal 3 more damage'},
+  {id:'tr_reach', tr:1, n:'Long Reach', art:'tome', f:'angel', d:'Draw 1 more card each turn'},
+  {id:'tr_bank', tr:1, n:'Banked Energy', art:'orb', f:'angel', d:'Up to 2 unspent energy carries to your next turn'},
+  {id:'tr_mend', tr:1, n:'Mending Chain', art:'twin', f:'angel', d:'Each switch heals 3'},
+  {id:'tr_thorns', tr:1, n:'Thorn Mail', art:'shield', f:'demon', d:'Enemies that hit you take 4'},
+  {id:'tr_exec', tr:1, n:'Executioner', art:'skull', f:'demon', d:'Hits finish enemies below 15% life'},
+  {id:'tr_echo', tr:1, n:'Loud Echo', art:'twin', f:'angel', d:'Your companion starts each fight with 2 more echoes', comp:1},
+  {id:'tr_eye', tr:1, n:'Hawk Eye', art:'burst', f:'demon', d:'+15% crit chance'},
   {id:'ember', n:'Ember Pact', art:'burst', f:'demon', d:'Burn you apply deals 1 more and lasts 1 turn longer'},
   {id:'virulent', duo:'fallen', n:'Virulence', art:'venom', f:'demon', d:'Poison you apply deals 2 more'},
   {id:'quicken', n:'Quickening', art:'hourglass', f:'angel', d:'Your first card each turn costs 1 less', x:'5 less max life'},
@@ -3475,7 +3489,8 @@ const BOONS = [
 const boon = id => !!(S && S.boons && S.boons.includes(id));
 const isKey = id => !!(BOONS.find(b => b.id === id) || {}).k;
 const boonFits = b => !b.duo || b.duo === (HEATD() ? 'ember' : 'fallen'); // Ember never sees Poison, Doom or Holy boons; the Fallen never see Heat ones
-const boonPicks = key => { const own = S.boons || [], ks = shuffle(BOONS.filter(b => b.k && !own.includes(b.id) && boonFits(b))), rest = shuffle(BOONS.filter(b => !b.k && !own.includes(b.id) && boonFits(b)));
+const trophyPicks = () => shuffle(BOONS.filter(b => b.tr && !(S.boons || []).includes(b.id) && (!b.comp || S.comp))).slice(0, 3).map(b => b.id);
+const boonPicks = key => { if (S.f && S.fromFight && S.f.kind === 'elite' && !S.endless) { const t = trophyPicks(); if (t.length) return t; } const own = S.boons || [], ks = shuffle(BOONS.filter(b => b.k && !b.tr && !own.includes(b.id) && boonFits(b))), rest = shuffle(BOONS.filter(b => !b.k && !b.tr && !own.includes(b.id) && boonFits(b)));
   const withKey = own.filter(isKey).length < 2 && ks.length && (key || Math.random() < .15);
   return (withKey ? [ks[0]] : []).concat(rest).slice(0, 3).map(b => b.id); };
 function offerBoon(title, then) { S.boonPick = boonPicks(!!(S.f && S.fromFight && (S.f.kind === 'guardian' || S.f.kind === 'boss')));
@@ -4163,7 +4178,7 @@ const hz = n => (S.heat || 0) >= n;
 // heat past 20 never ends: each extra level adds enemy life and damage
 const endless = () => Math.max(0, (S.heat || 0) - 20);
 // every heat level also makes enemies a little tougher on top of its own modifier
-const hL = () => Math.min(10, S.heat || 0), hX = () => Math.max(0, Math.min(20, S.heat || 0) - 10), heatHp = () => (1 + .08 * Math.min(5, hL()) + .25 * Math.max(0, hL() - 5)) * (1 + .10 * hX()) * Math.pow(1.12, endless()), heatDmg = () => (1 + .05 * Math.min(5, hL()) + .10 * Math.max(0, hL() - 5)) * (1 + .06 * hX()) * Math.pow(1.07, endless());
+const hL = () => Math.min(10, S.heat || 0), hX = () => Math.max(0, Math.min(20, S.heat || 0) - 10), heatHp = () => (1 + .08 * Math.min(5, hL()) + .25 * Math.max(0, hL() - 5)) * (1 + .15 * hX()) * Math.pow(1.12, endless()), heatDmg = () => (1 + .05 * Math.min(5, hL()) + .10 * Math.max(0, hL() - 5)) * (1 + .08 * hX()) * Math.pow(1.07, endless());
 const heatLines = h => Array.from({length: Math.min(h, 20)}, (_, k) => [k + 1, HEAT[k + 1]]).concat(h > 20 ? [[h, heatText(h)]] : []);
 const heatText = k => k <= 20 ? HEAT[k] : `Enemies have ${Math.round(100 * (Math.pow(1.12, k - 20) - 1))}% more life and ${Math.round(100 * (Math.pow(1.07, k - 20) - 1))}% more damage`;
 const DUO = () => META.duo[META.duoSel] || META.duo.fallen;
@@ -4217,6 +4232,7 @@ function dmgMult(e, t, ty) { const p = P();
   if (t && p.shpt && stOn(t, 'chill')) m += .3; // Shatterpoint
   if (t && t.id === 'colossus' && alive().some(x => x.id === 'bonearcher')) m *= .5; // Bone Wall
   if (boon('lonely') && S.f && alive().length === 1) m += .2;
+  if (boon('tr_hunter') && S.f && S.f.kind !== 'fight') m += .2;
   if (!HEATD()) { const dm = dmode(); if ((dm === 'unA' && p.form === 'demon') || (dm === 'unD' && p.form === 'angel')) m *= .75; }
   return m; }
 const impMana = () => META.comp === 'imp' && META.comps.imp ? 3 + loyLv('imp') : 0;
@@ -4336,7 +4352,7 @@ function newDaily(key = dayKey()) {
   if (mut('blood')) { S.p.maxHp -= 20; S.p.hp = S.p.maxHp; S.boons.push(...boonPicks().slice(0, 2)); }
   render();
 }
-function startAct(n) { S.act = n; if (S.boons && S.boons.includes('vane')) S.vane = rnd(3); S.step = 1; const B = biome(); (META.places = META.places || {})[(S.acts || ['graves'])[n - 1] || 'graves'] = 1; const BS = bossList(B); S.bossId = BS[rnd(BS.length)]; S.guardId = B.guards[rnd(B.guards.length)]; }
+function startAct(n) { S.act = n; S.eliteSkip = 0; if (S.boons && S.boons.includes('vane')) S.vane = rnd(3); S.step = 1; const B = biome(); (META.places = META.places || {})[(S.acts || ['graves'])[n - 1] || 'graves'] = 1; const BS = bossList(B); S.bossId = BS[rnd(BS.length)]; S.guardId = B.guards[rnd(B.guards.length)]; }
 function newRun(heat, daily, S0len, pens) {
   const tpl = RUNKIT ? RUNKIT.deck : deckValid(DUO().decks[DUO().deckSel]) ? DUO().decks[DUO().deckSel] : DUO_DEF().start, mhp = 60 + 3 * AT('vitality') + 3 * TR('halo') + 3 * TR('frostlife') + 2 * TR('equivital') + 2 * PS('vigor') + gsr('reliquary', 6, 2);
   heat = Math.min(heat || 0, heatCap());
@@ -4387,6 +4403,20 @@ function rollDoors() {
 
 /* ---------- fight ---------- */
 // make one enemy; hpMul covers depth, heat and step scaling
+/* Dread traits: from Dread 1 elites carry one, from 3 gatekeepers and bosses, from 7 a second, from 12 every enemy has one. A Hunted boss gains one more. */
+const TRAITS = {
+  thorned: {n:'Thorned', ic:'st-thorns', v:D => 2 + Math.floor(D / 3), d:v => `Hitting it hurts you for ${v}`},
+  warded: {n:'Warded', ic:'shield', v:D => 3 + Math.floor(D / 2), d:v => `Gains ${v} block every turn`},
+  swift: {n:'Swift', ic:'energy', v:() => 1, d:() => 'Acts twice on its first turn'},
+  vengeful: {n:'Vengeful', ic:'skull', v:D => 5 + D, d:v => `Deals ${v} to you when it dies`},
+  shielding: {n:'Shielding', ic:'shield', v:D => 3 + Math.floor(D / 2), d:v => `Gives its allies ${v} block each turn`},
+  leeching: {n:'Leeching', ic:'heart', v:() => 1, d:() => 'Heals by the damage it deals'},
+  mighty: {n:'Mighty', ic:'st-might', v:() => 1, d:() => 'Hits 25% harder'}};
+function rollTraits(en, kind) { const D = Math.min(20, S.heat || 0), big = kind === 'guardian' || kind === 'boss';
+  const n = kind === 'elite' ? (D >= 1) + (D >= 7) : big ? (D >= 3) + (D >= 7) + (kind === 'boss' && S.hunted === S.act ? 1 : 0) : D >= 12 ? 1 : 0; if (!n) return;
+  en.forEach(e => { const ks = shuffle(Object.keys(TRAITS).filter(k => !(k === 'shielding' && en.length < 2))).slice(0, n); e.aff = {};
+    ks.forEach(k => { e.aff[k] = TRAITS[k].v(D); if (k === 'mighty') e.dm = (e.dm || 1) * 1.25; if (k === 'thorned') e.st.thorns = {v: e.aff[k], t: 0}; }); }); }
+const traitChips = e => e.aff ? Object.keys(e.aff).map(k => `<i class="eaff" title="${TRAITS[k].n}: ${TRAITS[k].d(e.aff[k])}">${pxi(TRAITS[k].ic)}</i>`).join('') : '';
 function spawnFoe(id, hpMul) { const d = FOES[id], p = P(), hp = Math.round(d.hp * hpMul * TUNE.hp * ((S.act || 1) === 1 && !S.endless ? (HEATD() ? 1.25 : .88) : 1) * /* Act I per duo: evens out first runs */ (boon('avarice') ? 1.1 : 1)); META.seen.en[id] = 1;
   const e = {id, n:d.n, hp, max:hp, blk:(d.blk || 0) + (hz(7) ? 6 : 0) + (hz(13) && (d.guard || d.final) ? 12 : 0), tr:d.tr, iron:d.iron, mirror:d.mirror, mform:p.form, mark:0, str:0, sil:0, vuln:0, vulnT:0, ex:{holy:0, shadow:0}, leechT:0, weakT:0, boss:d.boss, form:d.form, ward:d.guard && !REACT[id] ? (rnd(2) ? 'holy' : 'shadow') : null, dm:actDmg(), bt:0, mi:rnd(3), fx:null, st:{}};
   pick(e); return e; }
@@ -4401,10 +4431,13 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
   const hm = (1 + .08 * (S.tolls || 0)) * (mut('thick') ? 1.25 : 1) * (hz(1) ? 1.1 : 1) * (hz(10) ? 1.2 : 1) * heatHp();
   const en = ids.map(id => spawnFoe(id, (FOES[id].final ? (hz(8) ? 1.25 : 1) * actHp() : FOES[id].guard ? actHp() : scale) * hm)); if ((S.act || 1) === 1 && S.step <= 3 && kind === 'fight' && !S.endless) en.forEach(e => { e.dm = (e.dm || 1) * .85; }); if (kind === 'fight') en.forEach(e => { e.hp = e.max = Math.round(e.max * 1.25); e.dm = (e.dm || 1) * .85; }); if (mut('night')) en.forEach(e => addSt(e, 'ward', 3, 3)); if (!S.endless && (S.act || 1) === 1 && !(S.heat > 0)) en.forEach(e => { if (FOES[e.id] && FOES[e.id].final) e.dm = (e.dm || 1) / 1.15; }); // a first-act boss at Dread 0 keeps its old hits, so a new player's first boss isn't a wall // normal fights run longer and hit softer, so the form rhythm has time to matter // the first doors of a run hit softer, so a new player isn't flattened before they learn to switch
  if (pen('hunter') && S.step === 5 && kind === 'elite') en.forEach(e => { e.hp = e.max = Math.round(e.max * 1.25); e.dm = (e.dm || 1) * 1.25; });
+  rollTraits(en, kind);
   if (S.fights) p.mana = Math.min(p.maxMana, p.mana + 2 * p.regen);
   S.fights = (S.fights || 0) + 1;
   Object.assign(p, {spN: 0, sunH: 0, shpt: 0, evb: 0, judg: 0, sin: 0, vUsed: false, shatterN: 0, seal: false, sealHp: 0, ramp: TR('rampage') ? S.rampN || 0 : 0, swBlk: 0, swDmg: 0, woundP: 0, woundN: 0, tickB: 0, tickC: 0, cov: null, lastC: null, lastPrev: null, heat: HEATD() ? 2 + Math.ceil(TR('kindling') * .6) : 0, thermal: false, em:{holy:0, shadow:0}, nextFree:null, blk:0, stack:0, furyT:0, haloT:0, sil:0, burst:0, blessT:0, lostT:0, bp:false, echoes:0, compFirst:false, cds:{}, free:false, freeLeft:stepRoll(AT('firstbreath')) + TR('easyturn'), lsAcc:0, edge:false, flowFree:false, wallUsed:false, kindle:compOn('imp'), bones:0, st:{}});
   if (S.comp && COMPANIONS[S.comp] && eqd('bellcollar')) p.echoes = gstp('bellcollar', 1, 5);
+  if (S.comp && boon('tr_echo')) p.echoes = Math.min(echoCap(), (p.echoes || 0) + 2);
+  if (boon('tr_iron')) p.blk += 15;
   if (S.comp && eqd('blanket')) p.blk += 4 + Math.floor((ilv('blanket') - 1) / 2);
   if (eqd('thornring')) addSt(p, 'thorns', gsr('thornring', 3, .5), 3);
   if (boon('brambles')) addSt(p, 'thorns', 4, 3);
@@ -4449,9 +4482,10 @@ function draw(n) { const f = F(); for (let i = 0; i < n; i++) { if (!f.draw.leng
 function startTurn() {
   const p = P(), f = F(); f.turn++; window.__turnAt = performance.now(); // a tap from the enemy turn must not end this one
   if (compOn('vesper') && f.turn > 1) { addJS('judg', 1); addJS('sin', 1); }
-  p.atkT = 0; p.critT = 0; p.spT = 0; p.swT = 0; p.blkG = 0; p.affT = 0; p.healT = 0; p.comboT = 0; const blkWas = p.blk;
+  const bank = boon('tr_bank') && f.turn > 1 ? Math.min(2, Math.max(0, p.ap || 0)) : 0; p.atkT = 0; p.critT = 0; p.spT = 0; p.swT = 0; p.blkG = 0; p.affT = 0; p.healT = 0; p.comboT = 0; const blkWas = p.blk;
   p.chain = 0; p.jsFullT = 0; p.dAtk = 0; p.formT0 = p.form; p.j0 = p.judg || 0; p.s0 = p.sin || 0; p.playedT = 0; p.ap = 5; p.qUsed = false; p.switched = false; p.burst = 0; p.twf = 0; p.lostT = 0; p.bp = false; p.nextFree = null; p.ovhT = false;
   p.turnDrew = false;
+  if (bank) { p.ap += bank; log('Banked Energy: +' + bank + '.'); }
   if (f.turn === 1 && eqd('gildring')) p.ap += gstp('gildring', 1, 7);
   if (f.turn === 1 && p.mirrorAp) { p.ap += p.mirrorAp; p.mirrorAp = 0; log('The mirror\'s gift: +2 energy.'); }
   p.wallUsed = false;
@@ -4480,7 +4514,7 @@ function startTurn() {
   if (f.turn === 1) p.blk += TR('hide');
   if (f.turn > 1 && p.tickB) { alive().forEach(t => addSt(t, 'burn', p.tickB, 2)); addHeat(1); }
   if (f.turn > 1 && p.tickC) { alive().forEach(t => addSt(t, 'chill', 1, 2)); p.blk += blkOf(p.tickC); }
-  draw(Math.max(0, 5 - f.hand.length + (mut('tide') ? 1 : 0) + (boon('sight') ? 1 : 0) + (boon('hollow') ? 2 : 0) + (boon('stillborn') ? 2 : 0) + (boon('earlygrave') && f.turn === 1 ? 3 : 0) + (boon('vane') && S.vane === 2 ? 1 : 0) + (f.turn === 1 && AT('secondlook') ? stepRoll(AT('secondlook')) : 0)));
+  draw(Math.max(0, 5 - f.hand.length + (boon('tr_reach') ? 1 : 0) + (mut('tide') ? 1 : 0) + (boon('sight') ? 1 : 0) + (boon('hollow') ? 2 : 0) + (boon('stillborn') ? 2 : 0) + (boon('earlygrave') && f.turn === 1 ? 3 : 0) + (boon('vane') && S.vane === 2 ? 1 : 0) + (f.turn === 1 && AT('secondlook') ? stepRoll(AT('secondlook')) : 0)));
   f.hand.forEach(c => delete c.chained); if (hz(20) && f.hand.length > 1) f.hand[Math.floor(Math.random() * f.hand.length)].chained = true; // Dread 20: one card a turn is chained
 }
 /* ---------- heat duos (Ember & Rime): one Heat gauge instead of form stacks ----------
@@ -4507,7 +4541,7 @@ function calc(e, t) {
   d += stV(p, 'might'); // status: might
   if (p.furyT) d += 3;
   if (p.burst) d += p.burst;
-  { const ch = p.cardPlay ? (p.chain || 0) : (p.chain || 0) + ((e.c || 0) > 0 ? 1 : 0); if (ch >= 3 && e.dmg != null) d += Math.min(2, ch - 2); } if (compOn('mimic') && !(e.c || 0) && e.dmg != null) d += cs(1); // chain: every card after the 2nd this turn hits harder
+  { const ch = p.cardPlay ? (p.chain || 0) : (p.chain || 0) + ((e.c || 0) > 0 ? 1 : 0); if (ch >= 3 && e.dmg != null) d += Math.min(2, ch - 2); } if (compOn('mimic') && !(e.c || 0) && e.dmg != null) d += cs(1); if (boon('tr_brutal') && e.dmg != null) d += 3; // chain: every card after the 2nd this turn hits harder
   // build payoffs
   if (e.perJ) d += e.perJ * (p.judg || 0);
   if (e.perS) d += e.perS * (p.sin || 0);
@@ -4550,7 +4584,9 @@ const curseN = t => Object.keys(t.st || {}).filter(id => STATUS[id] && STATUS[id
 const cursed = t => !!(t.vuln || t.sil || t.mark || t.leechT || Object.keys(t.st || {}).some(id => STATUS[id].bad) || (t.ex && (t.ex.holy || t.ex.shadow)));
 const blkOf = v => Math.max(0, blkOf0(v) - (v > 0 ? (boon('overflow') ? 2 : 0) + (boon('bloodward') ? 1 : 0) : 0));
 const blkOf0 = v => Math.round((v + (HEATD() && TR('icevent') ? 4 : 0) + (!P().sil && (HEATD() ? P().form === 'demon' && dmode() !== 'unA' : P().form === 'angel') ? 2 : 0)) * (blockMult() + (.05 * TR('steadfast') + .05 * TR('glacial'))) * (stOn(P(), 'frail') ? .75 : 1) * (boon('glasshalo') && P().form === 'angel' ? 2 : 1)); // status: frail
-function hit(t, d, pierce) { const a = pierce ? 0 : Math.min(t.blk, d), h0 = t.hp; t.blk -= a; t.hp = Math.max(0, t.hp - (d - a)); t.fx = '-' + d; brkHit(t, d); return h0 - t.hp; }
+function hit(t, d, pierce) { const a = pierce ? 0 : Math.min(t.blk, d), h0 = t.hp; t.blk -= a; t.hp = Math.max(0, t.hp - (d - a)); t.fx = '-' + d; brkHit(t, d);
+  if (h0 > 0 && t.hp <= 0 && t.aff && t.aff.vengeful && S.p) { const v = t.aff.vengeful; t.aff.vengeful = 0; loseHp(v, t.n + "'s dying curse"); log(t.n + ' curses you as it falls: ' + v + ' damage.'); fxe('etxt', {t, txt: 'Vengeful', c: '255,110,90'}); }
+  return h0 - t.hp; }
 // a charging enemy breaks if you deal enough damage before its signature hit lands: it staggers and loses that turn
 function brkHit(t, d) { if (!t.brk || !(d > 0) || t.hp <= 0) return; t.brk.got += d; if (t.brk.got < t.brk.need) return;
   log(t.n + "'s " + (t.next && t.next.sig || 'charge') + ' falters! It staggers.'); t.brk = null; t.stag = 1; charge(2); fxe('stag', {t}); fxe('call', {txt: 'Staggered!'}); S.shake = true; }
@@ -4568,16 +4604,16 @@ function applyEff(e) {
   if (e.sunder) ts.forEach(t => { t.blk = Math.max(0, t.blk - e.sunder); });
   let dealt = 0, leeched = 0, kills = 0, over = false; const feast = e.cHeal && tg.hp > 0 && cursed(tg), curses = e.healCurse && tg.hp > 0 ? curseN(tg) : 0;
   if (e.dmg != null || e.blkdmg) for (let n = 0; n < (e.hits || 1); n++) ts.forEach(t => {
-    if (t.hp <= 0) return; let dd = calc(e, t); if (p.opener && dd > 0) dd *= 2; if (boon('brittle') && t.frozen && dd > 0) { dd *= 3; t.frozen = 0; log('Brittle Ice: the Freeze shatters.'); } const crit = dd > 0 && (p.critNext ? !(p.critNext = 0) : Math.random() < (2 * AT('precision') + (2 * TR('savage') + 2 * TR('coldhands') + 2 * TR('stoked')) + (compOn('cat') ? 4 + 3 * compLv() + (eqd('hungryvessel') ? 5 + ilv('hungryvessel') - 1 : 0) : 0)) / 100); if (crit) { p.critT = (p.critT || 0) + 1; compCombo('crit', p.critT); }
+    if (t.hp <= 0) return; let dd = calc(e, t); if (p.opener && dd > 0) dd *= 2; if (boon('brittle') && t.frozen && dd > 0) { dd *= 3; t.frozen = 0; log('Brittle Ice: the Freeze shatters.'); } const crit = dd > 0 && (p.critNext ? !(p.critNext = 0) : Math.random() < (2 * AT('precision') + (2 * TR('savage') + 2 * TR('coldhands') + 2 * TR('stoked')) + (boon('tr_eye') ? 15 : 0) + (compOn('cat') ? 4 + 3 * compLv() + (eqd('hungryvessel') ? 5 + ilv('hungryvessel') - 1 : 0) : 0)) / 100); if (crit) { p.critT = (p.critT || 0) + 1; compCombo('crit', p.critT); }
     if (crit) { dd = Math.round(dd * 2); sfx('crit'); bounty('crits'); } if (t.id === 'gargoyle' && dd < 6) dd = 0; const hp0 = t.hp, ab = e.pierce ? 0 : Math.min(t.blk || 0, Math.max(0, dd)); // ab: what the enemy's block soaks, shown apart from the number
-    const h = hit(t, dd, e.pierce); stat('dmg', h); if (dd > (STATS().maxHit || 0)) STATS().maxHit = dd; if (((boon('holyfire') && p.form === 'angel') || TR('holyfire')) && h > 0 && !e.ty && t.hp > 0) addSt(t, 'burn', 2, 2); if (boon('reaper') && t.hp > 0 && t.hp < t.max * .1) t.hp = 0; dealt += h; p.lsAcc = (p.lsAcc || 0) + h * (AT('siphon') / 2 + TR('bloodaura') / 2 + stV(p, 'vamp')) / 100;
+    const h = hit(t, dd, e.pierce); stat('dmg', h); if (dd > (STATS().maxHit || 0)) STATS().maxHit = dd; if (((boon('holyfire') && p.form === 'angel') || TR('holyfire')) && h > 0 && !e.ty && t.hp > 0) addSt(t, 'burn', 2, 2); if (boon('reaper') && t.hp > 0 && t.hp < t.max * .1) t.hp = 0; if (boon('tr_exec') && h > 0 && t.hp > 0 && t.hp < t.max * .15) t.hp = 0; dealt += h; p.lsAcc = (p.lsAcc || 0) + h * (AT('siphon') / 2 + TR('bloodaura') / 2 + stV(p, 'vamp')) / 100;
     if (stV(t, 'thorns') && h > 0) loseHp(stV(t, 'thorns')); // status: thorns on enemies
     if (hz(19) && FOES[t.id] && FOES[t.id].final && t.hp > 0 && t.hp <= t.max / 4 && !t.rage25) { t.rage25 = 1; t.str += 6; fxe('etxt', {t, txt: 'Enraged +6', c: '255,90,70'}); }
     if (t.id === 'bloodknight' && p.form === 'demon' && h > 0 && t.hp > t.max / 2) { const hl = Math.floor(h / 2); t.hp = Math.min(t.max, t.hp + hl); fxe('etxt', {t, txt: 'Drinks ' + hl, c: '255,110,100'}); }
     if (!HEATD() && p.form === 'demon' && !e.ty && dd > 0) p.vUsed = true;
     fxe('hit', {t, d: dd, sh: dd - ab, blk: ab, crit, col: e.ty ? 'phys' : p.form, dead: t.hp <= 0, n, ch: p.chain || 0}); if (t.hp <= 0) { t.dying = true; charge(1); } if (t.leechT) leeched += Math.floor(h / 2); if (t.mark && p.form === 'demon') t.mark = 0;
     S.bigHit = Math.max(S.bigHit || 0, dd); if (dd >= 25) bounty('bighit', dd);
-    if (t.hp <= 0) { kills++; if (dd >= Math.max(20, hp0 * 2)) over = true; bounty('kills'); const V = VENG(); if (V && t.id === V.id && !V.paid && !S.daily && !S.endless) { V.paid = 1; META.souls = (META.souls || 0) + 20; fxe('call', {txt: 'Vengeance! +20 souls'}); save(); }
+    if (t.hp <= 0) { kills++; if (boon('tr_rush')) p.ap += 1; if (dd >= Math.max(20, hp0 * 2)) over = true; bounty('kills'); const V = VENG(); if (V && t.id === V.id && !V.paid && !S.daily && !S.endless) { V.paid = 1; META.souls = (META.souls || 0) + 20; fxe('call', {txt: 'Vengeance! +20 souls'}); save(); }
       sfx('kill'); if (boon('reaper')) healP(2); if (boon('idol')) { S.idolK = (S.idolK || 0) + 1; if (S.idolK === 25) { fxe('call', {txt: 'The idol wakes'}); log('The Feeding Idol wakes: +1 energy every turn.'); } } if (eqd('hungeridol')) healP(2 + Math.floor((ilv('hungeridol') - 1) / 2)); if (compOn('wolf')) { healP(cs(2)); S.echoed = true; } if (compOn('crow')) { p.bones = (p.bones || 0) + cs(2); p.blk += cs(2); S.echoed = true; } }
     if (t.hp <= 0) { if (TR('feast')) healP(Math.round(p.maxHp * .05)); if (TR('rampage')) p.ramp = S.rampN = Math.min(3, (S.rampN || 0) + 1); }
     if (t.hp <= 0) { if (TR('gorge')) log('You gorge. +' + healP(TR('gorge')) + ' life.'); if (TR('heartwrath')) { p.ap += 2; draw(1); log('Heart of Wrath: +2 energy, draw 1.'); } } });
@@ -4762,7 +4798,7 @@ function switchForm() {
 }
 function flipForm() {
   if (S.f && S.f.bound) return log('The chains hold you in place.');
-  const p = P(); p.form = p.form === 'angel' ? 'demon' : 'angel'; p.stack = 0; p.switched = true; p.swF = (p.swF || 0) + 1; if (S.screen === 'fight') bounty('switch'); if (eqd('pairamulet') && S.screen === 'fight') healP(2 + Math.floor((ilv('pairamulet') - 1) / 3));
+  const p = P(); p.form = p.form === 'angel' ? 'demon' : 'angel'; p.stack = 0; p.switched = true; p.swF = (p.swF || 0) + 1; if (S.screen === 'fight') bounty('switch'); if (eqd('pairamulet') && S.screen === 'fight') healP(2 + Math.floor((ilv('pairamulet') - 1) / 3)); if (boon('tr_mend') && S.f) healP(3);
   S.flip = true; S.morph = true; sfx(p.form); fxe('morph', {form: p.form}); log('You become the ' + FN(p.form) + '.');
   if (S.f && p.swBlk) p.blk += blkOf(p.swBlk); if (S.f && p.swDmg) alive().forEach(t => pureHit(t, p.swDmg, 'Two Hearts: '));
   if (p.form === 'angel' && p.bp) { p.bp = false; p.blk += p.lostT; log('Your spilled blood hardens. +' + p.lostT + ' block.'); }
@@ -4810,8 +4846,8 @@ const FX_LINE = {rally:'roars and swells with power', smother:'smothers you in a
 function foeVal(e, m) { m = m || e.next; return Math.round(((m.vf ? m.vf[P().form] : m.v || 0) + e.str + (m.k !== 'blk' ? stV(e, 'might') : 0) + (hz(3) && m.k !== 'blk' && m.v ? (hz(18) ? 4 : 2) : 0) + (hz(1) && m.k !== 'blk' && m.v ? 1 : 0)) * (m.k === 'blk' ? (stOn(e, 'frail') ? .75 : 1) : TUNE.dmg * heatDmg() * (e.dm || 1) * (mut('glass') ? 1.4 : 1) * (boon('lonely') && S.f && alive().length >= 3 ? 1.3 : 1) * (stOn(e, 'weak') ? .75 : 1) * (stOn(e, 'chill') ? .75 - .03 * TR('numbing') : 1))); }
 const foeHits = m => ['atk', 'big', 'brk'].includes(m.k) || (m.k === 'charge' && false);
 function incoming() { return alive().reduce((a, e) => a + (e.frozen || e.stag || !e.next || !foeHits(e.next) ? 0 : foeVal(e)), 0); } // a staggered enemy loses its turn, so it threatens nothing
-function enemyAct(e) {
-  S.lastFoe = e.id; stTick(e, false); if (e.hp <= 0) { log(e.n + ' succumbs.'); return; }
+function enemyAct(e, again) {
+  S.lastFoe = e.id; if (!again) stTick(e, false); if (e.hp <= 0) { log(e.n + ' succumbs.'); return; }
   if (e.frozen) { e.frozen--; log(e.n + ' is frozen solid.'); fxe('hit', {t: e, d: 0, col: 'demon'}); return; }
   if (e.stag) { e.stag = 0; e.brk = null; log(e.n + ' staggers and loses its turn.'); fxe('hit', {t: e, d: 0, col: 'phys'}); pick(e); return; }
   e.brk = null;
@@ -4823,7 +4859,8 @@ function enemyAct(e) {
   if (['atk', 'big', 'brk'].includes(e.next.k)) fxe('eatk', {t: e, id: e.id, big: e.next.k !== 'atk', form: e.form || e.ward});
   const p = P(), m = e.next, v = foeVal(e, m);
   if (m.k === 'atk' || m.k === 'big') { strike(v, m.pierce, e); if (S.comp && eqd('spikeharness') && e.hp > 0) { const bd = 3 + Math.floor((ilv('spikeharness') - 1) / 2); e.hp = Math.max(0, e.hp - bd); fxe('hit', {t: e, d: bd, col: 'phys', dead: e.hp <= 0}); if (e.hp <= 0) e.dying = true; S.echoed = true; } log(e.n + (m.pierce ? ' pierces your guard for ' : ' hits you for ') + v + '.');
-    if (m.ls && S.lastStrike) { e.hp = Math.min(e.max, e.hp + S.lastStrike); fxe('eheal', {i: F().en.indexOf(e), n: S.lastStrike}); } }
+    if ((m.ls || (e.aff && e.aff.leeching)) && S.lastStrike) { e.hp = Math.min(e.max, e.hp + S.lastStrike); fxe('eheal', {i: F().en.indexOf(e), n: S.lastStrike}); }
+    if (boon('tr_thorns') && e.hp > 0) { e.hp = Math.max(0, e.hp - 4); fxe('hit', {t: e, d: 4, col: 'phys', dead: e.hp <= 0}); if (e.hp <= 0) e.dying = true; } }
   else if (m.k === 'brk') { p.blk = 0; strike(v); log(e.n + ' shatters your block.'); }
   else if (e.sil) log(e.n + ' is silenced. Nothing happens.');
   else if (m.k === 'blk') { const gb = Math.round(m.v * (stOn(e, 'frail') ? .75 : 1)); e.blk += gb; log(e.n + ' raises its guard.'); fxe('etxt', {t: e, txt: 'Guard +' + gb, c: '191,224,255'}); sfx('block'); }
@@ -4845,6 +4882,8 @@ function enemyAct(e) {
   if (q2 && q2.tug && (e.tugN = (e.tugN || 0) + 1) >= q2.tug) { e.tugN = 0; log(e.n + ' tugs the chain.'); flipForm(); S.shake = true; }
   if (q2 && q2.immune && !e.boss && (e.immT = (e.immT || 0) + 1) >= 3) { e.immT = 0; e.imm = e.imm === 'shadow' ? 'holy' : 'shadow'; log(e.n + ' is sealed against ' + TYN(e.imm) + '.'); }
   if (e.ward) { e.ward = e.ward === 'holy' ? 'shadow' : 'holy'; log(e.n + ' turns its ward. ' + TYN(e.ward) + ' is halved.'); }
+  if (e.aff && e.aff.warded && e.hp > 0) e.blk += e.aff.warded;
+  if (e.aff && e.aff.shielding && e.hp > 0) { alive().forEach(x => { if (x !== e) x.blk += e.aff.shielding; }); fxe('etxt', {t: e, txt: 'Shields allies', c: '191,224,255'}); }
   if (e.sil) e.sil--;
   if (e.vulnT && !--e.vulnT) e.vuln = 0;
   if (e.ex) { if (e.ex.holy) e.ex.holy--; if (e.ex.shadow) e.ex.shadow--; }
@@ -4884,6 +4923,8 @@ async function endTurn() { const armK = S.f ? F().cArm : null; if (S.f) F().cArm
   for (const e of f.en) {
     if (e.hp <= 0) continue;
     await wait(450); if (S.f !== f) { busy = false; return; } enemyAct(e); render();
+    if (f.turn === 1 && e.aff && e.aff.swift && e.hp > 0 && p.hp > 0) { await wait(380); if (S.f !== f) { busy = false; return; } fxe('etxt', {t: e, txt: 'Swift', c: '255,220,140'}); enemyAct(e, true); render(); }
+    if (boon('tr_wind') && !f.wind && p.hp > 0 && p.hp < p.maxHp / 2) { f.wind = 1; log('Second Wind: +' + healP(15) + ' life.'); render(); }
     if (p.hp <= 0) { await wait(300); busy = false; return FAST ? endRun(false) : pause('fell', () => endRun(false)); }
   }
   if (!alive().length) { busy = false; return FAST ? winFight() : pause('win', winChest); }
@@ -4948,7 +4989,7 @@ function afterLoot() { S.loot = null; S.lootBack = null; S.bountyNote = 0; if (S
     if (S.boonNext) { S.boonNext = false; return offerBoon('A boon for the next round', 'next'); }
     return nextRound(); }
   if (S.fromFight && !S.drafted && !(S.boonNext && S.lastKind === 'guardian')) { S.drafted = true; S.draft = draftPicks(); if (S.draft.length) { S.screen = 'draft'; return render(); } } // the gatekeeper's keystone replaces its card pick: two reward screens, not three
-  if (S.boonNext) { S.boonNext = false; return offerBoon('Spoils of the hunt', 'next'); }
+  if (S.boonNext) { S.boonNext = false; return offerBoon(S.lastKind === 'elite' ? 'Take a trophy' : 'Spoils of the hunt', 'next'); }
   if (S.actBoss) { S.actBoss = false; S.screen = 'act'; return render(); }
   nextStep(); }
 function rollRarity(k, floor) {
@@ -5029,6 +5070,7 @@ function nextAct() { const p = P(), h = Math.round(p.maxHp * .3); p.hp = Math.mi
 function nextStep() { if (S.endless) return nextRound(); S.step++; S.f = null; S.fromFight = false; S.drafted = false; S.draft = null; S.screen = 'doors'; rollDoors(); render(); }
 function openDoor(i) {
   const k = S.doors[i];
+  if (S.doors.includes('elite') && k !== 'elite' && !S.endless) { S.eliteSkip = (S.eliteSkip || 0) + 1; if (S.eliteSkip === 2 && S.hunted !== S.act) { S.hunted = S.act; toast('Hunted. You fled twice: this act\'s boss grows stronger'); } } /* skipping elites has a cost you can see */
   if (S.tut === 1) { if (k !== 'fight') return; tutEvent('door'); }
   S.doorBon = S.doorRew && S.doorRew[i] || null;
   if (!['fight', 'elite', 'bound', 'guardian', 'boss'].includes(k)) S.lastKind = k; // a breather door clears the after-a-hard-fight rest, so rests can't chain
@@ -5837,7 +5879,7 @@ function vFight() {
     const ac = dying ? ' dying' : act === 'atk' || act === 'big' || act === 'brk' ? ' act-atk' : act ? ' act-cast' : wasHit ? ' hit' : '';
     const at = spotOf(e, i, f), edge = at[0] > 76 ? ' er' : at[0] < 30 ? ' el' : '';
     return `<button class="en ${i === f.tgt && !dying ? 'tgt' : ''}${ac}${edge}" data-act="tgt" data-i="${i}" data-hold="en:${i}" style="left:${at[0]}%;top:${at[1]}%;z-index:${Math.round(at[1])}"><span class="intent i-${e.next.k}${e.next.sig && e.next.k !== 'charge' ? ' bsig' : ''}${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? ' isil' : ''}" title="${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? 'Silenced: this does nothing' : it[1]}">${ic(it[0])}${iv !== '' ? `<b class="iv">${iv}</b>` : ''}<span class="itx">${e.frozen ? pxi('st-frozen') : e.next.vf && !e.stag ? pxi(formIc(vfBad(e.next))) : e.next.sig ? e.next.sig + (e.brk && e.next.k !== 'charge' ? ` ${e.brk.got}/${e.brk.need}` : '') : e.next.st && !e.stag ? (it[0] === 'st-' + e.next.st[0] ? '' : PIC['st-' + e.next.st[0]] ? pxi('st-' + e.next.st[0]) : STATUS[e.next.st[0]].n) : ''}</span></span>
-      ${foeArt(e.id, e.ward || e.form)}<span class="elab">${e.boss || (FOES[e.id] || {}).final || (FOES[e.id] || {}).guard ? `<span class="ename">${e.n}</span>` : ''}${i === f.tgt ? traitTag(e, true) : ''}<span class="erow"><span class="etrs">${Object.entries(e.tr || {}).map(([k, v]) => `<i class="etr ${k} ${v > 0 ? 'wk' : 'rs'}" data-act="etrtip" data-i="${k}:${v}" role="button" aria-label="${v > 0 ? 'Weak to' : 'Resists'} ${TYN(k)}"><b>${v > 0 ? '▲' : '▼'}</b>${PIC[k] ? pxi(trK(k)) : ''}</i>`).join('')}</span>${pvBar(e, i, f)}</span><span class="tags">${tags}</span></span></button>`; }).join('');
+      ${foeArt(e.id, e.ward || e.form)}<span class="elab">${e.boss || (FOES[e.id] || {}).final || (FOES[e.id] || {}).guard ? `<span class="ename">${e.n}</span>` : ''}${i === f.tgt ? traitTag(e, true) : ''}<span class="erow">${traitChips(e)}<span class="etrs">${Object.entries(e.tr || {}).map(([k, v]) => `<i class="etr ${k} ${v > 0 ? 'wk' : 'rs'}" data-act="etrtip" data-i="${k}:${v}" role="button" aria-label="${v > 0 ? 'Weak to' : 'Resists'} ${TYN(k)}"><b>${v > 0 ? '▲' : '▼'}</b>${PIC[k] ? pxi(trK(k)) : ''}</i>`).join('')}</span>${pvBar(e, i, f)}</span><span class="tags">${tags}</span></span></button>`; }).join('');
   const tags = Object.keys(p.st || {}).map(id => stBadge(p, id, p.st[id].f && p.st[id].f !== p.form)).join('') + (p.em ? ['holy', 'shadow'].filter(k => p.em[k]).map(k => badge('emp' + k, 'rage', '+50%', p.em[k], 'good ' + k)).join('') : '') + (p.nextFree ? badge('nextfree', 'cards', '0', 0, 'good ' + (p.nextFree === 'angel' ? 'holy' : 'shadow')) : '') + (p.free ? badge('freesw', 'st-free', '', 0, 'good') : '') + (p.furyT ? badge('fury', 'rage', '+3', p.furyT, 'good') : '') + (p.haloT ? badge('halo', 'st-manaup', '+2', p.haloT, 'good mn') : '') + (p.blessT ? badge('bless', 'st-bless', p.blessV, p.blessT, 'good') : '');
   const fx = p.fx; p.fx = null;
   const morph = S.morph; S.morph = false;
@@ -6601,13 +6643,14 @@ function holdInfo(k, el) { const [kind, n] = k.split(':'), i = +n;
     const ids = S.doorIds && S.doorIds[i];
     if (ids) { o.push(`${ids.length} ${ids.length > 1 ? 'foes' : 'foe'}`); const tr = {}; ids.forEach(id => Object.entries(FOES[id].tr || {}).forEach(([t, v]) => { tr[t] = (tr[t] || 0) + v; }));
       Object.entries(tr).filter(([, v]) => v).forEach(([t, v]) => o.push(v > 0 ? `<span class="ok">▲ Weak to ${TYN(t)}</span>: takes more from those` : `<span class="bad">▼ Resist ${TYN(t)}</span>: takes less from those`)); }
-    if (dk === 'elite') o.push('A hard fight. Better loot, and a break after');
+    if (dk === 'elite') o.push('A hard fight. A trophy waits behind it: a power only elites give');
+    if (dk === 'elite' && (S.eliteSkip || 0) === 1 && S.hunted !== S.act) o.push('<span class="bad">Skip another elite and the boss hunts you</span>');
     if (dk === 'bound') o.push(`Only the ${FN(S.doorBound)} may fight here`);
     const bn = S.doorRew && DOOR_BON[S.doorRew[i]]; if (bn) o.push(`Chest: ${bn[1]}`);
     if (!o.length) o.push(doorHint(dk, i));
     return `<h3>${head}</h3>${o.map(x => `<p>${x}</p>`).join('')}`; }
   if (kind === 'en' && S.f) { const e = F().en[i]; if (!e || e.hp <= 0) return ''; const it = el && el.querySelector('.intent');
-    return `<h3>${e.n}</h3><p><b>${e.hp}</b> / ${e.max} life${e.blk ? ` · ${e.blk} block` : ''}</p>${it && it.title ? `<p>Next: ${it.title}</p>` : ''}${traitTag(e, true) ? `<div class="htr">${traitTag(e, true)}</div>` : ''}`; }
+    return `<h3>${e.n}</h3><p><b>${e.hp}</b> / ${e.max} life${e.blk ? ` · ${e.blk} block` : ''}</p>${it && it.title ? `<p>Next: ${it.title}</p>` : ''}${traitTag(e, true) ? `<div class="htr">${traitTag(e, true)}</div>` : ''}${e.aff ? Object.keys(e.aff).map(k => `<p><b>${TRAITS[k].n}</b>: ${TRAITS[k].d(e.aff[k])}</p>`).join('') : ''}`; }
   return ''; }
 // one step of the map ahead, from the act's fixed shape: where the next door leads, so a choice can be planned
 const aheadLine = () => { if (S.endless || !S.step) return ''; const n = S.step + 1; if (S.step > ACT_STEPS) return '';
@@ -6617,7 +6660,7 @@ function vDoors() {
   const hid = k => pen('blind') && !compOn('crow') && k !== 'boss' && k !== 'guardian';
   if (S.doors.some(hid)) return `${topBar()}<div class="screen center"><h2>Choose a door</h2><p class="biomel">${biome().n}</p><div class="doors">${S.doors.map((k, i) => hid(k) ? `<button class="door blind" data-act="door" data-i="${i}" aria-label="A hidden door">${doorArt('chance', ((S.act || 1) * 5 + (S.step || 0) * 7 + i * 2) % 3)}<span>?</span></button>` : '').join('')}</div>
     ${status()}<div class="row" style="justify-content:center">${potRow()}<button class="btn" data-act="deck">Deck (${P().deck.length})</button></div></div>`;
-  const doors = S.doors.map((k, i) => `<button class="door${k === 'boss' || k === 'guardian' ? ' boss' : ''}" data-act="door" data-i="${i}" data-hold="door:${i}" aria-label="${k === 'boss' ? 'The last door' : doorHint(k, i)}">${doorArt(k, ((S.act || 1) * 5 + (S.step || 0) * 7 + i * 2) % 3, true)}${compOn('crow') && k !== 'boss' ? `<b class="scout">${SCOUT[k]}</b>` : ''}<span>${k === 'boss' ? BOSS_HINT[S.bossId] || 'Something vast waits beyond' : k === 'guardian' ? GUARD_HINT[S.guardId] || HINT.guardian : doorHint(k, i)}</span>${doorFoes(i)}</button>`).join('');
+  const doors = S.doors.map((k, i) => `<button class="door${k === 'boss' || k === 'guardian' ? ' boss' : ''}" data-act="door" data-i="${i}" data-hold="door:${i}" aria-label="${k === 'boss' ? 'The last door' : doorHint(k, i)}">${doorArt(k, ((S.act || 1) * 5 + (S.step || 0) * 7 + i * 2) % 3, true)}${compOn('crow') && k !== 'boss' ? `<b class="scout">${SCOUT[k]}</b>` : ''}<span>${k === 'boss' ? BOSS_HINT[S.bossId] || 'Something vast waits beyond' : k === 'guardian' ? GUARD_HINT[S.guardId] || HINT.guardian : doorHint(k, i)}</span>${doorFoes(i)}${k === 'elite' && !S.endless ? `<i class="dprize" title="A trophy waits">${pxi('trophy')}</i>` : ''}</button>`).join('');
   return `${topBar()}<div class="screen center"><h2>${boss ? 'The last door' : S.doors[0] === 'guardian' ? 'The gate' : 'Choose a door'}</h2><p class="biomel">${biome().n}${aheadLine()}</p>${coach()}<div class="doors">${doors}</div>
     ${status()}<div class="row" style="justify-content:center">${potRow()}<button class="btn" data-act="deck">Deck (${P().deck.length})</button></div></div>`;
 }
@@ -8901,6 +8944,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.133', d: '29 Nov', n: ["Dread traits: elites, gatekeepers and bosses gain traits like Thorned, Swift and Vengeful as Dread rises", "Elites now drop a trophy: a strong power only they give. Their doors show it", "Skip two elite doors in an act and the boss hunts you", "Dread 11 to 20 hit harder"]},
   {v: '0.132', d: '29 Nov', n: ["Chain perks now work in every form and anywhere on the Chain, at a lower rank", "Fights last longer: enemies have more life but hit a little softer", "Levels past 10 take more experience; Quick Study caps at +30%", "Runs and bounties pay fewer souls", "Higher Dread gives better loot"]},
   {v: '0.131', d: '29 Nov', n: ["Every Dread level now adds real danger: 1 to 5 climb steadily, 11 to 20 hit much harder"]},
   {v: '0.130.12', d: '29 Nov', n: ["Fixed: the screen shake could replay or get stuck"]},
