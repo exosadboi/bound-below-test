@@ -2839,7 +2839,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri) 16 / 12px stretch;box-shad
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.130.10-test'; // bump for every build you send to testers
+const VERSION = '0.130.11-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4108,7 +4108,7 @@ const SFX = {
 const HAPT = {confirm: 10, card: 6, hit: 12, big: [24, 20, 16], crit: [10, 25, 30], kill: [16, 22, 34], block: 8, hurt: 32, demon: [12, 40, 12], angel: 10, ult: [20, 30, 70], boss: [40, 60, 80], win: [20, 50, 20, 50, 60], die: [80, 60, 140], coin: 5, chime: [10, 30, 10]};
 const buzz = pt => { if (FAST || META.opt.haptics === false || !pt || !navigator.vibrate) return; try { navigator.vibrate(pt); } catch (e) {} };
 let HITP = 1; // hit pitch: rises with the combo and with each hit of a multi-hit card
-const sfx = k => { let echo = false; try { echo = FXQ.ECHO; } catch (e) {} if (echo) return void setTimeout(() => sfx(k), 380); try { SFX[k](); } catch (e) {} buzz(HAPT[k]); }; /* the companion's echo sounds after your own hits */
+const sfx = k => { let echo = false; try { echo = FXQ.ECHO; } catch (e) {} if (echo) return void setTimeout(() => sfx(k), echoDelay()); try { SFX[k](); } catch (e) {} buzz(HAPT[k]); }; /* the companion's echo sounds after your own hits */
 // buttons that commit to something get the confirm sound; browsing and navigation get the tap
 const CONFIRM_ACTS = ['begin', 'nextact', 'next', 'bpick', 'drft', 'edrft', 'take', 'spslot', 'equip', 'wear', 'buy', 'buypot', 'buycomp', 'purchase', 'shopcard', 'shopboon', 'shoppot', 'shoppick',
   'tlearn', 'plearn', 'chtake', 'atl', 'upg', 'duse', 'compbring', 'comp', 'lootpick', 'end', 'endAsk', 'burn', 'chance', 'nextact', 'respec', 'drftskip', 'skip'];
@@ -4585,7 +4585,7 @@ function applyEff(e) {
   if (vj && p.vUsed) { p.judg = 0; compCombo('meter', 1); log('Verdict! ' + vj + ' Judgement spent.'); fxe('call', {txt: 'Verdict!', small: 1}); jsSpent('judg', vj); } p.vUsed = false;
   if (p.lsAcc >= 1) { const g = Math.floor(p.lsAcc); p.lsAcc -= g; healP(g); }
   if (e.dmg != null && p.form === 'angel') p.shatterN = 0;
-  if (dealt > 0) { (() => { const ch = Math.min(6, p.chain || 0), hs = e.hits || 1; HITP = 1 + .07 * ch; sfx(dealt >= 15 ? 'big' : 'hit'); HITP = 1; if (ch >= 2) buzz(10 + 6 * ch); for (let k = 1; k < hs && !FAST; k++) setTimeout(() => { HITP = 1 + .07 * ch + .09 * k; sfx('hit'); HITP = 1; }, k * 120); })(); if (dealt >= 15) S.shake = true; }
+  if (dealt > 0) { (() => { const ch = Math.min(6, p.chain || 0), hs = e.hits || 1; HITP = 1 + .07 * ch; sfx(dealt >= 15 ? 'big' : 'hit'); HITP = 1; if (ch >= 2) buzz(10 + 6 * ch); const off = FXQ.ECHO ? echoDelay() : 0; for (let k = 1; k < hs && !FAST; k++) setTimeout(() => { HITP = 1 + .07 * ch + .09 * k; sfx('hit'); HITP = 1; }, off + k * HIT_STEP * 1000); })(); if (dealt >= 15) S.shake = true; }
   if (e.blk) sfx('block');
   if (e.goldFull && p.hp >= p.maxHp) { S.gold += e.goldFull; sfx('coin'); log('Already whole: +' + e.goldFull + ' gold.'); e = {...e, heal: 0}; }
   if (e.heal || e.ls) sfx('heal');
@@ -8900,6 +8900,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.130.11', d: '29 Nov', n: ["Multi-hits land on a steady beat, with a flinch and a sound for every blow", "Numbers fan out instead of stacking", "Only the finishing blow freezes the frame and shakes the screen"]},
   {v: '0.130.10', d: '29 Nov', n: ["Tapping a chest while it drops now opens it when it lands, no jolt"]},
   {v: '0.130.9', d: '29 Nov', n: ["Damage numbers land one after another instead of in a pile", "Your companion's echo strikes after you", "Each damage type has its own colour: holy, shadow, physical, burn, poison, doom", "The Codex lectern turns toward the fire"]},
   {v: '0.130.8', d: '28 Nov', n: ["Shorter screen shake on big hits", "Decks and Flip open much faster", "Card art loading no longer redraws every card"]},
@@ -9150,7 +9151,7 @@ function render() {
   const ob = $app.querySelector('.pg-body') || $app.querySelector('.screen.dk2'); if (ob && $app.dataset.sk) SCROLL[$app.dataset.sk] = ob.scrollTop;
   $app.dataset.form = S.p ? S.p.form : 'angel'; $app.dataset.duo = META.duoSel;
   ['obsidian', 'bone'].forEach(k => $app.classList.toggle('cfr-' + k, COS().frame === k));
-  if (S.shake) { S.shake = false; const nw = performance.now(); if (nw - SHK_AT > 400) { SHK_AT = nw; $app.classList.remove('shake'); void $app.offsetWidth; $app.classList.add('shake'); } } /* one shake per beat: multi-hits and hit-all cards used to chain several into a long rumble */
+  const shk = S.shake; S.shake = false; /* one shake per beat: multi-hits and hit-all cards used to chain several into a long rumble */
   // continuous CSS animations restart when innerHTML is replaced; a shared negative delay keeps them in phase
   $app.style.setProperty('--now', (-performance.now() / 1000).toFixed(3) + 's');
   $app.classList.remove('enter');
@@ -9170,12 +9171,15 @@ function render() {
   document.body.classList.toggle('calm', S.screen !== 'fight' && S.screen !== 'camp' && !S.reveal); // ambient dust sits behind the text outside fights
   const ts = tutStep(); if (ts && ts.scr === S.screen) $app.querySelectorAll(ts.hl).forEach(el => el.classList.add('coach-hl'));
   if (S.screen === 'fight') fitStage();
-  animBars(); fxAfterRender(snap); Scene.layout(); if (FX.lowHp()) FX.start();
+  FX_FIN = 0; animBars(); fxAfterRender(snap); if (shk) { const go = () => { const nw = performance.now(); if (nw - SHK_AT > 400) { SHK_AT = nw; $app.classList.remove('shake'); void $app.offsetWidth; $app.classList.add('shake'); } }; FX_FIN && !FAST ? setTimeout(go, FX_FIN * 1000) : go(); } /* the screen shakes on the finishing blow, not when the card is played */ Scene.layout(); if (FX.lowHp()) FX.start();
   startFire();
 }
 
 /* ---------- scene + effects: #bg paints the world behind #app, #fx paints hits and numbers above it ---------- */
 const FXQ = [];
+const HIT_STEP = .18, ECHO_GAP = .35; let FX_FIN = 0;
+/* when the echo's first blow lands: after the player's last queued hit on any one enemy */
+const echoDelay = () => { const m = new Map(); FXQ.forEach(ev => { if (ev.k === 'hit' && !ev.cmp) { const k = ev.t || ev.i; m.set(k, (m.get(k) || 0) + 1); } }); return Math.round(((Math.max(1, ...m.values()) - 1) * HIT_STEP + ECHO_GAP) * 1000); };
 const fxe = (k, o) => { if (!FAST) FXQ.push(Object.assign({k}, o, FXQ.ECHO ? {cmp: 1} : null)); };
 const COL = {burn:'255,150,60', poison:'140,226,90', doom:'190,120,255', fire:'255,118,46', frost:'130,206,255', crit:'255,214,80', angel:'240,210,130', demon:'255,84,58', phys:'205,214,228', heal:'143,227,154', mana:'120,170,240', steel:'180,196,220', cast:'190,150,255', white:'255,255,255', ember:'255,170,80', ash:'14,10,16'};
 const RND = (a, b) => a + MR() * (b - a);
@@ -9196,9 +9200,9 @@ const FX = (() => {
   const cv = document.getElementById('fx'), x = cv.getContext('2d'), spr = {};
   const SHEET = {}; Object.keys(VFX_SHEETS).forEach(k => { const im = new Image(); im.src = VFX_SHEETS[k].u; SHEET[k] = im; }); // animated pixel effects: slashes, bursts, pillars
   const sheet = (k, px, py, sc, o) => { const V = VFX_SHEETS[k]; if (!V) return; add(Object.assign({type: 'sheet', k, x: px, y: py, sc: Math.max(1, Math.round(sc)), life: V.n * V.ms / 1000, flip: false}, o)); };
-  let W = 0, H = 0, dpr = 1, parts = [], on = false, last = 0, vig = 0, flash = null, stopUntil = 0;
+  let W = 0, H = 0, dpr = 1, parts = [], on = false, last = 0, vig = 0, flash = null, stopUntil = 0, tailUntil = 0;
   // freeze the world for a beat on heavy hits: particles crawl, CSS animations pause
-  function hitstop(delay, ms) { setTimeout(() => { stopUntil = performance.now() + ms; $app.classList.add('hitstop'); setTimeout(() => $app.classList.remove('hitstop'), ms); }, delay * 1000); }
+  function hitstop(delay, ms, tail) { setTimeout(() => { const n = performance.now(); stopUntil = Math.max(stopUntil, n + ms); tailUntil = Math.max(tailUntil, n + ms + (tail ? 160 : 0)); $app.classList.add('hitstop'); clearTimeout(hitstop.t); hitstop.t = setTimeout(() => $app.classList.remove('hitstop'), stopUntil - n); }, delay * 1000); }
   function size() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
   // particles stay chunky: a hard-stepped 8px glow, scaled without smoothing and snapped to a 3px grid
   const blocky = {}, G3 = v => Math.round(v / 3) * 3;
@@ -9238,7 +9242,7 @@ const FX = (() => {
       x.fillStyle = `rgb(${q.c})`; x.fillText(q.txt, q.x, q.y); x.shadowBlur = 0; }
   }
   function loop(t) {
-    const dt = Math.min(.05, (t - last) / 1000) * (t < stopUntil ? .06 : t < stopUntil + 160 ? .4 : 1); last = t;
+    const dt = Math.min(.05, (t - last) / 1000) * (t < stopUntil ? .06 : t < tailUntil ? .4 : 1); last = t;
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
     for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i];
       if (q.delay > 0) { q.delay -= dt; continue; }
@@ -9275,9 +9279,10 @@ const FX = (() => {
       add({type:'glow', x:cx, y:cy, s:rw * (big ? .9 : .6), life:.22, c, delay:dl});
       add({type:'slash', x:cx, y:cy, rot:RND(-.9, -.35) + (MR() < .5 ? 0 : Math.PI * .9), len:rw * 1.3, s:big ? 4 : 2.6, c, life:.3, delay:dl});
       const shown = ev.sh != null ? ev.sh : ev.d; if (ev.blk > 0) textAt('Blocked ' + ev.blk, cx + rw * .3, r.top + r.height * .55, COL.steel, 15, {vy: -50, g: 40, vx: 30, delay: dl});
-      if (shown > 0 || !ev.blk) textAt(ev.crit ? shown + '!' : String(shown), cx + RND(-10, 10), r.top + r.height * .25, ev.crit ? COL.crit : c, Math.round((ev.crit ? 48 : big ? 44 : 30) * (1 + .07 * Math.min(5, ev.ch || 0) + .05 * (ev.n || 0))), {glow: big || ev.crit ? (ev.crit ? '255,200,80' : c) : null, delay: dl});
+      const j = ev.j || 0, fx = j ? (j % 2 ? 1 : -1) * Math.min(rw * .3, 14 + 6 * j) : 0; /* numbers fan out left and right, each a little higher */
+      if (shown > 0 || !ev.blk) textAt(ev.crit ? shown + '!' : String(shown), cx + fx + RND(-3, 3), r.top + r.height * .25 - Math.min(5, j) * 9, ev.crit ? COL.crit : c, Math.round((ev.crit ? 48 : big ? 44 : 30) * (1 + .07 * Math.min(5, ev.ch || 0) + .05 * (ev.n || 0))), {glow: big || ev.crit ? (ev.crit ? '255,200,80' : c) : null, delay: dl});
       if (ev.crit) textAt('CRIT', cx, r.top + r.height * .05, '255,200,80', 16, {vy:-80, g:60, vx:0, delay: dl});
-      if (big) { flash = {x:cx, y:cy, c, a:.28, k:1.6}; hitstop(dl, ev.d >= 25 ? 140 : 90); }
+      if (big || ev.crit) { if (ev.fin) { setTimeout(() => { flash = {x:cx, y:cy, c, a:.28, k:1.6}; }, dl * 1000); hitstop(dl, ev.d >= 25 ? 120 : 85, true); } else hitstop(dl, 28); } /* one real freeze, on the finishing blow; earlier blows just tick */
       if (ev.dead) { const dd = dl + .1;
         for (let i = 0; i < 90; i++) { const sm = i % 5 < 2, px = RND(r.left + r.width * .2, r.right - r.width * .2), py = RND(r.top + r.height * .1, r.bottom - r.height * .12);
           add(sm ? {type:'smoke', x:px, y:py, vx:RND(-20, 20), vy:RND(-70, -20), s:RND(6, 14), a:.55, life:RND(.8, 1.5), c:COL.ash, delay:dd + RND(0, .25)}
@@ -9781,9 +9786,11 @@ function fxAfterRender(snap) {
   if (FAST || !evs.length) return;
   /* numbers land one after another: each hit on the same enemy waits a beat, and the companion's echo strikes after your last hit */
   { const seq = new Map(), key = ev => ev.t || ev.i; let last = 0; const hits = evs.filter(ev => ev.k === 'hit');
-    hits.filter(ev => !ev.cmp).forEach(ev => { const k = key(ev), j = seq.get(k) || 0; seq.set(k, j + 1); ev.dl = j * .13; last = Math.max(last, ev.dl); });
-    const base = hits.some(ev => !ev.cmp) ? last + .3 : 0, cs = new Map();
-    hits.filter(ev => ev.cmp).forEach(ev => { const k = key(ev), j = cs.get(k) || 0; cs.set(k, j + 1); ev.dl = base + j * .13; });
+    hits.filter(ev => !ev.cmp).forEach(ev => { const k = key(ev), j = seq.get(k) || 0; seq.set(k, j + 1); ev.j = j; ev.dl = j * HIT_STEP; last = Math.max(last, ev.dl); });
+    const base = hits.some(ev => !ev.cmp) ? last + ECHO_GAP : 0, cs = new Map();
+    hits.filter(ev => ev.cmp).forEach(ev => { const k = key(ev), j = cs.get(k) || 0; cs.set(k, j + 1); ev.j = (seq.get(k) || 0) + j; ev.dl = base + j * HIT_STEP; });
+    let fin = 0; hits.forEach(ev => { fin = Math.max(fin, ev.dl); }); FX_FIN = fin; hits.forEach(ev => { ev.fin = ev.dl === fin; });
+    hits.forEach(ev => { const i = ev.t ? (S.f ? S.f.en.indexOf(ev.t) : -1) : ev.i; if (i == null || i < 0 || !(ev.d > 0)) return; setTimeout(() => { const el = $app.querySelector(`.en[data-i="${i}"]`); if (!el) return; el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }, ev.dl * 1000); }); /* the enemy flinches on every blow, not once per card */
     if (hits.some(ev => ev.cmp)) { const cf = $app.querySelector('.comp.echo .cfig'); if (cf) cf.style.animationDelay = base + 's'; } }
   const now = fxSnap(), heroR = now.hero || snap.hero;
   const rectOf = ev => { const i = ev.t ? (S.f ? S.f.en.indexOf(ev.t) : -1) : ev.i; return i == null || i < 0 ? null : now.en[i] || snap.en[i]; };
