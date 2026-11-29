@@ -2839,7 +2839,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri) 16 / 12px stretch;box-shad
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.130.12-test'; // bump for every build you send to testers
+const VERSION = '0.131-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4163,7 +4163,7 @@ const hz = n => (S.heat || 0) >= n;
 // heat past 20 never ends: each extra level adds enemy life and damage
 const endless = () => Math.max(0, (S.heat || 0) - 20);
 // every heat level also makes enemies a little tougher on top of its own modifier
-const hL = () => Math.min(10, S.heat || 0), hX = () => Math.max(0, Math.min(20, S.heat || 0) - 10), heatHp = () => (1 + .07 * Math.min(4, hL()) + .28 * Math.max(0, hL() - 5)) * (1 + .05 * hX()) * Math.pow(1.12, endless()), heatDmg = () => (1 + .04 * Math.min(4, hL()) + .11 * Math.max(0, hL() - 5)) * (1 + .03 * hX()) * Math.pow(1.07, endless());
+const hL = () => Math.min(10, S.heat || 0), hX = () => Math.max(0, Math.min(20, S.heat || 0) - 10), heatHp = () => (1 + .08 * Math.min(5, hL()) + .25 * Math.max(0, hL() - 5)) * (1 + .10 * hX()) * Math.pow(1.12, endless()), heatDmg = () => (1 + .05 * Math.min(5, hL()) + .10 * Math.max(0, hL() - 5)) * (1 + .06 * hX()) * Math.pow(1.07, endless());
 const heatLines = h => Array.from({length: Math.min(h, 20)}, (_, k) => [k + 1, HEAT[k + 1]]).concat(h > 20 ? [[h, heatText(h)]] : []);
 const heatText = k => k <= 20 ? HEAT[k] : `Enemies have ${Math.round(100 * (Math.pow(1.12, k - 20) - 1))}% more life and ${Math.round(100 * (Math.pow(1.07, k - 20) - 1))}% more damage`;
 const DUO = () => META.duo[META.duoSel] || META.duo.fallen;
@@ -8900,6 +8900,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.131', d: '29 Nov', n: ["Every Dread level now adds real danger: 1 to 5 climb steadily, 11 to 20 hit much harder"]},
   {v: '0.130.12', d: '29 Nov', n: ["Fixed: the screen shake could replay or get stuck"]},
   {v: '0.130.11', d: '29 Nov', n: ["Multi-hits land on a steady beat, with a flinch and a sound for every blow", "Numbers fan out instead of stacking", "Only the finishing blow freezes the frame and shakes the screen"]},
   {v: '0.130.10', d: '29 Nov', n: ["Tapping a chest while it drops now opens it when it lands, no jolt"]},
