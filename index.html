@@ -2724,6 +2724,8 @@ body:has(#app .sheet, #holdz.on, #app .forge) #cfx{display:none}
 #app .sc.dghost{display:block;aspect-ratio:auto;background:none;box-shadow:none;overflow:visible;padding:0} .dghost{transform:rotate(-4deg) scale(1.15);filter:drop-shadow(0 12px 16px rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(242,212,138,.6));animation:dpick .16s ease-out} @keyframes dpick{from{transform:rotate(0) scale(1)}} .dghost .dcheck{display:none} #app .dghost .acard{width:100%;margin:0}
 body.ddin #app .dk2 .dchain{box-shadow:inset 0 0 0 2px rgba(242,212,138,.7)} #app .dk2 .dchain.dhot{background:rgba(242,212,138,.14)}
 body.ddout.ddrop .dghost{filter:grayscale(1) brightness(.55) drop-shadow(0 10px 14px rgba(0,0,0,.8))}
+#app .fates{display:flex;flex-direction:column;gap:8px;width:min(360px,100%);margin:10px auto} #app .fatec{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:64px} #app .fatec small{font:400 12px/1.3 var(--body);color:#d8cfbc;letter-spacing:0;text-transform:none} #app .fatec em{font:400 11px/1 var(--num);color:#9be8a6;font-style:normal} #app .fatec.none{min-height:44px;opacity:.8}
+#app .twistl{margin:6px auto 0;max-width:32ch;font-size:13px;color:#ffb07a;text-align:center}
 #app .ecopy{margin:4px 0 0;text-align:center;font-size:12px;color:#a69cad} #app .fall{width:100%;margin:0 0 8px}
 #app .door{position:relative} #app .door .dprize{position:absolute;top:4px;right:4px;width:22px;height:22px;display:grid;place-items:center;filter:drop-shadow(0 0 6px rgba(255,200,90,.8));animation:dprz 1.8s ease-in-out infinite alternate} #app .door .dprize .pi{width:18px;height:18px} @keyframes dprz{to{filter:drop-shadow(0 0 2px rgba(255,200,90,.3))}}
 #app .erow .eaff{display:inline-grid;place-items:center;width:15px;height:15px;margin-right:2px;background:rgba(40,8,8,.85);box-shadow:0 0 0 1px #a83a2a;font-style:normal} #app .erow .eaff .pi{width:11px;height:11px}
@@ -2842,7 +2844,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri) 16 / 12px stretch;box-shad
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.134-test'; // bump for every build you send to testers
+const VERSION = '0.135-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3491,7 +3493,7 @@ const BOONS = [
 const boon = id => !!(S && S.boons && S.boons.includes(id));
 const isKey = id => !!(BOONS.find(b => b.id === id) || {}).k;
 const boonFits = b => !b.duo || b.duo === (HEATD() ? 'ember' : 'fallen'); // Ember never sees Poison, Doom or Holy boons; the Fallen never see Heat ones
-const trophyPicks = () => shuffle(BOONS.filter(b => b.tr && !(S.boons || []).includes(b.id) && (!b.comp || S.comp))).slice(0, 3).map(b => b.id);
+const trophyPicks = () => shuffle(BOONS.filter(b => b.tr && !(S.boons || []).includes(b.id) && (!b.comp || S.comp))).slice(0, fate('marked') ? 4 : 3).map(b => b.id);
 const boonPicks = key => { if (S.trophyNow) { S.trophyNow = 0; const t = trophyPicks(); if (t.length) return t; } if (S.f && S.fromFight && S.f.kind === 'elite' && !S.endless) { const t = trophyPicks(); if (t.length) return t; } const own = S.boons || [], ks = shuffle(BOONS.filter(b => b.k && !b.tr && !b.hide && !own.includes(b.id) && boonFits(b))), rest = shuffle(BOONS.filter(b => !b.k && !b.tr && !b.hide && !own.includes(b.id) && boonFits(b)));
   const withKey = own.filter(isKey).length < 2 && ks.length && (key || Math.random() < .15);
   return (withKey ? [ks[0]] : []).concat(rest).slice(0, 3).map(b => b.id); };
@@ -3564,7 +3566,7 @@ const stText = (id, x) => `${STATUS[id].n} ${id === 'weak' || id === 'frail' || 
 // status: start-of-turn effects. Returns damage taken so the caller can react to deaths.
 function stTick(h, isP) { if (!h.st) return 0; let dmg = 0; const afl = ['burn', 'poison', 'doom'].filter(k => h.st[k] && h.st[k].v > 0); // named before they tick away
   const parts = {}; for (const id of Object.keys(h.st)) { const x = h.st[id], on = stOn(h, id);
-    if (id === 'burn') { const b = x.v + (!isP ? gsr('cinderheart', 2, .5) : 0); dmg += b; parts.burn = b; } else if (id === 'poison') { dmg += x.v; parts.poison = x.v; if (isP || !boon('rotgarden')) x.v--; }
+    if (id === 'burn') { const b = x.v + (!isP ? gsr('cinderheart', 2, .5) : 0); dmg += b; parts.burn = b; } else if (id === 'poison') { dmg += x.v; parts.poison = x.v; if ((isP || !boon('rotgarden')) && !twist('fens')) x.v--; }
     else if (id === 'doom') { if (x.t <= 1) { dmg += x.v; parts.doom = x.v; x.v = 0; } }
     else if (on && id === 'regen') { if (isP) healP(x.v + gsr('mendvial', 2, .5)); else h.hp = Math.min(h.max, h.hp + x.v); if (!isP) fxe('eheal', {i: S.f.en.indexOf(h), n: x.v}); }
     else if (on && id === 'ward') h.blk += x.v;
@@ -4235,6 +4237,7 @@ function dmgMult(e, t, ty) { const p = P();
   if (t && t.id === 'colossus' && alive().some(x => x.id === 'bonearcher')) m *= .5; // Bone Wall
   if (boon('lonely') && S.f && alive().length === 1) m += .2;
   if (boon('tr_hunter') && S.f && S.f.kind !== 'fight') m += .2;
+  if (fate('glass')) m += .2;
   if (!HEATD()) { const dm = dmode(); if ((dm === 'unA' && p.form === 'demon') || (dm === 'unD' && p.form === 'angel')) m *= .75; }
   return m; }
 const impMana = () => META.comp === 'imp' && META.comps.imp ? 3 + loyLv('imp') : 0;
@@ -4374,7 +4377,7 @@ function newRun(heat, daily, S0len, pens) {
   if (!RUNKIT && META.prov && (META.prov.purse || META.prov.oil)) { if (META.prov.purse) S.gold += 40; if (META.prov.oil) { S.p.maxHp += 10; S.p.hp += 10; } META.prov = {}; save(); }
   if (hz(9)) S.p.pots.pop();
   S.boons = []; if (!daily) Math.random = window.__simRnd || NATIVE_RANDOM; S.runLen = daily || S.tut ? 1 : (runLens().includes(+(S0len || 0)) ? +S0len : defLen()); S.acts = pickActs(S.runLen); startAct(1); rollDoors();
-  if (S.tut && !daily) render(); else offerBoon('Choose an omen', 'doors');
+  if (S.tut && !daily) render(); else if (!daily && (META.runs || 0) >= 3) { S.fatePick = shuffle(Object.keys(FATES)).slice(0, 3); S.screen = 'fate'; render(); } else offerBoon('Choose an omen', 'doors');
 }
 function rollDoors() {
   S.doorIds = null;
@@ -4414,8 +4417,21 @@ const TRAITS = {
   shielding: {n:'Shielding', ic:'shield', v:D => 3 + Math.floor(D / 2), d:v => `Gives its allies ${v} block each turn`},
   leeching: {n:'Leeching', ic:'heart', v:() => 1, d:() => 'Heals by the damage it deals'},
   mighty: {n:'Mighty', ic:'st-might', v:() => 1, d:() => 'Hits 25% harder'}};
+/* Fates: a run rule picked at the start, each with a twist and a souls bonus */
+const FATES = {
+  lean: {n:'The Lean Road', d:'Start with 8 cards', sl:.2, go: p => { for (let i = 0; i < 2 && p.deck.length > 6; i++) p.deck.splice(rnd(p.deck.length), 1); }},
+  glass: {n:'Glass Fate', d:'25% less max life. You deal 20% more damage', sl:.25, go: p => { p.maxHp = Math.round(p.maxHp * .75); p.hp = Math.min(p.hp, p.maxHp); }},
+  hoard: {n:'The Hoard', d:'Start with 120 more gold. Enemies have 10% more life', sl:.1, go: () => { S.gold += 120; }},
+  marked: {n:'Marked for Death', d:'Every boss is hunted. Elites offer 4 trophies', sl:.2},
+  fuse: {n:'Short Fuse', d:'Draw 1 more card each turn. Enemies hit 15% harder', sl:.15},
+  bare: {n:'Empty Hands', d:'No potions. Every chest offers one more reward', sl:.15, go: p => { p.pots = []; }}};
+const fate = id => !!S && S.fate === id;
+/* place twists: one rule for the whole act, by place */
+const TWISTS = {graves: 'Restless dead: enemies heal 3 at the start of their turn', city: 'Firestorm: every third turn, everyone catches Burn 2', fens: 'Thick rot: Poison never fades', abbey: 'Frozen bells: every fourth turn, enemies gain 8 block', abyss: 'Hungry dark: switching costs 1 life'};
+const twist = id => !!S && !!S.p && !S.endless && !S.daily && (S.acts || ['graves'])[(S.act || 1) - 1] === id;
+const twistLine = () => { if (!S || S.endless || S.daily) return ''; const k = (S.acts || ['graves'])[(S.act || 1) - 1]; return TWISTS[k] || ''; };
 function rollTraits(en, kind) { const D = Math.min(20, S.heat || 0), big = kind === 'guardian' || kind === 'boss';
-  const n = kind === 'elite' ? (D >= 1) + (D >= 7) : big ? (D >= 3) + (D >= 7) + (kind === 'boss' && S.hunted === S.act ? 1 : 0) : D >= 12 ? 1 : 0; if (!n) return;
+  const n = kind === 'elite' ? (D >= 1) + (D >= 7) : big ? (D >= 3) + (D >= 7) + (kind === 'boss' && (S.hunted === S.act || fate('marked')) ? 1 : 0) : D >= 12 ? 1 : 0; if (!n) return;
   en.forEach(e => { const ks = shuffle(Object.keys(TRAITS).filter(k => !(k === 'shielding' && en.length < 2))).slice(0, n); e.aff = {};
     ks.forEach(k => { e.aff[k] = TRAITS[k].v(D); if (k === 'mighty') e.dm = (e.dm || 1) * 1.25; if (k === 'thorned') e.st.thorns = {v: e.aff[k], t: 0}; }); }); }
 const traitChips = e => e.aff ? Object.keys(e.aff).map(k => `<i class="eaff" title="${TRAITS[k].n}: ${TRAITS[k].d(e.aff[k])}">${pxi(TRAITS[k].ic)}</i>`).join('') : '';
@@ -4430,10 +4446,10 @@ function foeIds(kind) { const B = biome(), grp = S.step > GUARD_STEP ? B.b : B.a
 function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if (S.p) S.p.lastEff = null; // the Mirror only ever looks inside this fight
   P().swF = 0; P().keepBlk = false; const p = P(), scale = (1 + 0.06 * (S.step - 1)) * actHp();
   const ids = pre ? pre.slice() : foeIds(kind);
-  const hm = (1 + .08 * (S.tolls || 0)) * (mut('thick') ? 1.25 : 1) * (hz(1) ? 1.1 : 1) * (hz(10) ? 1.2 : 1) * heatHp();
+  const hm = (fate('hoard') ? 1.1 : 1) * (1 + .08 * (S.tolls || 0)) * (mut('thick') ? 1.25 : 1) * (hz(1) ? 1.1 : 1) * (hz(10) ? 1.2 : 1) * heatHp();
   const en = ids.map(id => spawnFoe(id, (FOES[id].final ? (hz(8) ? 1.25 : 1) * actHp() : FOES[id].guard ? actHp() : scale) * hm)); if ((S.act || 1) === 1 && S.step <= 3 && kind === 'fight' && !S.endless) en.forEach(e => { e.dm = (e.dm || 1) * .85; }); if (kind === 'fight') en.forEach(e => { e.hp = e.max = Math.round(e.max * 1.25); e.dm = (e.dm || 1) * .85; }); if (mut('night')) en.forEach(e => addSt(e, 'ward', 3, 3)); if (!S.endless && (S.act || 1) === 1 && !(S.heat > 0)) en.forEach(e => { if (FOES[e.id] && FOES[e.id].final) e.dm = (e.dm || 1) / 1.15; }); // a first-act boss at Dread 0 keeps its old hits, so a new player's first boss isn't a wall // normal fights run longer and hit softer, so the form rhythm has time to matter // the first doors of a run hit softer, so a new player isn't flattened before they learn to switch
  if (pen('hunter') && S.step === 5 && kind === 'elite') en.forEach(e => { e.hp = e.max = Math.round(e.max * 1.25); e.dm = (e.dm || 1) * 1.25; });
-  rollTraits(en, kind);
+  rollTraits(en, kind); if (fate('fuse')) en.forEach(e => { e.dm = (e.dm || 1) * 1.15; });
   if (S.fights) p.mana = Math.min(p.maxMana, p.mana + 2 * p.regen);
   S.fights = (S.fights || 0) + 1;
   Object.assign(p, {spN: 0, sunH: 0, shpt: 0, evb: 0, judg: 0, sin: 0, vUsed: false, shatterN: 0, seal: false, sealHp: 0, ramp: TR('rampage') ? S.rampN || 0 : 0, swBlk: 0, swDmg: 0, woundP: 0, woundN: 0, tickB: 0, tickC: 0, cov: null, lastC: null, lastPrev: null, heat: HEATD() ? 2 + Math.ceil(TR('kindling') * .6) : 0, thermal: false, em:{holy:0, shadow:0}, nextFree:null, blk:0, stack:0, furyT:0, haloT:0, sil:0, burst:0, blessT:0, lostT:0, bp:false, echoes:0, compFirst:false, cds:{}, free:false, freeLeft:stepRoll(AT('firstbreath')) + TR('easyturn'), lsAcc:0, edge:false, flowFree:false, wallUsed:false, kindle:compOn('imp'), bones:0, st:{}});
@@ -4489,6 +4505,8 @@ function startTurn() {
   p.chain = 0; p.jsFullT = 0; p.dAtk = 0; p.formT0 = p.form; p.j0 = p.judg || 0; p.s0 = p.sin || 0; p.playedT = 0; p.ap = 5; p.qUsed = false; p.switched = false; p.burst = 0; p.twf = 0; p.lostT = 0; p.bp = false; p.nextFree = null; p.ovhT = false;
   p.turnDrew = false;
   if (bank) { p.ap += bank; log('Banked Energy: +' + bank + '.'); }
+  if (twist('city') && f.turn % 3 === 0) { addSt(p, 'burn', 2, 2); alive().forEach(e => addSt(e, 'burn', 2, 2)); log('Firestorm: everyone catches Burn.'); fxe('call', {txt: 'Firestorm', small: 1}); }
+  if (twist('abbey') && f.turn % 4 === 0) { alive().forEach(e => { e.blk += 8; }); log('The frozen bells ring: enemies gain 8 block.'); fxe('call', {txt: 'The bells ring', small: 1}); }
   if (f.turn === 1 && eqd('gildring')) p.ap += gstp('gildring', 1, 7);
   if (f.turn === 1 && p.mirrorAp) { p.ap += p.mirrorAp; p.mirrorAp = 0; log('The mirror\'s gift: +2 energy.'); }
   p.wallUsed = false;
@@ -4517,7 +4535,7 @@ function startTurn() {
   if (f.turn === 1) p.blk += TR('hide');
   if (f.turn > 1 && p.tickB) { alive().forEach(t => addSt(t, 'burn', p.tickB, 2)); addHeat(1); }
   if (f.turn > 1 && p.tickC) { alive().forEach(t => addSt(t, 'chill', 1, 2)); p.blk += blkOf(p.tickC); }
-  draw(Math.max(0, 5 - f.hand.length + (boon('tr_reach') ? 1 : 0) + (mut('tide') ? 1 : 0) + (boon('sight') ? 1 : 0) + (boon('hollow') ? 2 : 0) + (boon('stillborn') ? 2 : 0) + (boon('earlygrave') && f.turn === 1 ? 3 : 0) + (boon('vane') && S.vane === 2 ? 1 : 0) + (f.turn === 1 && AT('secondlook') ? stepRoll(AT('secondlook')) : 0)));
+  draw(Math.max(0, 5 - f.hand.length + (boon('tr_reach') ? 1 : 0) + (fate('fuse') ? 1 : 0) + (mut('tide') ? 1 : 0) + (boon('sight') ? 1 : 0) + (boon('hollow') ? 2 : 0) + (boon('stillborn') ? 2 : 0) + (boon('earlygrave') && f.turn === 1 ? 3 : 0) + (boon('vane') && S.vane === 2 ? 1 : 0) + (f.turn === 1 && AT('secondlook') ? stepRoll(AT('secondlook')) : 0)));
   f.hand.forEach(c => delete c.chained); if (hz(20) && f.hand.length > 1) f.hand[Math.floor(Math.random() * f.hand.length)].chained = true; // Dread 20: one card a turn is chained
 }
 /* ---------- heat duos (Ember & Rime): one Heat gauge instead of form stacks ----------
@@ -4801,7 +4819,7 @@ function switchForm() {
 }
 function flipForm() {
   if (S.f && S.f.bound) return log('The chains hold you in place.');
-  const p = P(); p.form = p.form === 'angel' ? 'demon' : 'angel'; p.stack = 0; p.switched = true; p.swF = (p.swF || 0) + 1; if (S.screen === 'fight') bounty('switch'); if (eqd('pairamulet') && S.screen === 'fight') healP(2 + Math.floor((ilv('pairamulet') - 1) / 3)); if (boon('tr_mend') && S.f) healP(3);
+  const p = P(); p.form = p.form === 'angel' ? 'demon' : 'angel'; p.stack = 0; p.switched = true; p.swF = (p.swF || 0) + 1; if (S.screen === 'fight') bounty('switch'); if (eqd('pairamulet') && S.screen === 'fight') healP(2 + Math.floor((ilv('pairamulet') - 1) / 3)); if (boon('tr_mend') && S.f) healP(3); if (twist('abyss') && S.f && S.screen === 'fight') { p.hp = Math.max(1, p.hp - 1); }
   S.flip = true; S.morph = true; sfx(p.form); fxe('morph', {form: p.form}); log('You become the ' + FN(p.form) + '.');
   if (S.f && p.swBlk) p.blk += blkOf(p.swBlk); if (S.f && p.swDmg) alive().forEach(t => pureHit(t, p.swDmg, 'Two Hearts: '));
   if (p.form === 'angel' && p.bp) { p.bp = false; p.blk += p.lostT; log('Your spilled blood hardens. +' + p.lostT + ' block.'); }
@@ -4850,7 +4868,8 @@ function foeVal(e, m) { m = m || e.next; return Math.round(((m.vf ? m.vf[P().for
 const foeHits = m => ['atk', 'big', 'brk'].includes(m.k) || (m.k === 'charge' && false);
 function incoming() { return alive().reduce((a, e) => a + (e.frozen || e.stag || !e.next || !foeHits(e.next) ? 0 : foeVal(e)), 0); } // a staggered enemy loses its turn, so it threatens nothing
 function enemyAct(e, again) {
-  S.lastFoe = e.id; if (!again) stTick(e, false); if (e.hp <= 0) { log(e.n + ' succumbs.'); return; }
+  S.lastFoe = e.id; if (!again) stTick(e, false);
+  if (!again && twist('graves') && e.hp > 0 && e.hp < e.max) { const h = Math.min(3, e.max - e.hp); e.hp += h; fxe('eheal', {i: F().en.indexOf(e), n: h}); } if (e.hp <= 0) { log(e.n + ' succumbs.'); return; }
   if (e.frozen) { e.frozen--; log(e.n + ' is frozen solid.'); fxe('hit', {t: e, d: 0, col: 'demon'}); return; }
   if (e.stag) { e.stag = 0; e.brk = null; log(e.n + ' staggers and loses its turn.'); fxe('hit', {t: e, d: 0, col: 'phys'}); pick(e); return; }
   e.brk = null;
@@ -5027,7 +5046,7 @@ function makeDrop(r, taken) {
   return shuffle(opts.filter(Boolean))[0];
 }
 function rollLoot(k) {
-  const n = (F() && F().bound ? 2 : 1) * (k === 'boss' || k === 'guardian' ? 4 : k === 'elite' ? 3 : 2) + (compOn('wolf') && (k === 'elite' || k === 'guardian') ? 1 : 0) + (compOn('mimic') && Math.random() < .15 ? 1 : 0), out = [];
+  const n = (F() && F().bound ? 2 : 1) * (k === 'boss' || k === 'guardian' ? 4 : k === 'elite' ? 3 : 2) + (fate('bare') ? 1 : 0) + (compOn('wolf') && (k === 'elite' || k === 'guardian') ? 1 : 0) + (compOn('mimic') && Math.random() < .15 ? 1 : 0), out = [];
   for (let i = 0, tries = 0; out.length < n && tries < 30; tries++) {
     const d = makeDrop((rr => k === 'fight' && rr === 'epic' && !S.endless ? 'rare' : rr)(rollRarity(k, i === 0 ? (S.forceEpic || k === 'boss' ? 'epic' : k === 'guardian' || (F() && F().bell) ? 'rare' : null) : null)), out);
     if (d && !out.some(t => t.t === d.t && t.v === d.v)) { out.push(d); i++; } }
@@ -5251,7 +5270,7 @@ function endRun(won) {
   const depth = S.endless ? S.endScore * 3 : ((S.act || 1) - 1) * (ACT_STEPS + 1) + S.step; S.depth = depth;
   // souls: the account currency. Earned by how far you get, not by grinding fights. A 1-act win pays ~45, a 3-act win ~130.
   { const R = S.rs || {}; let sl = 5 + 2 * (R.fight || 0) + 4 * (R.elite || 0) + 8 * (R.guardian || 0) + 15 * (R.boss || 0) + (won ? 10 : 0);
-    sl = Math.round(.6 * sl * (1 + .1 * (hRew() + penRew())) * (S.daily ? 1.5 : 1) * (1 + .03 * AT('fortune')));
+    sl = Math.round(.6 * sl * (1 + (FATES[S.fate] ? FATES[S.fate].sl : 0)) * (1 + .1 * (hRew() + penRew())) * (S.daily ? 1.5 : 1) * (1 + .03 * AT('fortune')));
     S.goldSouls = S.endless ? 0 : Math.min(15, Math.floor((S.gold || 0) / 40)); sl += S.goldSouls; // gold you didn't spend isn't lost: 40 gold makes a soul, up to 15, so gold boons can't farm souls
     S.soulsRun = sl; META.souls = (META.souls || 0) + sl; }
   S.xp += Math.max(0, depth - 1) * 2;
@@ -6682,7 +6701,7 @@ function vDoors() {
   if (S.doors.some(hid)) return `${topBar()}<div class="screen center"><h2>Choose a door</h2><p class="biomel">${biome().n}</p><div class="doors">${S.doors.map((k, i) => hid(k) ? `<button class="door blind" data-act="door" data-i="${i}" aria-label="A hidden door">${doorArt('chance', ((S.act || 1) * 5 + (S.step || 0) * 7 + i * 2) % 3)}<span>?</span></button>` : '').join('')}</div>
     ${status()}<div class="row" style="justify-content:center">${potRow()}<button class="btn" data-act="deck">Deck (${P().deck.length})</button></div></div>`;
   const doors = S.doors.map((k, i) => `<button class="door${k === 'boss' || k === 'guardian' ? ' boss' : ''}" data-act="door" data-i="${i}" data-hold="door:${i}" aria-label="${k === 'boss' ? 'The last door' : doorHint(k, i)}">${doorArt(k, ((S.act || 1) * 5 + (S.step || 0) * 7 + i * 2) % 3, true)}${compOn('crow') && k !== 'boss' ? `<b class="scout">${SCOUT[k]}</b>` : ''}<span>${k === 'boss' ? BOSS_HINT[S.bossId] || 'Something vast waits beyond' : k === 'guardian' ? GUARD_HINT[S.guardId] || HINT.guardian : doorHint(k, i)}</span>${doorFoes(i)}${k === 'elite' && !S.endless ? `<i class="dprize" title="A trophy waits">${pxi('trophy')}</i>` : ''}</button>`).join('');
-  return `${topBar()}<div class="screen center"><h2>${boss ? 'The last door' : S.doors[0] === 'guardian' ? 'The gate' : 'Choose a door'}</h2><p class="biomel">${biome().n}${aheadLine()}</p>${coach()}<div class="doors">${doors}</div>
+  return `${topBar()}<div class="screen center"><h2>${boss ? 'The last door' : S.doors[0] === 'guardian' ? 'The gate' : 'Choose a door'}</h2><p class="biomel">${biome().n}${aheadLine()}</p>${S.step === 1 && twistLine() ? `<p class="twistl">${twistLine()}</p>` : ''}${coach()}<div class="doors">${doors}</div>
     ${status()}<div class="row" style="justify-content:center">${potRow()}<button class="btn" data-act="deck">Deck (${P().deck.length})</button></div></div>`;
 }
 function vReward() {
@@ -6704,7 +6723,7 @@ function vReward() {
 function vAct() {
   const next = BIOMES[S.acts[S.act]] || BIOMES.graves;
   return `${topBar()}<div class="screen center"><div class="vista" data-glow="${next.glow}"></div><p class="cap">Act ${ROMAN[S.act + 1]} of ${S.runLen}</p><h2 class="acth">${next.n}</h2>
-    <p class="dim story">${next.blurb}</p><p class="lvtag">You catch your breath: +30% life</p>${status()}${sfoot('<button class="btn pri descend" data-act="nextact">Descend</button>')}</div>`;
+    <p class="dim story">${next.blurb}</p><p class="lvtag">You catch your breath: +30% life</p>${(t => t ? `<p class="twistl">${t}</p>` : '')(TWISTS[S.acts[S.act]] && !S.endless && !S.daily ? TWISTS[S.acts[S.act]] : '')}${status()}${sfoot('<button class="btn pri descend" data-act="nextact">Descend</button>')}</div>`;
 }
 // a deck shown as small real card faces, five to a row, with empty wells up to n
 function faceStrip(ids, lvOf, n, act) { const f = S.face || 'angel'; return `<div class="fstrip">${ids.map(id => bigCard(id, act, id, lvOf(id))).join('')}${Array.from({length: Math.max(0, (n || 0) - ids.length)}, () => '<span class="fse"></span>').join('')}</div>`; }
@@ -6727,6 +6746,8 @@ function vDraft() {
     ${faceBar()}<div class="drafts${d.length === 4 ? ' d4' : ''}">${d.map((id, i) => `<div class="cslot">${bigCard(id, 'drft', i)}<span class="dcap${DUO().coll[id] ? '' : ' new'}">${forgeTag(id)}</span></div>`).join('')}</div>
     ${sfoot(`<div class="row eacts">${S.endless || S.rrAct === S.act ? '' : '<button class="btn rrb" data-act="drftreroll" aria-label="Reroll, once this act">Reroll</button>'}<button class="btn" data-act="drftskip">Pass</button></div>`)}</div>`;
 }
+function vFate() { const L = S.fatePick || [];
+  return `${topBar()}<div class="screen center"><h2>Choose a fate</h2><p class="dim small">A rule for this run. Harder roads pay more souls.</p><div class="fates">${L.map(k => `<button class="btn fatec" data-act="fatepick" data-i="${k}"><b>${FATES[k].n}</b><small>${FATES[k].d}</small><em>+${Math.round(FATES[k].sl * 100)}% souls</em></button>`).join('')}<button class="btn fatec none" data-act="fatepick" data-i="">No fate</button></div></div>`; }
 function vBoon() {
   const L = S.boonPick || [];
   return `${topBar()}<div class="screen center">${vista('statue', 'small')}<h2>${S.boonTitle || 'Choose a boon'}</h2><i class="pg-split"></i>
@@ -8966,6 +8987,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.135', d: '29 Nov', n: ["Fates: from your fourth run, pick a rule for the run. Harder roads pay more souls", "Each place has a twist for its whole act: restless dead, firestorms, thick rot, frozen bells, hungry dark"]},
   {v: '0.134', d: '29 Nov', n: ["Fewer, bigger events, and four new ones: The Pact, The Marked Path, The Binder's Knife, The Stray", "The Wolf Den and the Grinning Chest are fights now", "Every chest is a real choice: fights offer 2, elites 3, gatekeepers and bosses 4 and you take 2", "Forge copies come from your three most-played cards after each run, not from chests", "Forge all button", "Spare gear you won't wear turns into bone dust by itself"]},
   {v: '0.133', d: '29 Nov', n: ["Dread traits: elites, gatekeepers and bosses gain traits like Thorned, Swift and Vengeful as Dread rises", "Elites now drop a trophy: a strong power only they give. Their doors show it", "Skip two elite doors in an act and the boss hunts you", "Dread 11 to 20 hit harder"]},
   {v: '0.132', d: '29 Nov', n: ["Chain perks now work in every form and anywhere on the Chain, at a lower rank", "Fights last longer: enemies have more life but hit a little softer", "Levels past 10 take more experience; Quick Study caps at +30%", "Runs and bounties pay fewer souls", "Higher Dread gives better loot"]},
@@ -9215,7 +9237,7 @@ function paginate(root) {
 }
 let SHK_AT = 0, SHK_T = 0;
 function render() {
-  const v = {act:vAct, shop:vShop, journal:vJournal, edraft:vEDraft, board:vBoard, draft:vDraft, boon:vBoon, camp:vCamp, armory:vArmory, companions:vCompanions, market:vMarket, forge:vForgeHub, options:vOptions, deckcheck:vDeckCheck, descent:vDescent, heatsel:vHeatSel, decks:vDecks, codex:vCodex, talents:vTalents, doors:vDoors, fight:vFight, reward:vReward, loot:vLoot, hood:vHood, chance:vChance, end:vEnd,
+  const v = {fate:vFate, act:vAct, shop:vShop, journal:vJournal, edraft:vEDraft, board:vBoard, draft:vDraft, boon:vBoon, camp:vCamp, armory:vArmory, companions:vCompanions, market:vMarket, forge:vForgeHub, options:vOptions, deckcheck:vDeckCheck, descent:vDescent, heatsel:vHeatSel, decks:vDecks, codex:vCodex, talents:vTalents, doors:vDoors, fight:vFight, reward:vReward, loot:vLoot, hood:vHood, chance:vChance, end:vEnd,
     rest: vRest}[S.screen];
   const html = v(), entering = S.screen !== lastScreen; lastScreen = S.screen;
   const snap = fxSnap();
@@ -10018,6 +10040,7 @@ const ACT = {
   dname: () => { const i = curDeckI(), v = prompt('Name this deck', deckName(i)); if (v == null) return; (DUO().deckNames = DUO().deckNames || [])[i] = v.trim().slice(0, 22); save(); render(); },
   upg: d => { const c = DUO().coll[d.i]; cRank(d.i); if (!canForge(c)) return render(); const from = rarLabel(d.i), nx = rankNextHTML(d.i, cLv(d.i)); c.c -= forgeNeed(c); c.r = (c.r || 0) + 1;
     save(); sfx('win'); buzz([30, 40, 80]); if (vowDue(d.i)) S.vowPick = {id: d.i, from}; else S.forge = {id: d.i, from, to: rarLabel(d.i), next: nx}; render(); },
+  fatepick: d => { const k = d.i; S.fatePick = null; if (FATES[k]) { S.fate = k; if (FATES[k].go) FATES[k].go(P()); log('Fate: ' + FATES[k].n + '.'); } offerBoon('Choose an omen', 'doors'); },
   forgeall: () => { const C = DUO().coll; let n = 0; DUO_DEF().cards.forEach(id => { const c = C[id]; if (!c) return; cRank(id); while (canForge(c) && !vowDue(id)) { c.c -= forgeNeed(c); c.r = (c.r || 0) + 1; n++; } }); if (!n) return; save(); sfx('win'); buzz([30, 40, 80]); toast(`Forged ${n} rank${n > 1 ? 's' : ''}`); render(); },
   vowopen: d => { S.vowPick = {id: d.i, from: rarLabel(d.i)}; render(); }, vowlater: () => { S.vowPick = null; render(); },
   vowpick: d => { const P2 = S.vowPick, c = P2 && DUO().coll[P2.id]; if (!c || !vowDue(P2.id) || !VOWS[d.i]) return; (c.vows = c.vows || []).push(d.i); save(); S.vowPick = null; S.forge = {id: P2.id, from: P2.from, to: VOWS[d.i].n + ' · ' + rarLabel(P2.id)}; sfx('win'); buzz([30, 40, 80]); render(); },
