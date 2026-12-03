@@ -1378,8 +1378,8 @@ small.ktag{display:inline;margin:0 0 0 4px}
 @keyframes mpulse{from{filter:brightness(1)}to{filter:brightness(1.45)}}
 /* form change: the other form's face, in that form's colour, arrows turning */
 .medal.sw{--to:var(--shadow)}
-.medal .mten{position:absolute;left:50%;top:-9px;transform:translateX(-50%);display:flex;gap:3px;pointer-events:none}.medal .mten i{width:7px;height:7px;transform:rotate(45deg);background:#1a1520;border:1px solid #6a5a48}.medal .mten i.go{background:#fff0b0;border-color:#fff;box-shadow:0 0 8px #ffe080;animation:tenp 1s ease-in-out infinite alternate}@keyframes tenp{to{opacity:.45}}.acard.rel .acb{filter:drop-shadow(0 0 5px #e8c860) drop-shadow(0 0 2px #fff0b0)}
-.medal .mten i.on{background:#e8c860;border-color:#fff0b0;box-shadow:0 0 5px #e8c860}
+.acard.rel .acb{filter:drop-shadow(0 0 5px #e8c860) drop-shadow(0 0 2px #fff0b0)}
+/* v0.139: Tension as chain links curved over the swap medal */.medal .mten{position:absolute;z-index:5;left:50%;top:34px;width:0;height:0;pointer-events:none;--R:44px;--st:30deg}.hudrow .medal .mten{top:46px;--R:58px;--st:24deg}.medal .mten i{position:absolute;left:-12px;top:-8px;width:24px;height:16px;transform:rotate(calc((var(--k) - (var(--n) - 1) / 2) * var(--st))) translateY(calc(-1 * var(--R)));filter:drop-shadow(1px 0 #07060a) drop-shadow(-1px 0 #07060a) drop-shadow(0 1px #07060a) drop-shadow(0 -1px #07060a)}.medal .mten i b{position:absolute;inset:0;display:block;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h6v1h2v1h1v4h-1v1h-2v1H3V7H1V6H0V2h1V1h2zM3 2v1H2v2h1v1h6V5h1V3H9V2z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h6v1h2v1h1v4h-1v1h-2v1H3V7H1V6H0V2h1V1h2zM3 2v1H2v2h1v1h6V5h1V3H9V2z'/%3E%3C/svg%3E") center/100% 100% no-repeat;background:#3a3040;opacity:.75}.medal .mten i.sd b{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M2 2h8v1h2v2h-2v1H2V5H0V3h2zM3 3.5v1h6v-1z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M2 2h8v1h2v2h-2v1H2V5H0V3h2zM3 3.5v1h6v-1z'/%3E%3C/svg%3E")}.medal .mten i.on b{opacity:1;background:linear-gradient(#fff4c0,#e8c860 40%,#a07828 75%,#5a3c14)}.medal .mten i.on{filter:drop-shadow(1px 0 #07060a) drop-shadow(-1px 0 #07060a) drop-shadow(0 1px #07060a) drop-shadow(0 -1px #07060a) drop-shadow(0 0 4px #e8c86099)}.medal .mten i.go b{opacity:1;background:linear-gradient(#fff,#fff0b0 50%,#ffc850);animation:tenp .5s ease-in-out infinite alternate}.medal .mten i.go{filter:drop-shadow(1px 0 #07060a) drop-shadow(-1px 0 #07060a) drop-shadow(0 1px #07060a) drop-shadow(0 -1px #07060a) drop-shadow(0 0 7px #ffe080)}@keyframes tenp{to{opacity:.55;transform:scale(1.12)}}.medal .mten i.nw b{animation:tenNew .65s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--d,0) * -1ms)}@keyframes tenNew{0%{transform:translateY(-14px) scale(2.2) rotate(-40deg);opacity:0;background:#fff}35%{opacity:1;background:#fff}60%{transform:translateY(1px) scale(.9) rotate(6deg)}100%{transform:none}}.medal .mten i.nw::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(#fff 0,#ffe08099 30%,transparent 65%);animation:tenSpk .5s ease-out both;animation-delay:calc(150ms - var(--d,0) * 1ms)}@keyframes tenSpk{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}.medal .mten i.nw2 b{animation:tenTug .4s ease-out .1s both}@keyframes tenTug{50%{transform:translateY(-2px)}}.medal .mten i.brk b{animation:tenBrk .7s ease-out both}@keyframes tenBrk{0%{opacity:1;background:#fff;transform:none}100%{opacity:0;background:#ffc850;transform:translate(calc(var(--dx) * 1px),-22px) rotate(calc(var(--dx) * 14deg)) scale(.5)}}.medal .mten i.go2 b{animation:tenFlare .5s ease-out both}@keyframes tenFlare{0%{transform:scale(1.8);background:#fff}100%{transform:none}}
 .acard .ac-oth{position:absolute;right:6%;top:4%;width:18px;height:18px;border-radius:50%;background:rgba(8,6,12,.88);border:1px solid var(--shadow);display:grid;place-items:center;opacity:.9;pointer-events:none}.acard .ac-oth.f-angel{border-color:var(--holy)}.acard .ac-oth img,.acard .ac-oth svg,.acard .ac-oth x-i{width:12px;height:12px}
 .bondp{margin:10px 16px;color:var(--mut,#b8a890);font-size:13px}.medal.sw.f-angel{--to:var(--holy)}
 #app[data-duo=ember] .medal.sw.f-angel{--to:#ff8a3a}#app[data-duo=ember] .medal.sw.f-demon{--to:#8fd0ff}
@@ -2856,7 +2856,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.138-test'; // bump for every build you send to testers
+const VERSION = '0.138.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4776,6 +4776,15 @@ function pause(kind, then) {
 // the ultimate charges from what you do: +1 a card that costs energy, +2 a switch, +1 per 5 damage taken, +2 a stagger, +1 a kill, +2 an Overheat
 function charge(k = 1) { const p = P(); if (!p) return; p.ultAcc = (p.ultAcc || 0) + k * (1 + .1 * AT('momentum')) * (boon('stormheart') ? (HEATD() ? 1.5 : 2) : 1); const n = Math.floor(p.ultAcc); p.ultAcc -= n; p.ult = Math.min(p.ultNeed, p.ult + n); }
 /* Fade: the Angel's block and heals drop 1 a turn from her 3rd turn in a row. Release: switching pours Tension into your next attack, block or heal */
+/* v0.139: Tension links — newest link forges in, a release flares, a spent release snaps apart (time-based so re-renders don't restart it) */
+const tenLinks = p => { const n = tenMax(), t = p.ten || 0, r = p.tenR || 0, now = Date.now(), ag = x => now - (x || 0);
+  let h = '';
+  for (let k = 0; k < n; k++) { let c = k % 2 ? 'sd' : '', st = `--k:${k}`;
+    if (k < t) { c += ' on'; const a = ag(p.tenAt); if (k === t - 1 && a < 650) { c += ' nw'; st += `;--d:${a}`; } else if (a < 500) c += ' nw2'; }
+    else if (k < r) { c += ' go'; const a = ag(p.tenRAt); if (a < 500) c += ' go2'; }
+    else { const a = ag(p.tenBrk); if (k < (p.tenBrkN || 0) && a < 700) { c += ' brk'; st += `;--dx:${k - (n - 1) / 2}`; } }
+    h += `<i class="${c}" style="${st}"><b></b></i>`; }
+  return `<span class="mten" style="--n:${n}" aria-label="Tension ${t} of ${n}">${h}</span>`; };
 const fadeN = () => { const p = S && S.f && S.p; return p && p.form === 'angel' && !HEATD() && !p.sil ? Math.max(0, (p.stack || 0) - 1) : 0; };
 const relE = e => { if (!S.f || !S.p) return e; const p = P(), v = p.tenR || 0, fd = e.heal ? fadeN() : 0; if (!v && !fd) return e;
   if (v && e.dmg != null) return {...e, dmg: e.dmg + Math.ceil(v / (e.hits || 1)), rel: v};
@@ -4797,7 +4806,7 @@ function playCard(i) {
   if (p.ap < e.c) { log('Not enough energy.'); toast('Not enough energy'); buzz(30); return render(); }
   if (p.mana < (e.mc || 0)) { log(e.n + ' also needs ' + e.mc + ' mana.'); toast(e.n + ' needs ' + e.mc + ' mana'); buzz(30); return render(); }
   p.qUsed = true;
-  { const e2 = relE(e); if (e2.rel) { p.tenR = 0; fxe('call', {txt: 'Release +' + e2.rel, small: 1}); } e = e2; }
+  { const e2 = relE(e); if (e2.rel) { p.tenBrk = Date.now(); p.tenBrkN = p.tenR; p.tenR = 0; fxe('call', {txt: 'Release +' + e2.rel, small: 1}); } e = e2; }
   if (p.kindle) p.kindle = false; else if (p.flowFree) p.flowFree = false; else if (p.nextFree === p.form) p.nextFree = null;
   if (boon('bloodprice') && p.form === 'demon' && side(c).c > 0) loseHp(2);
   p.ap -= e.c; p.mana -= e.mc || 0; f.hand.splice(i, 1); (e.spent ? (f.gone = f.gone || []) : f.disc).push(c); sfx('card'); stat('cards');
@@ -4807,7 +4816,7 @@ function playCard(i) {
   if (e.c > 0 && p.chain >= 3) { sfx('chain'); if (p.chain === 5) { p.ult = Math.min(p.ultNeed, p.ult + 2); fxe('call', {txt: 'Chain ×5!'}); buzz([15, 30, 15]); } else if (p.chain >= 3) fxe('call', {txt: 'Streak ×' + p.chain, small: 1}); }
   p.lastPrev = p.lastC; p.lastC = c; p.playedT = (p.playedT || 0) + 1;
   if (!e.mirror) { p.lastEff = e; p.lastEffT = f.turn; } // the Mirror replays this; a Mirror never mirrors a Mirror
-  log('You play ' + e.n + '.'); tutEvent('play'); p.cardPlay = true; const fm0 = p.form, b0 = p.blk, h0 = p.heat || 0; applyEff(e); addJS(fm0 === 'angel' ? 'judg' : 'sin', 1); p.ten = Math.min(tenMax(), (p.ten || 0) + 1);
+  log('You play ' + e.n + '.'); tutEvent('play'); p.cardPlay = true; const fm0 = p.form, b0 = p.blk, h0 = p.heat || 0; applyEff(e); addJS(fm0 === 'angel' ? 'judg' : 'sin', 1); if ((p.ten || 0) < tenMax()) { p.ten = (p.ten || 0) + 1; p.tenAt = Date.now(); }
   if (p.twice) { p.twice = 0; applyEff(e); log('Coffer copies it.'); }
   if (boon('seventh') && (f.nC = (f.nC || 0) + 1) === 7) { applyEff(e); fxe('call', {txt: 'Seventh Nail!', small: 1}); log('The Seventh Nail: ' + e.n + ' plays twice.'); }
   if (boon('twinwounds') && !HEATD()) addJS(fm0 === 'angel' ? 'sin' : 'judg', 1);
@@ -4859,7 +4868,7 @@ function switchForm() {
 }
 function flipForm() {
   if (S.f && S.f.bound) return log('The chains hold you in place.');
-  const p = P(); p.form = p.form === 'angel' ? 'demon' : 'angel'; p.stack = 0; p.switched = true; if (S.f) { p.tenR = p.ten || 0; p.ten = 0; } p.swF = (p.swF || 0) + 1; if (S.screen === 'fight') bounty('switch'); if (eqd('pairamulet') && S.screen === 'fight') healP(2 + Math.floor((ilv('pairamulet') - 1) / 3)); if (boon('tr_mend') && S.f) healP(4); if (twist('abyss') && S.f && S.screen === 'fight') { p.hp = Math.max(1, p.hp - 1); }
+  const p = P(); p.form = p.form === 'angel' ? 'demon' : 'angel'; p.stack = 0; p.switched = true; if (S.f) { p.tenR = p.ten || 0; p.ten = 0; if (p.tenR) p.tenRAt = Date.now(); } p.swF = (p.swF || 0) + 1; if (S.screen === 'fight') bounty('switch'); if (eqd('pairamulet') && S.screen === 'fight') healP(2 + Math.floor((ilv('pairamulet') - 1) / 3)); if (boon('tr_mend') && S.f) healP(4); if (twist('abyss') && S.f && S.screen === 'fight') { p.hp = Math.max(1, p.hp - 1); }
   S.flip = true; S.morph = true; sfx(p.form); fxe('morph', {form: p.form}); log('You become the ' + FN(p.form) + '.');
   if (S.f && p.swBlk) p.blk += blkOf(p.swBlk); if (S.f && p.swDmg) alive().forEach(t => pureHit(t, p.swDmg, 'Two Hearts: '));
   if (p.form === 'angel' && p.bp) { p.bp = false; p.blk += p.lostT; log('Your spilled blood hardens. +' + p.lostT + ' block.'); }
@@ -6009,7 +6018,7 @@ function vFight() {
     <span class="mlab"><b>${u.n}</b><small>${S.arm === 'u' ? 'Tap again' : ur ? 'Ready' : ''}</small></span></button>`;
   const sw = `<button class="medal sw f-${of2} ${canSw ? 'can' : 'off'}${mfx === 'sw' ? ' boom' : ''}" data-act="switch" data-hold="sw:0" aria-label="Become ${FN(of2)}${canSw ? '' : ', need ' + cost + ' mana'}">
     <span class="mring"></span><span class="marrows">⟲</span><span class="mface">${por ? `<img src="${por.url}" alt="">` : ''}</span>
-    <span class="mcost">${ic('drop') + cost}</span><span class="mten${p.tenR ? ' rel' : ''}" aria-label="Tension ${p.ten || 0} of ${tenMax()}">${Array.from({length: tenMax()}, (_, k) => `<i class="${k < (p.ten || 0) ? 'on' : k < (p.tenR || 0) ? 'go' : ''}"></i>`).join('')}</span></button>`;
+    <span class="mcost">${ic('drop') + cost}</span>${tenLinks(p)}</button>`;
   // energy as the cards' own bolt pips, spent ones dark
   const eMax = Math.max(5, p.ap), pOn = ARCH.pips(1, 1, []).url, pOff = ARCH.pips(1, 0, []).url;
   const epips = tipBtn('ap', `<span class="epip${eMax > 5 ? ' many' : ''}" aria-label="Energy ${p.ap} of ${eMax}">${Array.from({length: eMax}, (_, k) => `<img src="${k < p.ap ? pOn : pOff}"${k < p.ap ? '' : ' class="off"'} alt="">`).join('')}</span>`);
@@ -9046,7 +9055,8 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
-  {v: '0.138', d: '4 Dec', n: ["Tension: every card adds 1 (the diamonds on the switch medal). Switching pours it into your next attack, block or heal", "The Chain is gone. Your duo's level now grows how much Tension you can hold: 3, then 4 at level 12, 5 at level 30", "Fade: from her 3rd turn in a row, the Angel loses 1 block and heal a turn", "Switching costs 2 mana, down from 3", "Each card in your hand shows the other side's icon in its corner", "Normal fights have more life, so there's room to switch"]},
+  {v: '0.138.1', d: '4 Dec', n: ["Tension is now a chain curved over the switch medal. Each card forges a new link; switching makes it glow, and the links break as they pour into your next card"]},
+  {v: '0.138', d: '4 Dec', n: ["Tension: every card adds 1 (the links on the switch medal). Switching pours it into your next attack, block or heal", "The Chain is gone. Your duo's level now grows how much Tension you can hold: 3, then 4 at level 12, 5 at level 30", "Fade: from her 3rd turn in a row, the Angel loses 1 block and heal a turn", "Switching costs 2 mana, down from 3", "Each card in your hand shows the other side's icon in its corner", "Normal fights have more life, so there's room to switch"]},
   {v: '0.137.2', d: '4 Dec', n: ["If the game can't start, it now says why and offers a way in, instead of a frozen title screen", "New builds reach your phone sooner"]},
   {v: '0.137.1', d: '4 Dec', n: ["Fixed: saves with gear on could get stuck on the loading screen after 0.137"]},
   {v: '0.137', d: '4 Dec', n: ["Big rework: far less power comes from your account. Start a fresh save to feel it", "Account talents are 9 small picks with low caps, bought with souls. Marks are gone; old talents and marks were refunded as souls", "Duo passives are gone. The Chain is your duo's bond: 9 small perks that open from level 2 to 45", "Gear has no item levels, upgrades or salvage. Wear up to 3 pieces. Companion gear is gone", "Cards rank up to +5: a perk at +3, a vow at +5. Copies come from chests and the Merchant, not from play", "Normal fights give a small chest: gold or forge copies. New cards come from elites, gatekeepers and bosses. Every chest is take one", "Elites are much tougher. Omens come only at the start and from elites, and every omen now has a downside", "Events can't be skipped for free", "The Merchant stocks 4 cards and sells forge copies instead of burning cards", "Enemies, acts and Dread re-tuned for the new power level"]},
