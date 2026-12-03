@@ -2844,7 +2844,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri) 16 / 12px stretch;box-shad
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.135.1-test'; // bump for every build you send to testers
+const VERSION = '0.135.2-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3443,10 +3443,10 @@ const BOONS = [
   {id:'frugal', n:'Frugal Prayers', art:'tome', f:'angel', d:'Spells cost 1 less mana, never under 1'},
   {id:'loosechain', n:'Loose Chain', art:'twin', f:'demon', d:'Switching costs 1 less mana'},
   {id:'avarice', k:1, n:'Avarice', art:'orb', f:'demon', d:'Double gold this run', x:'Enemies have 10% more life'},
-  {id:'stormheart', k:1, n:'Storm Heart', art:'rune', f:'angel', d:'Your ultimate charges twice as fast', x:'You can never cast spells'},
+  {id:'stormheart', k:1, n:'Storm Heart', art:'rune', f:'angel', d:'Your ultimate charges much faster', x:'You can never cast spells'},
   // v0.105: the big batch. Weak ones are free; the stronger the boon, the harsher its x (drawback)
   {id:'gravecandle', t:'weak', n:'Grave Candle', art:'lantern-a', f:'angel', d:'Rests heal 10 more'},
-  {id:'saltline', t:'weak', n:'Salt Line', art:'purge-a', f:'angel', d:'Enemies start each fight Weak'},
+  {id:'saltline', t:'weak', n:'Salt Line', art:'purge-a', f:'angel', d:'Enemies start each fight Weak · 2 turns'},
   {id:'emptyhands', t:'weak', n:'Empty Hands', art:'alms-a', f:'angel', d:'End a turn with no cards in hand: Block 6 · +1 mana'},
   {id:'seventh', t:'weak', n:'The Seventh Nail', art:'brand3-d', f:'demon', d:'The 7th card you play each fight plays twice'},
   {id:'bottled', t:'weak', n:'Bottled Scream', art:'exsang-d', f:'demon', d:'+1 damage per empty potion slot'},
@@ -3461,7 +3461,7 @@ const BOONS = [
   {id:'oddprayers', t:'mid', n:'Odd Prayers', art:'hymn-a', f:'angel', d:'Odd turns: +2 energy', x:'Even turns: −1 energy'},
   {id:'lonely', t:'mid', n:'Lonely Executioner', art:'lance-d', f:'demon', d:'Deal 20% more to a lone enemy', x:'Against 3 or more enemies, they deal 30% more'},
   {id:'tollgate', t:'mid', n:'Turnstile', art:'crossing-a', f:'angel', d:'Your first switch each turn is free', x:'Other switches that turn cost double'},
-  {id:'lash', t:'mid', n:"Penitent's Lash", art:'penance-d', f:'demon', d:'Each time you lose life on your turn: +1 damage this fight (max +4)', x:'Cards that cost life cost 1 more'},
+  {id:'lash', t:'mid', n:"Penitent's Lash", art:'penance-d', f:'demon', d:'Each time you lose life on your turn: +1 damage this fight (max +4)', x:'Losing life on your turn costs 1 more'},
   {id:'bloodward', t:'mid', n:'Living Wall', art:'bastion-a', f:'angel', d:'At turn start, heal 1 per 3 block left', x:'Your block cards give 1 less'},
   {id:'lentlight', t:'mid', n:'Lent Light', art:'dawn-a', f:'angel', d:'Start every fight at full mana', x:'Every switch costs 1 more mana'},
   {id:'hairtrigger', t:'mid', n:'Hair Trigger', art:'eclipse-d', f:'demon', d:'Your ultimate needs 20% less charge', x:'It fires as soon as it\'s full'},
@@ -3479,7 +3479,7 @@ const BOONS = [
   {id:'deeptoll', t:'strong', n:'Deep Debt', art:'er_offering-d', f:'demon', d:'Take 250 gold now', x:'Each door costs 10 gold, or 5 life'},
   {id:'heavypurse', t:'strong', n:'Heavy Purse', art:'tithe-a', f:'demon', d:'Double gold this run', x:'Start each fight by taking 1 damage per 50 gold you hold (max 4)'},
   {id:'earlygrave', t:'strong', n:'Early Grave', art:'doomsday-a', f:'demon', d:'Turn 1: +3 energy and draw 3', x:'From turn 4: −1 energy'},
-  {id:'woundtithe', t:'strong', n:'Wound Tithe', art:'wound-d', f:'demon', d:'Life you lose becomes mana next turn (max 4)', x:'Block cards give 25% less'},
+  {id:'woundtithe', t:'strong', n:'Wound Tithe', art:'wound-d', f:'demon', d:'Damage you take becomes mana next turn (max 4)', x:'Block cards give 25% less'},
   {id:'contract', t:'strong', n:'Contract in Blood', art:'bloodmark-d', f:'demon', d:'+1 energy each turn', x:'End a turn with energy left: lose 3 life'},
   {id:'gravegoods', t:'strong', n:'Grave Goods', art:'oath-a', f:'angel', d:'Start each fight with a random potion effect', x:'You earn half gold'},
   {id:'coin', k:1, n:'Coin of Three Faces', art:'twinflame-a', f:'angel', d:'Each turn you are switched for free', x:'You can\'t switch by choice'},
@@ -3557,7 +3557,7 @@ const ST_ICON = {burn:'st-burn', chill:'st-chill', poison:'st-poison', doom:'st-
 const BADGE_TIP = {block: ['Block', 'Soaks damage before life. Enemy block stays until broken.'], silence: ['Silenced', 'Can\'t guard or cast'], hex: ['Hexed', 'Takes extra damage from every hit'],
   exholy: ['Exposed', 'Takes 50% more of that damage type'], exshadow: ['Exposed', 'Takes 50% more of that damage type'], leech: ['Leech', 'Hitting it heals you for half the damage'],
   eweak: ['Weak', 'Deals 25% less damage'], str: ['Strength', 'Its attacks hit harder'], frozen: ['Frozen', 'Skips its next turn'], fury: ['Fury', '+3 damage on every hit'],
-  halo: ['Halo', '+2 mana at the start of each turn'], bless: ['Blessing', 'Heals you at the start of each turn'], nextfree: ['Free card', 'Your next card of that form costs nothing'],
+  halo: ['Halo', 'Extra mana at the start of each turn'], bless: ['Blessing', 'Heals you at the start of each turn'], nextfree: ['Free card', 'Your next card of that form costs nothing'],
   tug: ['Chain Tug', 'At 0 the chain drags you to your other side, free'], freesw: ['Free switch', 'Your next form change costs no mana'], empholy: ['Empowered', 'Your damage of that type is 50% higher'], empshadow: ['Empowered', 'Your damage of that type is 50% higher']};
 const badge = (key, icon, v, t, cls) => `<span class="sb ${cls || ''}" data-act="sttip" data-i="${key}" role="button">${ic(icon)}${v != null && v !== '' ? `<b>${v}</b>` : ''}${t ? `<i>${t}</i>` : ''}</span>`;
 const stBadge = (h, id, idle) => { const x = h.st[id], noV = id === 'weak' || id === 'frail' || id === 'chill';
@@ -4354,7 +4354,7 @@ function newDaily(key = dayKey()) {
   if (dailyDone()) return;
   Math.random = seeded(key); RUNKIT = dailyKit(key);
   newRun(0, true); S.daily = {key, mods: dailyMods(key), kit: RUNKIT}; S.comp = RUNKIT.comp; RUNKIT = null; DAILY().last = key; DAILY().streak = DAILY().prev === key - 1 || DAILY().prevDate === new Date(Date.now() - 864e5).toDateString() ? (DAILY().streak || 0) + 1 : 1; DAILY().prevDate = new Date().toDateString(); DAILY().prev = key; DAILY().bestStreak = Math.max(DAILY().bestStreak || 0, DAILY().streak); save();
-  if (mut('blood')) { S.p.maxHp -= 20; S.p.hp = S.p.maxHp; S.boons.push(...boonPicks().slice(0, 2)); }
+  if (mut('blood')) { S.p.maxHp -= 20; S.p.hp = S.p.maxHp; boonPicks().slice(0, 2).forEach(gainBoon); }
   render();
 }
 function startAct(n) { S.act = n; S.eliteSkip = 0; if (S.boons && S.boons.includes('vane')) S.vane = rnd(3); S.step = 1; const B = biome(); (META.places = META.places || {})[(S.acts || ['graves'])[n - 1] || 'graves'] = 1; const BS = bossList(B); S.bossId = BS[rnd(BS.length)]; S.guardId = B.guards[rnd(B.guards.length)]; }
@@ -4410,7 +4410,7 @@ function rollDoors() {
 // make one enemy; hpMul covers depth, heat and step scaling
 /* Dread traits: from Dread 1 elites carry one, from 3 gatekeepers and bosses, from 7 a second, from 12 every enemy has one. A Hunted boss gains one more. */
 const TRAITS = {
-  thorned: {n:'Thorned', ic:'st-thorns', v:D => 2 + Math.floor(D / 3), d:v => `Hitting it hurts you for ${v}`},
+  thorned: {n:'Thorned', ic:'st-thorns', v:D => 1 + Math.floor(D / 5), d:v => `Hitting it hurts you for ${v}`},
   warded: {n:'Warded', ic:'shield', v:D => 3 + Math.floor(D / 2), d:v => `Gains ${v} block every turn`},
   swift: {n:'Swift', ic:'energy', v:() => 1, d:() => 'Acts twice on its first turn'},
   vengeful: {n:'Vengeful', ic:'skull', v:D => 5 + D, d:v => `Deals ${v} to you when it dies`},
@@ -4527,7 +4527,7 @@ function startTurn() {
   if (f.turn > rage) { alive().forEach(e => e.str += hz(16) ? 4 : 3); log(f.turn === rage + 1 ? 'Their patience snaps. They hit harder every turn now.' : 'Their fury grows.'); }
   if (f.turn > 1 && TR('winterrest')) healP(Math.ceil(TR('winterrest') / 2));
   if (f.turn > 1 && compOn('tortoise')) p.blkCarry = Math.floor(blkWas * (.1 + .02 * (compLv() - 1)));
-  if (f.turn > 1) { p.blk = p.keepBlk ? (p.keepBlk = false, p.blk) : Math.max(Math.floor(p.blk * .1 * Math.min(10, TR('vigil') + TR('permafrost'))), boon('bastion') ? Math.floor(p.blk / 3) : 0); if (boon('spring')) p.mana = Math.min(p.maxMana, p.mana + 1); if (mut('flow')) p.mana = Math.min(p.maxMana, p.mana + 2); if (boon('sanguine') && p.form === 'demon') healP(2); p.blk += TR('hide'); p.blk += p.bones || 0; p.mana = Math.min(p.maxMana, p.mana + Math.ceil((p.regen + (p.haloT ? 2 : 0)) / (mut('thin') ? 2 : 1))); if (p.haloT) p.haloT--; }
+  if (f.turn > 1) { p.blk = p.keepBlk ? (p.keepBlk = false, p.blk) : Math.max(Math.floor(p.blk * .1 * Math.min(10, TR('vigil') + TR('permafrost'))), boon('bastion') ? Math.floor(p.blk / 3) : 0); if (boon('spring')) p.mana = Math.min(p.maxMana, p.mana + 1); if (mut('flow')) p.mana = Math.min(p.maxMana, p.mana + 2); if (boon('sanguine') && p.form === 'demon') healP(2); p.blk += TR('hide'); p.blk += p.bones || 0; p.mana = Math.min(p.maxMana, p.mana + Math.ceil((p.regen + (p.haloT ? p.haloV || 2 : 0)) / (mut('thin') ? 2 : 1))); if (p.haloT) p.haloT--; }
   if (p.blkCarry) { p.blk += p.blkCarry; p.blkCarry = 0; }
   for (const k in p.cds) if (p.cds[k] > 0) p.cds[k]--;
   if (f.turn > 1) stTick(p, true);
@@ -4606,8 +4606,9 @@ const cursed = t => !!(t.vuln || t.sil || t.mark || t.leechT || Object.keys(t.st
 const blkOf = v => Math.max(0, blkOf0(v) - (v > 0 ? (boon('overflow') ? 2 : 0) + (boon('bloodward') ? 1 : 0) : 0));
 const blkOf0 = v => Math.round((v + (HEATD() && TR('icevent') ? 4 : 0) + (!P().sil && (HEATD() ? P().form === 'demon' && dmode() !== 'unA' : P().form === 'angel') ? 2 : 0)) * (blockMult() + (.05 * TR('steadfast') + .05 * TR('glacial'))) * (stOn(P(), 'frail') ? .75 : 1) * (boon('glasshalo') && P().form === 'angel' ? 2 : 1)); // status: frail
 function hit(t, d, pierce) { const a = pierce ? 0 : Math.min(t.blk, d), h0 = t.hp; t.blk -= a; t.hp = Math.max(0, t.hp - (d - a)); t.fx = '-' + d; brkHit(t, d);
-  if (h0 > 0 && t.hp <= 0 && t.aff && t.aff.vengeful && S.p) { const v = t.aff.vengeful; t.aff.vengeful = 0; loseHp(v, t.n + "'s dying curse"); log(t.n + ' curses you as it falls: ' + v + ' damage.'); fxe('etxt', {t, txt: 'Vengeful', c: '255,110,90'}); }
+  if (h0 > 0 && t.hp <= 0) venge(t);
   return h0 - t.hp; }
+function venge(t) { if (!t.aff || !t.aff.vengeful || !S.p) return; const v = t.aff.vengeful; t.aff.vengeful = 0; loseHp(v, t.n + "'s dying curse"); log(t.n + ' curses you as it falls: ' + v + ' damage.'); fxe('etxt', {t, txt: 'Vengeful', c: '255,110,90'}); }
 // a charging enemy breaks if you deal enough damage before its signature hit lands: it staggers and loses that turn
 function brkHit(t, d) { if (!t.brk || !(d > 0) || t.hp <= 0) return; t.brk.got += d; if (t.brk.got < t.brk.need) return;
   log(t.n + "'s " + (t.next && t.next.sig || 'charge') + ' falters! It staggers.'); t.brk = null; t.stag = 1; charge(2); fxe('stag', {t}); fxe('call', {txt: 'Staggered!'}); S.shake = true; }
@@ -4627,7 +4628,7 @@ function applyEff(e) {
   if (e.dmg != null || e.blkdmg) for (let n = 0; n < (e.hits || 1); n++) ts.forEach(t => {
     if (t.hp <= 0) return; let dd = calc(e, t); if (p.opener && dd > 0) dd *= 2; if (boon('brittle') && t.frozen && dd > 0) { dd *= 3; t.frozen = 0; log('Brittle Ice: the Freeze shatters.'); } const crit = dd > 0 && (p.critNext ? !(p.critNext = 0) : Math.random() < (2 * AT('precision') + (2 * TR('savage') + 2 * TR('coldhands') + 2 * TR('stoked')) + (boon('tr_eye') ? 15 : 0) + (compOn('cat') ? 4 + 3 * compLv() + (eqd('hungryvessel') ? 5 + ilv('hungryvessel') - 1 : 0) : 0)) / 100); if (crit) { p.critT = (p.critT || 0) + 1; compCombo('crit', p.critT); }
     if (crit) { dd = Math.round(dd * 2); sfx('crit'); bounty('crits'); } if (t.id === 'gargoyle' && dd < 6) dd = 0; const hp0 = t.hp, ab = e.pierce ? 0 : Math.min(t.blk || 0, Math.max(0, dd)); // ab: what the enemy's block soaks, shown apart from the number
-    const h = hit(t, dd, e.pierce); stat('dmg', h); if (dd > (STATS().maxHit || 0)) STATS().maxHit = dd; if (((boon('holyfire') && p.form === 'angel') || TR('holyfire')) && h > 0 && !e.ty && t.hp > 0) addSt(t, 'burn', 2, 2); if (boon('reaper') && t.hp > 0 && t.hp < t.max * .1) t.hp = 0; if (boon('tr_exec') && h > 0 && t.hp > 0 && t.hp < t.max * .15) t.hp = 0; dealt += h; p.lsAcc = (p.lsAcc || 0) + h * (AT('siphon') / 2 + TR('bloodaura') / 2 + stV(p, 'vamp')) / 100;
+    const h = hit(t, dd, e.pierce); stat('dmg', h); if (dd > (STATS().maxHit || 0)) STATS().maxHit = dd; if (((boon('holyfire') && p.form === 'angel') || TR('holyfire')) && h > 0 && !e.ty && t.hp > 0) addSt(t, 'burn', 2, 2); if (boon('reaper') && t.hp > 0 && t.hp < t.max * .1) { t.hp = 0; venge(t); } if (boon('tr_exec') && h > 0 && t.hp > 0 && t.hp < t.max * .15) { t.hp = 0; venge(t); } dealt += h; p.lsAcc = (p.lsAcc || 0) + h * (AT('siphon') / 2 + TR('bloodaura') / 2 + stV(p, 'vamp')) / 100;
     if (stV(t, 'thorns') && h > 0) loseHp(stV(t, 'thorns')); // status: thorns on enemies
     if (hz(19) && FOES[t.id] && FOES[t.id].final && t.hp > 0 && t.hp <= t.max / 4 && !t.rage25) { t.rage25 = 1; t.str += 6; fxe('etxt', {t, txt: 'Enraged +6', c: '255,90,70'}); }
     if (t.id === 'bloodknight' && p.form === 'demon' && h > 0 && t.hp > t.max / 2) { const hl = Math.floor(h / 2); t.hp = Math.min(t.max, t.hp + hl); fxe('etxt', {t, txt: 'Drinks ' + hl, c: '255,110,100'}); }
@@ -4698,7 +4699,7 @@ function applyEff(e) {
   if (e.xferAff && tg && tg.hp > 0) { let n = 0; ['poison', 'burn', 'doom'].forEach(k => { const x = p.st && p.st[k]; if (x && x.v > 0) { addSt(tg, k, x.v, x.t); delete p.st[k]; n++; } }); if (n) log('Your afflictions pass to ' + tg.n + '.'); } // Backlash: your afflictions move onto the target
   if (e.silence && tg.hp > 0) tg.sil = e.silence;
   if (e.vuln) ts.forEach(t => { if (t.hp > 0) { t.vuln = e.vuln; t.vulnT = e.turns; } });
-  if (e.regen) p.haloT = e.turns;
+  if (e.regen) { p.haloT = e.turns; p.haloV = e.regen; }
   if (e.fury) p.furyT = e.turns;
   if (e.flip) flipForm();
   if (e.tick) { p[e.tick === 'burn' ? 'tickB' : 'tickC'] += e.tickV; log(e.n + ': the fight turns.'); fxe('call', {txt: e.n + '!'}); }
@@ -4805,7 +4806,7 @@ function switchForm() {
   if (F().bound) { toast('The chains hold. No switching here'); return; }
   if (boon('coin')) { toast('The coin decides your side'); return; }
   const p = P(); let cost = freeSwitch() ? 0 : swCost();
-  if (boon('splitsoul')) { if (p.ap < 1) { toast('Switching needs 1 energy'); buzz(30); return render(); } p.ap--; }
+  if (boon('splitsoul') && !freeSwitch()) { if (p.ap < 1) { toast('Switching needs 1 energy'); buzz(30); return render(); } p.ap--; }
   if (p.mana < cost) { log('Switching needs ' + cost + ' mana.'); toast('Switching needs ' + cost + ' mana'); buzz(30); return render(); }
   if (p.free) p.free = false; else if (TR('perfect') && !p.switched) {} else if (p.freeLeft > 0) p.freeLeft--;
   if (cost && Math.random() < .15 * TR('quick')) { cost = 0; log('Quick change: the switch is free.'); }
@@ -4882,7 +4883,7 @@ function enemyAct(e, again) {
   const p = P(), m = e.next, v = foeVal(e, m);
   if (m.k === 'atk' || m.k === 'big') { strike(v, m.pierce, e); if (S.comp && eqd('spikeharness') && e.hp > 0) { const bd = 3 + Math.floor((ilv('spikeharness') - 1) / 2); e.hp = Math.max(0, e.hp - bd); fxe('hit', {t: e, d: bd, col: 'phys', dead: e.hp <= 0}); if (e.hp <= 0) e.dying = true; S.echoed = true; } log(e.n + (m.pierce ? ' pierces your guard for ' : ' hits you for ') + v + '.');
     if ((m.ls || (e.aff && e.aff.leeching)) && S.lastStrike) { e.hp = Math.min(e.max, e.hp + S.lastStrike); fxe('eheal', {i: F().en.indexOf(e), n: S.lastStrike}); }
-    if (boon('tr_thorns') && e.hp > 0) { e.hp = Math.max(0, e.hp - 4); fxe('hit', {t: e, d: 4, col: 'phys', dead: e.hp <= 0}); if (e.hp <= 0) e.dying = true; } }
+    if (boon('tr_thorns') && e.hp > 0) { e.hp = Math.max(0, e.hp - 4); fxe('hit', {t: e, d: 4, col: 'phys', dead: e.hp <= 0}); if (e.hp <= 0) { e.dying = true; venge(e); } } }
   else if (m.k === 'brk') { p.blk = 0; strike(v); log(e.n + ' shatters your block.'); }
   else if (e.sil) log(e.n + ' is silenced. Nothing happens.');
   else if (m.k === 'blk') { const gb = Math.round(m.v * (stOn(e, 'frail') ? .75 : 1)); e.blk += gb; log(e.n + ' raises its guard.'); fxe('etxt', {t: e, txt: 'Guard +' + gb, c: '191,224,255'}); sfx('block'); }
@@ -5920,7 +5921,7 @@ function vFight() {
     const at = spotOf(e, i, f), edge = at[0] > 76 ? ' er' : at[0] < 30 ? ' el' : '';
     return `<button class="en ${i === f.tgt && !dying ? 'tgt' : ''}${ac}${edge}" data-act="tgt" data-i="${i}" data-hold="en:${i}" style="left:${at[0]}%;top:${at[1]}%;z-index:${Math.round(at[1])}"><span class="intent i-${e.next.k}${e.next.sig && e.next.k !== 'charge' ? ' bsig' : ''}${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? ' isil' : ''}" title="${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? 'Silenced: this does nothing' : it[1]}">${ic(it[0])}${iv !== '' ? `<b class="iv">${iv}</b>` : ''}<span class="itx">${e.frozen ? pxi('st-frozen') : e.next.vf && !e.stag ? pxi(formIc(vfBad(e.next))) : e.next.sig ? e.next.sig + (e.brk && e.next.k !== 'charge' ? ` ${e.brk.got}/${e.brk.need}` : '') : e.next.st && !e.stag ? (it[0] === 'st-' + e.next.st[0] ? '' : PIC['st-' + e.next.st[0]] ? pxi('st-' + e.next.st[0]) : STATUS[e.next.st[0]].n) : ''}</span></span>
       ${foeArt(e.id, e.ward || e.form)}<span class="elab">${e.boss || (FOES[e.id] || {}).final || (FOES[e.id] || {}).guard ? `<span class="ename">${e.n}</span>` : ''}${i === f.tgt ? traitTag(e, true) : ''}<span class="erow">${traitChips(e)}<span class="etrs">${Object.entries(e.tr || {}).map(([k, v]) => `<i class="etr ${k} ${v > 0 ? 'wk' : 'rs'}" data-act="etrtip" data-i="${k}:${v}" role="button" aria-label="${v > 0 ? 'Weak to' : 'Resists'} ${TYN(k)}"><b>${v > 0 ? '▲' : '▼'}</b>${PIC[k] ? pxi(trK(k)) : ''}</i>`).join('')}</span>${pvBar(e, i, f)}</span><span class="tags">${tags}</span></span></button>`; }).join('');
-  const tags = Object.keys(p.st || {}).map(id => stBadge(p, id, p.st[id].f && p.st[id].f !== p.form)).join('') + (p.em ? ['holy', 'shadow'].filter(k => p.em[k]).map(k => badge('emp' + k, 'rage', '+50%', p.em[k], 'good ' + k)).join('') : '') + (p.nextFree ? badge('nextfree', 'cards', '0', 0, 'good ' + (p.nextFree === 'angel' ? 'holy' : 'shadow')) : '') + (p.free ? badge('freesw', 'st-free', '', 0, 'good') : '') + (p.furyT ? badge('fury', 'rage', '+3', p.furyT, 'good') : '') + (p.haloT ? badge('halo', 'st-manaup', '+2', p.haloT, 'good mn') : '') + (p.blessT ? badge('bless', 'st-bless', p.blessV, p.blessT, 'good') : '');
+  const tags = Object.keys(p.st || {}).map(id => stBadge(p, id, p.st[id].f && p.st[id].f !== p.form)).join('') + (p.em ? ['holy', 'shadow'].filter(k => p.em[k]).map(k => badge('emp' + k, 'rage', '+50%', p.em[k], 'good ' + k)).join('') : '') + (p.nextFree ? badge('nextfree', 'cards', '0', 0, 'good ' + (p.nextFree === 'angel' ? 'holy' : 'shadow')) : '') + (p.free ? badge('freesw', 'st-free', '', 0, 'good') : '') + (p.furyT ? badge('fury', 'rage', '+3', p.furyT, 'good') : '') + (p.haloT ? badge('halo', 'st-manaup', '+' + (p.haloV || 2), p.haloT, 'good mn') : '') + (p.blessT ? badge('bless', 'st-bless', p.blessV, p.blessT, 'good') : '');
   const fx = p.fx; p.fx = null;
   const morph = S.morph; S.morph = false;
   const echoOn = COMPANIONS[S.comp] && p.echoes > 0;
@@ -8987,6 +8988,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.135.2', d: '3 Dec', n: ["Fixed: omens bought at the Merchant now work (and cost) what they say", "Fixed: Split Soul's free switches cost no energy", "Fixed: Vengeful enemies curse you even when finished by Reaper or Executioner", "Thorned enemies hurt less", "Halo gives the mana its card shows", "Clearer text on Storm Heart, Penitent's Lash, Wound Tithe and Salt Line"]},
   {v: '0.135.1', d: '30 Nov', n: ["Omens come less often: at the start of each act and as trophies after elites. Gatekeepers give a card pick instead"]},
   {v: '0.135', d: '29 Nov', n: ["Fates: from your fourth run, pick a rule for the run. Harder roads pay more souls", "Each place has a twist for its whole act: restless dead, firestorms, thick rot, frozen bells, hungry dark"]},
   {v: '0.134', d: '29 Nov', n: ["Fewer, bigger events, and four new ones: The Pact, The Marked Path, The Binder's Knife, The Stray", "The Wolf Den and the Grinning Chest are fights now", "Every chest is a real choice: fights offer 2, elites 3, gatekeepers and bosses 4 and you take 2", "Forge copies come from your three most-played cards after each run, not from chests", "Forge all button", "Spare gear you won't wear turns into bone dust by itself"]},
@@ -10012,7 +10014,7 @@ const ACT = {
   shopcard: d => { const sh = S.shop, i = +d.i, id = sh.cards[i]; if (!id || sh.sold['c' + i] || !shopPay(shopCardPrice(id))) return;
     if (!DUO().coll[id]) { DUO().coll[id] = newColl(id); S.newCards++; save(); } P().deck.push({id, u: ++uid, lv: cLv(id)}); sh.sold['c' + i] = 1; render(); },
   shopboon: d => { const sh = S.shop, b = BOONS.find(x => x.id === sh.boon); if (!b || sh.sold.b || (S.boons || []).includes(b.id) || !shopPay(shopPrice(b.k ? 120 : 80))) return;
-    (S.boons = S.boons || []).push(b.id); if (b.id === 'glass') { S.p.maxHp -= 15; S.p.hp = Math.min(S.p.hp, S.p.maxHp); } sh.sold.b = 1; render(); },
+    gainBoon(b.id); sh.sold.b = 1; render(); }, /* bought omens run their setup like picked ones */
   shopmode: d => { S.shop.mode = d.i; render(); }, shopback: () => { S.shop.mode = null; render(); },
   shoppick: d => { const sh = S.shop, p = P(), c = p.deck[+d.i], up = sh.mode === 'up'; if (!c || !shopPay(shopPrice(up ? 55 : 60))) return;
     if (up) { if (!canUp(c)) return; runUp(c, 1); sharpFx(c, 'The Merchant'); } else p.deck.splice(+d.i, 1); sh.sold[up ? 'up' : 'rm'] = 1; sh.mode = null; render(); },
