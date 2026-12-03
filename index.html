@@ -2815,6 +2815,12 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri) 16 / 12px stretch;box-shad
 <div id="app" data-form="angel"><div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0a090e;color:#c9a95a;font:400 30px/1 Georgia,serif;letter-spacing:.06em"><b style="font-weight:400">Bound Below</b><i style="width:120px;height:2px;background:linear-gradient(90deg,transparent,#c9a95a,transparent);animation:bootl 1.2s ease-in-out infinite alternate"></i><style>@keyframes bootl{from{opacity:.2;transform:scaleX(.4)}to{opacity:1;transform:scaleX(1)}}</style></div></div><!-- shown while the page downloads; the first render replaces it -->
 <canvas id="fx" aria-hidden="true"></canvas>
 
+<script>/* boot guard: if the game throws before it finishes starting, show the error instead of a frozen title */
+window.__bootErr = function (msg) { if (window.__booted) return; var a = document.getElementById('app'); if (!a) return;
+  a.innerHTML = '<div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#0a090e;color:#c9a95a;font:400 16px/1.4 Georgia,serif;text-align:center"><b style="font-size:26px;font-weight:400">Bound Below could not start</b><small style="color:#a99;max-width:320px;word-break:break-word">' + String(msg).replace(/</g, '&lt;').slice(0, 300) + '</small><button onclick="location.reload()" style="font:inherit;padding:10px 22px;background:#2a2230;color:#e8d9a8;border:1px solid #6a5a3a">Try again</button><button onclick="try{localStorage.setItem(\'fallen-grace-backup\',localStorage.getItem(\'fallen-grace\')||\'\');localStorage.removeItem(\'fallen-grace\');localStorage.removeItem(\'fallen-grace-run\')}catch(e){}location.reload()" style="font:inherit;padding:10px 22px;background:none;color:#a99;border:1px solid #443">Start fresh (your save is kept as a backup)</button></div>'; };
+window.addEventListener('error', function (e) { window.__bootErr((e && (e.message || (e.error && e.error.message))) || 'Unknown error'); });
+setTimeout(function () { if (!window.__booted) window.__bootErr('It took too long to start.'); }, 20000);
+</script>
 <script>
 'use strict';
 /* =====================================================================================================
@@ -2846,7 +2852,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri) 16 / 12px stretch;box-shad
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.137.1-test'; // bump for every build you send to testers
+const VERSION = '0.137.2-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4054,7 +4060,7 @@ Object.values(META.duo).forEach(d => { d.t = d.t || {}; d.p = d.p || {}; d.rs = 
   [['judgement', 'sanctity'], ['darkpact', 'pyre'], ['soultide', 'oathkeeper']].forEach(([a, b]) => { if (d.t[a]) { d.t[b] = (d.t[b] || 0) + d.t[a]; delete d.t[a]; } }); });
 if (!META.stash) META.stash = [];
 if (META.comp && !META.comps[META.comp]) META.comp = null;
-if (!META.ov137) { /* v0.137 overview: account power cut. Old talents and marks become souls, ranks stop at +5, gear is fixed and 3 are worn, the Chain is re-picked */
+if (!META.ov137) try { /* v0.137 overview: account power cut. Old talents and marks become souls, ranks stop at +5, gear is fixed and 3 are worn, the Chain is re-picked */
   const oldCost = R => { let c = 0; for (let r = 0; r < R; r++) c += 1 + Math.floor(r / 2); return c; };
   let mk = META.marks || 0; Object.keys(META.atal || {}).forEach(k => { mk += oldCost(META.atal[k] || 0); }); META.atal = {}; META.marks = 0;
   META.souls = (META.souls || 0) + 30 * mk + Math.round(META.dust || 0); META.dust = 0;
@@ -4062,7 +4068,7 @@ if (!META.ov137) { /* v0.137 overview: account power cut. Old talents and marks 
     Object.values(d.coll || {}).forEach(c => { if ((c.r || 0) > 5) c.r = 5; if (c.vows && c.vows.length > 1) c.vows = c.vows.slice(0, 1); }); });
   const A = META.arm || (META.arm = {own: {}, eq: {}}); Object.keys(A.own || {}).forEach(k => { if (A.own[k]) A.own[k] = 5; });
   let n = 0; Object.keys(A.eq || {}).forEach(sl => { if (!A.eq[sl]) return; if (!['Relic', 'Charm', 'Sigil', 'Idol', 'Ring', 'Amulet'].includes(sl) || ++n > 3) A.eq[sl] = null; }); /* literal: CURIO_SLOTS isn't defined yet this early in load */
-  META.ov137 = 1; META.ov137n = 30 * mk; }
+  META.ov137 = 1; META.ov137n = 30 * mk; } catch (e) { META.ov137 = 1; console.error('ov137 migration', e); }
 
 /* ---------- sound, music and haptics (all made in code, no files) ----------
    Two buses (effects, music) into a gentle compressor, with a generated stone-hall reverb on sends.
@@ -9019,6 +9025,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.137.2', d: '4 Dec', n: ["If the game can't start, it now says why and offers a way in, instead of a frozen title screen", "New builds reach your phone sooner"]},
   {v: '0.137.1', d: '4 Dec', n: ["Fixed: saves with gear on could get stuck on the loading screen after 0.137"]},
   {v: '0.137', d: '4 Dec', n: ["Big rework: far less power comes from your account. Start a fresh save to feel it", "Account talents are 9 small picks with low caps, bought with souls. Marks are gone; old talents and marks were refunded as souls", "Duo passives are gone. The Chain is your duo's bond: 9 small perks that open from level 2 to 45", "Gear has no item levels, upgrades or salvage. Wear up to 3 pieces. Companion gear is gone", "Cards rank up to +5: a perk at +3, a vow at +5. Copies come from chests and the Merchant, not from play", "Normal fights give a small chest: gold or forge copies. New cards come from elites, gatekeepers and bosses. Every chest is take one", "Elites are much tougher. Omens come only at the start and from elites, and every omen now has a downside", "Events can't be skipped for free", "The Merchant stocks 4 cards and sells forge copies instead of burning cards", "Enemies, acts and Dread re-tuned for the new power level"]},
   {v: '0.136', d: '3 Dec', n: ["Balance pass: normal fights have more life, Swift enemies strike softer on their second blow, and only one enemy opens with a big attack", "Keystones come more often, and hard fights can offer epic cards", "Switch draws and switch charge happen at most twice a turn", "Card changes for both duos: Leech cards, Duality, Ruin, Reprisal, Exsanguinate, Smite, Banked Coals, Fan the Flames, Cinderstorm, Bonfire, Meteor, Conflagration, Combust, Sear and the Ember starters", "Cauterise cures every affliction", "Coin of Three Faces, Iron Welcome, Blood Rush, Holy Aegis and Undertaker's Bell reworked; Thorn Mail is now Stoneskin", "Harder fates pay their souls; Vigour at the Merchant turns spare gold into max life", "Hold the switch to read it; the Heat bar glows when your next card Overheats"]},
@@ -10576,5 +10583,7 @@ function loadFoePics() { return Promise.all(Object.keys(FOE_PIC).map(k => new Pr
 { const bs0 = buildSprites; buildSprites = () => bs0().then(loadFoePics); }
 /*FOE_PIC_END*/
 if (!FAST) buildSprites().then(loadPLArt).then(() => { Pix.ready = true; render(); });
+
+window.__booted = 1;
 </script>
 <script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');</script>
