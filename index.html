@@ -2724,6 +2724,7 @@ body:has(#app .sheet, #holdz.on, #app .forge) #cfx{display:none}
 #app .sc.dghost{display:block;aspect-ratio:auto;background:none;box-shadow:none;overflow:visible;padding:0} .dghost{transform:rotate(-4deg) scale(1.15);filter:drop-shadow(0 12px 16px rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(242,212,138,.6));animation:dpick .16s ease-out} @keyframes dpick{from{transform:rotate(0) scale(1)}} .dghost .dcheck{display:none} #app .dghost .acard{width:100%;margin:0}
 body.ddin #app .dk2 .dchain{box-shadow:inset 0 0 0 2px rgba(242,212,138,.7)} #app .dk2 .dchain.dhot{background:rgba(242,212,138,.14)}
 body.ddout.ddrop .dghost{filter:grayscale(1) brightness(.55) drop-shadow(0 10px 14px rgba(0,0,0,.8))}
+.sfoot{pointer-events:none} .sfoot>*{pointer-events:auto} /* the fade above the footer never eats a tap meant for the row behind it */
 #app .fates{display:flex;flex-direction:column;gap:8px;width:min(360px,100%);margin:10px auto} #app .fatec{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:64px} #app .fatec small{font:400 12px/1.3 var(--body);color:#d8cfbc;letter-spacing:0;text-transform:none} #app .fatec em{font:400 11px/1 var(--num);color:#9be8a6;font-style:normal} #app .fatec.none{min-height:44px;opacity:.8}
 #app .twistl{margin:6px auto 0;max-width:32ch;font-size:13px;color:#ffb07a;text-align:center}
 #app .ecopy{margin:4px 0 0;text-align:center;font-size:12px;color:#a69cad} #app .fall{width:100%;margin:0 0 8px}
@@ -2844,7 +2845,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri) 16 / 12px stretch;box-shad
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.135.2-test'; // bump for every build you send to testers
+const VERSION = '0.135.3-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3368,7 +3369,7 @@ const NATIVE_RANDOM = Math.random;
 function deathTip(h) { const w = h.why || '';
   if (h.sig) return 'Hit a charging enemy for the number on its intent. It staggers and loses the turn.';
   if (h.pierce) return 'That hit ignored your block. Kill it first, or heal ahead of it.';
-  if (/afflictions/.test(w)) return 'Afflictions ignore block. Finish fights sooner, or switch forms to heal.';
+  if (/afflictions/.test(w)) return HEATD() ? 'Afflictions ignore block. Finish fights sooner, or carry a cure.' : 'Afflictions ignore block. Finish fights sooner, or switch forms to heal.';
   if (/bleed/.test(w)) return 'The Demon drinks deeper every turn you linger. Switch to the Angel to reset it.';
   if (/Overheat/.test(w)) return 'Vent your Heat before it hits 10, or let Rime cool it.';
   if (/held/.test(w)) return 'Play the cards that burn you. Holding them is what hurts.';
@@ -4424,7 +4425,7 @@ const FATES = {
   hoard: {n:'The Hoard', d:'Start with 120 more gold. Enemies have 10% more life', sl:.1, go: () => { S.gold += 120; }},
   marked: {n:'Marked for Death', d:'Every boss is hunted. Elites offer 4 trophies', sl:.2},
   fuse: {n:'Short Fuse', d:'Draw 1 more card each turn. Enemies hit 15% harder', sl:.15},
-  bare: {n:'Empty Hands', d:'No potions. Every chest offers one more reward', sl:.15, go: p => { p.pots = []; }}};
+  bare: {n:'Dry Flasks', d:'No potions. Every chest offers one more reward', sl:.15, go: p => { p.pots = []; }}};
 const fate = id => !!S && S.fate === id;
 /* place twists: one rule for the whole act, by place */
 const TWISTS = {graves: 'Restless dead: enemies heal 3 at the start of their turn', city: 'Firestorm: every third turn, everyone catches Burn 2', fens: 'Thick rot: Poison never fades', abbey: 'Frozen bells: every fourth turn, enemies gain 8 block', abyss: 'Hungry dark: switching costs 1 life'};
@@ -5042,7 +5043,7 @@ function makeDrop(r, taken) {
     return nc || sp || goldPile(40);
   }
   const opts = [goldPile(15 + rnd(16))]; /* forge copies come from the cards you play, not from chests */
-  if (p.pots.length < 3) opts.push({r, t:'pot', v:'hma'[rnd(3)]});
+  if (p.pots.length < 3 && !fate('bare')) opts.push({r, t:'pot', v:'hma'[rnd(3)]});
   if (empty && !boon('stormheart')) { const sp = pick(DUO_DEF().spells.filter(s => !own.includes(s.id)).map(s => ({r:'rare', t:'spell', v:s.id}))); if (sp) opts.push(sp); }
   return shuffle(opts.filter(Boolean))[0];
 }
@@ -5052,7 +5053,7 @@ function rollLoot(k) {
     const d = makeDrop((rr => k === 'fight' && rr === 'epic' && !S.endless ? 'rare' : rr)(rollRarity(k, i === 0 ? (S.forceEpic || k === 'boss' ? 'epic' : k === 'guardian' || (F() && F().bell) ? 'rare' : null) : null)), out);
     if (d && !out.some(t => t.t === d.t && t.v === d.v)) { out.push(d); i++; } }
   S.forceEpic = 0;
-  { const b = k === 'fight' && S.doorBon; if (b === 'gold') out.push({r: 'rare', t: 'gold', v: gold(45 * (1 + .1 * (S.heat || 0)))}); else if (b === 'pot' && P().pots.length < 3) out.push({r: 'rare', t: 'pot', v: 'hma'[rnd(3)]}); else if (b === 'rare' && out[0]) { const d = makeDrop('rare', out.slice(1)); if (d) out[0] = d; } S.doorBon = b === 'spell' ? 'spell' : null; }
+  { const b = k === 'fight' && S.doorBon; if (b === 'gold') out.push({r: 'rare', t: 'gold', v: gold(45 * (1 + .1 * (S.heat || 0)))}); else if (b === 'pot' && P().pots.length < 3 && !fate('bare')) out.push({r: 'rare', t: 'pot', v: 'hma'[rnd(3)]}); else if (b === 'rare' && out[0]) { const d = makeDrop('rare', out.slice(1)); if (d) out[0] = d; } S.doorBon = b === 'spell' ? 'spell' : null; }
   const p = P(), own = [...p.spells.angel, ...p.spells.demon].filter(Boolean).map(s => s.id), fin = k === 'boss' && !S.endless && (S.act || 1) >= (S.runLen || 1);
   if (fin) out.forEach((d, i) => { if (d.t !== 'spell' && d.t !== 'pot') return; for (let t = 0; t < 20; t++) { const x = makeDrop(d.r, out); if (x && x.t !== 'spell' && x.t !== 'pot' && !out.some(y => y.t === x.t && y.v === x.v)) { out[i] = x; return; } } }); // the last boss: nothing that only helps a run that's over
   if (!fin && !boon('stormheart') && (own.length < 4 || S.doorBon === 'spell') && !out.some(d => d.t === 'spell')) { S.doorBon = null;
@@ -6724,7 +6725,7 @@ function vReward() {
 function vAct() {
   const next = BIOMES[S.acts[S.act]] || BIOMES.graves;
   return `${topBar()}<div class="screen center"><div class="vista" data-glow="${next.glow}"></div><p class="cap">Act ${ROMAN[S.act + 1]} of ${S.runLen}</p><h2 class="acth">${next.n}</h2>
-    <p class="dim story">${next.blurb}</p><p class="lvtag">You catch your breath: +30% life</p>${(t => t ? `<p class="twistl">${t}</p>` : '')(TWISTS[S.acts[S.act]] && !S.endless && !S.daily ? TWISTS[S.acts[S.act]] : '')}${status()}${sfoot('<button class="btn pri descend" data-act="nextact">Descend</button>')}</div>`;
+    <p class="dim story">${next.blurb}</p><p class="lvtag">${(h => h > 0 ? `Descend to catch your breath: +${h} life` : 'You are already whole')(Math.min(P().maxHp - P().hp, Math.round(P().maxHp * .3)))}</p>${(t => t ? `<p class="twistl">${t}</p>` : '')(TWISTS[S.acts[S.act]] && !S.endless && !S.daily ? TWISTS[S.acts[S.act]] : '')}${status()}${sfoot('<button class="btn pri descend" data-act="nextact">Descend</button>')}</div>`;
 }
 // a deck shown as small real card faces, five to a row, with empty wells up to n
 function faceStrip(ids, lvOf, n, act) { const f = S.face || 'angel'; return `<div class="fstrip">${ids.map(id => bigCard(id, act, id, lvOf(id))).join('')}${Array.from({length: Math.max(0, (n || 0) - ids.length)}, () => '<span class="fse"></span>').join('')}</div>`; }
@@ -7924,7 +7925,7 @@ const GLOSSARY = [
   ['Pour', 'Moves one meter into the other.'],
   ['Empower', 'Your hits from that side deal +50%.'],
   ['Heat', 'Ember & Rime meter. Heat cards fill it. +1 Ember damage per 2.'],
-  ['Overheat', 'At 10 Heat: 10 to every enemy (+3 each act), 4 to you, back to 0.'],
+  ['Overheat', 'At 10+ Heat, your next card sets it off: 10 to every enemy (+3 each act), 4 to you, back to 0.'],
   ['Vent', 'Spends all your Heat for the bonus shown per point.'],
   ['Chill', 'Deals 25% less damage. Ember hits on it deal +4.'],
   ['Freeze', 'The enemy skips its next turn.'],
@@ -8838,7 +8839,7 @@ const CONFIRMS = {
     return {t: `Take ${inf.n}?`, art: dropArt(x), d: inf.s, sub: (S.lootTakes || 1) > 1 ? 'Lucky chest. You get one more after this.' : `The other ${L.length - 1 === 1 ? 'reward is' : L.length - 1 + ' rewards are'} left behind.`, ok: 'Take it'}; },
   loottake: () => { const L = S.loot || [], x = L[S.lootSel]; if (!x || L.length < 2) return null; const inf = dropInfo(x);
     return {t: `Take ${inf.n}?`, art: dropArt(x), d: inf.s, sub: `The other ${L.length - 1 === 1 ? 'reward is' : L.length - 1 + ' rewards are'} left behind.`, ok: 'Take it'}; },
-  bpick: d => { const b = BOONS.find(y => y.id === d.i); return b && {t: `Take ${b.n}?`, art: sprite('art-' + b.art + '-' + b.f), d: fw(b.d), sub: b.k ? 'Keystone · lasts the whole run' : 'Lasts the whole run', ok: 'Take it'}; },
+  bpick: d => { const b = BOONS.find(y => y.id === d.i); return b && {t: `Take ${b.n}?`, art: sprite('art-' + b.art + '-' + b.f), d: fw(b.d) + (b.x ? `<br><span class="neg">${fw(b.x)}</span>` : ''), sub: b.k ? 'Keystone · lasts the whole run' : 'Lasts the whole run', ok: 'Take it'}; },
   drft: d => { const id = S.draft && S.draft[+d.i]; if (!id) return null; const e = faceOf(id, cLv(id), S.face || 'angel').e, art = Pix.get('art-' + artFor(e) + '-' + artK(S.face || 'angel'));
     return {t: `${CARDS[id].a.n} / ${CARDS[id].d.n}`, art: art ? `<img src="${art.url}" alt="">` : '', d: `Take it this run (${P().deck.length + 1} cards), or feed the Forge ${forgeN(id)} copies.`, sub: DUO().coll[id] ? '' : 'New card · joins your collection either way', ok: 'Add to run', alt: {act: 'drftforge', n: `Forge +${forgeN(id)}`}}; },
 };
@@ -8988,6 +8989,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.135.3', d: '3 Dec', n: ["Taking an omen now shows its downside before you confirm", "The fate with no potions is now Dry Flasks, and it really gives no potions", "Rows just above a bottom button can be tapped", "The act screen says the heal comes as you descend", "Overheat's tip says it goes off on your next card"]},
   {v: '0.135.2', d: '3 Dec', n: ["Fixed: omens bought at the Merchant now work (and cost) what they say", "Fixed: Split Soul's free switches cost no energy", "Fixed: Vengeful enemies curse you even when finished by Reaper or Executioner", "Thorned enemies hurt less", "Halo gives the mana its card shows", "Clearer text on Storm Heart, Penitent's Lash, Wound Tithe and Salt Line"]},
   {v: '0.135.1', d: '30 Nov', n: ["Omens come less often: at the start of each act and as trophies after elites. Gatekeepers give a card pick instead"]},
   {v: '0.135', d: '29 Nov', n: ["Fates: from your fourth run, pick a rule for the run. Harder roads pay more souls", "Each place has a twist for its whole act: restless dead, firestorms, thick rot, frozen bells, hungry dark"]},
