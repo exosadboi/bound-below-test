@@ -2846,7 +2846,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri) 16 / 12px stretch;box-shad
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.137-test'; // bump for every build you send to testers
+const VERSION = '0.137.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4061,7 +4061,7 @@ if (!META.ov137) { /* v0.137 overview: account power cut. Old talents and marks 
   Object.values(META.duo).forEach(d => { d.p = {}; if (d.ch) d.ch.p = {angel: [], bound: [], demon: []}; d.chv = (d.chv || 0) + 1;
     Object.values(d.coll || {}).forEach(c => { if ((c.r || 0) > 5) c.r = 5; if (c.vows && c.vows.length > 1) c.vows = c.vows.slice(0, 1); }); });
   const A = META.arm || (META.arm = {own: {}, eq: {}}); Object.keys(A.own || {}).forEach(k => { if (A.own[k]) A.own[k] = 5; });
-  let n = 0; Object.keys(A.eq || {}).forEach(sl => { if (!A.eq[sl]) return; if (!CURIO_SLOTS.includes(sl) || ++n > 3) A.eq[sl] = null; });
+  let n = 0; Object.keys(A.eq || {}).forEach(sl => { if (!A.eq[sl]) return; if (!['Relic', 'Charm', 'Sigil', 'Idol', 'Ring', 'Amulet'].includes(sl) || ++n > 3) A.eq[sl] = null; }); /* literal: CURIO_SLOTS isn't defined yet this early in load */
   META.ov137 = 1; META.ov137n = 30 * mk; }
 
 /* ---------- sound, music and haptics (all made in code, no files) ----------
@@ -9019,6 +9019,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.137.1', d: '4 Dec', n: ["Fixed: saves with gear on could get stuck on the loading screen after 0.137"]},
   {v: '0.137', d: '4 Dec', n: ["Big rework: far less power comes from your account. Start a fresh save to feel it", "Account talents are 9 small picks with low caps, bought with souls. Marks are gone; old talents and marks were refunded as souls", "Duo passives are gone. The Chain is your duo's bond: 9 small perks that open from level 2 to 45", "Gear has no item levels, upgrades or salvage. Wear up to 3 pieces. Companion gear is gone", "Cards rank up to +5: a perk at +3, a vow at +5. Copies come from chests and the Merchant, not from play", "Normal fights give a small chest: gold or forge copies. New cards come from elites, gatekeepers and bosses. Every chest is take one", "Elites are much tougher. Omens come only at the start and from elites, and every omen now has a downside", "Events can't be skipped for free", "The Merchant stocks 4 cards and sells forge copies instead of burning cards", "Enemies, acts and Dread re-tuned for the new power level"]},
   {v: '0.136', d: '3 Dec', n: ["Balance pass: normal fights have more life, Swift enemies strike softer on their second blow, and only one enemy opens with a big attack", "Keystones come more often, and hard fights can offer epic cards", "Switch draws and switch charge happen at most twice a turn", "Card changes for both duos: Leech cards, Duality, Ruin, Reprisal, Exsanguinate, Smite, Banked Coals, Fan the Flames, Cinderstorm, Bonfire, Meteor, Conflagration, Combust, Sear and the Ember starters", "Cauterise cures every affliction", "Coin of Three Faces, Iron Welcome, Blood Rush, Holy Aegis and Undertaker's Bell reworked; Thorn Mail is now Stoneskin", "Harder fates pay their souls; Vigour at the Merchant turns spare gold into max life", "Hold the switch to read it; the Heat bar glows when your next card Overheats"]},
   {v: '0.135.3', d: '3 Dec', n: ["Taking an omen now shows its downside before you confirm", "The fate with no potions is now Dry Flasks, and it really gives no potions", "Rows just above a bottom button can be tapped", "The act screen says the heal comes as you descend", "Overheat's tip says it goes off on your next card"]},
