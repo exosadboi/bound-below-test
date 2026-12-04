@@ -1527,6 +1527,7 @@ html,body{overscroll-behavior:none}
 /* boss flair */
 #app .foot .btn.pri.idle{animation:etidle 1.6s ease-in-out infinite} @keyframes etidle{50%{filter:brightness(1.25) drop-shadow(0 0 8px rgba(232,200,120,.55))}} /* nothing left to play: End turn breathes */
 .intent.i-charge{border-color:#ff8a3a!important;color:#ffb070!important;animation:chg .7s ease-in-out infinite alternate}
+.cfopts{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px} .cfopts .btn{width:100%}
 .intent .vmark{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin:-2px 2px -2px -3px;border-radius:50%;background:#0b0a0e;box-shadow:0 0 0 1px var(--vc),0 0 6px var(--vc);animation:vpul 1.2s ease-in-out infinite alternate}
 .intent .vmark img,.intent .vmark .px{width:12px;height:12px} .vmark.v-angel{--vc:#f2d27a} .vmark.v-demon{--vc:#b37cff} .vmark.v-hangel{--vc:#ff9a4a} .vmark.v-hdemon{--vc:#8fd0ff}
 .intent .vmark.off{box-shadow:0 0 0 2px var(--vc),0 0 10px var(--vc)} @keyframes vpul{to{box-shadow:0 0 0 1px var(--vc),0 0 2px var(--vc)}}
@@ -2859,7 +2860,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.142-test'; // bump for every build you send to testers
+const VERSION = '0.142.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -5431,13 +5432,13 @@ const SHOP = {
   buy: id => { const it = ALL_GEAR().find(x => x.id === id), c = ilCost(it || {cost: 0}, GEAR_IL); if (!it || META.arm.own[id] || META.souls < c) return; META.souls -= c; META.arm.own[id] = GEAR_IL; autoEq(it); },
   sell: id => { const it = ALL_GEAR().find(x => x.id === id); if (!it || !META.arm.own[id]) return; const v = salvVal(ilv(id)); delete META.arm.own[id]; if (META.arm.eq[it.s] === id) META.arm.eq[it.s] = null; META.dust = (META.dust || 0) + v; },
   forgeup: id => { const it = ALL_GEAR().find(x => x.id === id), l = ilv(id), n = it && gNext(it, l), c = it && gCost(it, l); if (!it || !META.arm.own[id] || !n || (META.dust || 0) < c) return; META.dust -= c; META.arm.own[id] = n; },
-  equip: id => { const it = ALL_GEAR().find(x => x.id === id); if (!it || !META.arm.own[id]) return; if (META.arm.eq[it.s] !== id && !META.arm.eq[it.s] && CURIO_SLOTS.includes(it.s) && curioN() >= GEAR_MAX) { toast(`Three pieces at most. Take one off first.`); return; } META.arm.eq[it.s] = META.arm.eq[it.s] === id ? null : id; },
+  equip: id => { const it = ALL_GEAR().find(x => x.id === id); if (!it || !META.arm.own[id]) return; if (META.arm.eq[it.s] !== id && !META.arm.eq[it.s] && CURIO_SLOTS.includes(it.s) && curioN() >= GEAR_MAX) { const worn = CURIO_SLOTS.map(sl => ALL_GEAR().find(x => x.id === META.arm.eq[sl])).filter(Boolean); S.confirm = {t: `Wear ${it.n}?`, art: sprite(gearIcon(it)), d: 'You wear 3 at most. Take one off:', opts: worn.map(w => ({n: w.n, act: 'eqswap', i: w.id + '|' + id}))}; return; } /* v0.142.1: at the cap, offer a swap */ META.arm.eq[it.s] = META.arm.eq[it.s] === id ? null : id; },
   comp: id => { const c = COMPANIONS[id]; if (!c || META.comps[id] || META.souls < c.cost) return; META.souls -= c.cost; META.comps[id] = 1; if (!META.comp) META.comp = id; },
   deal: i => buyDeal(+i), prov: id => buyProv(id),
   pot: k => { const s = SUPPLIES.find(x => x.k === k); if (!s || META.souls < s.cost || META.stash.length >= 3) return; META.souls -= s.cost; META.stash.push(k); },
 };
 const shop = (k, v) => { const s0 = META.souls, eq0 = JSON.stringify(META.arm.eq), it = ALL_GEAR().find(x => x.id === v); SHOP[k](v); save(); render();
-  if (k === 'equip' && it) toast(JSON.stringify(META.arm.eq) === eq0 ? '' : META.arm.eq[it.s] === v ? `Equipped ${it.n}` : `Took off ${it.n}`);
+  if (k === 'equip' && it) { if (JSON.stringify(META.arm.eq) !== eq0) toast(META.arm.eq[it.s] === v ? `Equipped ${it.n}` : `Took off ${it.n}`); }
   else if (META.souls < s0) toast(`Bought ${it ? it.n : k === 'comp' ? COMPANIONS[v].n : k === 'pot' ? POTS[v].n : 'it'} · ${soul()}${s0 - META.souls}`, 'buy');
   else if (k === 'sell') toast(`Salvaged into bone dust`); else if (k === 'forgeup') { sfx('win'); toast(`${it ? it.n : 'Item'} is now iL ${ilv(v)}`); } };
 
@@ -8976,7 +8977,7 @@ function vConfirm() { const c = S.confirm; if (!c) return ''; if (c.rk) return v
   const have = c.cur === 'souls' ? META.souls || 0 : c.cur === 'marks' ? META.marks || 0 : null, short = have != null && c.cost > have;
   const price = c.cost != null ? `<div class="cfcost${short ? ' short' : ''}">${c.cur === 'souls' ? soul() : c.cur === 'marks' ? '<span class="mkic"></span>' : ''}<b>${c.cost}</b> ${c.cur}${have != null ? `<small>you have ${have}${short ? '' : ` · ${have - c.cost} left after`}</small>` : ''}</div>` : '';
   return `<div class="sheet pick cfsheet" data-act="confirmx"><div><div class="cfart">${c.art || ''}</div><h2>${c.t}</h2><p class="cfd">${c.d || ''}</p>${c.sub ? `<p class="cfsub">${c.sub}</p>` : ''}${price}
-    ${sfoot(`<button class="btn pri" data-act="${c.a}" data-i="${c.i == null ? '' : c.i}" data-ok="1" ${short ? 'disabled' : ''}>${short ? 'Not enough ' + c.cur : c.ok}</button>${c.alt ? `<button class="btn" data-act="${c.alt.act}" data-i="${c.i == null ? '' : c.i}">${c.alt.n}</button>` : '<button class="btn" data-act="confirmx">Cancel</button>'}`)}</div></div>`; }
+    ${c.opts ? `<div class="cfopts">${c.opts.map(o => `<button class="btn" data-act="${o.act}" data-i="${o.i}">${o.n}</button>`).join('')}</div>` + sfoot('<button class="btn" data-act="confirmx">Cancel</button>') : sfoot(`<button class="btn pri" data-act="${c.a}" data-i="${c.i == null ? '' : c.i}" data-ok="1" ${short ? 'disabled' : ''}>${short ? 'Not enough ' + c.cur : c.ok}</button>${c.alt ? `<button class="btn" data-act="${c.alt.act}" data-i="${c.i == null ? '' : c.i}">${c.alt.n}</button>` : '<button class="btn" data-act="confirmx">Cancel</button>'}`)}</div></div>`; }
 /* ---------- the Black Market: spend souls on things that stay with you between runs ---------- */
 // provisions: bought now, used up at the start of your next run
 const PROVISIONS = [{id: 'purse', n: "Grave-robber's Purse", d: 'Start your next run with +40 gold', art: 'item-gold', cost: 20},
@@ -9110,6 +9111,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.142.1', d: '5 Dec', n: ["Equipping gear while you already wear three now asks which piece to swap out, instead of doing nothing"]},
   {v: '0.142', d: '5 Dec', n: ["The tutorial now teaches Tension: play cards to forge links, then switch to pour them into your next card", "The first tutorial fight is gentler", "Fixed an error on the camp screen after resetting your account"]},
   {v: '0.141', d: '4 Dec', n: ["Ember & Rime card pass: every card does one clear thing plus one keyword", "Ember builds Heat, Burn and Shatter fill on one side and pay off on the other: Rime Vents Heat, turns Burn to Steam, and Chills what Ember Shatters", "Amplifiers for Ember & Rime: rare cards that double your next Heat, Vent, Burn, Steam, Shatter or Freeze", "Ember & Rime legendaries redone: once a fight, or again at a steep cost. A new Tension legendary and two new Tension cards", "Forge retired; if you owned it, it became souls", "New art for Unbroken, Black Death and the two new Ember cards"]},
   {v: '0.140', d: '4 Dec', n: ["Side checks: elites, gatekeepers and bosses sometimes show a side icon on their intent. That turn only that side can hurt them", "Boss charges now show a side: only that side's hits stagger them, but it takes less", "Normal fights last a turn longer and hit softer each turn, so switching has time to matter"]},
@@ -10088,6 +10090,7 @@ const ACT = {
     META = freshMeta(); save(); S = {screen:'camp'}; render(); },
   duo: () => { S.duo = true; render(); },
   confirmx: () => { S.confirm = null; render(); },
+  eqswap: d => { const [off, on] = String(d.i).split('|'), a = ALL_GEAR().find(x => x.id === off), b = ALL_GEAR().find(x => x.id === on); S.confirm = null; if (!a || !b || !META.arm.own[on] || META.arm.eq[a.s] !== off) return render(); META.arm.eq[a.s] = null; META.arm.eq[b.s] = on; save(); render(); toast(`Equipped ${b.n}`); },
   achclaim: d => { const a = ACH.find(x => x.id === d.i); if (claimAch(d.i)) { sfx('coin'); buzz(20); save(); render(); toast(`+${soul()}${a.sl}${a.mk ? ' · +' + a.mk + ' marks' : ''}`, 'buy'); } },
   achall: () => { let n = 0; achUnclaimed().forEach(a => { n += claimAch(a.id); }); if (n) { sfx('chime'); buzz([20, 30, 40]); save(); render(); } },
   unpack: d => { const k = META.stash[+d.i]; if (!k) return; META.stash.splice(+d.i, 1); META.souls = (META.souls || 0) + (POTS[k].cost || 0); sfx('coin'); save(); render(); },
