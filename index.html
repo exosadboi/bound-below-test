@@ -1527,6 +1527,9 @@ html,body{overscroll-behavior:none}
 /* boss flair */
 #app .foot .btn.pri.idle{animation:etidle 1.6s ease-in-out infinite} @keyframes etidle{50%{filter:brightness(1.25) drop-shadow(0 0 8px rgba(232,200,120,.55))}} /* nothing left to play: End turn breathes */
 .intent.i-charge{border-color:#ff8a3a!important;color:#ffb070!important;animation:chg .7s ease-in-out infinite alternate}
+.intent .vmark{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin:-2px 2px -2px -3px;border-radius:50%;background:#0b0a0e;box-shadow:0 0 0 1px var(--vc),0 0 6px var(--vc);animation:vpul 1.2s ease-in-out infinite alternate}
+.intent .vmark img,.intent .vmark .px{width:12px;height:12px} .vmark.v-angel{--vc:#f2d27a} .vmark.v-demon{--vc:#b37cff} .vmark.v-hangel{--vc:#ff9a4a} .vmark.v-hdemon{--vc:#8fd0ff}
+.intent .vmark.off{box-shadow:0 0 0 2px var(--vc),0 0 10px var(--vc)} @keyframes vpul{to{box-shadow:0 0 0 1px var(--vc),0 0 2px var(--vc)}}
 .intent.bsig{border-color:#ff4a3a!important;color:#fff!important;background:#5a1010!important;animation:chg .4s ease-in-out infinite alternate}
 @keyframes chg{to{box-shadow:0 0 14px 2px rgba(255,90,40,.7)}}
 .bossban{position:absolute;left:0;right:0;top:30%;z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px;text-align:center;
@@ -2856,7 +2859,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.139-test'; // bump for every build you send to testers
+const VERSION = '0.140-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -2963,7 +2966,7 @@ const CARDS = {
 };
 /* v0.139 card pass: these leave the Fallen pool. They stay defined so old saves, records and a run in progress still read them */
 const RETIRED = ['halo','chorus','bloodprice','vigil','mercy','brand2','dawn','kindle','ashen','lanternv','oath','brand3','sacrament','doomsday','sanctify','meditate','twinflame','eventide','cinder','lantern','halotoss','alms','weighing','hymn','leash'];
-const FIGHT_HP = {fallen: 2.3, ember: 1.8}; /* v0.138: normal fights last about 3 turns (was 1.25 for both) */
+const FIGHT_HP = {fallen: 2.8, ember: 1.8}, FIGHT_DM = .72; /* v0.140: Fallen normal fights hit softer per turn and last longer */ /* v0.138: normal fights last about 3 turns (was 1.25 for both) */
 const SWITCH = 2; /* v0.138: Tension and Fade replace the mana tax */
 const TEN_LV = [12, 30], tenMax = () => 3 + TEN_LV.filter(l => duoLevel(DUO().xp || 0).L >= l).length + (S && S.f && S.p ? S.p.tenX || 0 : 0); /* the bond: Tension holds 3, 4 at duo level 12, 5 at 30 */
 const OWNED_START = ['aegis','guard','smite','radiance','reckon','brandsin','mend','prayer','turncoat','bloodmark'];
@@ -3070,63 +3073,63 @@ const FOES = {
   hound:  {n:'Carrion Hound',hp:27,tr:{holy:-3},moves:[{k:'atk',v:11},{k:'big',v:15,st:['poison',3]}]},
   cultist:{n:'Cultist',hp:29,tr:{shadow:-3},moves:[{k:'cast',fx:'str'},{k:'atk',v:8},{k:'cast',fx:'curse',st:['weak',1,2]}]},
   brute:  {n:'Brute',hp:54,tr:{holy:-3,shadow:3},moves:[{k:'big',v:18},{k:'blk',v:8},{k:'brk',v:9}]},
-  warden: {n:'Iron Warden',hp:75,blk:30,iron:1,moves:[{k:'blk',v:12},{k:'big',v:20},{k:'atk',v:12}]},
+  warden: {n:'Iron Warden',hp:75,blk:30,iron:1,moves:[{k:'blk',v:12,veil:'angel'},{k:'big',v:20},{k:'atk',v:12}]},
   bloodfly:{n:'Bloodfly',hp:20,tr:{holy:3},moves:[{k:'atk',v:6,st:['poison',2]},{k:'cast',fx:'drain'}]},
   wisp:   {n:'Wisp',hp:30,tr:{shadow:3},moves:[{k:'cast',fx:'mend'},{k:'atk',v:8,st:['frail',1,2]}]},
   penitent:{n:'Penitent',hp:42,tr:{shadow:-3},moves:[{k:'atk',v:9},{k:'cast',fx:'rage',st:['thorns',3,2]},{k:'big',vf:{angel:8,demon:20}}]},
-  mirror: {n:'Mirror Knight',hp:85,mirror:1,moves:[{k:'blk',v:12},{k:'big',v:18},{k:'atk',v:12}]},
+  mirror: {n:'Mirror Knight',hp:85,mirror:1,moves:[{k:'blk',v:12,veil:'demon'},{k:'big',v:18},{k:'atk',v:12}]},
   // second bosses: one more per place. They join the rotation (and the Codex) only once their sprite exists in FOE_PIC (see bossReady)
-  gravewarden: {n:'The Gravewarden',hp:232,final:1,title:'Who Buries the Faithful',moves:[{k:'atk',v:17,st:['frail',1,2]},{k:'cast',fx:'summon',sum:'husk'},{k:'charge',v:29,sig:'Last Rites'},{k:'blk',v:14,st:['ward',4,3]},{k:'big',v:26}],
+  gravewarden: {n:'The Gravewarden',hp:232,final:1,title:'Who Buries the Faithful',moves:[{k:'atk',v:17,st:['frail',1,2]},{k:'cast',fx:'summon',sum:'husk'},{k:'charge',v:29,sig:'Last Rites',brkF:'demon'},{k:'blk',v:14,st:['ward',4,3],veil:'angel'},{k:'big',v:26}],
     p2:{n:'The dead answer', line:'The earth splits. Every grave he dug empties at once.', tug:3, summon:['husk'], moves:[{k:'cast',fx:'summon',sum:'husk'},{k:'atk',v:20},{k:'charge',v:33,sig:'Mass Burial'},{k:'big',v:27}]}},
-  ashchoir: {n:'The Ash Choir',hp:220,final:1,title:'Who Sing the City Down',moves:[{k:'cast',fx:'rally',st:['might',3,3]},{k:'atk',v:16,st:['burn',3,2]},{k:'charge',v:30,sig:'Hymn of Cinders',st:['burn',4,3]},{k:'cast',fx:'smother',st:['frail',1,2]},{k:'big',v:25}],
+  ashchoir: {n:'The Ash Choir',hp:220,final:1,title:'Who Sing the City Down',moves:[{k:'cast',fx:'rally',st:['might',3,3]},{k:'atk',v:16,st:['burn',3,2]},{k:'charge',v:30,sig:'Hymn of Cinders',st:['burn',4,3],brkF:'angel'},{k:'cast',fx:'smother',st:['frail',1,2],veil:'demon'},{k:'big',v:25}],
     p2:{n:'The choir screams', line:'The voices rise into one note. The air itself catches fire.', aura:['burn',2,1], str:1, moves:[{k:'atk',v:19,st:['burn',3,3]},{k:'charge',v:35,sig:'Crescendo'},{k:'cast',fx:'rally',st:['might',4,3]},{k:'big',v:27}]}},
-  drowned: {n:'The Drowned Bishop',hp:240,final:1,title:'Who Preaches Under the Bog',moves:[{k:'cast',fx:'blight',st:['poison',4]},{k:'atk',v:17,st:['weak',1,2]},{k:'charge',v:28,sig:'Undertow',st:['poison',6]},{k:'blk',v:16,st:['thorns',3,2]},{k:'big',v:25}],
+  drowned: {n:'The Drowned Bishop',hp:240,final:1,title:'Who Preaches Under the Bog',moves:[{k:'cast',fx:'blight',st:['poison',4]},{k:'atk',v:17,st:['weak',1,2]},{k:'charge',v:28,sig:'Undertow',st:['poison',6],brkF:'angel'},{k:'blk',v:16,st:['thorns',3,2],veil:'demon'},{k:'big',v:25}],
     p2:{n:'The water rises', line:'Black water floods in. He walks on it. You do not.', tug:3, aura:['poison',1], moves:[{k:'atk',v:19,st:['poison',3]},{k:'charge',v:32,sig:'Drown the Faithful',st:['poison',6]},{k:'blk',v:18},{k:'big',v:26}]}},
-  abbess: {n:'The Bell Abbess',hp:215,final:1,title:'Who Rings the Midnight Bell',moves:[{k:'cast',fx:'knell',st:['doom',12,2]},{k:'atk',v:16,st:['frail',1,2]},{k:'charge',v:29,sig:'Midnight Toll'},{k:'blk',v:18},{k:'big',v:25}],
+  abbess: {n:'The Bell Abbess',hp:215,final:1,title:'Who Rings the Midnight Bell',moves:[{k:'cast',fx:'knell',st:['doom',12,2]},{k:'atk',v:16,st:['frail',1,2]},{k:'charge',v:29,sig:'Midnight Toll',brkF:'demon'},{k:'blk',v:18,veil:'angel'},{k:'big',v:25}],
     p2:{n:'The bell cracks', line:'The great bell splits. Its last note will not stop.', blk:20, st:['thorns',3,3], moves:[{k:'brk',v:17},{k:'charge',v:33,sig:'Death Knell',st:['doom',10,2]},{k:'cast',fx:'knell',st:['doom',12,2]},{k:'big',v:27}]}},
-  voidmother: {n:'The Void Mother',hp:226,final:1,title:'Who Births the Dark',moves:[{k:'cast',fx:'summon',sum:'spawn'},{k:'cast',fx:'sil'},{k:'charge',v:29,sig:'Unmaking',pierce:1},{k:'atk',v:17},{k:'big',v:26}],
+  voidmother: {n:'The Void Mother',hp:226,final:1,title:'Who Births the Dark',moves:[{k:'cast',fx:'summon',sum:'spawn'},{k:'cast',fx:'sil',veil:'demon'},{k:'charge',v:29,sig:'Unmaking',pierce:1,brkF:'angel'},{k:'atk',v:17},{k:'big',v:26}],
     p2:{n:'The dark opens', line:'She tears the sky open. Something vast looks through.', aura:'drain', str:1, moves:[{k:'atk',v:19},{k:'charge',v:33,sig:'Unbirth',pierce:1},{k:'cast',fx:'summon',sum:'spawn'},{k:'big',v:27}]}},
-  guardian:{n:'The Gatekeeper',hp:120,guard:1,moves:[{k:'blk',v:14,st:['ward',4,3]},{k:'atk',v:15},{k:'big',v:24}]},
+  guardian:{n:'The Gatekeeper',hp:120,guard:1,moves:[{k:'blk',v:14,st:['ward',4,3],veil:'demon'},{k:'atk',v:15},{k:'big',v:24}]},
   // the Burning City
   zealot:    {n:'Burning Zealot',hp:32,tr:{holy:3},moves:[{k:'atk',v:8,st:['burn',2,2]},{k:'cast',fx:'rally',st:['might',3,2]},{k:'atk',v:9}]},
   cinderling:{n:'Cinderling',hp:20,tr:{shadow:-3},moves:[{k:'atk',v:6,st:['burn',2,2]},{k:'atk',v:7}]},
   molten:    {n:'Molten Brute',hp:56,tr:{holy:3,shadow:-3},moves:[{k:'big',vf:{angel:22,demon:10}},{k:'blk',v:10,st:['thorns',3,2]},{k:'atk',v:11}]},
   ashwraith: {n:'Ash Wraith',hp:28,tr:{holy:3},moves:[{k:'cast',fx:'smother',st:['frail',1,2]},{k:'atk',v:10}]},
-  bloodknight:{n:'Blood Knight',hp:88,moves:[{k:'atk',v:13,ls:1},{k:'blk',v:12},{k:'big',v:19,ls:1}]},
-  pyrepriest:{n:'Pyre Priest',hp:78,tr:{shadow:-3},moves:[{k:'cast',fx:'immolate',st:['burn',4,3]},{k:'atk',v:12},{k:'cast',fx:'rally',st:['might',3,2]}]},
-  furnace:   {n:'The Furnace',hp:130,guard:1,moves:[{k:'blk',v:16,st:['ward',4,3]},{k:'big',v:24,st:['burn',3,2]},{k:'atk',v:15}]},
-  tyrant:    {n:'The Ember Tyrant',hp:218,final:1,title:'Lord of the Burning City',moves:[{k:'cast',fx:'rally',st:['might',4,3]},{k:'big',v:25,st:['burn',4,3]},{k:'charge',v:31,sig:'Meteor'},{k:'cast',fx:'summon',sum:'cinderling'},{k:'atk',v:18}],
+  bloodknight:{n:'Blood Knight',hp:88,moves:[{k:'atk',v:13,ls:1},{k:'blk',v:12,veil:'angel'},{k:'big',v:19,ls:1}]},
+  pyrepriest:{n:'Pyre Priest',hp:78,tr:{shadow:-3},moves:[{k:'cast',fx:'immolate',st:['burn',4,3]},{k:'atk',v:12},{k:'cast',fx:'rally',st:['might',3,2],veil:'demon'}]},
+  furnace:   {n:'The Furnace',hp:130,guard:1,moves:[{k:'blk',v:16,st:['ward',4,3],veil:'angel'},{k:'big',v:24,st:['burn',3,2]},{k:'atk',v:15}]},
+  tyrant:    {n:'The Ember Tyrant',hp:218,final:1,title:'Lord of the Burning City',moves:[{k:'cast',fx:'rally',st:['might',4,3]},{k:'big',v:25,st:['burn',4,3]},{k:'charge',v:31,sig:'Meteor',brkF:'angel'},{k:'cast',fx:'summon',sum:'cinderling',veil:'demon'},{k:'atk',v:18}],
     p2:{n:'The city erupts', line:'The Tyrant splits the earth. A molten shell shields him from one form. The other breaks through.', immune:1, aura:['burn',2,1], moves:[{k:'atk',v:21,st:['burn',3,3]},{k:'charge',v:36,sig:'Cataclysm'},{k:'cast',fx:'summon',sum:'cinderling'},{k:'big',v:28}]}},
   // the Plague Fens
   plaguerat: {n:'Plague Rat',hp:17,tr:{holy:3},moves:[{k:'atk',v:6,st:['poison',2]},{k:'atk',v:7}]},
   boghag:    {n:'Bog Hag',hp:34,tr:{shadow:-3},moves:[{k:'cast',fx:'curse',st:['weak',1,2]},{k:'cast',fx:'mend'},{k:'atk',vf:{angel:13,demon:6}}]},
   leechfiend:{n:'Leech Fiend',hp:30,moves:[{k:'atk',v:8,ls:1},{k:'atk',v:9,ls:1}]},
   thornling: {n:'Thornling',hp:26,tr:{holy:-3},moves:[{k:'blk',v:8,st:['thorns',3,2]},{k:'atk',v:9}]},
-  hexpriest: {n:'Hex Priest',hp:82,moves:[{k:'cast',fx:'knell',st:['doom',16,2]},{k:'atk',v:12},{k:'blk',v:10}]},
-  fentroll:  {n:'Fen Troll',hp:108,tr:{shadow:3},moves:[{k:'atk',v:14},{k:'cast',fx:'swarm',st:['regen',6,3]},{k:'big',v:20}]},
-  witch:     {n:'Witch of the Crossroads',hp:125,guard:1,moves:[{k:'cast',fx:'twist',st:['weak',1,2]},{k:'atk',v:15},{k:'cast',fx:'knell',st:['doom',14,2]}]},
+  hexpriest: {n:'Hex Priest',hp:82,moves:[{k:'cast',fx:'knell',st:['doom',16,2]},{k:'atk',v:12},{k:'blk',v:10,veil:'demon'}]},
+  fentroll:  {n:'Fen Troll',hp:108,tr:{shadow:3},moves:[{k:'atk',v:14},{k:'cast',fx:'swarm',st:['regen',6,3],veil:'angel'},{k:'big',v:20}]},
+  witch:     {n:'Witch of the Crossroads',hp:125,guard:1,moves:[{k:'cast',fx:'twist',st:['weak',1,2]},{k:'atk',v:15},{k:'cast',fx:'knell',st:['doom',14,2],veil:'demon'}]},
   // the Frozen Abbey
   frostwraith:{n:'Frost Wraith',hp:30,tr:{holy:3},moves:[{k:'atk',v:9,st:['frail',1,2]},{k:'atk',v:9}]},
   icemonk:   {n:'Ice Monk',hp:38,tr:{shadow:3},moves:[{k:'blk',v:10,st:['ward',3,2]},{k:'atk',vf:{angel:6,demon:15}}]},
   bonearcher:{n:'Bone Archer',hp:24,tr:{holy:3},moves:[{k:'atk',v:10,pierce:1},{k:'atk',v:8}]},
-  gargoyle:  {n:'Gargoyle',hp:92,blk:20,moves:[{k:'blk',v:14,st:['ward',5,2]},{k:'big',v:22},{k:'atk',v:12}]},
-  bellmonk:  {n:'Bell-Ringer',hp:84,moves:[{k:'cast',fx:'knell',st:['weak',1,2]},{k:'cast',fx:'str'},{k:'big',v:18}]},
-  colossus:  {n:'Rime Colossus',hp:125,guard:1,moves:[{k:'cast',fx:'summon',sum:'bonearcher'},{k:'big',v:22},{k:'blk',v:14}]},
+  gargoyle:  {n:'Gargoyle',hp:92,blk:20,moves:[{k:'blk',v:14,st:['ward',5,2],veil:'demon'},{k:'big',v:22},{k:'atk',v:12}]},
+  bellmonk:  {n:'Bell-Ringer',hp:84,moves:[{k:'cast',fx:'knell',st:['weak',1,2]},{k:'cast',fx:'str',veil:'angel'},{k:'big',v:18}]},
+  colossus:  {n:'Rime Colossus',hp:125,guard:1,moves:[{k:'cast',fx:'summon',sum:'bonearcher',veil:'angel'},{k:'big',v:22},{k:'blk',v:14}]},
   // the Abyss Gate
   voideye:   {n:'Void Eye',hp:28,tr:{holy:3},moves:[{k:'cast',fx:'drain'},{k:'atk',v:9,st:['weak',1,1]}]},
   shade:     {n:'Shade',hp:24,tr:{holy:3,shadow:-3},moves:[{k:'atk',vf:{angel:15,demon:6}},{k:'atk',v:7,pierce:1}]},
   spawn:     {n:'Abyss Spawn',hp:34,moves:[{k:'atk',v:9,st:['poison',2]},{k:'big',v:13}]},
-  devourer:  {n:'Devourer',hp:100,moves:[{k:'big',v:21,ls:1},{k:'atk',v:13},{k:'cast',fx:'rally',st:['might',3,3]}]},
-  voidknight:{n:'Void Knight',hp:95,mirror:1,moves:[{k:'blk',v:12},{k:'atk',v:14,pierce:1},{k:'big',v:20}]},
-  archon:    {n:'The Fallen Archon',hp:125,guard:1,moves:[{k:'blk',v:14},{k:'atk',v:14},{k:'big',v:21,st:['doom',8,2]}]},
-  starfall:  {n:'The Fallen Star',hp:226,final:1,title:'Light That Fell Through Heaven',moves:[{k:'cast',fx:'knell',st:['doom',15,2]},{k:'big',v:25},{k:'charge',v:28,sig:'Starfall',pierce:1},{k:'cast',fx:'summon',sum:'spawn'},{k:'atk',v:16,st:['burn',2,3]}],
+  devourer:  {n:'Devourer',hp:100,moves:[{k:'big',v:21,ls:1},{k:'atk',v:13},{k:'cast',fx:'rally',st:['might',3,3],veil:'angel'}]},
+  voidknight:{n:'Void Knight',hp:95,mirror:1,moves:[{k:'blk',v:12,veil:'angel'},{k:'atk',v:14,pierce:1},{k:'big',v:20}]},
+  archon:    {n:'The Fallen Archon',hp:125,guard:1,moves:[{k:'blk',v:14,veil:'demon'},{k:'atk',v:14},{k:'big',v:21,st:['doom',8,2]}]},
+  starfall:  {n:'The Fallen Star',hp:226,final:1,title:'Light That Fell Through Heaven',moves:[{k:'cast',fx:'knell',st:['doom',15,2]},{k:'big',v:25},{k:'charge',v:28,sig:'Starfall',pierce:1,brkF:'demon'},{k:'cast',fx:'summon',sum:'spawn',veil:'angel'},{k:'atk',v:16,st:['burn',2,3]}],
     p2:{n:'The sky collapses', line:'The stars go out one by one. Your power drains into the dark.', aura:'drain', str:1, moves:[{k:'atk',v:18},{k:'charge',v:32,sig:'Supernova',pierce:1},{k:'cast',fx:'summon',sum:'spawn'},{k:'big',v:26,st:['burn',3,3]}]}},
-  plague: {n:'The Plague Mother',hp:248,final:1,title:'Queen of the Fens',moves:[{k:'cast',fx:'blight',st:['poison',5]},{k:'atk',v:17,st:['poison',2]},{k:'charge',v:25,sig:'Pestilence',st:['poison',5]},{k:'cast',fx:'swarm',st:['regen',8,3]},{k:'big',v:25}],
+  plague: {n:'The Plague Mother',hp:248,final:1,title:'Queen of the Fens',moves:[{k:'cast',fx:'blight',st:['poison',5]},{k:'atk',v:17,st:['poison',2]},{k:'charge',v:25,sig:'Pestilence',st:['poison',5],brkF:'angel'},{k:'cast',fx:'swarm',st:['regen',8,3],veil:'demon'},{k:'big',v:25}],
     p2:{n:'The brood awakens', line:'Her belly splits. The swarm pours out, and it drags at your chains.', tug:3, aura:['poison',1], summon:['plaguerat'], moves:[{k:'cast',fx:'summon',sum:'plaguerat'},{k:'atk',v:18,st:['poison',3]},{k:'charge',v:30,sig:'Great Blight',st:['poison',6]},{k:'big',v:25}]}},
-  hollow: {n:'The Hollow King',hp:215,final:1,title:'Who Sits the Frozen Throne',moves:[{k:'blk',v:16,st:['thorns',3,2]},{k:'atk',v:16},{k:'charge',v:26,sig:'Execution'},{k:'cast',fx:'knell',st:['doom',15,2]},{k:'big',v:24,st:['frail',1,2]}],
+  hollow: {n:'The Hollow King',hp:215,final:1,title:'Who Sits the Frozen Throne',moves:[{k:'blk',v:16,st:['thorns',3,2],veil:'demon'},{k:'atk',v:16},{k:'charge',v:26,sig:'Execution',brkF:'angel'},{k:'cast',fx:'knell',st:['doom',15,2]},{k:'big',v:24,st:['frail',1,2]}],
     p2:{n:'Crown of bones', line:'The King rises, armoured in the dead. He takes your chain in his fist.', tug:3, blk:20, st:['thorns',3,3], moves:[{k:'brk',v:16},{k:'charge',v:29,sig:'Final Toll',st:['doom',10,2]},{k:'blk',v:18},{k:'big',v:26}]}},
   boss:   {n:'The Twin Seraph',hp:231,boss:1,final:1,form:'light',title:'Guardian of the Hallowed Graves',moves:{
-            light:[{k:'blk',v:10},{k:'atk',v:16},{k:'charge',v:28,sig:'Judgement of Two'},{k:'cast',fx:'sil'}],
+            light:[{k:'blk',v:10},{k:'atk',v:16},{k:'charge',v:28,sig:'Judgement of Two',brkF:'demon'},{k:'cast',fx:'sil',veil:'demon'}],
             dark:[{k:'big',v:26},{k:'brk',v:10,st:['burn',3,3]},{k:'atk',v:17}]},
             p2:{n:'The twins tear apart', line:'Light and shadow wrench apart. Strike the wrong face and nothing lands.', str:1, immune:1}},
 };
@@ -3182,7 +3185,7 @@ const actsOpen = () => Math.min(3, DUO().acts || 1);
 const runLens = () => Array.from({length: actsOpen()}, (_, i) => i + 1);
 const defLen = () => { const l = +(META.lastRun || {}).len; return runLens().includes(l) ? l : Math.min(actsOpen(), 3); };
 const HEAT_LEN = 3, hRew = () => (S.runLen || 1) >= HEAT_LEN ? S.heat || 0 : 0; // Heat's rewards and unlocks need a run of 3+ acts, or a one-act Heat 10 run is the best farm
-const TUNE = {hp:1.4, dmg:.8}, FAL_DMG = .78, FAL_HP = .95; /* v0.139: the Fallen card pass cut Leech, Lifesteal, Regen and Ward, so enemies hit the Fallen a little softer */ // global balance knobs: enemy life and enemy damage multipliers
+const TUNE = {hp:1.4, dmg:.8}, FAL_DMG = .70, EMB_DMG = .95, FAL_HP = .95; /* v0.139: the Fallen card pass cut Leech, Lifesteal, Regen and Ward, so enemies hit the Fallen a little softer */ // global balance knobs: enemy life and enemy damage multipliers
 const GUARD_HINT = {guardian:'Stone grinding against stone', furnace:'The roar of a great fire', witch:'Laughter at a crossroads', colossus:'Bones, clattering into place', archon:'Wings, beating against nothing'};
 const BOSS_HINT = {gravewarden:'A shovel, biting into earth', ashchoir:'Singing, and the crackle of flame', drowned:'Water lapping at stone', abbess:'A single bell, tolling', voidmother:'A heartbeat, far too large', boss:'Light and dark, breathing together', plague:'Coughing, and the buzz of flies', hollow:'A crown, scraping across stone', tyrant:'A throne of embers, crackling', starfall:'Silence, then a falling star'};
 const SCOUT = {bound:'Locked Door', scales:'The Scales', bell:'Bell Tower', fight:'Fight', elite:'Elite', rest:'Rest', hood:'Hooded Man', chance:'Chance', cdoor:'Secret', guardian:'Gatekeeper', shop:'Merchant'};
@@ -4481,7 +4484,7 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
   P().swF = 0; P().keepBlk = false; const p = P(), scale = (1 + 0.06 * (S.step - 1)) * actHp();
   const ids = pre ? pre.slice() : foeIds(kind);
   const hm = (1 + bX('elife') / 100) * (HEATD() ? 1.1 : .85) * (fate('hoard') || fate('lean') ? 1.1 : 1) * (1 + .08 * (S.tolls || 0)) * (mut('thick') ? 1.25 : 1) * (hz(1) ? 1.1 : 1) * (hz(10) ? 1.1 : 1) * heatHp();
-  const en = ids.map(id => spawnFoe(id, (FOES[id].final ? (hz(8) ? 1.25 : 1) * actHp() : FOES[id].guard ? actHp() : scale) * hm)); if ((S.act || 1) === 1 && S.step <= 3 && kind === 'fight' && !S.endless) en.forEach(e => { e.dm = (e.dm || 1) * .85; }); if (kind === 'fight') en.forEach(e => { e.hp = e.max = Math.round(e.max * (HEATD() ? FIGHT_HP.ember : FIGHT_HP.fallen)); /* v0.138: room to switch */ e.dm = (e.dm || 1) * .85; }); if (mut('night')) en.forEach(e => addSt(e, 'ward', 3, 3)); if (!S.endless && (S.act || 1) === 1 && !(S.heat > 0)) en.forEach(e => { if (FOES[e.id] && FOES[e.id].final) e.dm = (e.dm || 1) / 1.15; }); // a first-act boss at Dread 0 keeps its old hits, so a new player's first boss isn't a wall // normal fights run longer and hit softer, so the form rhythm has time to matter // the first doors of a run hit softer, so a new player isn't flattened before they learn to switch
+  const en = ids.map(id => spawnFoe(id, (FOES[id].final ? (hz(8) ? 1.25 : 1) * actHp() : FOES[id].guard ? actHp() : scale) * hm)); if ((S.act || 1) === 1 && S.step <= 3 && kind === 'fight' && !S.endless) en.forEach(e => { e.dm = (e.dm || 1) * .85; }); if (kind === 'fight') en.forEach(e => { e.hp = e.max = Math.round(e.max * (HEATD() ? FIGHT_HP.ember : FIGHT_HP.fallen)); /* v0.138: room to switch */ e.dm = (e.dm || 1) * (HEATD() ? .85 : FIGHT_DM); }); if (mut('night')) en.forEach(e => addSt(e, 'ward', 3, 3)); if (!S.endless && (S.act || 1) === 1 && !(S.heat > 0)) en.forEach(e => { if (FOES[e.id] && FOES[e.id].final) e.dm = (e.dm || 1) / 1.15; }); // a first-act boss at Dread 0 keeps its old hits, so a new player's first boss isn't a wall // normal fights run longer and hit softer, so the form rhythm has time to matter // the first doors of a run hit softer, so a new player isn't flattened before they learn to switch
  if (kind === 'elite') en.forEach(e => { e.hp = e.max = Math.round(e.max * ELITE_K.hp); e.dm = (e.dm || 1) * ELITE_K.dmg; }); /* v0.137: elites are a real gamble */
  if (pen('hunter') && S.step === 5 && kind === 'elite') en.forEach(e => { e.hp = e.max = Math.round(e.max * 1.25); e.dm = (e.dm || 1) * 1.25; });
   { let big = 0; en.forEach(e => { if (e.next && e.next.k === 'big') { for (let t = 0; big && t < 6 && e.next.k === 'big'; t++) pick(e); big = 1; } }); } /* one heavy opener per fight at most */
@@ -4525,7 +4528,7 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
   startTurn(); render();
 }
 function pick(e) { const d = FOES[e.id];
-  if (e.charge) { e.next = {k:'big', v:Math.round(e.charge.v * ((S.act || 1) === 1 && !S.heat ? .75 : 1)), sig:e.charge.sig, pierce:e.charge.pierce, st:e.charge.st}; e.charge = null; e.brk = {need: Math.max(8, foeVal(e)) + ((S.act || 1) > 1 || S.heat ? Math.round((hz(17) ? .15 : .05) * e.max) : 0), got: 0}; return; } // a signature hit takes real damage to stagger past Act I
+  if (e.charge) { e.next = {k:'big', v:Math.round(e.charge.v * ((S.act || 1) === 1 && !S.heat ? .75 : 1)), sig:e.charge.sig, pierce:e.charge.pierce, st:e.charge.st}; const bf = e.charge.brkF; e.charge = null; e.brk = {f: bf, need: Math.round((Math.max(8, foeVal(e)) + ((S.act || 1) > 1 || S.heat ? Math.round((hz(17) ? .15 : .05) * e.max) : 0)) * (bf ? .75 : 1)), got: 0}; /* a side stagger needs less */ return; } // a signature hit takes real damage to stagger past Act I
   const mv = e.boss ? d.moves[e.form] : e.p2on && d.p2.moves ? d.p2.moves : d.moves; e.next = mv[e.mi++ % mv.length]; }
 // a boss at half life enters its second phase: a banner, a shake, and a new pattern
 function bossPhase() { if (!S.f) return; S.f.en.forEach(e => { const d = FOES[e.id]; if (!d.p2 || e.p2on || e.hp <= 0 || e.hp > e.max / 2) return;
@@ -4586,6 +4589,10 @@ function overheat() { P().ovhT = true; charge(2); const p = P(), d = (dmode() ==
   alive().forEach(x => { const h = hit(x, d); stat('dmg', h); fxe('hit', {t: x, d, col: 'angel', dead: x.hp <= 0}); if (x.hp <= 0) { x.dying = true; sfx('kill'); } });
   const burnX = compOn('ashwing') ? Math.max(0, burn - 2) : burn; if (burnX) { loseHp(burnX, 'Overheat'); log('The heat sears you for ' + burnX + '.'); }
   if (TR('ashborn')) healP(Math.ceil(TR('ashborn') / 2)); if (TR('flashpoint')) p.blk += TR('flashpoint'); stat('overheats'); compCombo('ovh', 1); }
+/* v0.140 side checks. Veil: while this intent shows, only that side's cards hurt it. A charge's brkF: only that side's hits stagger it */
+const veilOf = t => t && t.hp > 0 && t.next && t.next.veil && !t.frozen && !t.stag ? t.next.veil : null;
+const veiled = t => { const v = veilOf(t); return !!v && P().form !== v; };
+const sideOf = e => veilOf(e) || (e.brk && e.brk.f) || (e.next && e.next.k === 'charge' && e.next.brkF) || null;
 const immOf = e => { const q = e.p2on && FOES[e.id].p2; return q && q.immune ? (e.boss ? (e.form === 'light' ? 'holy' : 'shadow') : e.imm || 'holy') : null; }; // phase two: one damage type does nothing
 // the enemy a card in hand would hit, so its number shows that enemy's weakness or resistance
 const liveTgt = () => { const f = S && S.f; if (!f || !f.en) return null; const t = f.en[f.tgt]; return t && t.hp > 0 ? t : f.en.find(x => x.hp > 0) || null; };
@@ -4634,6 +4641,7 @@ function calc(e, t) {
     if (HEATD() && p.form === 'angel' && p.shatterN && stOn(t, 'chill')) d += p.shatterN; // Bound: Ember shatters what Rime chilled
     if (t.iron && t.blk > 0 && ty === 'shadow') d /= 2;
     if (t.mirror && ty === (t.mform === 'angel' ? 'holy' : 'shadow')) d /= 2;
+    if (veiled(t)) return 0;
     if (t.ward && ty === t.ward) d /= 2;
     const im = immOf(t); if (im === ty) { if (Math.abs(S.chain || 0) < 4) return 0; d *= .5; } else if (im && !t.boss) d *= 1.25; } // Unbound: immunity becomes half damage
   d *= dmgMult(e, t, ty);
@@ -4651,7 +4659,7 @@ function hit(t, d, pierce) { const a = pierce ? 0 : Math.min(t.blk, d), h0 = t.h
   return h0 - t.hp; }
 function venge(t) { if (!t.aff || !t.aff.vengeful || !S.p) return; const v = t.aff.vengeful; t.aff.vengeful = 0; loseHp(v, t.n + "'s dying curse"); log(t.n + ' curses you as it falls: ' + v + ' damage.'); fxe('etxt', {t, txt: 'Vengeful', c: '255,110,90'}); }
 // a charging enemy breaks if you deal enough damage before its signature hit lands: it staggers and loses that turn
-function brkHit(t, d) { if (!t.brk || !(d > 0) || t.hp <= 0) return; t.brk.got += d; if (t.brk.got < t.brk.need) return;
+function brkHit(t, d) { if (!t.brk || !(d > 0) || t.hp <= 0 || (t.brk.f && P().form !== t.brk.f)) return; t.brk.got += d; if (t.brk.got < t.brk.need) return;
   log(t.n + "'s " + (t.next && t.next.sig || 'charge') + ' falters! It staggers.'); t.brk = null; t.stag = 1; charge(2); fxe('stag', {t}); fxe('call', {txt: 'Staggered!'}); S.shake = true; }
 function nineLives() { const p = P(); if (p.hp <= 0 && compOn('cat') && !S.nineUsed) { S.nineUsed = true; p.hp = 1; S.echoed = true; log('Omen spends a life. You cling on at 1 life.'); }
   if (p.hp <= 0 && boon('phoenix') && !S.phoenixUsed) { S.phoenixUsed = true; p.hp = Math.ceil(p.maxHp * .2); log('The Phoenix Feather burns. You rise again.'); } }
@@ -4668,7 +4676,7 @@ function applyEff(e) {
   let dealt = 0, leeched = 0, kills = 0, over = false; const feast = e.cHeal && tg.hp > 0 && cursed(tg), curses = e.healCurse && tg.hp > 0 ? curseN(tg) : 0;
   const bashX = (e.bash || e.blkdmg) && p.ampB ? 2 : 1; if (bashX > 1) { p.ampB = 0; fxe('call', {txt: 'Bash ×2', small: 1}); }
   if (e.dmg != null || e.blkdmg) for (let n = 0; n < (e.hits || 1) * bashX; n++) ts.forEach(t => {
-    if (t.hp <= 0) return; let dd = calc(e, t); if (p.opener && dd > 0) dd *= 2; if (boon('brittle') && t.frozen && dd > 0) { dd *= 3; t.frozen = 0; log('Brittle Ice: the Freeze shatters.'); } const crit = dd > 0 && (p.critNext ? !(p.critNext = 0) : Math.random() < ((2 * TR('savage') + 2 * TR('coldhands') + 2 * TR('stoked')) + (boon('tr_eye') ? 20 : 0) + (compOn('cat') ? 4 + 3 * compLv() + (eqd('hungryvessel') ? 5 + ilv('hungryvessel') - 1 : 0) : 0)) / 100); if (crit) { p.critT = (p.critT || 0) + 1; compCombo('crit', p.critT); }
+    if (t.hp <= 0) return; if (veiled(t)) { if (!n) fxe('etxt', {t, txt: 'Veiled', c: '200,200,230'}); return; } let dd = calc(e, t); if (p.opener && dd > 0) dd *= 2; if (boon('brittle') && t.frozen && dd > 0) { dd *= 3; t.frozen = 0; log('Brittle Ice: the Freeze shatters.'); } const crit = dd > 0 && (p.critNext ? !(p.critNext = 0) : Math.random() < ((2 * TR('savage') + 2 * TR('coldhands') + 2 * TR('stoked')) + (boon('tr_eye') ? 20 : 0) + (compOn('cat') ? 4 + 3 * compLv() + (eqd('hungryvessel') ? 5 + ilv('hungryvessel') - 1 : 0) : 0)) / 100); if (crit) { p.critT = (p.critT || 0) + 1; compCombo('crit', p.critT); }
     if (crit) { dd = Math.round(dd * 2); sfx('crit'); bounty('crits'); } if (t.id === 'gargoyle' && dd < 6) dd = 0; const hp0 = t.hp, ab = e.pierce ? 0 : Math.min(t.blk || 0, Math.max(0, dd)); // ab: what the enemy's block soaks, shown apart from the number
     const h = hit(t, dd, e.pierce); stat('dmg', h); if (dd > (STATS().maxHit || 0)) STATS().maxHit = dd; if (((boon('holyfire') && p.form === 'angel') || TR('holyfire')) && h > 0 && !e.ty && t.hp > 0) addSt(t, 'burn', 2, 2); if (boon('reaper') && t.hp > 0 && t.hp < t.max * .1) { t.hp = 0; venge(t); } if (boon('tr_exec') && h > 0 && t.hp > 0 && t.hp < t.max * .2) { t.hp = 0; venge(t); } dealt += h; p.lsAcc = (p.lsAcc || 0) + h * (AT('siphon') / 2 + TR('bloodaura') / 2 + stV(p, 'vamp')) / 100;
     if (stV(t, 'thorns') && h > 0) loseHp(stV(t, 'thorns')); // status: thorns on enemies
@@ -4934,7 +4942,7 @@ function strike0(v, pierce, by) { if (boon('tr_thorns') && v > 0) v = Math.max(0
   if (a) fxe('blocked', {a, full: a >= v}); }
 const FX_LINE = {rally:'roars and swells with power', smother:'smothers you in ash', immolate:'sets you alight', curse:'whispers a curse', blight:'spews a cloud of blight', swarm:'knits its flesh back together', knell:'tolls a bell for you'};
 // what an enemy's move will deal (or guard) right now; the intent shows the same number
-function foeVal(e, m) { m = m || e.next; return Math.round(((m.vf ? m.vf[P().form] : m.v || 0) + e.str + (m.k !== 'blk' ? stV(e, 'might') : 0) + (hz(3) && m.k !== 'blk' && m.v ? (hz(18) ? 4 : 2) : 0) + (hz(1) && m.k !== 'blk' && m.v ? 1 : 0) + (m.k !== 'blk' && m.v ? bX('edmg') : 0)) * (m.k === 'blk' ? (stOn(e, 'frail') ? .75 : 1) : TUNE.dmg * (HEATD() ? 1 : FAL_DMG) * heatDmg() * (e.dm || 1) * (mut('glass') ? 1.4 : 1) * (boon('lonely') && S.f && alive().length >= 3 ? 1.3 : 1) * (stOn(e, 'weak') ? .75 : 1) * (stOn(e, 'chill') ? .75 - .03 * TR('numbing') : 1))); }
+function foeVal(e, m) { m = m || e.next; return Math.round(((m.vf ? m.vf[P().form] : m.v || 0) + e.str + (m.k !== 'blk' ? stV(e, 'might') : 0) + (hz(3) && m.k !== 'blk' && m.v ? (hz(18) ? 4 : 2) : 0) + (hz(1) && m.k !== 'blk' && m.v ? 1 : 0) + (m.k !== 'blk' && m.v ? bX('edmg') : 0)) * (m.k === 'blk' ? (stOn(e, 'frail') ? .75 : 1) : TUNE.dmg * (HEATD() ? EMB_DMG : FAL_DMG) * heatDmg() * (e.dm || 1) * (mut('glass') ? 1.4 : 1) * (boon('lonely') && S.f && alive().length >= 3 ? 1.3 : 1) * (stOn(e, 'weak') ? .75 : 1) * (stOn(e, 'chill') ? .75 - .03 * TR('numbing') : 1))); }
 const foeHits = m => ['atk', 'big', 'brk'].includes(m.k) || (m.k === 'charge' && false);
 function incoming() { return alive().reduce((a, e) => a + (e.frozen || e.stag || !e.next || !foeHits(e.next) ? 0 : foeVal(e)), 0); } // a staggered enemy loses its turn, so it threatens nothing
 function enemyAct(e, again) {
@@ -4944,7 +4952,7 @@ function enemyAct(e, again) {
   if (e.stag) { e.stag = 0; e.brk = null; log(e.n + ' staggers and loses its turn.'); fxe('hit', {t: e, d: 0, col: 'phys'}); pick(e); return; }
   e.brk = null;
   if (e.p2on && FOES[e.id].p2.aura) { const a = FOES[e.id].p2.aura; if (a === 'drain') { const d2 = Math.min(P().mana, 1); P().mana -= d2; log(e.n + ' drains ' + d2 + ' of your mana.'); } else { addSt(P(), a[0], a[1], a[2]); } }
-  if (e.next && e.next.k === 'charge') { e.charge = {v: e.next.v, sig: e.next.sig, pierce: e.next.pierce, st: e.next.st}; e.act = 'cast'; fxe('ecast', {t: e}); sfx('ecast'); log(e.n + ' winds up ' + e.next.sig + '. Brace.'); pick(e); return; }
+  if (e.next && e.next.k === 'charge') { e.charge = {v: e.next.v, sig: e.next.sig, pierce: e.next.pierce, st: e.next.st, brkF: e.next.brkF}; e.act = 'cast'; fxe('ecast', {t: e}); sfx('ecast'); log(e.n + ' winds up ' + e.next.sig + '. Brace.'); pick(e); return; }
   if (e.next && e.next.sig) { S.shake = true; log(e.n + ' unleashes ' + e.next.sig + '!'); }
   if (e.next && e.next.k === 'cast') sfx('ecast');
   e.act = e.next.k; if (e.next.k === 'cast' && !e.sil) fxe('ecast', {t: e});
@@ -6013,7 +6021,7 @@ function vFight() {
   const p = P(), f = F(), fm = p.form;
   const foes = f.en.map((e, i) => { const dying = e.dying; e.dying = false;
     if (e.hp <= 0 && !dying) return '';
-    const it = e.stag ? ['hourglass', 'Staggered'] : e.next.k === 'charge' ? ['hourglass', 'Charging · ' + e.next.sig] : e.next.sig ? ['sword', e.next.sig + '!' + (e.brk ? ` · ${e.brk.got}/${e.brk.need} to stagger` : '')] : e.next.st ? [e.next.k === 'cast' && PIC['st-' + e.next.st[0]] ? 'st-' + e.next.st[0] : INTENT[e.next.k][0], ({atk:'Attack', big:'Heavy', brk:'Break', cast:'Cast', blk:'Guard'})[e.next.k] + ' · ' + STATUS[e.next.st[0]].n] : e.next.k === 'cast' ? castIntent(e.next) : INTENT[e.next.k], act = e.act; e.act = null;
+    const it = e.stag ? ['hourglass', 'Staggered'] : e.next.k === 'charge' ? ['hourglass', 'Charging · ' + e.next.sig] : e.next.sig ? ['sword', e.next.sig + '!' + (e.brk ? ` · ${e.brk.got}/${e.brk.need} to stagger${e.brk.f ? ' as the ' + FN(e.brk.f) : ''}` : '')] : e.next.st ? [e.next.k === 'cast' && PIC['st-' + e.next.st[0]] ? 'st-' + e.next.st[0] : INTENT[e.next.k][0], ({atk:'Attack', big:'Heavy', brk:'Break', cast:'Cast', blk:'Guard'})[e.next.k] + ' · ' + STATUS[e.next.st[0]].n] : e.next.k === 'cast' ? castIntent(e.next) : INTENT[e.next.k], act = e.act; e.act = null;
     const iv = e.frozen || e.stag ? '' : foeHits(e.next) || e.next.k === 'blk' ? foeVal(e) : e.next.k === 'cast' ? castVal(e.next) : '';
     const tags = [e.blk ? badge('block', 'shield', e.blk, 0, 'blkb') : '', ...Object.keys(e.st || {}).map(id => stBadge(e, id)), e.frozen ? badge('frozen', 'st-frozen', '', e.frozen, 'bad s-chill') : '', e.sil ? badge('silence', 'st-silence', '', e.sil, 'bad') : '', e.vuln ? badge('hex', 'st-hex', '+' + e.vuln, e.vulnT, 'bad') : '',
       e.ex && e.ex.holy ? badge('exholy', 'st-expose', '', e.ex.holy, 'bad holy') : '', e.ex && e.ex.shadow ? badge('exshadow', 'st-expose', '', e.ex.shadow, 'bad shadow') : '', e.leechT ? badge('leech', 'st-leech', '', e.leechT, 'bad') : '', e.weakT ? badge('eweak', 'st-weak', '', e.weakT, 'bad') : '', e.str ? badge('str', 'st-str', '+' + e.str, 0, 'good') : '', e.p2on && FOES[e.id].p2.tug ? badge('tug', 'st-silence', '', FOES[e.id].p2.tug - (e.tugN || 0), 'bad') : '',
@@ -6021,7 +6029,7 @@ function vFight() {
     const wasHit = !!e.fx; e.fx = null;
     const ac = dying ? ' dying' : act === 'atk' || act === 'big' || act === 'brk' ? ' act-atk' : act ? ' act-cast' : wasHit ? ' hit' : '';
     const at = spotOf(e, i, f), edge = at[0] > 76 ? ' er' : at[0] < 30 ? ' el' : '';
-    return `<button class="en ${i === f.tgt && !dying ? 'tgt' : ''}${ac}${edge}" data-act="tgt" data-i="${i}" data-hold="en:${i}" style="left:${at[0]}%;top:${at[1]}%;z-index:${Math.round(at[1])}"><span class="intent i-${e.next.k}${e.next.sig && e.next.k !== 'charge' ? ' bsig' : ''}${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? ' isil' : ''}" title="${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? 'Silenced: this does nothing' : it[1]}">${ic(it[0])}${iv !== '' ? `<b class="iv">${iv}</b>` : ''}<span class="itx">${e.frozen ? pxi('st-frozen') : e.next.vf && !e.stag ? pxi(formIc(vfBad(e.next))) : e.next.sig ? e.next.sig + (e.brk && e.next.k !== 'charge' ? ` ${e.brk.got}/${e.brk.need}` : '') : e.next.st && !e.stag ? (it[0] === 'st-' + e.next.st[0] ? '' : PIC['st-' + e.next.st[0]] ? pxi('st-' + e.next.st[0]) : STATUS[e.next.st[0]].n) : ''}</span></span>
+    return `<button class="en ${i === f.tgt && !dying ? 'tgt' : ''}${ac}${edge}" data-act="tgt" data-i="${i}" data-hold="en:${i}" style="left:${at[0]}%;top:${at[1]}%;z-index:${Math.round(at[1])}"><span class="intent i-${e.next.k}${e.next.sig && e.next.k !== 'charge' ? ' bsig' : ''}${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? ' isil' : ''}" title="${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? 'Silenced: this does nothing' : it[1]}">${sideOf(e) ? `<i class="vmark v-${HEATD() ? 'h' : ''}${sideOf(e)}${veiled(e) || (e.brk && e.brk.f && P().form !== e.brk.f) ? ' off' : ''}">${pxi(formIc(sideOf(e)))}</i>` : ''}${ic(it[0])}${iv !== '' ? `<b class="iv">${iv}</b>` : ''}<span class="itx">${e.frozen ? pxi('st-frozen') : e.next.vf && !e.stag ? pxi(formIc(vfBad(e.next))) : e.next.sig ? e.next.sig + (e.brk && e.next.k !== 'charge' ? ` ${e.brk.got}/${e.brk.need}` : '') : e.next.st && !e.stag ? (it[0] === 'st-' + e.next.st[0] ? '' : PIC['st-' + e.next.st[0]] ? pxi('st-' + e.next.st[0]) : STATUS[e.next.st[0]].n) : ''}</span></span>
       ${foeArt(e.id, e.ward || e.form)}<span class="elab">${e.boss || (FOES[e.id] || {}).final || (FOES[e.id] || {}).guard ? `<span class="ename">${e.n}</span>` : ''}${i === f.tgt ? traitTag(e, true) : ''}<span class="erow">${traitChips(e)}<span class="etrs">${Object.entries(e.tr || {}).map(([k, v]) => `<i class="etr ${k} ${v > 0 ? 'wk' : 'rs'}" data-act="etrtip" data-i="${k}:${v}" role="button" aria-label="${v > 0 ? 'Weak to' : 'Resists'} ${TYN(k)}"><b>${v > 0 ? '▲' : '▼'}</b>${PIC[k] ? pxi(trK(k)) : ''}</i>`).join('')}</span>${pvBar(e, i, f)}</span><span class="tags">${tags}</span></span></button>`; }).join('');
   const tags = Object.keys(p.st || {}).map(id => stBadge(p, id, p.st[id].f && p.st[id].f !== p.form)).join('') + (p.em ? ['holy', 'shadow'].filter(k => p.em[k]).map(k => badge('emp' + k, 'rage', '+50%', p.em[k], 'good ' + k)).join('') : '') + (p.nextFree ? badge('nextfree', 'cards', '0', 0, 'good ' + (p.nextFree === 'angel' ? 'holy' : 'shadow')) : '') + (p.free ? badge('freesw', 'st-free', '', 0, 'good') : '') + (p.furyT ? badge('fury', 'rage', '+3', p.furyT, 'good') : '') + (p.haloT ? badge('halo', 'st-manaup', '+' + (p.haloV || 2), p.haloT, 'good mn') : '') + (p.blessT ? badge('bless', 'st-bless', p.blessV, p.blessT, 'good') : '');
   const fx = p.fx; p.fx = null;
@@ -6475,6 +6483,8 @@ function traitTag(e, notesOnly) {
   if (e.iron) t.push(`<span class="shadow">${TYN('shadow')} halved while guarded</span>`);
   if (REACT[e.id]) t.push(`<span class="dim"><b>${REACT[e.id].n}:</b> ${REACT[e.id].d}</span>`);
   if (e.next && e.next.vf) t.push(`<span class="${formIc(vfBad(e.next)) === 'holy' || formIc(vfBad(e.next)) === 'heat' ? 'holy' : 'shadow'}">Hits ${FN(vfBad(e.next))} ${e.next.vf[vfBad(e.next)]} · ${FN(vfBad(e.next) === 'angel' ? 'demon' : 'angel')} ${e.next.vf[vfBad(e.next) === 'angel' ? 'demon' : 'angel']}</span>`);
+  { const v = veilOf(e), c = f => formIc(f) === 'holy' || formIc(f) === 'heat' ? 'holy' : 'shadow'; if (v) t.push(`<span class="${c(v)}">Veiled: only the ${FN(v)} hurts it this turn</span>`);
+    const b = e.brk && e.brk.f || e.next && e.next.k === 'charge' && e.next.brkF; if (b) t.push(`<span class="${c(b)}">Only the ${FN(b)} can stagger it</span>`); }
   const im = immOf(e); if (im) t.push(`<span class="immt ${im}">Immune to ${TYN(im)}</span>`);
   if (e.ward === 'both') t.push('<span class="dim">Warded: swaps each turn</span>');
   else if (e.ward) t.push(`<span class="${e.ward}">Warded: halves ${TYN(e.ward)}</span>`);
@@ -8032,7 +8042,8 @@ const GLOSSARY = [
   ['Undying', 'You can\'t die until your next turn.'],
   ['Bless', 'Regen, doubled as the Demon.'],
   
-  ['Stagger', 'Deal the shown damage before a signature hit and it loses that turn.'],
+  ['Stagger', 'Deal the shown damage before a signature hit and it loses that turn. A side icon means only that side counts.'],
+  ['Veil', 'A side icon on an intent: only that side can hurt it this turn.'],
   ['Banish', 'Leaves this fight once played.'],
   ['Door bonus', 'Better chest from this fight: gold, a potion, a spell or a rarer chest.'],
   ['Cure', 'Removes the afflictions named on the card from you.'],
@@ -9085,6 +9096,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.140', d: '4 Dec', n: ["Side checks: elites, gatekeepers and bosses sometimes show a side icon on their intent. That turn only that side can hurt them", "Boss charges now show a side: only that side's hits stagger them, but it takes less", "Normal fights last a turn longer and hit softer each turn, so switching has time to matter"]},
   {v: '0.139', d: '4 Dec', n: ["The card pass: every card does one clear thing plus one keyword. 52 cards stay, 25 retire, and retired cards you owned became souls", "New keywords: Reckon, Toll, Bash, Purge, Release and Swap. Long-press any card or open the glossary to read one", "Each build fills on one side and spends on the other: Verdict meters, Blood (Bleed, then Toll), Bulwark (Lasting, then Bash), Affliction (Poison, then Purge) and Tension", "Amplifiers: rare cards that double your next keyword", "Legendaries redone: each is either once a fight, or can be played again at a steep cost. Bulwark and Affliction get one each", "Enemies hit the Fallen a little softer to make up for the cards that left"]},
   {v: '0.138.1', d: '4 Dec', n: ["Tension is now a chain curved over the switch medal. Each card forges a new link; switching makes it glow, and the links break as they pour into your next card"]},
   {v: '0.138', d: '4 Dec', n: ["Tension: every card adds 1 (the links on the switch medal). Switching pours it into your next attack, block or heal", "The Chain is gone. Your duo's level now grows how much Tension you can hold: 3, then 4 at level 12, 5 at level 30", "Fade: from her 3rd turn in a row, the Angel loses 1 block and heal a turn", "Switching costs 2 mana, down from 3", "Each card in your hand shows the other side's icon in its corner", "Normal fights have more life, so there's room to switch"]},
@@ -9202,7 +9214,8 @@ function vFoeInfo(id) {
   const tr = Object.entries(f.tr || {}).map(([k, v]) => `<span class="fichip ${v > 0 ? 'weak' : 'res'}">${pxi(trK(k === 'holy' ? 'holy' : 'shadow'))}${v > 0 ? 'Weak' : 'Resists'} ${TYN(k)}</span>`).join('');
   const mv = m => { const it = m.k === 'cast' ? castIntent(m) : m.k === 'charge' ? ['hourglass', 'Charges' + (m.sig ? ' · ' + m.sig : '')] : INTENT[m.k] || ['star', m.k];
     const v = m.v ? (m.hits > 1 ? `${m.v}×${m.hits}` : m.v) : m.k === 'cast' ? castVal(m) : '', st = m.st && STATUS[m.st[0]] ? ` · ${STATUS[m.st[0]].n}` : '';
-    return `<li>${pxi(m.st && PIC['st-' + m.st[0]] ? 'st-' + m.st[0] : it[0])}<span>${it[1]}${st}</span>${v !== '' ? `<b>${v}</b>` : ''}</li>`; };
+    const sd = m.veil ? ` · only ${FN(m.veil)} hurts it` : m.brkF ? ` · ${FN(m.brkF)} staggers` : '';
+    return `<li>${pxi(m.st && PIC['st-' + m.st[0]] ? 'st-' + m.st[0] : it[0])}<span>${it[1]}${st}${sd}</span>${v !== '' ? `<b>${v}</b>` : ''}</li>`; };
   const R = REACT[id], p2 = f.p2;
   return `<h2>${f.n}</h2><div class="fihead">${sp ? `<img class="px" src="${sp.url}" alt="">` : ''}<div class="fimeta"><b>${kind}${B ? ' · ' + B.n : ''}</b><span>${pxi('heart')} ${f.hp} life</span>${tr ? `<div class="fitr">${tr}</div>` : ''}</div></div><i class="pg-split"></i>
     ${R ? `<p class="fiabil"><b>${R.n}.</b> ${R.d}</p>` : ''}<p class="mksec"><span>Moves</span></p><ul class="fimoves">${(f.moves || []).map(mv).join('')}</ul>
@@ -10428,6 +10441,7 @@ const FTIPS = [
   ['meters', () => S.screen === 'fight' && !HEATD() && (P().judg > 0 || P().sin > 0), '<b>Judgement</b> and <b>Sin</b>: one side fills its meter, the other side spends it.'],
   ['heat', () => S.screen === 'fight' && HEATD() && P().heat > 0, () => `<b>Heat</b> builds as Ember. At ${heatMax()}+ your next card Overheats and hits all enemies.`],
   ['ult', () => S.screen === 'fight' && P().ult > 0, 'Your <b>ultimate</b> charges as you play, switch and get hurt. Tap it when full.'],
+  ['veil', () => S.screen === 'fight' && alive().some(e => sideOf(e)), '<b>Side check</b>: a side icon on an intent. Only that side can hurt it, or stagger it, this turn.'],
   ['brk', () => S.screen === 'fight' && alive().some(e => e.brk), '<b>Stagger</b>: a big attack is coming. Deal the damage shown first to cancel it.'],
   ['afl', () => S.screen === 'fight' && P().st && (P().st.poison || P().st.burn), '<b>Poison</b> and <b>Burn</b> deal damage each turn and ignore block.'],
   ['doom', () => S.screen === 'fight' && (alive().some(e => e.st && e.st.doom) || (P().st && P().st.doom)), '<b>Doom</b> counts down, then lands all at once.'],
