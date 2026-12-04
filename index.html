@@ -2859,7 +2859,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.141-test'; // bump for every build you send to testers
+const VERSION = '0.142-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4291,7 +4291,7 @@ const wellMana = () => eqd('wellstone') ? 2 + Math.floor((ilv('wellstone') - 1) 
 const spM = s => { if (!s.m) return 0; if (S.p && S.f && compOn('imp') && !S.p.spN) return 0; const p = S.p, bead = eqd('thriftbeads') && p && (p.spN || 0) < gstp('thriftbeads', 1, 5) ? 1 : 0; return Math.max(1, s.m - (boon('frugal') ? 1 : 0) - bead); };
 const swCost = () => { const c0 = swCost0(), c = c0 + (boon('twinflame') && c0 > 0 ? 1 : 0) + (boon('lentlight') ? 1 : 0) + bX('swm'); if (boon('splitsoul')) return 0; if (boon('tollgate') && S.f && S.p) return S.p.swT ? 2 * c : 0; return c; };
 const rageT = () => (hz(2) ? 3 : 4) - (mut('tide') ? 1 : 0); // enemies enrage after this turn
-const swCost0 = () => boon('martyr') || mut('thin') ? 0 : Math.max(0, (mut('flow') ? 4 : SWITCH) - TR('lightchain') - (boon('loosechain') ? 1 : 0)) + (pen('sever') ? 1 : 0) + (hz(15) && S.f && !(P().swF > 0) ? 2 : 0);
+const swCost0 = () => boon('martyr') || mut('thin') || (S.tut && S.tut <= 6) ? 0 : Math.max(0, (mut('flow') ? 4 : SWITCH) - TR('lightchain') - (boon('loosechain') ? 1 : 0)) + (pen('sever') ? 1 : 0) + (hz(15) && S.f && !(P().swF > 0) ? 2 : 0);
 const lifeCost = v => Math.max(1, Math.round(pc(v) * (1 - .1 * TR('bloodthirst'))));
 const save = () => { try { localStorage.setItem('fallen-grace', JSON.stringify(META)); } catch (e) {} };
 if (META.souls == null) { META.souls = Math.floor((META.gold || 0) / 4); delete META.gold; } // v7: gold became per-run; account savings convert to souls
@@ -4492,7 +4492,7 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
   P().swF = 0; P().keepBlk = false; const p = P(), scale = (1 + 0.06 * (S.step - 1)) * actHp();
   const ids = pre ? pre.slice() : foeIds(kind);
   const hm = (1 + bX('elife') / 100) * (HEATD() ? 1.1 : .85) * (fate('hoard') || fate('lean') ? 1.1 : 1) * (1 + .08 * (S.tolls || 0)) * (mut('thick') ? 1.25 : 1) * (hz(1) ? 1.1 : 1) * (hz(10) ? 1.1 : 1) * heatHp();
-  const en = ids.map(id => spawnFoe(id, (FOES[id].final ? (hz(8) ? 1.25 : 1) * actHp() : FOES[id].guard ? actHp() : scale) * hm)); if ((S.act || 1) === 1 && S.step <= 3 && kind === 'fight' && !S.endless) en.forEach(e => { e.dm = (e.dm || 1) * .85; }); if (kind === 'fight') en.forEach(e => { e.hp = e.max = Math.round(e.max * (HEATD() ? FIGHT_HP.ember : FIGHT_HP.fallen)); /* v0.138: room to switch */ e.dm = (e.dm || 1) * (HEATD() ? .85 : FIGHT_DM); }); if (mut('night')) en.forEach(e => addSt(e, 'ward', 3, 3)); if (!S.endless && (S.act || 1) === 1 && !(S.heat > 0)) en.forEach(e => { if (FOES[e.id] && FOES[e.id].final) e.dm = (e.dm || 1) / 1.15; }); // a first-act boss at Dread 0 keeps its old hits, so a new player's first boss isn't a wall // normal fights run longer and hit softer, so the form rhythm has time to matter // the first doors of a run hit softer, so a new player isn't flattened before they learn to switch
+  const en = ids.map(id => spawnFoe(id, (FOES[id].final ? (hz(8) ? 1.25 : 1) * actHp() : FOES[id].guard ? actHp() : scale) * hm)); if ((S.act || 1) === 1 && S.step <= 3 && kind === 'fight' && !S.endless) en.forEach(e => { e.dm = (e.dm || 1) * .85; }); if (kind === 'fight') en.forEach(e => { e.hp = e.max = Math.round(e.max * (HEATD() ? FIGHT_HP.ember : FIGHT_HP.fallen)); /* v0.138: room to switch */ e.dm = (e.dm || 1) * (HEATD() ? .85 : FIGHT_DM); }); if (S.tut) en.forEach(e => { e.hp = e.max = Math.round(e.max * .55); e.dm = (e.dm || 1) * .7; }); /* v0.142: the first fight teaches, it doesn't punish */ if (mut('night')) en.forEach(e => addSt(e, 'ward', 3, 3)); if (!S.endless && (S.act || 1) === 1 && !(S.heat > 0)) en.forEach(e => { if (FOES[e.id] && FOES[e.id].final) e.dm = (e.dm || 1) / 1.15; }); // a first-act boss at Dread 0 keeps its old hits, so a new player's first boss isn't a wall // normal fights run longer and hit softer, so the form rhythm has time to matter // the first doors of a run hit softer, so a new player isn't flattened before they learn to switch
  if (kind === 'elite') en.forEach(e => { e.hp = e.max = Math.round(e.max * ELITE_K.hp); e.dm = (e.dm || 1) * ELITE_K.dmg; }); /* v0.137: elites are a real gamble */
  if (pen('hunter') && S.step === 5 && kind === 'elite') en.forEach(e => { e.hp = e.max = Math.round(e.max * 1.25); e.dm = (e.dm || 1) * 1.25; });
   { let big = 0; en.forEach(e => { if (e.next && e.next.k === 'big') { for (let t = 0; big && t < 6 && e.next.k === 'big'; t++) pick(e); big = 1; } }); } /* one heavy opener per fight at most */
@@ -7721,7 +7721,7 @@ if (!META.cardSeen) { META.cardSeen = {}; Object.keys(META.duo || {}).forEach(d 
 const gearNew = x => !!META.arm.own[x.id] && gearFits(x) && !META.arm.seen[x.id];
 const slotNew = (list, sl) => list.some(x => x.s === sl && gearNew(x));
 const compNew = () => Object.keys(META.comps || {}).some(id => !META.compSeen[id]);
-const cardsNew = () => Object.keys(DUO().coll || {}).some(id => !META.cardSeen[id]);
+const cardsNew = () => { if (!META.cardSeen) META.cardSeen = {}; return Object.keys(DUO().coll || {}).some(id => !META.cardSeen[id]); }; /* a reset account has no cardSeen yet */
 function slotGrid(list, slots, sel, act) { return slots.map(sl => { const id = META.arm.eq[sl], it = id && list.find(x => x.id === id), n = list.filter(x => x.s === sl && META.arm.own[x.id]).length;
   return `<button class="cslot2${it ? ' full' : ''}${sl === sel ? ' on' : ''}" data-act="${act}" data-i="${sl}" aria-label="${sl}: ${it ? it.n : 'empty'}, ${n} owned"><span class="cbox">${it ? sprite(gearIcon(it)) : slotArt(sl, 'ghost')}${n ? `<i class="scnt">${n}</i>` : ''}${rdot(slotNew(list, sl))}</span><b>${sl}</b><small>${it ? it.n : 'Empty'}</small></button>`; }).join(''); }
 // one slot's gear as rows: art, name, what it does, and Equip / Take off; tap the row for the full sheet
@@ -7780,11 +7780,12 @@ const TUT = [
   {scr:'doors', ev:'door', hl:'.door', t:'Choose a door. Each one whispers what waits behind it.'},
   {scr:'fight', ev:'zoom', hl:'.hand .card', t:'Hold a card to read both its sides. Let go to close.'},
   {scr:'fight', ev:'play', hl:'.hand', t:'Tap a card, then tap an enemy to play it.'},
-  {scr:'fight', ev:'switch', hl:'[data-act=switch]', t:() => `Tap your portrait to become the ${FN('demon')}. Every card flips to its other side.`},
-  {scr:'fight', ev:'play', hl:'.hand', t:() => HEATD() ? 'Rime chills. Ember hits Chilled enemies harder. Play a card.' : 'The Demon hits harder but bleeds each turn. Play a card.'},
+  {scr:'fight', ev:'play', hl:'.medal', t:'Each card forges a link of Tension. Play another.'}, /* v0.142: the tutorial teaches Tension */
+  {scr:'fight', ev:'switch', hl:'[data-act=switch]', t:() => `Tap your portrait to become the ${FN('demon')}. Your cards flip, and the links break loose.`},
+  {scr:'fight', ev:'play', hl:'.hand', t:() => 'Your next card gets +1 per link. ' + (HEATD() ? 'Rime chills; Ember hits Chilled harder.' : 'The Demon hits harder, but bleeds.')},
   {scr:'fight', ev:'end', hl:'[data-act=end]', t:'Out of energy? Press End turn for a fresh hand.'},
   {scr:'fight', ev:'speed', hl:'.intent', t:'Enemy turn speed? Change it any time in Options.'}, // asked right after the first enemy turn
-  {scr:'fight', ev:'ok', hl:'.intent', t:'Icons above enemies show their next move. Switch forms to survive.'},
+  {scr:'fight', ev:'ok', hl:'.intent', t:'Icons above enemies show their next move. Build Tension, then switch.'},
 ];
 const tutStep = () => S.tut && S.p ? TUT[S.tut - 1] : null;
 function tutEvent(ev) {
@@ -9109,6 +9110,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.142', d: '5 Dec', n: ["The tutorial now teaches Tension: play cards to forge links, then switch to pour them into your next card", "The first tutorial fight is gentler", "Fixed an error on the camp screen after resetting your account"]},
   {v: '0.141', d: '4 Dec', n: ["Ember & Rime card pass: every card does one clear thing plus one keyword", "Ember builds Heat, Burn and Shatter fill on one side and pay off on the other: Rime Vents Heat, turns Burn to Steam, and Chills what Ember Shatters", "Amplifiers for Ember & Rime: rare cards that double your next Heat, Vent, Burn, Steam, Shatter or Freeze", "Ember & Rime legendaries redone: once a fight, or again at a steep cost. A new Tension legendary and two new Tension cards", "Forge retired; if you owned it, it became souls", "New art for Unbroken, Black Death and the two new Ember cards"]},
   {v: '0.140', d: '4 Dec', n: ["Side checks: elites, gatekeepers and bosses sometimes show a side icon on their intent. That turn only that side can hurt them", "Boss charges now show a side: only that side's hits stagger them, but it takes less", "Normal fights last a turn longer and hit softer each turn, so switching has time to matter"]},
   {v: '0.139', d: '4 Dec', n: ["The card pass: every card does one clear thing plus one keyword. 52 cards stay, 25 retire, and retired cards you owned became souls", "New keywords: Reckon, Toll, Bash, Purge, Release and Swap. Long-press any card or open the glossary to read one", "Each build fills on one side and spends on the other: Verdict meters, Blood (Bleed, then Toll), Bulwark (Lasting, then Bash), Affliction (Poison, then Purge) and Tension", "Amplifiers: rare cards that double your next keyword", "Legendaries redone: each is either once a fight, or can be played again at a steep cost. Bulwark and Affliction get one each", "Enemies hit the Fallen a little softer to make up for the cards that left"]},
@@ -10494,7 +10496,7 @@ const FTIPS = [
 { const r0 = render; render = function () { const out = r0.apply(this, arguments);
     if (S && S.seenNow) { S.seenNow.forEach(id => { META.arm.seen[id] = 1; }); S.seenNow = null; save(); }
     if (S && S.screen === 'companions' && compNew()) { Object.keys(META.comps).forEach(id => { META.compSeen[id] = 1; }); save(); }
-    if (S && S.screen === 'codex' && (S.ctab || 'cards') === 'cards' && cardsNew()) { Object.keys(DUO().coll).forEach(id => { META.cardSeen[id] = 1; }); save(); }
+    if (S && S.screen === 'codex' && (S.ctab || 'cards') === 'cards' && cardsNew()) { Object.keys(DUO().coll).forEach(id => { (META.cardSeen = META.cardSeen || {})[id] = 1; }); save(); }
     return out; }; }
 // the camp's arrival moments, decided before it draws: a newly opened place first, then what's new since your last visit
 { const r0 = render; render = function () { if (S && S.screen === 'camp' && !S.p && !S.sheet && !S.confirm) {
