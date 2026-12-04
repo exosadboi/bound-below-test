@@ -2860,7 +2860,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.142.2-test'; // bump for every build you send to testers
+const VERSION = '0.142.3-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3186,7 +3186,7 @@ const actsOpen = () => Math.min(3, DUO().acts || 1);
 const runLens = () => Array.from({length: actsOpen()}, (_, i) => i + 1);
 const defLen = () => { const l = +(META.lastRun || {}).len; return runLens().includes(l) ? l : Math.min(actsOpen(), 3); };
 const HEAT_LEN = 3, hRew = () => (S.runLen || 1) >= HEAT_LEN ? S.heat || 0 : 0; // Heat's rewards and unlocks need a run of 3+ acts, or a one-act Heat 10 run is the best farm
-const TUNE = {hp:1.4, dmg:.8}, FAL_DMG = .70, EMB_DMG = 1.08, FAL_HP = .95; /* v0.139: the Fallen card pass cut Leech, Lifesteal, Regen and Ward, so enemies hit the Fallen a little softer */ // global balance knobs: enemy life and enemy damage multipliers
+const TUNE = {hp:1.4, dmg:.8}, FAL_DMG = .70, EMB_DMG = .9, FAL_HP = .95; /* v0.139: the Fallen card pass cut Leech, Lifesteal, Regen and Ward, so enemies hit the Fallen a little softer */ // global balance knobs: enemy life and enemy damage multipliers
 const GUARD_HINT = {guardian:'Stone grinding against stone', furnace:'The roar of a great fire', witch:'Laughter at a crossroads', colossus:'Bones, clattering into place', archon:'Wings, beating against nothing'};
 const BOSS_HINT = {gravewarden:'A shovel, biting into earth', ashchoir:'Singing, and the crackle of flame', drowned:'Water lapping at stone', abbess:'A single bell, tolling', voidmother:'A heartbeat, far too large', boss:'Light and dark, breathing together', plague:'Coughing, and the buzz of flies', hollow:'A crown, scraping across stone', tyrant:'A throne of embers, crackling', starfall:'Silence, then a falling star'};
 const SCOUT = {bound:'Locked Door', scales:'The Scales', bell:'Bell Tower', fight:'Fight', elite:'Elite', rest:'Rest', hood:'Hooded Man', chance:'Chance', cdoor:'Secret', guardian:'Gatekeeper', shop:'Merchant'};
@@ -3420,36 +3420,36 @@ let BX_K = '', BX_V = {};
 function bX(k) { const L = (S && S.boons) || [], key = L.join(','); if (key !== BX_K) { BX_K = key; BX_V = {}; L.forEach(id => { const b = BOONS.find(y => y.id === id); if (b && b.xk) for (const j in b.xk) BX_V[j] = (BX_V[j] || 0) + b.xk[j]; }); } return BX_V[k] || 0; }
 const BOONS = [
   {id:'pactdebt', hide:1, n:'The Pact', art:'skull', f:'demon', d:'Lose 3 life at the start of each fight'},
-  {id:'+30% damage to elites, gatekeepers and bosses', tr:1, n:'Trophy Hunter', art:'skull', f:'demon', d:'+20% damage to elites, gatekeepers and bosses', x:'Enemies have 8% more life', xk:{elife:8}},
+  {id:'tr_hunter', tr:1, n:'Trophy Hunter', art:'skull', f:'demon', d:'+30% damage to elites, gatekeepers and bosses', x:'Enemies have 8% more life', xk:{elife:8}},
   {id:'tr_rush', tr:1, n:'Blood Rush', art:'rage', f:'demon', d:'Each kill: +1 energy and draw 1', x:'6 less max life', xk:{hp:6}},
-  {id:'Once per fight, below half life, heal 20', tr:1, n:'Second Wind', art:'heart', f:'angel', d:'Once per fight, below half life, heal 15', x:'Rests heal 10 less', xk:{rest:10}},
-  {id:'Start each turn with 5 block', tr:1, n:'Iron Welcome', art:'shield', f:'angel', d:'Start each turn with 4 block', x:'Healing is 25% weaker', xk:{heal:25}},
-  {id:'Attacks deal 4 more damage', tr:1, n:'Brutal', art:'slash', f:'demon', d:'Attacks deal 3 more damage', x:'8 less max life', xk:{hp:8}},
+  {id:'tr_wind', tr:1, n:'Second Wind', art:'heart', f:'angel', d:'Once per fight, below half life, heal 20', x:'Rests heal 10 less', xk:{rest:10}},
+  {id:'tr_iron', tr:1, n:'Iron Welcome', art:'shield', f:'angel', d:'Start each turn with 5 block', x:'Healing is 25% weaker', xk:{heal:25}},
+  {id:'tr_brutal', tr:1, n:'Brutal', art:'slash', f:'demon', d:'Attacks deal 4 more damage', x:'8 less max life', xk:{hp:8}},
   {id:'tr_reach', tr:1, n:'Long Reach', art:'tome', f:'angel', d:'Draw 1 more card each turn', x:'10 less max life', xk:{hp:10}},
   {id:'tr_bank', tr:1, n:'Banked Energy', art:'orb', f:'angel', d:'Up to 2 unspent energy carries to your next turn', x:'Draw 1 less on turn 1', xk:{draw:1}},
-  {id:'Each switch heals 4', tr:1, n:'Mending Chain', art:'twin', f:'angel', d:'Each switch heals 3', x:'Switching costs 1 more mana', xk:{swm:1}},
+  {id:'tr_mend', tr:1, n:'Mending Chain', art:'twin', f:'angel', d:'Each switch heals 4', x:'Switching costs 1 more mana', xk:{swm:1}},
   {id:'tr_thorns', tr:1, n:'Stoneskin', art:'shield', f:'angel', d:'Every hit on you deals 2 less', x:'You earn 25% less gold', xk:{gold:25}},
-  {id:'Hits finish enemies below 20% life', tr:1, n:'Executioner', art:'skull', f:'demon', d:'Hits finish enemies below 15% life', x:'Enemies have 8% more life', xk:{elife:8}},
-  {id:'Your companion starts each fight with 3 more echoes', tr:1, n:'Loud Echo', art:'twin', f:'angel', d:'Your companion starts each fight with 2 more echoes', comp:1, x:'6 less max life', xk:{hp:6}},
-  {id:'+20% crit chance', tr:1, n:'Hawk Eye', art:'burst', f:'demon', d:'+15% crit chance', x:'Healing is 25% weaker', xk:{heal:25}},
+  {id:'tr_exec', tr:1, n:'Executioner', art:'skull', f:'demon', d:'Hits finish enemies below 20% life', x:'Enemies have 8% more life', xk:{elife:8}},
+  {id:'tr_echo', tr:1, n:'Loud Echo', art:'twin', f:'angel', d:'Your companion starts each fight with 3 more echoes', comp:1, x:'6 less max life', xk:{hp:6}},
+  {id:'tr_eye', tr:1, n:'Hawk Eye', art:'burst', f:'demon', d:'+20% crit chance', x:'Healing is 25% weaker', xk:{heal:25}},
   {id:'ember', n:'Ember Pact', art:'burst', f:'demon', d:'Burn you apply deals 1 more and lasts 1 turn longer', x:'Lose 2 life at the start of each fight', xk:{bleed:2}},
   {id:'virulent', duo:'fallen', n:'Virulence', art:'venom', f:'demon', d:'Poison you apply deals 2 more', x:'Lose 2 life at the start of each fight', xk:{bleed:2}},
   {id:'quicken', n:'Quickening', art:'hourglass', f:'angel', d:'Your first card each turn costs 1 less', x:'5 less max life'},
-  {id:'Each switch deals 5 to all enemies', n:'Turning Tide', art:'twin', f:'angel', d:'Each switch deals 4 to all enemies', x:'Switching costs 1 more mana', xk:{swm:1}},
-  {id:'Keep half your block between turns', n:'Bastion', art:'shield', f:'angel', d:'Keep a third of your block between turns', x:'8 less max life', xk:{hp:8}},
+  {id:'tide', n:'Turning Tide', art:'twin', f:'angel', d:'Each switch deals 5 to all enemies', x:'Switching costs 1 more mana', xk:{swm:1}},
+  {id:'bastion', n:'Bastion', art:'shield', f:'angel', d:'Keep half your block between turns', x:'8 less max life', xk:{hp:8}},
   {id:'glass', n:'Glass Cannon', art:'slash', f:'demon', d:'+30% damage', x:'15 less max life'},
   {id:'reaper', n:'Reaper', art:'skull', f:'demon', d:'Kills heal 2. Your hits finish off enemies below 10% life', x:'You earn 25% less gold', xk:{gold:25}},
   {id:'storm', n:'Stormcaller', art:'rune', f:'angel', d:'Your ultimate starts each fight half charged', x:'6 less max life', xk:{hp:6}},
   {id:'twinsoul', n:'Twin Soul', art:'twin', f:'demon', d:'Side-only buffs work on both sides', x:'Draw 1 less on turn 1', xk:{draw:1}},
-  {id:'Doom deals 50% more', duo:'fallen', n:'Death Knell', art:'hourglass', f:'demon', d:'Doom deals 40% more', x:'Lose 2 life at the start of each fight', xk:{bleed:2}},
+  {id:'knell', duo:'fallen', n:'Death Knell', art:'hourglass', f:'demon', d:'Doom deals 50% more', x:'Lose 2 life at the start of each fight', xk:{bleed:2}},
   {id:'spring', n:'Wellspring', art:'orb', f:'angel', d:'+1 mana each turn', x:'8 less max life', xk:{hp:8}},
-  {id:'Start each fight with Thorns 5 for 3 turns', n:'Brambles', art:'shield', f:'demon', d:'Start each fight with Thorns 4 for 3 turns', x:'Rests heal 10 less', xk:{rest:10}},
+  {id:'brambles', n:'Brambles', art:'shield', f:'demon', d:'Start each fight with Thorns 5 for 3 turns', x:'Rests heal 10 less', xk:{rest:10}},
   {id:'sight', n:'Second Sight', art:'tome', f:'angel', d:'Draw 1 extra card each turn', x:'8 less max life'},
   {id:'opening', n:'Opening Strike', art:'slash', f:'demon', d:'Your first attack each fight deals double', x:'Enemy attacks hit 1 harder', xk:{edmg:1}},
   {id:'phoenix', n:'Phoenix Feather', art:'heart', f:'angel', d:'Once a run: survive a killing blow at 20% life', x:'10 less max life'},
-  {id:'+60% gold this run', n:'Gold Fever', art:'orb', f:'demon', d:'+40% gold this run', x:'Enemies have 8% more life', xk:{elife:8}},
-  {id:'As the Demon, heal 3 at the start of each turn', duo:'fallen', n:'Sanguine Font', art:'heart', f:'demon', d:'As the Demon, heal 2 at the start of each turn', x:'Switching costs 1 more mana', xk:{swm:1}},
-  {id:'Start each turn with 3 block', n:'Holy Aegis', art:'shield', f:'angel', d:'Start each turn with 2 block', x:'You earn 25% less gold', xk:{gold:25}},
+  {id:'fever', n:'Gold Fever', art:'orb', f:'demon', d:'+60% gold this run', x:'Enemies have 8% more life', xk:{elife:8}},
+  {id:'sanguine', duo:'fallen', n:'Sanguine Font', art:'heart', f:'demon', d:'As the Demon, heal 3 at the start of each turn', x:'Switching costs 1 more mana', xk:{swm:1}},
+  {id:'aegis', n:'Holy Aegis', art:'shield', f:'angel', d:'Start each turn with 3 block', x:'You earn 25% less gold', xk:{gold:25}},
   // keystones: rare boons that bend a rule. At most 2 per run; the act-start omen after a boss always offers one.
   {id:'martyr', k:1, n:"Martyr's Turn", art:'twin', f:'angel', d:'Switching costs no mana', x:'Each switch costs 2 life'},
   {id:'holyfire', duo:'fallen', k:1, n:'Holy Fire', art:'burst', f:'angel', d:'Holy hits also apply Burn 2 for 2 turns', x:'8 less max life', xk:{hp:8}},
@@ -3468,7 +3468,7 @@ const BOONS = [
   {id:'avarice', k:1, n:'Avarice', art:'orb', f:'demon', d:'Double gold this run', x:'Enemies have 10% more life'},
   {id:'stormheart', k:1, n:'Storm Heart', art:'rune', f:'angel', d:'Your ultimate charges much faster', x:'You can never cast spells'},
   // v0.105: the big batch. Weak ones are free; the stronger the boon, the harsher its x (drawback)
-  {id:'Rests heal 15 more', t:'weak', n:'Grave Candle', art:'lantern-a', f:'angel', d:'Rests heal 10 more', x:'You earn 25% less gold', xk:{gold:25}},
+  {id:'gravecandle', t:'weak', n:'Grave Candle', art:'lantern-a', f:'angel', d:'Rests heal 15 more', x:'You earn 25% less gold', xk:{gold:25}},
   {id:'saltline', t:'weak', n:'Salt Line', art:'purge-a', f:'angel', d:'Enemies start each fight Weak · 2 turns', x:'Rests heal 10 less', xk:{rest:10}},
   {id:'emptyhands', t:'weak', n:'Empty Hands', art:'alms-a', f:'angel', d:'End a turn with no cards in hand: Block 6 · +1 mana', x:'6 less max life', xk:{hp:6}},
   {id:'seventh', t:'weak', n:'The Seventh Nail', art:'brand3-d', f:'demon', d:'The 7th card you play each fight plays twice', x:'Draw 1 less on turn 1', xk:{draw:1}},
@@ -3477,8 +3477,8 @@ const BOONS = [
   {id:'stillwater', t:'weak', n:'Stillwater', art:'meditate-a', f:'angel', d:'End a turn without attacking: +2 mana', x:'You earn 25% less gold', xk:{gold:25}},
   {id:'sevens', t:'weak', n:'Lucky Sevens', art:'tithe-d', f:'demon', d:'While your gold ends in 7, cards cost 1 less', x:'Rests heal 10 less', xk:{rest:10}},
   {id:'bonedice', t:'weak', n:'Bone Dice', art:'debt-d', f:'demon', d:'After each fight, one at random: +15 gold, a card gains a rank, or −10 gold', x:'Sometimes it costs you 10 gold'},
-  {id:'Each fight, the first hit of 10 or more deals 7 less', t:'weak', n:"Mourner's Veil", art:'mercy-a', f:'angel', d:'Each fight, the first hit of 10 or more deals 5 less', x:'You earn 25% less gold', xk:{gold:25}},
-  {id:'Each switch: Block 4', t:'weak', n:"Binder's Knot", art:'leash-a', f:'angel', d:'Each switch: Block 3', x:'6 less max life', xk:{hp:6}},
+  {id:'veil', t:'weak', n:"Mourner's Veil", art:'mercy-a', f:'angel', d:'Each fight, the first hit of 10 or more deals 7 less', x:'You earn 25% less gold', xk:{gold:25}},
+  {id:'knot', t:'weak', n:"Binder's Knot", art:'leash-a', f:'angel', d:'Each switch: Block 4', x:'6 less max life', xk:{hp:6}},
   {id:'idol', t:'weak', n:'Feeding Idol', art:'feast-d', f:'demon', d:'After 25 kills: +1 energy every turn', x:'You earn 25% less gold', xk:{gold:25}},
   {id:'loadeddie', t:'mid', n:'Loaded Die', art:'debt-a', f:'demon', d:'Each fight, roll a die: Might equal to the roll · 3 turns', x:'On a 1 or 2: lose 6 life instead'},
   {id:'oddprayers', t:'mid', n:'Odd Prayers', art:'hymn-a', f:'angel', d:'Odd turns: +2 energy', x:'Even turns: −1 energy'},
@@ -3861,7 +3861,7 @@ const chLive = (k, c) => 7; /* v0.132: every unlocked perk works everywhere on t
 const chEase = f => { const c = S && S.chain != null ? (f === 'demon' ? S.chain : -S.chain) : 0; return c >= 4 ? 0 : c >= 2 ? .5 : 1; }; // leaning into a form eases its drawback: half while Strained, none at Unbound
 const chZone = c => Math.abs(c) <= 1 ? 'Bound' : Math.abs(c) >= 4 ? 'Unbound' : 'Strained';
 // the duo's own mechanic changes with the Chain: Bound, the forms feed each other; Unbound, one form goes big and the other suffers ('unA' = Angel/Ember end, 'unD' = Demon/Rime end)
-const dmode = () => { if (!S || S.chain == null || !S.p) return 'str'; const c = S.chain; return Math.abs(c) <= 1 ? 'bound' : c <= -4 ? 'unA' : c >= 4 ? 'unD' : 'str'; };
+const dmode = () => { if (!S || S.chain == null || !S.p) return 'bound'; /* v0.142.3: no Chain since 0.138, so every run is Bound: One Body / Thermal Cycle. It returned 'Strained' by mistake */ const c = S.chain; return Math.abs(c) <= 1 ? 'bound' : c <= -4 ? 'unA' : c >= 4 ? 'unD' : 'str'; };
 const jcap = () => 6 + (eqd('judgeseal') && !HEATD() ? 2 + Math.floor(ilv('judgeseal') / 6) : 0); // Judgement and Sin meters hold up to 8
 // The Fallen meters: Angel Judge cards fill Judgement, the Demon's next attack spends it. Demon Sin cards fill Sin, the Angel's next block spends it
 function addJS(k, n) { const p = P(); if (HEATD() || !n || !p) return; if (k === 'sin' && dmode() === 'unA') return; const was = p[k] || 0; p[k] = Math.max(0, Math.min(jcap(), was + n)); if (n > 0 && was + n > jcap() && !(k === 'judg' && dmode() === 'unA')) { log((k === 'judg' ? 'Judgement' : 'Sin') + ' is full. ' + (was + n - jcap()) + ' wasted.'); if (!p.jsFullT) { p.jsFullT = 1; fxe('call', {txt: (k === 'judg' ? 'Judgement' : 'Sin') + ' full', small: 1}); } } if (k === 'judg' && dmode() === 'unA' && p.judg >= jcap()) { const f = F(), t = f && f.en[f.tgt] && f.en[f.tgt].hp > 0 ? f.en[f.tgt] : alive()[0]; if (t) { const v = 2 * p.judg; p.judg = 0; fxe('call', {txt: 'Verdict!'}); pureHit(t, v, 'Judgement fires: '); } } }
@@ -4487,7 +4487,7 @@ function rollTraits(en, kind) { const D = Math.min(20, S.heat || 0), big = kind 
   en.forEach(e => { const ks = shuffle(Object.keys(TRAITS).filter(k => !(k === 'shielding' && en.length < 2))).slice(0, n); e.aff = {};
     ks.forEach(k => { e.aff[k] = TRAITS[k].v(D); if (k === 'mighty') e.dm = (e.dm || 1) * 1.25; if (k === 'thorned') e.st.thorns = {v: e.aff[k], t: 0}; }); }); }
 const traitChips = e => e.aff ? Object.keys(e.aff).map(k => `<i class="eaff" title="${TRAITS[k].n}: ${TRAITS[k].d(e.aff[k])}">${pxi(TRAITS[k].ic)}</i>`).join('') : '';
-function spawnFoe(id, hpMul) { const d = FOES[id], p = P(), hp = Math.round(d.hp * hpMul * TUNE.hp * (HEATD() ? 1 : FAL_HP) * ((S.act || 1) === 1 && !S.endless ? (S.heat ? (HEATD() ? 1.05 : .88) : (HEATD() ? 1.7 : .8)) : 1) * /* Act I per duo: evens out first runs */ (boon('avarice') ? 1.1 : 1)); META.seen.en[id] = 1;
+function spawnFoe(id, hpMul) { const d = FOES[id], p = P(), hp = Math.round(d.hp * hpMul * TUNE.hp * (HEATD() ? 1 : FAL_HP) * ((S.act || 1) === 1 && !S.endless ? (S.heat ? (HEATD() ? .9 : .88) : (HEATD() ? 1.5 : .8)) : 1) * /* Act I per duo: evens out first runs */ (boon('avarice') ? 1.1 : 1)); META.seen.en[id] = 1;
   const e = {id, n:d.n, hp, max:hp, blk:(d.blk || 0) + (hz(7) ? 6 : 0) + (hz(13) && (d.guard || d.final) ? 12 : 0), tr:d.tr, iron:d.iron, mirror:d.mirror, mform:p.form, mark:0, str:0, sil:0, vuln:0, vulnT:0, ex:{holy:0, shadow:0}, leechT:0, weakT:0, boss:d.boss, form:d.form, ward:d.guard && !REACT[id] ? (rnd(2) ? 'holy' : 'shadow') : null, dm:actDmg(), bt:0, mi:rnd(3), fx:null, st:{}};
   pick(e); return e; }
 // who waits behind a door; rolled when the doors appear, so a door can hint at it and keep its word
@@ -4734,7 +4734,7 @@ function applyEff(e) {
   if (e.swFree) { p.swFree = 1; fxe('call', {txt: 'Two Hearts!'}); log('Switching is free for the rest of this fight.'); } if (e.swTen) { p.swTen = e.swTen; fxe('call', {txt: 'Twice Damned!'}); log('Every switch now hits all enemies.'); }
   if (e.swTurn) { p.swTurn = 1; log('Switching is free for the rest of this turn.'); }
   if (e.undy) { p.undy = 1; log('Nothing can finish you until your next turn.'); fxe('call', {txt: 'Undying!'}); }
-  if ((e.reapAll || e.reapOne) && !HEATD()) { const nj = p.judg || 0, ns = p.sin || 0, n = nj + ns; if (n) { p.judg = 0; p.sin = 0; jsSpent('judg', nj); jsSpent('sin', ns); S.shake = true; fxe('call', {txt: e.n + '!'}); (e.reapAll ? alive() : [tg]).forEach(t => { if (t.hp > 0) pureHit(t, n * (e.reapAll || e.reapOne), e.n + ': '); }); } }
+  if ((e.reapAll || e.reapOne) && !HEATD()) { const nj = p.judg || 0, ns = p.sin || 0, n = nj + ns; if (n) { p.judg = 0; p.sin = 0; S.shake = true; /* emptying both meters: One Body has nothing to refill */ fxe('call', {txt: e.n + '!'}); (e.reapAll ? alive() : [tg]).forEach(t => { if (t.hp > 0) pureHit(t, n * (e.reapAll || e.reapOne), e.n + ': '); }); } }
   const preBurn = e.burnUp ? alive().filter(t => t.st && t.st.burn && t.st.burn.v > 0) : []; // Smoulder: only enemies already Burning get the extra
   if (e.st) applySt(e, ts);
   if (e.emp) p.em[e.emp] = Math.max(p.em[e.emp], e.empT);
@@ -4859,7 +4859,7 @@ function playCard(i) {
   const formAtPlay = p.form; if (formAtPlay === 'demon') f.cD = (f.cD || 0) + 1; else f.cA = (f.cA || 0) + 1; if (p.swPend) { p.swPend = false; f.sw = (f.sw || 0) + 1; } // the Chain: a switch counts once a card follows it
   S.heroAct = e.dmg != null || e.blkdmg ? 'atk' : e.blk ? 'blk' : 'cast';
   if (e.c > 0) p.chain = (p.chain || 0) + 1; bounty('cards'); bounty('chain', p.chain || 0);
-  if (e.c > 0 && p.chain >= 3) { sfx('chain'); if (p.chain === 5) { p.ult = Math.min(p.ultNeed, p.ult + 2); fxe('call', {txt: 'Chain ×5!'}); buzz([15, 30, 15]); } else if (p.chain >= 3) fxe('call', {txt: 'Streak ×' + p.chain, small: 1}); }
+  if (e.c > 0 && p.chain >= 3) { sfx('chain'); if (p.chain === 5) { p.ult = Math.min(p.ultNeed, p.ult + 2); fxe('call', {txt: 'Streak ×5!'}); buzz([15, 30, 15]); } else if (p.chain >= 3) fxe('call', {txt: 'Streak ×' + p.chain, small: 1}); }
   p.lastPrev = p.lastC; p.lastC = c; p.playedT = (p.playedT || 0) + 1;
   if (!e.mirror) { p.lastEff = e; p.lastEffT = f.turn; } // the Mirror replays this; a Mirror never mirrors a Mirror
   log('You play ' + e.n + '.'); tutEvent('play'); p.cardPlay = true; const fm0 = p.form, b0 = p.blk, h0 = p.heat || 0; if ((p.ten || 0) < tenMax()) { p.ten = (p.ten || 0) + 1; p.tenAt = Date.now(); } applyEff(e); addJS(fm0 === 'angel' ? 'judg' : 'sin', 1);
@@ -4959,7 +4959,7 @@ function strike0(v, pierce, by) { if (boon('tr_thorns') && v > 0) v = Math.max(0
   if (a) fxe('blocked', {a, full: a >= v}); }
 const FX_LINE = {rally:'roars and swells with power', smother:'smothers you in ash', immolate:'sets you alight', curse:'whispers a curse', blight:'spews a cloud of blight', swarm:'knits its flesh back together', knell:'tolls a bell for you'};
 // what an enemy's move will deal (or guard) right now; the intent shows the same number
-function foeVal(e, m) { m = m || e.next; return Math.round(((m.vf ? m.vf[P().form] : m.v || 0) + e.str + (m.k !== 'blk' ? stV(e, 'might') : 0) + (hz(3) && m.k !== 'blk' && m.v ? (hz(18) ? 4 : 2) : 0) + (hz(1) && m.k !== 'blk' && m.v ? 1 : 0) + (m.k !== 'blk' && m.v ? bX('edmg') : 0)) * (m.k === 'blk' ? (stOn(e, 'frail') ? .75 : 1) : TUNE.dmg * (HEATD() ? EMB_DMG : FAL_DMG) * heatDmg() * (e.dm || 1) * (mut('glass') ? 1.4 : 1) * (boon('lonely') && S.f && alive().length >= 3 ? 1.3 : 1) * (stOn(e, 'weak') ? .75 : 1) * (stOn(e, 'chill') ? .75 - .03 * TR('numbing') : 1))); }
+function foeVal(e, m) { m = m || e.next; return Math.round(((m.vf ? m.vf[P().form] : m.v || 0) + e.str + (m.k !== 'blk' ? stV(e, 'might') : 0) + (hz(3) && m.k !== 'blk' && m.v ? (hz(18) ? 4 : 2) : 0) + (hz(1) && m.k !== 'blk' && m.v ? 1 : 0) + (m.k !== 'blk' && m.v ? bX('edmg') : 0)) * (m.k === 'blk' ? (stOn(e, 'frail') ? .75 : 1) : TUNE.dmg * (HEATD() ? EMB_DMG * (1 - .02 * Math.min(9, S.heat || 0)) : FAL_DMG) * heatDmg() * (e.dm || 1) * (mut('glass') ? 1.4 : 1) * (boon('lonely') && S.f && alive().length >= 3 ? 1.3 : 1) * (stOn(e, 'weak') ? .75 : 1) * (stOn(e, 'chill') ? .75 - .03 * TR('numbing') : 1))); }
 const foeHits = m => ['atk', 'big', 'brk'].includes(m.k) || (m.k === 'charge' && false);
 function incoming() { return alive().reduce((a, e) => a + (e.frozen || e.stag || !e.next || !foeHits(e.next) ? 0 : foeVal(e)), 0); } // a staggered enemy loses its turn, so it threatens nothing
 function enemyAct(e, again) {
@@ -5064,7 +5064,6 @@ function legRoll(k) { if (S.daily || (k !== 'boss' && k !== 'guardian')) return 
 function countKills() { const f = F(); if (!f || f.counted) return; f.counted = 1; META.kills = META.kills || {}; f.en.forEach(e => { if (e.hp <= 0 && FOES[e.id]) META.kills[e.id] = (META.kills[e.id] || 0) + 1; }); }
 function winChest() { countKills(); if (FAST || S.screen !== 'fight') return winFight(); const k = F().kind, lg = legRoll(k); S.chestT = lg ? 3 : k === 'boss' ? 2 : k === 'elite' || k === 'guardian' ? 1 : 0; S.preLoot = lg ? [lg] : rollLoot(k); S.lootTakes = 1; /* v0.137: every chest is take one */ S.chest = 'drop'; S.chestAt = performance.now(); render(); }
 function winFight() {
-  chainStep();
   countKills();
   { const k0 = F().kind; if (S.p && (deckBuilds(S.p.deck.map(c => c.id)).filter(x => BUILDS[x[0]])[0] || [0, 0])[1] >= 4) bounty('build'); if (k0 === 'elite') bounty('elite'); if (k0 === 'boss') bounty('boss'); if (!F().hurt) bounty('nohit'); }
   if (S.tut > 1) tutDone();
@@ -5096,12 +5095,7 @@ function payTrack(xp) { const f = F(); if (!f || !xp) return; const sp = trackSp
   S.lastTr = null; save(); } /* v0.137: tracks no longer level on their own */
 // the Chain after each won fight: 75%+ of cards in one form pulls it 1 that way; neither above 60% with 2+ real switches pulls it 1 to the middle
 const chMove = (f, c) => { const a = f.cA || 0, d = f.cD || 0, n = a + d; if (!n) return c; return Math.max(-4, Math.min(4, c + (d / n >= .75 ? 1 : a / n >= .75 ? -1 : d / n <= .6 && a / n <= .6 && (f.sw || 0) >= 2 ? -Math.sign(c) : 0))); };
-function chainStep() { const f = F(); if (!f || S.chain == null || f.bound) return; const a = f.cA || 0, d = f.cD || 0, n = a + d; if (!n) return;
-  const was = S.chain;
-  S.chain = chMove(f, was); S.chF++; if (S.runType && chOn(S.runType, S.chain)) S.chH++;
-  if (S.chain !== was && !S.chHide) S.chV = {a, d, was, now: S.chain}; }
 // end of a run: the run's experience banks into its type's track, kept in proportion to the fights held, halved if it ends off target
-function chainPay() { if (S.chain == null) return; DUO().chv = (DUO().chv || 0) + 1; const T = S.trRun || {}; S.chPay = null; }
 function afterLoot() { S.loot = null; S.lootBack = null; S.bountyNote = 0; if (S.lootBoss) { S.lootBoss = false; return endRun(true); }
   if (S.endless) { if (S.fromFight && !S.drafted) { S.drafted = true; S.draft = libPicks(); if (S.draft.length) { S.screen = 'draft'; return render(); } }
     if (S.boonNext) { S.boonNext = false; return offerBoon('A boon for the next round', 'next'); }
@@ -5300,11 +5294,6 @@ const EVENTS = {
   confessor: {off:1, n:'The Confessor', t:'A hooded figure waits behind a grille. "Tell me what you carry."', ember:{n:'The Kiln', t:'A furnace mouth glows in the rock. It wants feeding.', o:[
     {l:'Feed it', d:'Lose 5 life. Start your next fight with 5 Heat', ok: () => P().hp > 5, go: () => { hurt(5); S.evMet = {heat: 5}; return 'The fire takes its share. Your next fight starts hot.'; }}]}, o:[
     {l:'Confess', d:'Lose 5 life. Start your next fight with 3 Judgement and 3 Sin', ok: () => P().hp > 5, go: () => { hurt(5); S.evMet = {judg: 3, sin: 3}; return 'The grille shuts. You carry both now. They\'re heavy.'; }}]},
-  binder: {n:"The Binder's Voice", need: () => S.chain != null, t:'The chain hums. A voice runs along it: "Which way, little ones?"', ember:{o:[
-    {l:'Toward the flame', d:'Move the Chain 1 toward Ember', go: () => { S.chain = Math.max(-4, S.chain - 1); return 'The chain slides. The fire is closer.'; }},
-    {l:'Toward the frost', d:'Move the Chain 1 toward Rime', go: () => { S.chain = Math.min(4, S.chain + 1); return 'The chain slides. The cold is closer.'; }}]}, o:[
-    {l:'Toward the light', d:'Move the Chain 1 toward the Angel', go: () => { S.chain = Math.max(-4, S.chain - 1); return 'The chain slides. The light is closer.'; }},
-    {l:'Toward the dark', d:'Move the Chain 1 toward the Demon', go: () => { S.chain = Math.min(4, S.chain + 1); return 'The chain slides. The dark is closer.'; }}]},
   shadow: {off:1, n:'Your Shadow', pic:'mirror', need: () => FOES.mirror && S.step > 1, t:'It has your face. It wants your place.', o:[
     {l:'Face it', d:'Fight an elite for its spoils', go: () => { startFight('elite', ['mirror']); }}]},
   tithe: {off:1, n:'The Tithe', t:'A collection box bolted to a pillar. Scratched above it: GIVE NOW, GET MORE.', o:[
@@ -5389,7 +5378,7 @@ function endRun(won) {
     S.copyGain = []; void top; } /* v0.137: copies come only from forge picks and chests, not from play */
   /* spare gear: a new piece no better than what you wear in that slot turns into bone dust */
   S.autoSalv = null; S.gearNew = []; /* v0.137: no salvage */
-  chainPay(); S.lvBefore = duoLevel(DUO().xp).L; DUO().xp += S.xp; S.lvAfter = duoLevel(DUO().xp).L; META.runs++; if (won) META.wins++; if (!S.endless) { S.prevBest = META.best || 0; META.best = Math.max(META.best || 0, depth); } save();
+  S.lvBefore = duoLevel(DUO().xp).L; DUO().xp += S.xp; S.lvAfter = duoLevel(DUO().xp).L; META.runs++; if (won) META.wins++; if (!S.endless) { S.prevBest = META.best || 0; META.best = Math.max(META.best || 0, depth); } save();
   if (!won && !S.daily && !S.endless && S.p) { const seen = {}; DUO().echo = S.p.deck.slice().sort((a, b) => (b.lv || 1) - (a.lv || 1)).map(c => c.id).filter(id => !seen[id] && (seen[id] = 1) && baseRar(id) !== 'legendary').slice(0, 3); }
   if (!won && S.lastFoe && !S.endless) { const D = STATS().deaths; D[S.lastFoe] = (D[S.lastFoe] || 0) + 1; }
   if (S.endless) STATS().bestRound = Math.max(STATS().bestRound || 0, S.endScore || 0);
@@ -5436,8 +5425,6 @@ const respecCost = () => 25 * ((DUO().rs || 0) + 1);
 function respec() { const c = respecCost(); if (META.souls < c || !talSpent()) return; META.souls -= c; DUO().t = {}; DUO().rs = (DUO().rs || 0) + 1; S.rsArm = false; S.tsel = null; save(); render(); }
 const SHOP = {
   buy: id => { const it = ALL_GEAR().find(x => x.id === id), c = ilCost(it || {cost: 0}, GEAR_IL); if (!it || META.arm.own[id] || META.souls < c) return; META.souls -= c; META.arm.own[id] = GEAR_IL; autoEq(it); },
-  sell: id => { const it = ALL_GEAR().find(x => x.id === id); if (!it || !META.arm.own[id]) return; const v = salvVal(ilv(id)); delete META.arm.own[id]; if (META.arm.eq[it.s] === id) META.arm.eq[it.s] = null; META.dust = (META.dust || 0) + v; },
-  forgeup: id => { const it = ALL_GEAR().find(x => x.id === id), l = ilv(id), n = it && gNext(it, l), c = it && gCost(it, l); if (!it || !META.arm.own[id] || !n || (META.dust || 0) < c) return; META.dust -= c; META.arm.own[id] = n; },
   equip: id => { const it = ALL_GEAR().find(x => x.id === id); if (!it || !META.arm.own[id]) return; if (META.arm.eq[it.s] !== id && !META.arm.eq[it.s] && CURIO_SLOTS.includes(it.s) && curioN() >= GEAR_MAX) { const worn = CURIO_SLOTS.map(sl => ALL_GEAR().find(x => x.id === META.arm.eq[sl])).filter(Boolean); S.confirm = {t: `Wear ${it.n}?`, art: sprite(gearIcon(it)), d: 'You wear 3 at most. Take one off:', opts: worn.map(w => ({n: w.n, act: 'eqswap', i: w.id + '|' + id}))}; return; } /* v0.142.1: at the cap, offer a swap */ META.arm.eq[it.s] = META.arm.eq[it.s] === id ? null : id; },
   comp: id => { const c = COMPANIONS[id]; if (!c || META.comps[id] || META.souls < c.cost) return; META.souls -= c.cost; META.comps[id] = 1; if (!META.comp) META.comp = id; },
   deal: i => buyDeal(+i), prov: id => buyProv(id),
@@ -5446,7 +5433,7 @@ const SHOP = {
 const shop = (k, v) => { const s0 = META.souls, eq0 = JSON.stringify(META.arm.eq), it = ALL_GEAR().find(x => x.id === v); SHOP[k](v); save(); render();
   if (k === 'equip' && it) { if (JSON.stringify(META.arm.eq) !== eq0) toast(META.arm.eq[it.s] === v ? `Equipped ${it.n}` : `Took off ${it.n}`); }
   else if (META.souls < s0) toast(`Bought ${it ? it.n : k === 'comp' ? COMPANIONS[v].n : k === 'pot' ? POTS[v].n : 'it'} · ${soul()}${s0 - META.souls}`, 'buy');
-  else if (k === 'sell') toast(`Salvaged into bone dust`); else if (k === 'forgeup') { sfx('win'); toast(`${it ? it.n : 'Item'} is now iL ${ilv(v)}`); } };
+  };
 
 /* ---------- drawing ---------- */
 const TYN = k => DUO_DEF().forms[k === 'holy' ? 'angel' : 'demon'].dmg;
@@ -6006,10 +5993,6 @@ const MODE_T = {fallen: {bound: '<b>One Body</b>: spending one meter fills the o
     str: '<b>Strained</b>: switching doesn\'t vent Heat, but your main form\'s drawback is halved.',
     unA: '<b>Unbound Ember</b>: Heat caps at 15 and never cools. Overheat deals 2 more and doesn\'t hurt you. Rime loses its +2 block.',
     unD: '<b>Unbound Rime</b>: Chill never fades, 4 Chill freezes, Rime deals +4 vs Chilled. No Heat.'}};
-function modeChip(p) { if (S.chain == null || S.chHide) return ''; const k = HEATD() ? 'heat' : 'fallen', m = dmode(), st = [];
-  if (HEATD() && m === 'bound' && p.shatterN) st.push('Shatter +' + p.shatterN);
-  TIPS.dmode = MODE_T[k][m];
-  return tipBtn('dmode', `<span class="dmchip m-${m}"><b>${MODE_N[k][m]}</b>${st.length ? '<small>' + st.join(' · ') + '</small>' : ''}</span>`); }
 const blkKeep = () => { const p = P(); if (!p) return ''; if (p.keepBlk) return 'All of it stays next turn.'; const v = Math.max(10 * Math.min(10, TR('vigil') + TR('permafrost')), boon('bastion') ? 50 : 0); return v ? (v === 50 ? 'Half' : v + '%') + ' stays next turn.' : 'Resets each turn.'; };
 const tipTxt = k => k === 'block' ? TIPS.block.replace('Resets each turn.', blkKeep()) : k === 'heat_angel' && S.p ? TIPS[k].replace('At 10 Heat', 'At ' + heatMax() + ' Heat') : TIPS[k];
 const tipBtn = (k, inner, cls) => `<button class="tipb ${cls || ''}${S.tip === k ? ' on' : ''}" data-act="tip" data-i="${k}" aria-label="What is this?">${inner}</button>`;
@@ -6095,7 +6078,7 @@ function vFight() {
       <button class="chest2 ${S.chest} t${S.chestT || 0} rr-${topRar(S.preLoot)}" data-act="chest" aria-label="Open the chest" style="--cc:${RRGB[topRar(S.preLoot)]}"><span class="crays"></span><span class="cglow"></span>${(c => `<img src="${c.url}" width="${c.w || 41}" height="${c.h || 44}" style="aspect-ratio:${c.w || 41}/${c.h || 44};height:auto" alt="">`)(Stage.back('chest' + (S.chest === 'open' ? 1 : 0) + '_' + (S.chestT || 0)))}</button></div>
     <div class="chestcap"><h2>Victory</h2>${S.chest === 'open' ? '<p>Spoils!</p>' : ''}</div>`;
   return `${topBar()}<div class="field stg" style="--rim:${biome().glow || '214,206,255'}"><div class="foes${f.en.filter(x => x.hp > 0).length >= 3 ? ' crowd' : ''}">${foes}</div><div class="log${coach() || S.info ? ' info' : ''}">${coach() || S.info || S.log.slice(-1).join('')}</div>
-      <div class="stl">${ult}<div class="spdots">${sp}</div></div>${stageHero(fm, morph, fx)}${stageComp(fm)}${S.chain != null && !S.chHide ? `<div class="crail ${railCls(S.chain)}" role="button" data-act="chinfo" aria-label="The chain: ${chZone(S.chain)}">${chainRail(S.chain, f.bound ? null : chMove(f, S.chain))}</div>` : ''}</div>
+      <div class="stl">${ult}<div class="spdots">${sp}</div></div>${stageHero(fm, morph, fx)}${stageComp(fm)}</div>
     <div class="hudrow">
       <div class="fvial l">${vial('hp', p.hp, p.maxHp, p.hp, 'php', 'Life')}${foreChip(p)}</div>
       ${(() => { const inc = S.f && S.f.eTurn ? 0 : incoming(), net = Math.max(0, inc - p.blk); return tipBtn('block', `<span class="sico blk">${ic('shield')}<b>${p.blk}</b>${inc ? `<em class="inc${net ? '' : ' safe'}">${net ? '−' + net : '✓'}</em>` : ''}</span>`); })()}${sw}${epips}
@@ -6823,7 +6806,7 @@ function holdInfo(k, el) { const [kind, n] = k.split(':'), i = +n;
     const bn = S.doorRew && DOOR_BON[S.doorRew[i]]; if (bn) o.push(`Chest: ${bn[1]}`);
     if (!o.length) o.push(doorHint(dk, i));
     return `<h3>${head}</h3>${o.map(x => `<p>${x}</p>`).join('')}`; }
-  if (kind === 'sw' && S.f) { const p = P(), c = freeSwitch() ? 0 : swCost(); return `<h3>Switch to the ${FN(p.form === 'angel' ? 'demon' : 'angel')}</h3><p>${c ? `Costs ${c} mana` : 'Free right now'}</p>` + (HEATD() ? '<p>In the middle of the Chain, becoming Rime turns your Heat into block and Chills every enemy.</p>' : '<p>Your hand plays its other face.</p>'); }
+  if (kind === 'sw' && S.f) { const p = P(), c = freeSwitch() ? 0 : swCost(); return `<h3>Switch to the ${FN(p.form === 'angel' ? 'demon' : 'angel')}</h3><p>${c ? `Costs ${c} mana` : 'Free right now'}</p>` + (HEATD() ? (p.form === 'angel' ? '<p>Your Heat becomes block, and every enemy is Chilled.</p>' : '<p>Your next Ember hit on a Chilled enemy deals +4.</p>') : '<p>Your hand plays its other face. Spending one meter fills the other by half.</p>'); }
   if (kind === 'en' && S.f) { const e = F().en[i]; if (!e || e.hp <= 0) return ''; const it = el && el.querySelector('.intent');
     return `<h3>${e.n}</h3><p><b>${e.hp}</b> / ${e.max} life${e.blk ? ` · ${e.blk} block` : ''}</p>${it && it.title ? `<p>Next: ${it.title}</p>` : ''}${traitTag(e, true) ? `<div class="htr">${traitTag(e, true)}</div>` : ''}${e.aff ? Object.keys(e.aff).map(k => `<p><b>${TRAITS[k].n}</b>: ${TRAITS[k].d(e.aff[k])}</p>`).join('') : ''}`; }
   return ''; }
@@ -7700,7 +7683,7 @@ function vVow() { const P2 = S.vowPick; if (!P2) return ''; const id = P2.id, fa
   return `<div class="vowp" role="dialog" aria-label="Choose a vow for ${e.n}"><p class="fgtop">${rkLabel(cRank(id))}</p><h2>Choose a vow</h2><div class="vowcard">${archCard(e, face, false, {})}</div><p class="vowi">It stays on ${e.n} for good, on both sides.</p>
     <div class="vowl">${vowOffer(id).map(k => `<button class="vowc" data-act="vowpick" data-i="${k}">${pxi(VOWS[k].ic)}<span><b>${VOWS[k].n}</b><small>${VOWS[k].d}</small></span></button>`).join('')}</div><button class="mini" data-act="vowlater">Decide later</button></div>`; }
 function vForgeHub() {
-  const t = 'cards', dn = META.dust || 0; // gear is upgraded and salvaged on the Gear screen now; the Forge is for cards
+  const t = 'cards'; // the Forge is for cards
   const tabs = '';
   let body = '';
   if (t === 'cards') { DUO_DEF().cards.forEach(cRank); const C = DUO().coll, prog = id => vowDue(id) ? 9 : canForge(C[id]) ? 8 : C[id].c / forgeNeed(C[id]);
@@ -7712,8 +7695,7 @@ function vForgeHub() {
     const nReady = ids.filter(id => canForge(C[id]) && !vowDue(id)).length;
     body = `${faceBar()}${nReady > 1 ? `<button class="btn pri fall" data-act="forgeall">Forge all · ${nReady}</button>` : ''}${live.length ? `<div class="cgrid q4 fgrid">${live.map(slot).join('')}</div>` : '<div class="aempty">No copies yet. Your three most-played cards earn copies after each run.</div>'}
       ${idle.length ? `<div class="mksec"><span>No copies</span></div><div class="cgrid q4 fgrid">${idle.map(slot).join('')}</div>` : ''}`; }
-  else body = gearHub(t === 'curios' ? ARM : COMP_GEAR, t === 'curios' ? CURIO_SLOTS : COMP_SLOTS);
-  return `<div class="screen armory forgehub${S.gmode === 'salv' && t !== 'cards' ? ' salving' : ''}"><div class="ahead">${hback('camp')}${sprite('gear-forge', 'arack')}<div><h2>The Forge</h2><span class="agold">${dust()} <b>${dn}</b> bone dust</span></div></div>
+  return `<div class="screen armory forgehub"><div class="ahead">${hback('camp')}${sprite('gear-forge', 'arack')}<div><h2>The Forge</h2></div></div>
     ${duoPick()}<i class="pg-split"></i>${body}<p class="mintro"><button class="alink" data-act="armory">Upgrade gear on the Gear screen</button></p></div>`; }
 // a gear tile: art in a rarity frame, its item level in a dark badge
 const gTile = (x, cls) => `<span class="gtile r-${gRar(x.id)}${META.arm.eq[x.s] === x.id ? ' on' : ''} ${cls || ''}">${sprite(gearIcon(x))}<i class="gslot" title="${x.s}" aria-label="${x.s} slot">${slotArt(x.s)}</i></span>`;
@@ -7737,28 +7719,10 @@ function equipList(list, sl, empty) { const mine = list.filter(x => x.s === sl &
   return `<div class="glist">${mine.map(x => { const on = META.arm.eq[sl] === x.id;
     return `<div class="grow eq${on ? ' worn' : ''}"><button class="gpick" data-act="gearsel" data-i="${x.id}">${gTile(x)}<span class="gtx"><b class="gn rn-${gRar(x.id)}">${x.n}${gearNew(x) ? ' <em class="gnew">New</em>' : ''}</b><small>${fw(gT(x, ilv(x.id)))}</small></span></button>${S.p ? '' : `<button class="gbtn${on ? ' goff' : ' pri'}" data-act="equip" data-i="${x.id}">${on ? 'Take off' : 'Equip'}</button>`}</div>`; }).join('')}</div>`; }
 // gear at the Forge: pick what you want to do first (Upgrade or Salvage), then the list for it; plain view shows every effect
-function gearHub(list, slots) { const mine = list.filter(x => META.arm.own[x.id] && gearFits(x)), m = 'view', dn = 0;
-  if (!mine.length) return '<div class="aempty">Nothing yet. Gear drops from chests and the Black Market.</div>';
-  const mbtn = (k, icn, n) => `<button class="gmb${m === k ? ' on' : ''}" data-act="gmode" data-i="${k}">${pxi(icn)}<b>${n}</b></button>`;
-  const bar = slots === CURIO_SLOTS ? `<div class="ghint">Wear up to ${GEAR_MAX} · ${curioN()} worn</div>` : ''; void mbtn;
-  const RO = ['legendary', 'epic', 'rare', 'common'], wn = x => META.arm.eq[x.s] === x.id ? 1 : 0;
-  const ord = mine.slice().sort((a, b) => wn(b) - wn(a) || RO.indexOf(gRar(a.id)) - RO.indexOf(gRar(b.id)) || ilv(b.id) - ilv(a.id) || slots.indexOf(a.s) - slots.indexOf(b.s));
-  const name = x => `<b class="gn rn-${gRar(x.id)}">${x.n}</b>`, worn = x => META.arm.eq[x.s] === x.id;
-  if (m === 'up') { const rows = ord.map(x => { const l = ilv(x.id), n = gNext(x, l), c = gCost(x, l), max = !n, ok = !max && dn >= c;
-      return `<div class="grow up${ok ? '' : ' poor'}">${gTile(x)}<span class="gtx">${name(x)}<small>${max ? fw(gT(x, l)) : `<span class="gnext">iL ${n}</span> ${gDiff(gT(x, l), gT(x, n))}`}</small></span>
-        ${max ? '<span class="gmax">Max</span>' : `<button class="gbtn${ok ? ' pri' : ''}" data-act="forgeup" data-i="${x.id}" ${ok ? '' : 'disabled'} aria-label="Raise ${x.n} to item level ${n} for ${c} bone dust">${dust()}${c}</button>`}</div>`; }).join('');
-    return bar + `<div class="ghint">Each raise changes a number. Tap to raise.</div><div class="glist">${rows}</div>`; }
-  if (m === 'salv') { const free = ord.filter(x => !worn(x)), tot = free.reduce((a, x) => a + salvVal(ilv(x.id)), 0), armAll = S.sellArm === 'many';
-    const rows = free.concat(ord.filter(worn)).map(x => { const v = salvVal(ilv(x.id)), arm = S.sellArm === x.id; // salvageable first, worn gear last
-      return `<div class="grow sv${worn(x) ? ' locked' : ''}">${gTile(x)}<span class="gtx">${name(x)}<small>${worn(x) ? '<span class="gworn">Worn</span> ' : ''}${fw(gT(x, ilv(x.id)))}</small></span>${worn(x) ? (S.p ? `<button class="gbtn glock" data-act="gsalv1" data-i="${x.id}" aria-label="${x.n} is worn">${pxi('lock')}</button>` : `<button class="gbtn goff" data-act="goff" data-i="${x.id}" aria-label="Take off ${x.n}">Take off</button>`) : `<button class="gbtn${arm ? ' warn' : ''}" data-act="gsalv1" data-i="${x.id}" aria-label="Salvage ${x.n} for ${v} bone dust">${arm ? 'Sure?' : dust() + v}</button>`}</div>`; }).join('');
-    return bar + `<div class="glist">${rows}</div>
-      <div class="gsbar${free.length ? ' on' : ''}"><button class="btn ${armAll ? 'warn' : 'pri'}" data-act="gsalvgo" ${free.length ? '' : 'disabled'}>${free.length ? (armAll ? `Tap again · salvage ${free.length}` : `Salvage all · +${dust()}${tot}`) : 'Only worn gear left'}</button></div>`; }
-  const rows = ord.map(x => `<button class="grow" data-act="gearsel" data-i="${x.id}">${gTile(x)}<span class="gtx">${name(x)}<small>${fw(gT(x, ilv(x.id)))}</small></span>${worn(x) ? '<span class="gworn">Worn</span>' : ''}</button>`).join('');
-  return bar + `<div class="glist">${rows}</div>`; }
 // the duo switcher on pages that show one duo's things (Prepare, Codex, Decks, Forge); a run in progress keeps its duo
 const duoPick = () => !S.p && Object.keys(DUOS).filter(duoOwned).length > 1 ? `<div class="wduosel"><button class="kib dcyc" data-act="duocycle" data-i="-1" aria-label="Previous duo">${pxi('back')}</button><b>${DUO_DEF().n}</b><button class="kib dcyc" data-act="duocycle" data-i="1" aria-label="Next duo">${pxi('next')}</button></div>` : '';
 // one piece of gear at the Forge: what it does, what the next level does, raise or salvage
-function vGearSheet(id) { const x = ALL_GEAR().find(g => g.id === id); if (!x || !META.arm.own[id]) return '<h2>Gone</h2><p class="dim">That piece was salvaged.</p>';
+function vGearSheet(id) { const x = ALL_GEAR().find(g => g.id === id); if (!x || !META.arm.own[id]) return '<h2>Gone</h2>';
   const l = ilv(id), nx = gNext(x, l), cost = gCost(x, l), max = !nx, dn = META.dust || 0, on = META.arm.eq[x.s] === id, arm = S.sellArm === id;
   return `<div class="gshead">${sprite(gearIcon(x), 'gsic')}<div><h2>${x.n}</h2><span class="dim small">${x.s}${on ? ' · worn' : ''}${GEAR_DUO[id] ? ` · ${DUOS[GEAR_DUO[id]].n} only` : ''}</span></div></div><i class="pg-split"></i>
     <div class="gsnow"><small>Now</small><p>${fw(gT(x, l))}</p></div>
@@ -8016,7 +7980,6 @@ const GLOSSARY = [
   ['Mana', 'Pays for switching and spells. Carries over between fights.'],
   ['Block', 'Absorbs damage. Yours resets each turn.'],
   ['Switch', 'Costs 3 mana. Every card in your hand flips to its other side.'],
-  ['Then switch', 'The card switches you after it plays.'],
   ['Free switch', 'Your next switch costs nothing.'],
   ['Hourglass', 'How many turns it lasts.'],
   ['Pierce', 'Ignores the enemy\'s block.'],
@@ -8026,7 +7989,6 @@ const GLOSSARY = [
   ['Lasting', 'This block stays into next turn.'],
   ['Mark', 'Your next Demon hit on it deals extra.'],
   ['Lifesteal', 'Heals you for half the damage dealt.'],
-  ['Leech', 'Hitting this enemy heals you for half the damage.'],
   ['Silence', 'No guarding or casting. On you: no side bonus.'],
   ['Hex', 'Every hit on this enemy deals that much extra damage.'],
   ['Weak', '25% less damage.'],
@@ -8046,20 +8008,15 @@ const GLOSSARY = [
   ['Tension', 'Every card adds 1. Switching pours it into your next attack, block or heal.'],
   ['Fade', 'From her 3rd turn in a row, the Angel loses 1 block and heal a turn.'],
   ['Purge', 'The target\'s Poison hits all at once, then clears.'],
-  ['Empower', 'Your hits from that side deal +50%.'],
   ['Heat', 'Ember & Rime meter. Heat cards fill it. +1 Ember damage per 2.'],
   ['Overheat', 'At 10+ Heat, your next card sets it off: 10 to every enemy (+3 each act), 4 to you, back to 0.'],
   ['Vent', 'Spends all your Heat for the bonus shown per point.'],
   ['Chill', 'Deals 25% less damage. Ember hits on it deal +4.'],
   ['Freeze', 'The enemy skips its next turn.'],
-  ['Rage', 'A card bonus: +N damage on each hit this turn.'],
   ['Fury', 'Late in a long fight, enemies deal 3 more each turn.'],
-  ['Expose', 'Takes +50% from that side\'s hits.'],
-  ['Afflicted', 'Has any debuff: Burn, Poison, Doom, Chill, Weak, Frail, Expose, Leech, Silence or Hex.'],
   ['Replay', 'Plays the last card you played this turn again.'],
   ['Steam', 'Rime: the Burn on an enemy hits for double at once, then clears.'],
   ['Shatter', 'Ember: this card deals ×N to a Chilled (or Frozen) enemy.'],
-  ['Spread', 'Copies that status from the target to all enemies.'],
   ['Undying', 'You can\'t die until your next turn.'],
   ['Bless', 'Regen, doubled as the Demon.'],
   
@@ -8068,12 +8025,6 @@ const GLOSSARY = [
   ['Banish', 'Leaves this fight once played.'],
   ['Door bonus', 'Better chest from this fight: gold, a potion, a spell or a rarer chest.'],
   ['Cure', 'Removes the afflictions named on the card from you.'],
-  ['Fester', 'Hurts you if still in your hand at end of turn.'],
-  ['Kept:', 'Bonus if the card was kept from last turn.'],
-  ['Kill:', 'Happens if this card kills.'],
-  ['Life cost', 'The card costs life as well as energy.'],
-  ['Switched:', 'Bonus if you switched this turn.'],
-  ['+N Ult', 'Adds N charge to your ultimate.'],
   ['Echo', 'Companions copy your other side\'s cards, weaker.'],
   ['Dread', 'Optional difficulty. Harder, with better rewards.'],
 ];
@@ -8852,29 +8803,7 @@ function vTalents() {
     <div class="atl2">${ACCT.map(x => { const r = AT(x.id), c = acctCost(r), nw = tdNew(r, x.id, 'a'), mx = atMaxed(x), ok = atCan(x);
       return `<div class="at2${r ? ' on' : ''}${nw ? ' new' : ''}"${ok ? ` data-act="atl" data-i="${x.id}" role="button"` : ''}><span class="at2i">${talIcon(x.art, x.f)}</span><span class="at2t"><b>${x.n}${r ? ` <i class="trank">${r}/${x.max || 1}</i>` : ''}</b><small>${x.d(Math.max(r, 1))}</small></span>
         ${mx ? '<span class="trank">Max</span>' : `<button class="abtn buy" data-act="atl" data-i="${x.id}" ${ok ? '' : 'disabled'} aria-label="Learn ${x.n} for ${c} souls">${soul()}<b>${c}</b></button>`}${nw ? `<em class="tnew">+${nw}</em>` : ''}</div>`; }).join('')}</div>`;
-  else {
-    const sub = 'track', k = CH_TR.includes(S.trk) ? S.trk : 'bound', f = k === 'bound' ? 'twin' : k;
-    const head = `<div class="dlv tlv"><span class="dlvn">Level <b>${lv.L}</b></span><span class="dlvb kbar"><i style="width:${Math.round(100 * lv.into / Math.max(1, lv.need))}%"></i></span><span class="dlvx">${lv.into} / ${lv.need}</span></div>`;
-    const pp = psPoints(), tabs = `<div class="ttrees four">${CH_TR.map(x => `<button class="ttree ${x === 'bound' ? 'twin' : x}${sub === 'track' && x === k ? ' on' : ''}" data-act="trk" data-i="${x}"><b>${trName(x)}</b><small>${CHS().p[x].filter(v => v != null).length} / ${trRows()[x].length}</small></button>`).join('')}</div>`;
-    if (sub === 'track') {
-      const L = trLv(k), T = trRows()[k], P0 = CHS().p[k], sel = S.chSel && S.chSel.k === k ? S.chSel : null;
-      const pc = (i, j) => { const d = chDef(T[i][j][0]), open = L >= chAt(k, i), on = P0[i] === j, can = open && P0[i] == null;
-        return `<button class="chp${on ? ' on' : ''}${can ? ' can' : ''}${open ? '' : ' lock'}${sel && sel.i === i && sel.j === j ? ' sel' : ''}" data-act="chsel" data-i="${k}:${i}:${j}"><span class="chpi">${talIcon(d.art, f)}</span><span>${d.n}</span></button>`; };
-      const rows = T.map((r, i) => `<div class="chms${i === T.length - 1 ? ' last' : ''}"><span class="n">${chAt(k, i)}</span>${pc(i, 0)}${pc(i, 1)}</div>`).join('');
-      const detail = sel ? (() => { const pk = T[sel.i][sel.j], d = chDef(pk[0]), open = L >= chAt(k, sel.i), cur = P0[sel.i], on = cur === sel.j, cost = cur == null ? 0 : respecCost();
-          return `<div class="tdet ${f}"><span class="tdi">${talIcon(d.art, f)}</span><div class="tdt"><b>${d.n}</b><span>${perkTxt(pk, k)}</span>${open ? '<small>Works in every form, anywhere on the Chain</small>' : `<small class="neg">Needs level ${chAt(k, sel.i)}</small>`}</div>
-            ${on ? '<span class="aown">Taken</span>' : open ? `<button class="abtn eq" data-act="chtake" ${META.souls < cost ? 'disabled' : ''}>${cost ? `Swap · ${soul()}${cost}` : 'Take'}</button>` : ''}</div>`; })()
-        : '';
-      body = head + tabs + `<i class="pg-split"></i><div class="chtl"><span></span><b>${(n => n ? 'Next at level ' + n : 'All open')(CH_LV[k].find(v => v > L))}</b></div><div class="chbar ${f}"><i style="width:${Math.min(100, Math.round(100 * L / CH_LV[k][2]))}%"></i></div><div class="chgrid ${f}">${rows}</div>` + sfoot(detail);
-    } else {
-      const open = psEarned() > 0;
-      body = head + tabs + (open ? `<p class="tpts"><b>${pp}</b> passive point${pp === 1 ? '' : 's'} </p>`
-          : `<div class="aempty">Opens at ${CH_CAP} on any track.</div>`) + '<i class="pg-split"></i>'
-        + '<div class="atl2">' + DUO_DEF().passives.map(x => { const r = PS(x.id);
-          return `<div class="at2${r ? ' on' : ''}${open ? '' : ' dim'}"><span class="at2i">${talIcon(x.art, x.f)}</span><span class="at2t"><b>${x.n}${r ? ` <i class="trank">${r}</i>` : ''}</b><small>${x.d(Math.max(r, 1))}</small></span>${open ? (x.max && r >= x.max ? '<span class="trank">Max</span>' : `<button class="abtn buy" data-act="plearn" data-i="${x.id}" ${pp > 0 ? '' : 'disabled'}>+1</button>`) : ''}</div>`; }).join('') + '</div>';
-    }
-  }
-  if (t !== 'account') body = bondView(lv);
+  else body = bondView(lv);
   const tds = tdSummary(), tbar = tds && tds.ranks ? `<div class="tdbar${TDRAFT.fresh ? ' in' : ''}"><span><b>${tds.ranks}</b> new rank${tds.ranks > 1 ? 's' : ''}${tds.souls ? ` · ${soul()}${tds.souls}` : ''}</span><button class="btn" data-act="tdundo">Undo</button><button class="btn pri" data-act="tdapply">Confirm</button></div>` : '';
   if (TDRAFT) TDRAFT.fresh = false;
   return `${tbar}<div class="screen armory talents mk${tbar ? ' drafting' : ''}"><div class="ahead">${hback(tbar ? 'tdleave' : 'camp')}${sprite('gear-talents', 'arack')}<div><h2>Talents</h2><span class="agold">${t === 'duo' ? `Level ${lv.L}${chOpen() ? ` · <b>${chOpen()}</b> to pick` : ''}` : `${soul()} <b>${META.souls || 0}</b> souls`}</span></div></div>
@@ -8901,9 +8830,8 @@ function itemGrid(items, empty) { if (!items.length) return `<div class="aempty"
 function gearRows(list, slots, empty) {
   const out = slots.map(s => { const mine = list.filter(x => x.s === s && META.arm.own[x.id]); if (!mine.length) return '';
     return `<p class="aslot-h">${s}</p>` + mine.map(x => {
-      const on = META.arm.eq[s] === x.id, sell = Math.floor(x.cost / 2), arm = S.sellArm === x.id;
-      const act = `<button class="abtn ${on ? 'eqd' : 'eq'}" data-act="equip" data-i="${x.id}">${on ? '✓ Equipped' : 'Equip'}</button>
-        <button class="alink${arm ? ' warn' : ''}" data-act="sell" data-i="${x.id}">${arm ? 'Tap to salvage' : 'Salvage'} ${dust()}${salvVal(ilv(x.id))}</button>`;
+      const on = META.arm.eq[s] === x.id;
+      const act = `<button class="abtn ${on ? 'eqd' : 'eq'}" data-act="equip" data-i="${x.id}">${on ? '✓ Equipped' : 'Equip'}</button>`;
       return shopRow({icon: sprite(gearIcon(x)), n: x.n, d: fw(gT(x, ilv(x.id))), on, act}); }).join(''); }).join('');
   return out || `<div class="aempty">${empty}</div>`;
 }
@@ -8918,13 +8846,12 @@ function vArmory() {
   const t = ['you', 'sup'].includes(S.atab) ? S.atab : 'you', tabs = [['you', 'Hero'], ['sup', 'Satchel']].map(([k, n]) => `<button class="dtab ${k === t ? 'on' : ''}" data-act="atab" data-i="${k}">${n}${rdot(k === 'you' ? ARM.some(gearNew) : k === 'pet' ? COMP_GEAR.some(gearNew) : false)}</button>`).join('');
   let body;
   if (t === 'you' || t === 'pet') { const hero = t === 'you', L = hero ? ARM : COMP_GEAR, SL = hero ? CURIO_SLOTS : COMP_SLOTS, m = 'view';
-    const mb = (k, icn, n) => `<button class="gmb${m === k ? ' on' : ''}" data-act="gmode" data-i="${k}">${pxi(icn)}<b>${n}</b></button>`;
-    const bar = ''; void mb;
+    const bar = '';
     if (m === 'view') { const sl = hero ? (CURIO_SLOTS.includes(S.aslot) ? S.aslot : 'Relic') : (COMP_SLOTS.includes(S.eslot) ? S.eslot : 'Collar');
       S.seenNow = L.filter(x => x.s === sl && gearNew(x)).map(x => x.id); // shown with its dot this once, then seen
       body = `${bar}${hero ? '' : '<p class="mintro">Helps any companion</p>'}<div class="cslots big${hero ? '' : ' four'}">${slotGrid(L, SL, sl, hero ? 'aslot' : 'eslot')}</div><div class="mksec"><span>${sl}</span></div>
         ${equipList(L, sl, hero ? 'None yet. Find curios in chests or the <button class="alink" data-act="market">Black Market</button>.' : 'Nothing for this slot yet. Find pet gear in fights or the <button class="alink" data-act="market">Black Market</button>.')}`; }
-    else body = bar + gearHub(L, SL).replace(/^<div class="gmodes">[\s\S]*?<\/div>/, ''); }
+ }
   if (t === 'sup') body = `<div class="sslots">${[0, 1, 2].map(i => { const k = META.stash[i], D = k && POTS[k], free = !k && i === 0 && !META.stash.length;
       return `<div class="sslot${k ? ' full' : free ? ' free' : ''}"><span class="cbox">${k ? sprite('item-potion_' + k) : free ? sprite('item-potion_h') : ''}</span><b>${k ? D.n : free ? POTS.h.n : 'Empty'}</b>
         <small>${k ? `${D.d} · ${D.ch} charge${D.ch > 1 ? 's' : ''}` : free ? 'Free' : ''}</small>${k ? `<button class="alink" data-act="unpack" data-i="${i}">Return ${soul()}${D.cost}</button>` : ''}</div>`; }).join('')}</div>
@@ -8954,7 +8881,6 @@ const CONFIRMS = {
   buycache: d => { const c = cacheOffers().find(x => x.i === +d.i); return c && {t: `Open ${c.n}?`, art: `<img class="cacheic" src="${Stage.back('chest1_' + c.t).url}" alt="">`, d: c.items.map(cacheLine).join('<br>'), sub: 'Exactly this. Nothing is random.', cost: c.cost, cur: 'souls', ok: 'Buy'}; },
   deal: d => { const x = dailyDeals()[+d.i]; if (!x) return null; const n = x.k === 'dust' ? x.v + ' bone dust' : POTS[x.v].n;
     return {t: `Buy ${n}?`, art: x.k === 'dust' ? pxi('skull') : sprite('item-potion_' + x.v), d: `Today's deal, ${Math.round(x.off * 100)}% off.`, cost: x.cost, cur: 'souls', ok: 'Buy'}; },
-  buydust: () => ({t: `Buy ${DUST_PACK.n} bone dust?`, art: pxi('skull'), d: 'Upgrades gear on the Gear screen.', cost: DUST_PACK.cost, cur: 'souls', ok: 'Buy'}),
   wander: d => { const w = wanderStock(); if (d.i === 'c') return w.c && {t: `Buy ${COMPANIONS[w.c].n}?`, art: compFig(w.c), d: COMPANIONS[w.c].combo ? COMPANIONS[w.c].combo.n + ' · ' + COMPANIONS[w.c].spell.n : '', sub: COMPANIONS[w.c].kind + ' · yours to keep', cost: WANDER_COMP, cur: 'souls', ok: 'Buy'};
     const x = w.g && ALL_GEAR().find(y => y.id === w.g.v); return x && {t: `Buy ${x.n}?`, art: sprite(gearIcon(x)), d: fw(gT(x, GEAR_IL)), sub: x.s, cost: w.g.cost, cur: 'souls', ok: 'Buy'}; },
   buycos: d => { const c = COSMETICS.find(y => y.id === d.i); return c && c.souls && {t: `Buy ${cosName(c)}?`, art: '', d: cosDesc(c), sub: 'Looks only. Yours to keep.', cost: c.souls, cur: 'souls', ok: 'Buy'}; },
@@ -9017,8 +8943,6 @@ function buyDeal(i) { const d = dailyDeals()[i]; if (!d || META.deals.got[i] || 
   if (d.k === 'dust') META.dust = (META.dust || 0) + d.v; else { if (META.stash.length >= 3) return; META.stash.push(d.v); }
   META.souls -= d.cost; META.deals.got[i] = 1; sfx('chime'); save(); render(); }
 // bone dust for the Gear forge, any number of times
-const DUST_PACK = {n: 40, cost: 50};
-function buyDust() { if ((META.souls || 0) < DUST_PACK.cost) return; META.souls -= DUST_PACK.cost; META.dust = (META.dust || 0) + DUST_PACK.n; sfx('coin'); save(); render(); }
 // the Wanderer: gear and companions are rare here. One piece of gear every 2 days at your best item level,
 // and about once a week a companion stays for 2 days. Gear and companions mostly come from fights.
 const dayNo = () => { const n = new Date(); return Math.floor((n - n.getTimezoneOffset() * 6e4) / 864e5); };
@@ -9051,7 +8975,7 @@ function vMarket() {
       const art = d.k === 'dust' ? pxi('skull') : sprite('item-potion_' + d.v);
       const n = d.k === 'dust' ? d.v + ' bone dust' : POTS[d.v].n;
       const sub = d.k === 'dust' ? 'for the Gear forge' : `${POTS[d.v].ch} charge${POTS[d.v].ch > 1 ? 's' : ''}`; // the elixir list just below says what it does
-      const full = d.k === 'dust' ? DUST_PACK.cost * 2 : POTS[d.v].cost, sfull = d.k === 'bundle' && META.stash.length >= 3, ok = !got && sl >= d.cost && !sfull;
+      const full = POTS[d.v].cost, sfull = d.k === 'bundle' && META.stash.length >= 3, ok = !got && sl >= d.cost && !sfull;
       return `<div class="mdeal ktile r-${d.k === 'dust' ? 'rare' : 'common'}${got ? ' got' : ''}"><span class="moff">−${Math.round(d.off * 100)}%</span><span class="mdart">${art}</span><b>${n}</b><small>${sub}</small>${got ? mstate('Bought') : sfull ? mstate('Satchel full') : priceBtn('deal', i, d.cost, ok, full)}</div>`; };
     const W = wanderStock(), wg = W.g && ALL_GEAR().find(x => x.id === W.g.v), days = n => n > 1 ? n + ' days' : 'today';
     const wrows = (wg ? shopRow({icon: sprite(gearIcon(wg)), n: wg.n + ` <small class="ilv">iL ${W.g.il}</small>`, d: fw(gT(wg, W.g.il)), dim: W.ggot || sl < W.g.cost, sub: W.ggot ? '' : 'Here for ' + days(W.gLeft), act: W.ggot ? mstate('Bought') : priceBtn('wander', 'g', W.g.cost, sl >= W.g.cost)}) : '')
@@ -9108,8 +9032,7 @@ function vCompanions() {
     return `<div class="ccard${on ? ' on' : ''}${own ? '' : ' lk'}" data-comp="${id}"><button class="ccfig ktile ${on ? 'r-legendary' : own ? 'r-epic' : ''}" data-act="compinfo" data-i="${id}" aria-label="About ${own ? c.n : 'this companion'}">${rdot(own && !META.compSeen[id])}${own ? compFig(id, '') : '<span class="ccq">?</span>'}${on ? '<i class="ccwith">With you</i>' : ''}</button>
       <b>${own ? c.n : '???'}</b><small>${own ? c.kind : '&nbsp;'}</small></div>`; }).join('');
   return `<div class="screen armory"><div class="ahead">${hback('camp')}${sprite('gear-den', 'arack')}<div><h2>The Den</h2></div></div>
-    <i class="pg-split"></i>${true ? `<p class="mintro">Tap a companion to bring it</p><div class="ccards">${rows}</div>`
-      : `<p class="mintro">Helps any companion</p><div class="cslots four big">${worn}</div><div class="mksec"><span>${esl}</span><em class="mtimer">${COMP_SLOTS.filter(sl => META.arm.eq[sl]).length} of 4 equipped</em></div>${equipList(COMP_GEAR, esl, 'Nothing for this slot yet. Find pet gear in fights or the <button class="alink" data-act="market">Black Market</button>.')}`}
+    <i class="pg-split"></i><p class="mintro">Tap a companion to bring it</p><div class="ccards">${rows}</div>
 </div>`;
 }
 // one settings row with an on/off switch
@@ -9117,6 +9040,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.142.3', d: '5 Dec', n: ["Fixed: 18 omens did nothing since 0.137, including Trophy Hunter, Iron Welcome, Brutal, Mending Chain, Bastion and Gold Fever. They work now, at the stronger numbers they show", "Fixed: switching's duo bonus was off. The Fallen's One Body (spending one meter fills the other by half) and Ember's Thermal Cycle (Rime turns Heat into block and Chill) work in every run again", "Ember & Rime enemies hit softer, more so at higher Dread", "Removed leftovers of the Chain, bone dust, gear salvage and old keywords from menus and the glossary"]},
   {v: '0.142.2', d: '5 Dec', n: ["Gear now has 3 slots to match the 3 you can wear: Idols join Relics, Amulets join Charms, Sigils join Rings. Equip swaps within a slot", "The daily build now gives 3 pieces of gear, not 6"]},
   {v: '0.142.1', d: '5 Dec', n: ["Equipping gear while you already wear three now asks which piece to swap out, instead of doing nothing"]},
   {v: '0.142', d: '5 Dec', n: ["The tutorial now teaches Tension: play cards to forge links, then switch to pour them into your next card", "The first tutorial fight is gentler", "Fixed an error on the camp screen after resetting your account"]},
@@ -9221,7 +9145,7 @@ function vEnd() {
   const V = VENG(), vf = V && FOES[V.id], vart = vf && Pix.get('foe-' + V.id + '-' + (V.id === 'boss' ? 'light' : ''));
   const bl = bounties().map(b => { const B = BOUNTIES.find(x => x.id === b.id), done = b.p >= B.g; return `<li class="${done ? 'done' : ''}"><span>${B.n(B.g)}</span><b>${done ? (b.c ? '✓' : 'Claim in Journal') : `${b.p} / ${B.g}`}</b></li>`; }).join('');
   return `<div class="screen center endscr end2${won ? ' won' : ''}">${top}<h1 class="title endtitle ${won ? 'won' : 'lost'}">${won ? 'Grace <span>Kept</span>' : 'You <span>Fell</span>'}</h1>
-    <p class="enear">${S.endless ? 'Round ' + (S.round || 0) + ', ' + biome().n + '.' : won ? (S.runLen > 1 ? 'All ' + S.runLen + ' acts conquered.' : FOES[S.bossId].n + ' is broken.') : near}${!won && S.prevBest && reached > S.prevBest ? ' <b class="newbest">New best!</b>' : ''}</p>${!won && S.hurt ? `<div class="ekill"><b>Slain by ${S.hurt.why}</b> <span>· ${S.hurt.v} damage</span><small>${deathTip(S.hurt)}</small></div>` : ''}${track}<i class="pg-split"></i>${S.chPay ? chainPayView(S.chPay) : ''}
+    <p class="enear">${S.endless ? 'Round ' + (S.round || 0) + ', ' + biome().n + '.' : won ? (S.runLen > 1 ? 'All ' + S.runLen + ' acts conquered.' : FOES[S.bossId].n + ' is broken.') : near}${!won && S.prevBest && reached > S.prevBest ? ' <b class="newbest">New best!</b>' : ''}</p>${!won && S.hurt ? `<div class="ekill"><b>Slain by ${S.hurt.why}</b> <span>· ${S.hurt.v} damage</span><small>${deathTip(S.hurt)}</small></div>` : ''}${track}<i class="pg-split"></i>
     ${S.daily ? `<p class="heat">Daily score ${S.dailyScore}${DAILY().best === S.dailyScore ? ' · new best' : ''}</p>` : ''}
     ${S.endless ? `<p class="heat">Endless: ${S.endScore} round${S.endScore === 1 ? '' : 's'} cleared${S.endBest ? ' · new best' : ''}${S.lbRank ? ' · #' + S.lbRank + ' on the board' : ''}</p>` : ''}
     ${endRecap()}<div class="egains"><div><b>+${S.xp}</b><small>exp</small></div><div><b>${soul()}${S.soulsRun || 0}</b><small>souls${S.goldSouls ? ` · ${S.goldSouls} from gold` : ''}</small></div>${S.marksRun ? `<div><b>${S.marksRun}</b><small>marks</small></div>` : ''}${S.newCards ? `<div><b>${S.newCards}</b><small>new card${S.newCards > 1 ? 's' : ''}</small></div>` : ''}</div>
@@ -9278,43 +9202,16 @@ const HELP = `<h2>Rules</h2>
 <p><b>Keeping cards.</b> Raise a card, then end your turn: it stays for next turn.</p>
 <p><b>Enemies</b> show what they plan. Tap one to target it. Some elites answer what you do, and some attacks hit one form harder: the targeted enemy shows how.</p>`;
 // the Chain rail: nine links from the first form to the second, a marker, the run type's goal, and where this fight is heading
-function chainRail(c, ghost) { const t = S.runType, goal = t === 'demon' ? 4 : t === 'angel' ? -4 : t === 'bound' ? 0 : null, pos = n => (n + 4.5) / 9 * 100;
-  const lit = i => c >= 2 ? i >= 2 && i <= c : c <= -2 ? i <= -2 && i >= c : Math.abs(i) <= 1;
-  let lk = ''; for (let i = -4; i <= 4; i++) lk += `<i class="lk${Math.abs(i) <= 1 ? ' b' : ''}${lit(i) ? ' lit' : ''}"></i>`;
-  const sa = Pix.get(DK('duo-angel')), sd = Pix.get(DK('duo-demon')), end = (im, off) => `<span class="cend${off ? ' off' : ''}">${im ? `<img src="${im.url}" alt="">` : ''}</span>`;
-  return `<span class="clab">${chZone(c)}</span><span class="chrow">${end(sa, c >= 4)}<span class="ctr">${lk}<span class="ctick" style="left:33.3%"></span><span class="ctick" style="left:66.7%"></span>`
-    + `${Math.abs(c) >= 4 ? `<span class="cgap" style="left:${c > 0 ? 66.7 : 33.3}%"></span>` : ''}${goal != null ? `<span class="cgoal" style="left:${pos(goal)}%"></span>` : ''}`
-    + `${ghost != null && ghost !== c ? `<span class="cghost" style="left:${pos(ghost)}%"></span>` : ''}<span class="cmk" style="left:${pos(c)}%"></span></span>${end(sd, c <= -4)}</span>`; }
-const railCls = c => c >= 2 ? 'dem' : c <= -2 ? 'ang' : '';
 // after a fight that moved the chain
-function vChainV(v) { const mid = Math.abs(v.now) < Math.abs(v.was), t = S.runType, n = v.a + v.d, F0 = DUO_DEF().forms;
-  const title = mid ? (Math.abs(v.now) <= 1 ? 'The chain holds' : 'The chain eases') : Math.abs(v.now) >= 4 ? 'The chain breaks' : 'The chain strains';
-  const sub = mid ? 'You kept both forms in play.' : `You leaned on the ${trName(v.now > v.was ? 'demon' : 'angel')} this fight.`;
-  const left = t && t !== 'bound' && chOn(t, v.now) && !chFin(t, v.now) ? 4 - Math.abs(v.now) : 0;
-  const next = !t ? '' : !chOn(t, v.now) ? `Off your ${trName(t)} run. Fights that end here don't count.` : left ? `${left} more fight${left > 1 ? 's' : ''} like this break${left > 1 ? '' : 's'} the chain.` : 'On target. Hold it here.';
-  const bar = (k, x) => `<span>${F0[k].n}</span><span class="cbar ${k}"><i style="width:${Math.round(100 * x / Math.max(1, n))}%"></i></span><b>${x}</b>`;
-  return `<h2 class="chvt ${railCls(v.now)}">${title}</h2><p class="dim small">${sub}</p><div class="chbars">${bar('angel', v.a)}${bar('demon', v.d)}</div>
-    <div class="crail sheetr ${railCls(v.now)}">${chainRail(v.now)}</div>${t ? `<p class="chheld"><span>${trName(t)} run</span><b>${S.chH} of ${S.chF} fights held</b></p>` : ''}${next ? `<p class="chnext">${next}</p>` : ''}`; }
 // tapping the rail: what is live right now
-function vChainInfo() { const c = S.chain, t = S.runType, live = [], off = [];
-  CH_TR.forEach(k => { const T = trRows()[k], P0 = CHS().p[k], n = chLive(k, c); T.forEach((r, i) => { const j = P0[i]; if (j == null || trLv(k) < chAt(k, i)) return; const pk = r[j], d = chDef(pk[0]);
-    (i < n ? live : off).push(shopRow({icon: talIcon(d.art, k === 'bound' ? 'twin' : k), n: d.n, d: perkTxt(pk, k), on: i < n, dim: i >= n, act: i < n ? '' : `<small class="chneed">${k === 'bound' ? 'Needs Bound' : i < 4 ? 'Needs Strained' : 'Needs Unbound'}</small>`})); }); });
-  return `<h2>${chZone(c)}${Math.abs(c) >= 2 ? ' · ' + trName(c > 0 ? 'demon' : 'angel') : ''}</h2>
-    <p class="dim small">${t ? `${trName(t)} run: ${S.chH} of ${S.chF} fights held so far. ` : 'The Daily banks on the track the chain ends on. '}After each fight the chain moves: 3 in 4 of your cards in one form pulls it that way, and an even fight with 2 switches pulls it to the middle.</p>
-    ${live.concat(off).join('') || '<p class="dim">No perks picked yet. Pick them at the Talents shrine in camp.</p>'}`; }
 // Prepare: which way this run leans
-function typeRow() { const t = DUO().rtype || 'bound', line = t === 'bound' ? '' : `Finish Unbound to fill the ${trName(t)} track.`;
-  return `<div class="wtype"><div class="wth"><b>Run type</b><span>${trName(t)}</span></div><div class="wto">${CH_TR.map(k => `<button class="${k}${k === t ? ' on' : ''}" data-act="rtype" data-i="${k}">${trName(k)}</button>`).join('')}</div><p>${line}</p></div>`; }
 // end of run: how much of the run's experience reached the track
-function chainPayView(c) { return `<div class="chpay trpay">${CH_TR.filter(k => c.tr[k]).map(k => `<span class="trp ${k === 'bound' ? 'twin' : k}"><b>+${c.tr[k]}</b>${trName(k)} <small>Lv ${trLv(k)}</small>${(l => `<i class="trbar"><i style="width:${Math.round(100 * l.into / Math.max(1, l.need))}%"></i></i>`)(duoLevel(CHS().x[k] || 0))}</span>`).join('')}</div>`; }
 function vSheet() {
   if (!S.sheet) return '';
   let b = S.sheet === 'help' ? vHelp() : S.sheet === 'deck' ? '<h2>Your deck</h2>' + faceBar() + `<i class="pg-split"></i><div class="cgrid q4">${P().deck.map(c => bigCard(c.id, 'peek', c.id, c.lv)).join('')}</div>`
     : S.sheet === 'menu' ? vMenu()
     : S.sheet === 'boons' ? '<h2>Your boons</h2>' + (S.boons || []).map(id => { const b = BOONS.find(x => x.id === id); return shopRow({icon: sprite('art-' + b.art + '-' + b.f), n: b.n + (b.k ? ' <small class="ktag">Keystone</small>' : ''), d: fw(b.d) + (b.x ? ` <span class="bx">${fw(b.x)}</span>` : '') + (id === 'idol' ? ` <span class="bx">${Math.min(25, S.idolK || 0)}/25</span>` : '') + (id === 'vane' ? ` <span class="bx">Now: ${['Thorns', 'Regen', '+1 draw'][S.vane || 0]}</span>` : ''), act: '', on: !!b.k}); }).join('')
     : S.sheet.gear ? vGearSheet(S.sheet.gear)
-    : S.sheet.chain ? vChainV(S.sheet.chain)
-    : S.sheet.chinfo ? vChainInfo()
     : S.sheet.pick ? vPick(S.sheet.pick) : S.sheet.foe ? vFoeInfo(S.sheet.foe)
     : S.sheet.comp ? vCompInfo(S.sheet.comp)
     : S.sheet.sug ? vSuggest() : S.sheet.dcode ? vCodeSheet()
@@ -10071,7 +9968,6 @@ const ACT = {
   ttab: d => { if (d.d && d.d !== META.duoSel && duoOwned(d.d) && !S.p) { META.duoSel = d.d; S.trk = null; save(); } S.ttab = UI().ttab = d.i; S.rsArm = false; render(); }, dsub: d => { S.dsub = d.i; render(); }, tree: d => { S.tree = d.i; S.dsub = 'talents'; S.tsel = null; S.rsArm = false; render(); },
   tsel: d => { S.tsel = d.i; render(); }, tlearn: d => buyTal(d.i), plearn: d => buyPas(d.i), atl: d => buyAcct(d.i),
   rtype: d => { if (CH_TR.includes(d.i)) DUO().rtype = d.i; save(); render(); },
-  chinfo: () => { S.sheet = {chinfo: 1}; render(); },
   trk: d => { S.trk = d.i; S.dsub = 'track'; S.chSel = null; render(); },
   chsel: d => { const [k, i, j] = d.i.split(':'); S.chSel = {k, i: +i, j: +j}; render(); },
   chtake: () => { const c = S.chSel; if (!c) return; const P0 = CHS().p[c.k], cur = P0[c.i], cost = cur == null ? 0 : respecCost();
@@ -10087,7 +9983,7 @@ const ACT = {
   roost: () => { S = {screen:'companions', rtab: uiTab('rtab', 'comps')}; render(); }, rtab: d => { S.rtab = UI().rtab = d.i; S.sellArm = null; render(); },
   buyans: d => { const sku = S.sheet && S.sheet.buy; if (!sku) return; Stats.send('buy', {sku, price: skuInfo(sku).price, step: d.i}); S.sheet = null; toast(d.i === 'yes' ? 'Thanks, noted' : 'Noted'); render(); },
   market: () => { UI().dealSeen = dayKey(); S = {screen:'market', mtab: uiTab('mtab', 'today')}; render(); }, purchase: d => purchase(d.i), wear: d => wear(d.i), mtab: d => { S.mtab = d.i; if (d.i !== 'souls') UI().mtab = d.i; if (d.i === 'today') UI().dealSeen = dayKey(); render(); }, mslot: d => { S.mslot = d.i; render(); }, cslot: d => { S.cslot = d.i; render(); },
-  buycache: d => buyCache(+d.i), cachex: () => { S.cacheOpen = null; render(); }, deal: d => buyDeal(+d.i), prov: d => buyProv(d.i), buydust: () => buyDust(), wander: d => buyWander(d.i), buycos: d => { const c = COSMETICS.find(y => y.id === d.i); if (!c || !c.souls || owns(c.id) || (META.souls || 0) < c.souls) return; META.souls -= c.souls; COS().owned[c.id] = 1; sfx('chime'); save(); render(); }, buy: d => shop('buy', d.i), sell: d => { if (S.sellArm !== d.i) { S.sellArm = d.i; return render(); } S.sellArm = null; shop('sell', d.i); }, equip: d => { S.sellArm = null; shop('equip', d.i); }, buycomp: d => shop('comp', d.i), buypot: d => shop('pot', d.i),
+  buycache: d => buyCache(+d.i), cachex: () => { S.cacheOpen = null; render(); }, deal: d => buyDeal(+d.i), prov: d => buyProv(d.i), wander: d => buyWander(d.i), buycos: d => { const c = COSMETICS.find(y => y.id === d.i); if (!c || !c.souls || owns(c.id) || (META.souls || 0) < c.souls) return; META.souls -= c.souls; COS().owned[c.id] = 1; sfx('chime'); save(); render(); }, buy: d => shop('buy', d.i), equip: d => { S.sellArm = null; shop('equip', d.i); }, buycomp: d => shop('comp', d.i), buypot: d => shop('pot', d.i),
   options: () => { S.resetArm = false; S.screen = 'options'; render(); },
   opt: d => { META.opt[d.i] = !META.opt[d.i]; save(); setVols(); if (d.i === 'music' || d.i === 'sound') Music.kick(); if (d.i === 'haptics' && META.opt.haptics) buzz(20);
     // flip the switch in place: a full re-render here made iOS jump the page
@@ -10195,18 +10091,8 @@ const ACT = {
   forgex: () => { S.forge = null; render(); },
   revx: () => { if (performance.now() - S.revealT < 900) return; S.reveal = null; render(); },
   forge: () => { S = {screen: 'forge', ftab: uiTab('ftab', 'cards')}; render(); }, ftab: d => { S.ftab = UI().ftab = d.i; S.sellArm = null; S.gmode = null; S.gsel = null; render(); },
-  gmode: d => { S.gmode = S.gmode === d.i ? null : d.i; S.gsel = null; S.sellArm = null; render(); },
-  gsel: d => { const it = ALL_GEAR().find(x => x.id === d.i); if (it && META.arm.eq[it.s] === it.id) { buzz(20); return toast('Worn. Take it off to salvage it.'); } S.gsel = S.gsel || {}; S.gsel[d.i] = !S.gsel[d.i]; S.sellArm = null; render(); },
-  gselall: () => { S.gsel = {}; (S.ftab === 'pets' ? COMP_GEAR : ARM).forEach(x => { if (META.arm.own[x.id] && META.arm.eq[x.s] !== x.id) S.gsel[x.id] = true; }); S.sellArm = null; render(); },
-  gselnone: () => { S.gsel = null; S.sellArm = null; render(); },
-  gsalvgo: () => { const ids = (S.ftab === 'pets' ? COMP_GEAR : ARM).filter(x => META.arm.own[x.id] && META.arm.eq[x.s] !== x.id).map(x => x.id); if (!ids.length) return; if (S.sellArm !== 'many') { S.sellArm = 'many'; return render(); }
-    const d0 = META.dust || 0; ids.forEach(id => SHOP.sell(id)); S.sellArm = null; save(); render(); sfx('win'); toast(`Salvaged ${ids.length} · +${(META.dust || 0) - d0} bone dust`); },
   goff: d => { if (S.p) return; const it = ALL_GEAR().find(x => x.id === d.i); if (it && META.arm.eq[it.s] === it.id) shop('equip', it.id); },
-  gsalv1: d => { const it = ALL_GEAR().find(x => x.id === d.i); if (!it || !META.arm.own[it.id]) return; if (META.arm.eq[it.s] === it.id) { buzz(20); return toast('Worn. Take it off to salvage it.'); }
-    if (S.sellArm !== it.id) { S.sellArm = it.id; return render(); } const d0 = META.dust || 0; SHOP.sell(it.id); S.sellArm = null; save(); render(); toast(`${it.n} · +${(META.dust || 0) - d0} bone dust`); },
-  forgeup: d => shop('forgeup', d.i),
   gearsel: d => { S.sellArm = null; S.sheet = {gear: d.i}; render(); },
-  gearsalv: d => { { const it = ALL_GEAR().find(x => x.id === d.i); if (it && META.arm.eq[it.s] === it.id) return; } if (S.sellArm !== d.i) { S.sellArm = d.i; return render(); } S.sellArm = null; S.sheet = null; shop('sell', d.i); },
   peek: () => toast('Hold a card to read it'),
   faceflip: () => { S.face = (S.face || 'angel') === 'angel' ? 'demon' : 'angel'; S.fflip = performance.now(); render(); },
   menu: () => { S.quitArm = false; S.sheet = 'menu'; render(); },
