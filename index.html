@@ -2860,7 +2860,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.142.1-test'; // bump for every build you send to testers
+const VERSION = '0.142.2-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3900,6 +3900,8 @@ const ARM = [
   {id:'rimelocket',s:'Amulet',n:'Rime Locket',t:'Your hits on Chilled enemies deal 2 more',cost:65, tl:l => `Your hits on Chilled enemies deal ${2 + Math.floor((l - 1) / 3)} more`},
   {id:'gravebell',s:'Relic',n:'Grave Bell',t:'Your Doom deals 25% more',cost:55, tl:l => `Your Doom lands ${25 + 5 * (l - 1)}% heavier`},
 ];
+/* v0.142.2: you wear 3, so there are 3 slots. Idols join Relics, Amulets join Charms, Sigils join Rings */
+const SLOT_MERGE = {Idol: 'Relic', Amulet: 'Charm', Sigil: 'Ring'}; ARM.forEach(x => { if (SLOT_MERGE[x.s]) x.s = SLOT_MERGE[x.s]; });
 const POTS = {h:{n:'Healing Potion',d:'Heal 15',i:'heart'},m:{n:'Mana Potion',d:'+5 mana',i:'drop'},a:{n:'Energy Potion',d:'+2 energy',i:'bolt'},
   // elixirs: only sold at the Black Market, several charges each, packed in the satchel for your next run
   xh:{n:'Draught of Mending', i:'heart', d:'Heal 30', ch:2, cost:40, elix:1}, xm:{n:'Mana Flask', i:'drop', d:'+8 mana', ch:2, cost:35, elix:1},
@@ -4082,6 +4084,10 @@ if (!META.ov137) try { /* v0.137 overview: account power cut. Old talents and ma
   const A = META.arm || (META.arm = {own: {}, eq: {}}); Object.keys(A.own || {}).forEach(k => { if (A.own[k]) A.own[k] = 5; });
   let n = 0; Object.keys(A.eq || {}).forEach(sl => { if (!A.eq[sl]) return; if (!['Relic', 'Charm', 'Sigil', 'Idol', 'Ring', 'Amulet'].includes(sl) || ++n > 3) A.eq[sl] = null; }); /* literal: CURIO_SLOTS isn't defined yet this early in load */
   META.ov137 = 1; META.ov137n = 30 * mk; } catch (e) { META.ov137 = 1; console.error('ov137 migration', e); }
+if (!META.slot3) try { /* v0.142.2: six gear slots became three; keep one worn piece per merged slot */
+  const A = META.arm || (META.arm = {own: {}, eq: {}}), eq = A.eq || {}, ne = {}, old = ['Relic', 'Charm', 'Sigil', 'Idol', 'Ring', 'Amulet'];
+  old.forEach(sl => { const id = eq[sl], it = id && ARM.find(x => x.id === id); if (it && !ne[it.s]) ne[it.s] = id; }); Object.keys(eq).forEach(k => { if (!old.includes(k)) ne[k] = eq[k]; });
+  A.eq = ne; META.slot3 = 1; } catch (e) { META.slot3 = 1; console.error('slot3 migration', e); }
 if (!META.cp139) try { /* v0.139 card pass: retired cards leave decks and collections; copies and ranks become souls */
   const d = META.duo && META.duo.fallen; let n = 0;
   if (d) { Object.keys(d.coll || {}).forEach(id => { if (!RETIRED.includes(id)) return; const c = d.coll[id] || {}; n += 10 + 4 * (c.c || 0) + 25 * Math.max(c.r || 0, (c.lv || 1) - 1); delete d.coll[id]; });
@@ -7479,7 +7485,7 @@ Object.keys(ELIX_COL).forEach(k => { const [l, d] = ELIX_COL[k]; ITEM_ART['potio
 Object.keys(POT_COL).forEach(k => { const [l, d] = POT_COL[k]; ITEM_ART['potion_' + k] = VG + `<rect x="42" y="10" width="16" height="10" fill="#94704a" stroke="#2e1e14"/><path d="M44 20 H56 V34 Q80 44 78 66 Q76 90 50 90 Q24 90 22 66 Q20 44 44 34Z" fill="#c8d8e8" fill-opacity=".35" stroke="#16131b" stroke-width="1.6"/>
   <path d="M25 58 Q50 50 75 58 Q76 86 50 87 Q24 86 25 58Z" fill="${l}"/><path d="M50 87 Q74 86 75 62 Q70 80 50 82Z" fill="${d}"/><path d="M32 46 Q30 58 34 66" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><circle cx="58" cy="68" r="3" fill="#fff" opacity=".5"/>`; });
 const GEAR_ART = {Relic:'relic', Charm:'charm', Sigil:'sigil', Idol:'idolc', Ring:'ringc', Amulet:'amuletc', Tether:'tether', Vessel:'vessel', Collar:'collar', Coat:'coat', Treat:'treat', Bed:'bed'};
-const CURIO_SLOTS = ['Relic', 'Charm', 'Sigil', 'Idol', 'Ring', 'Amulet'];
+const CURIO_SLOTS = ['Relic', 'Charm', 'Ring'];
 const ITEM_ICON = {hungeridol:'hungeridol', gildring:'gildring', pairamulet:'pairamulet', cinderheart:'cinderheart', mendvial:'mendvial', serpentfang:'serpentfang', thornring:'thornring', dawnstone:'dawnstone', duskstone:'duskstone', twinhalo:'twinhalo', plaguemask:'plaguemask', gravebell:'gravebell', reliquary:'relic', emberheart:'emberheart', bonecharm:'charm', thiefcoin:'thiefcoin', warding:'warding', dusk:'dusk', irontether:'collar', bellcollar:'bellcollar', palelantern:'coat', spikeharness:'spikeharness', hungryvessel:'treat', soulthread:'soulthread', strawbed:'bed', blanket:'blanket'};
 const gearIcon = it => GEAR_PIC[it.id] ? 'gear-' + it.id : 'item-' + (ITEM_ICON[it.id] || GEAR_ART[it.s]);
 // the picture in a loot row
@@ -8913,7 +8919,7 @@ function vArmory() {
   let body;
   if (t === 'you' || t === 'pet') { const hero = t === 'you', L = hero ? ARM : COMP_GEAR, SL = hero ? CURIO_SLOTS : COMP_SLOTS, m = 'view';
     const mb = (k, icn, n) => `<button class="gmb${m === k ? ' on' : ''}" data-act="gmode" data-i="${k}">${pxi(icn)}<b>${n}</b></button>`;
-    const bar = `<p class="mintro">Wear up to ${GEAR_MAX} · ${curioN()} worn</p>`; void mb;
+    const bar = ''; void mb;
     if (m === 'view') { const sl = hero ? (CURIO_SLOTS.includes(S.aslot) ? S.aslot : 'Relic') : (COMP_SLOTS.includes(S.eslot) ? S.eslot : 'Collar');
       S.seenNow = L.filter(x => x.s === sl && gearNew(x)).map(x => x.id); // shown with its dot this once, then seen
       body = `${bar}${hero ? '' : '<p class="mintro">Helps any companion</p>'}<div class="cslots big${hero ? '' : ' four'}">${slotGrid(L, SL, sl, hero ? 'aslot' : 'eslot')}</div><div class="mksec"><span>${sl}</span></div>
@@ -9111,6 +9117,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.142.2', d: '5 Dec', n: ["Gear now has 3 slots to match the 3 you can wear: Idols join Relics, Amulets join Charms, Sigils join Rings. Equip swaps within a slot", "The daily build now gives 3 pieces of gear, not 6"]},
   {v: '0.142.1', d: '5 Dec', n: ["Equipping gear while you already wear three now asks which piece to swap out, instead of doing nothing"]},
   {v: '0.142', d: '5 Dec', n: ["The tutorial now teaches Tension: play cards to forge links, then switch to pour them into your next card", "The first tutorial fight is gentler", "Fixed an error on the camp screen after resetting your account"]},
   {v: '0.141', d: '4 Dec', n: ["Ember & Rime card pass: every card does one clear thing plus one keyword", "Ember builds Heat, Burn and Shatter fill on one side and pay off on the other: Rime Vents Heat, turns Burn to Steam, and Chills what Ember Shatters", "Amplifiers for Ember & Rime: rare cards that double your next Heat, Vent, Burn, Steam, Shatter or Freeze", "Ember & Rime legendaries redone: once a fight, or again at a steep cost. A new Tension legendary and two new Tension cards", "Forge retired; if you owned it, it became souls", "New art for Unbroken, Black Death and the two new Ember cards"]},
