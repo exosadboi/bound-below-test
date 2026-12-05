@@ -813,8 +813,8 @@ img.cfig{width:auto}
 @keyframes hblk{30%{transform:scale(.94,1.04);filter:brightness(1.3) drop-shadow(0 0 12px #9cc2ff)}100%{transform:none}}
 .hero.act-cast{animation:hcast .5s ease-out}
 @keyframes hcast{35%{transform:translateY(-8px) scale(1.05);filter:brightness(1.6) drop-shadow(0 0 16px var(--form))}100%{transform:none}}
-/* hit-stop freezes CSS motion for a beat */
-#app.hitstop *{animation-play-state:paused!important}
+/* hit-stop freezes the struck enemy's flinch for a beat. Only that: pausing every animation let iPhone Safari restart the stacked sprite frames out of step when a redraw landed mid-freeze (a chest opening), so the hero and the scene jittered for seconds */
+#app.hitstop .en.hit .shape,#app.hitstop .en.hit .shape img{animation-play-state:paused!important}
 /* doors: brighter wood and stone, each door's own light spilling out */
 .d-art.px img{filter:brightness(1.45) contrast(1.12) saturate(1.2)}
 .d-art.px .d-leaf{filter:brightness(1.55) contrast(1.1) saturate(1.25) drop-shadow(0 0 6px color-mix(in srgb,var(--dg) 60%,transparent))}
@@ -2858,7 +2858,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.143-test'; // bump for every build you send to testers
+const VERSION = '0.143.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -8822,6 +8822,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.143.1', d: '5 Dec', n: ["Fixed: after a big killing blow the hero, the chest and the scene could jitter for seconds"]},
   {v: '0.143', d: '5 Dec', n: ["Elites, gatekeepers and bosses now aim their heavy blow at one side: the side that breaks their veil takes more, so switch in, then switch out", "Fallen elite, gatekeeper and boss fights last longer and hit softer each turn, so there's room to read and switch. Fury waits two more turns in them"]},
   {v: '0.142.5', d: '5 Dec', n: ["Removed old leftovers: item levels on the Wanderer, the gear-upgrade link in the Forge, mark icons, and the Mark glossary entry"]},
   {v: '0.142.4', d: '5 Dec', n: ["Behind-the-scenes cleanup: the old talent trees, the Chain and retired cards are fully removed. Nothing about play changes"]},
