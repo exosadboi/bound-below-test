@@ -2851,16 +2851,16 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
    PLACE      Add to BIOMES: name, blurb, glow colour, scene (its backdrop, drawn in Scene), fight groups, elites, gatekeepers
               and bosses. Runs draw their acts from BIOMES at random.
    DUO        Add to DUOS: name, form names (forms.angel / forms.demon, used everywhere in the UI), its card ids, starting
-              deck, pool, spells, ultimates, talent TREES and PASSIVES, and hero(form, part) art. Saves, collections, decks,
+              deck, pool, spells, ultimates and hero(form, part) art. Saves, collections, decks,
               talents and the camp's duo arrows pick it up automatically. Internally the two forms are always 'angel'/'demon'.
-   TALENT     Account: ACCT (no rank cap, cost from acctCost). Duo: TREES[duo] (10 talents + capstone) and PASSIVES[duo].
-              Read ranks with AT(id), TR(id) and PS(id) where the effect applies.
+   TALENT     Account: ACCT (capped ranks, cost from acctCost). Duos have no talents: the duo tab shows the Tension bond.
+              Read ranks with AT(id) where the effect applies.
    STORE      COSMETICS (hero skins via SKINS colour remaps, card frames) and DUO_STORE (paid duos with a free unlock).
               purchase(sku) is the hook for a payment provider; call grant(sku) on success. Cosmetics and duos only, never power.
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.142.3-test'; // bump for every build you send to testers
+const VERSION = '0.142.4-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -2884,7 +2884,6 @@ const CARDS = {
   prayer:   {a:{n:'Prayer',c:1,mana:2},           d:{n:'Pact',c:0,mana:3,selfP:4}},
   aegis:    {a:{n:'Aegis',c:2,blk:12},            d:{n:'Crush',c:2,dmg:10,bash:1}},
   judgement:{a:{n:'Gavel',c:2,dmg:7,reck:4},      d:{n:'Wages',c:2,dmg:7,reck:4}},
-  halo:     {a:{n:'Halo',c:1,regen:3,turns:3},    d:{n:'Wrath',c:1,st:[['might',3,3]]}},
   purge:    {a:{n:'Quell',c:0,purge:1},           d:{n:'Rot',c:1,st:[['poison',6]]}},
   sanctuary:{a:{n:'Sanctuary',c:2,blk:10,keepBlk:1}, d:{n:'Hellfire',c:3,dmg:14,all:1,mc:1}},
   insight:  {a:{n:'Insight',c:1,draw:2},          d:{n:'Hunger',c:0,draw:1,selfP:4}},
@@ -2892,7 +2891,6 @@ const CARDS = {
   whisper:  {a:{n:'Stigmata',c:0,blk:4,blkL:1},   d:{n:'Carnage',c:2,dmg:18,selfP:4}},
   martyr:   {a:{n:'Martyrdom',c:1,heal:2,healL:1}, d:{n:'Wounds',c:1,dmg:4,all:1,selfP:3}},
   // Judgement & Sin meters: Judge cards fill Judgement for the Demon to spend; Sin cards fill Sin for the Angel to spend
-  chorus:   {a:{n:'Litany',c:1,dmg:2,hits:3},     d:{n:'Flurry',c:1,dmg:2,hits:3}},
   reckon:   {a:{n:'Absolve',c:1,blk:5,reck:4},    d:{n:'Reckoning',c:1,dmg:5,reck:4}},
   brandsin: {a:{n:'Sentence',c:1,dmg:4,judge:2},     d:{n:'Sear Sin',c:1,dmg:4,sinN:2}},
   penance:  {a:{n:'Contrition',c:2,dmg:3,all:1,judge:2}, d:{n:'Perdition',c:2,dmg:5,all:1,sinN:2}},
@@ -2903,49 +2901,28 @@ const CARDS = {
   unbind:   {a:{n:'Unbind',c:1,draw:2,flip:1},    d:{n:'Unbind',c:1,ap:2,flip:1}},
   blessing: {a:{n:'Conflagrate',c:1,dmg:4,purge:1}, d:{n:'Contagion',c:1,dmg:3,all:1,st:[['poison',3]]}},
   consecrate:{a:{n:'Consecrate',c:1,ampP:1},      d:{n:'Black Brand',c:1,st:[['poison',8]],selfP:3}},
-  bloodprice:{a:{n:'Atonement',c:1,blk:7,mana:2},    d:{n:'Blood Rite',c:0,ap:2,bp:1,selfP:10}},
   lance:    {a:{n:'Lance',c:2,dmg:8,dmgL:1},      d:{n:'Impale',c:2,dmg:14,selfP:4}},
   bulwark:  {a:{n:'Bulwark',c:2,blk:10,draw:1},    d:{n:'Spite',c:1,blkdmg:1}},
   grace:    {a:{n:'Grace',c:0,ap:1},              d:{n:'Slaughter',c:2,dmg:22,selfP:6}},
-  vigil:    {a:{n:'Vigil',c:1,blk:5,uc:2},         d:{n:'Bloodlust',c:1,burst:4,selfP:4}},
-  mercy:    {a:{n:'Mercy',c:1,dmg:4,all:1,heal:3}, d:{n:'Ruin',c:2,dmg:9,all:1,shatter:1,mc:1}},
   pillar:   {a:{n:'Rampart',c:2,blk:8,keepBlk:1},  d:{n:'Maw',c:1,ampB:1}},
   echo:     {a:{n:'Pendulum',c:0,dmg:2,rel:6},     d:{n:'Pendulum',c:0,dmg:2,rel:6}},
   eclipse:  {a:{n:'Eclipse',c:1,dmg:5,flip:1},    d:{n:'Eclipse',c:1,dmg:5,flip:1}},
   bloodmark:{a:{n:'Sanguine Seal',c:1,dmg:5,dmgL:1}, d:{n:'Bloodmark',c:1,dmg:7}},
-  brand2:   {a:{n:'Lay Bare',c:1,dmg:3,exp:'shadow',expT:2}, d:{n:'Wither',c:1,dmg:3,weak:2}},
-  dawn:     {a:{n:'Dawnbreak',c:2,dmg:7,all:1,exp:'shadow',expT:1}, d:{n:'Nightfall',c:2,dmg:7,all:1,exp:'holy',expT:1}},
-  kindle:   {a:{n:'Kindle the Dark',c:0,draw:1,emp:'shadow',empT:1}, d:{n:'Blacken the Light',c:0,selfP:4,emp:'holy',empT:1}},
   haste:    {a:{n:'Halo of Blades',c:1,heal:3,rel:4}, d:{n:'Pact of Haste',c:1,dmg:4,all:1,rel:2}},
-  ashen:    {a:{n:'Ashen Guard',c:2,blk:8,weak:1}, d:{n:'Ashen Grip',c:2,dmg:7,leech:1}},
   debt:     {a:{n:'Debt of Light',c:1,dmg:3,all:1,dmgL:1}, d:{n:'Debt of Blood',c:1,dmg:8,selfP:5}},
   feast:    {a:{n:'Purging Light',c:2,dmg:9,purge:1}, d:{n:'Devour',c:2,dmg:8,st:[['poison',4]]}},
-  lanternv: {a:{n:'Lantern Vigil',c:1,blk:4,leech:1}, d:{n:'Rend the Veil',c:1,dmg:5,shatter:1,exp:'holy',expT:1}},
   // status cards: several set up a buff for the other form (the 4th value locks it to that form)
-  oath:     {a:{n:'Dawn Oath',c:1,blk:5,st:[['might',2,2,'demon']]}, d:{n:'Dusk Oath',c:1,dmg:5,st:[['ward',3,2,'angel']]}},
-  brand3:   {a:{n:'Cleansing Fire',c:1,dmg:4,st:[['burn',3,3]],cleanse:'burn'}, d:{n:'Hellbrand',c:1,dmg:3,st:[['burn',4,3]],selfP:2}},
   venom:    {a:{n:'Holy Water',c:1,heal:5,cleanse:1}, d:{n:'Venom',c:0,st:[['poison',4]]}},
   thorn:    {a:{n:'Thornguard',c:1,blk:6,keepBlk:1}, d:{n:'Barbed Hide',c:2,dmg:6,bash:1}},
-  sacrament:{a:{n:'Sacrament',c:1,heal:2,leech:1}, d:{n:'Bloodfeast',c:2,dmg:7,ls:50}},
-  doomsday: {a:{n:'Doomsday',c:2,st:[['doom',24,2]]}, d:{n:'Death Mark',c:1,st:[['doom',12,1]]}},
-  sanctify: {a:{n:'Confession',c:1,blk:4,judge:2}, d:{n:'Original Sin',c:1,sinN:2,all:1,weak:1}},
-  meditate: {a:{n:'Meditate',c:0,mana:1,draw:1}, d:{n:'Gluttony',c:0,mana:4,selfP:8}},
-  twinflame:{a:{n:'Kindred Flame',c:1,dmg:5,st:[['might',2,2,'demon']]}, d:{n:'Kindred Flame',c:1,dmg:5,st:[['might',2,2,'angel']]}},
   plague:   {a:{n:'Holy Rain',c:1,dmg:3,all:1,purge:1}, d:{n:'Plague',c:1,all:1,st:[['poison',5]]}},
-  eventide: {a:{n:'Eventide',c:2,blk:10,st:[['regen',2,3,'demon']]}, d:{n:'Mending Pact',c:1,dmg:5,st:[['regen',2,3,'angel']]}},
-  cinder:   {a:{n:'Twin Embers',c:1,dmg:3,hits:2,st:[['burn',2,2]]}, d:{n:'Brimstone',c:2,dmg:5,all:1,st:[['burn',3,2]]}},
   // build capstones
   duality:  {a:{n:'Duality',c:1,tenUp:3},         d:{n:'Duality',c:1,ampR:1}},
   exsang:   {a:{n:'Requiem',c:1,ampT:1},          d:{n:'Exsanguinate',c:2,dmg:8,all:1,selfP:5}},
   bastion:  {a:{n:'Fortress',c:1,blkX:2},          d:{n:'Reprisal',c:2,blkdmg:1,all:1}},
   pestilence:{a:{n:'Holy Pyre',c:2,dmg:4,all:1,purge:1}, d:{n:'Pestilence',c:1,stX:'poison',all:1}},
   // v0.40: the first rarity set
-  lantern:  {a:{n:'Lantern Swing',c:1,dmg:5,cross:4}, d:{n:'Chain Whip',c:1,dmg:5,twin:1}},
   tithe:    {a:{n:'Tithe',c:1,blk:8,blkL:1,keepBlk:1}, d:{n:'Bloodtithe',c:0,ampBl:1}},
-  halotoss: {a:{n:'Halo Toss',c:1,dmg:4,retKill:1}, d:{n:'Horn Gore',c:1,dmg:8,apKill:1}},
-  alms:     {a:{n:'Alms',c:1,heal:4,goldFull:6},   d:{n:'Extortion',c:1,dmg:6,goldKill:8}},
   bell:     {a:{n:'Judgement Bell',c:0,ampJ:1},   d:{n:"Sinner's Bell",c:0,ampS:1}},
-  weighing: {a:{n:'Weighing',c:1,markMv:'j',draw:1}, d:{n:'Tip the Scale',c:1,markMv:'s',draw:1}},
   divided:  {a:{n:'Divided Soul',c:2,blk:10,flip:1,keepBlk:1}, d:{n:'Severed Soul',c:2,dmg:8,all:1,flip:1}},
   covenant: {a:{n:'Covenant',c:0,draw:1,swTurn:1}, d:{n:'Betrayal',c:0,draw:1,swTurn:1}},
   mirror:   {a:{n:'Mirror of Souls',c:1,mirror:1}, d:{n:'Mirror of Sins',c:0,mirror:1,selfP:3}}, // v0.110: replays your last card this turn on the spot; the Demon pays in life, not energy
@@ -2959,8 +2936,6 @@ const CARDS = {
   tally:    {a:{n:'Tally',c:1,blk:6,judge:2},       d:{n:'Grudge',c:1,dmg:6,sinN:2}},
   // v0.89: cards for keeping, the ultimate and the Demon's frenzy
   patience: {a:{n:'Patience',c:1,blk:5,keepBlk:1}, d:{n:'Pent Fury',c:1,dmg:4,bash:1}},
-  hymn:     {a:{n:'Rising Hymn',c:1,blk:4,uc:2},    d:{n:'Rising Howl',c:1,dmg:5,uc:2}},
-  leash:    {a:{n:'Penitent Guard',c:1,blk:5,cross:4}, d:{n:'Leash',c:2,dmg:13,noFrenzy:1}},
   // v0.139: a legendary for Bulwark and for Affliction
   unbroken: {a:{n:'Unbroken',c:3,blk:18,keepBlk:1}, d:{n:'Landslide',c:3,blkdmg:1,all:1,hits:2}},
   blackdeath:{a:{n:'Last Light',c:1,purge:2,all:1,spent:1}, d:{n:'Black Death',c:1,stX:'poison',stXn:3,all:1,spent:1}},
@@ -3000,7 +2975,7 @@ function rankPath(b) { if (b.pic && RANK_PATH[b.pic]) return RANK_PATH[b.pic];
 const rInc = v => Math.max(1, Math.round(v * .15));
 // CARD_UP: each card's own upgrade path. grow applies on every rank not in perks; perks map rank -> {a: {...}, d: {...}} or 'vow'.
 // values add to that field; keywords are set; 'st:ID:v'/'st:ID:t' add to a status's value/turns; 'st+' adds a new status [id, v, t]
-var CARD_UP = {"strike":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow"}},"guard":{"max":15,"grow":{"a":{"blk":1},"d":{"blk":1}},"perks":{"3":{"a":{"keepBlk":1},"d":{"blk":3}},"6":"vow"}},"smite":{"max":15,"grow":{"a":{"dmg":2},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":5},"d":{"dmg":3}},"6":"vow"}},"mend":{"max":15,"grow":{"a":{"heal":1},"d":{"dmg":1}},"perks":{"3":{"a":{"heal":3},"d":{"dmg":3}},"6":"vow"}},"prayer":{"max":15,"grow":{"a":{"mana":1},"d":{"mana":1}},"perks":{"3":{"a":{"c":-1},"d":{}},"6":"vow"}},"aegis":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"keepBlk":1},"d":{"dmg":3}},"6":"vow"}},"judgement":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"reck":1},"d":{"reck":1}},"6":"vow"}},"halo":{"max":7,"grow":{"a":{},"d":{}},"perks":{"1":{"a":{"regen":1},"d":{"st:might:v":1}},"2":{"a":{"turns":1},"d":{"st:might:t":1}},"3":{"a":{"c":-1},"d":{"st:might:v":1}},"4":{"a":{"regen":1},"d":{"st:might:v":1}},"5":{"d":{"st:might:v":1}},"6":"vow","7":{"d":{"st:might:t":1}}}},"purge":{"max":15,"grow":{"a":{},"d":{"st:poison:v":1}},"perks":{"3":{"a":{"all":1},"d":{"st:poison:v":2}},"6":"vow"}},"sanctuary":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":2}},"perks":{"3":{"a":{"blk":3},"d":{"dmg":5}},"6":"vow"}},"insight":{"max":15,"grow":{"a":{"draw":1},"d":{"draw":1}},"perks":{"3":{"a":{"c":-1},"d":{}},"6":"vow"}},"radiance":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"judge":1},"d":{"sinN":1}},"6":"vow"}},"whisper":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":2}},"perks":{"3":{"a":{"keepBlk":1},"d":{"dmg":5}},"6":"vow"}},"martyr":{"max":15,"grow":{"a":{"heal":1},"d":{"dmg":1}},"perks":{"3":{"a":{"heal":3},"d":{"dmg":3}},"6":"vow"}},"chorus":{"max":7,"grow":{"a":{},"d":{}},"perks":{"1":{"a":{"judge":1},"d":{"sinN":1}},"2":{"a":{"dmg":1},"d":{"dmg":1}},"3":{"a":{"hits":1},"d":{"hits":1}},"4":{"a":{"pierce":1},"d":{"ls":1}},"5":{"a":{"judge":1},"d":{"sinN":1}},"6":"vow","7":{"a":{"hits":1},"d":{"hits":1}}}},"reckon":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"reck":1},"d":{"reck":1}},"6":"vow"}},"brandsin":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"judge":1},"d":{"sinN":1}},"6":"vow"}},"penance":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"judge":1},"d":{"sinN":1}},"6":"vow"}},"scales":{"max":15,"grow":{"a":{"draw":1},"d":{"draw":1}},"perks":{"3":{"a":{"judge":1},"d":{"sinN":1}},"6":"vow"}},"turncoat":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"rel":2},"d":{"rel":2}},"6":"vow"}},"crossing":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"rel":2},"d":{"rel":2}},"6":"vow"}},"tornsoul":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow"}},"unbind":{"max":15,"grow":{"a":{"draw":1},"d":{"ap":1}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}},"6":"vow"}},"blessing":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"st:poison:v":2}},"6":"vow"}},"consecrate":{"max":3,"grow":{"a":{},"d":{"st:poison:v":1}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"bloodprice":{"max":15,"grow":{"a":{"blk":1},"d":{}},"perks":{"3":{"a":{"mana":1},"d":{"selfP":-2}},"6":"vow","9":{"a":{"keepBlk":1},"d":{"selfP":-2}},"12":"vow","15":{"a":{"mana":1},"d":{"ap":1}}}},"lance":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":2}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":5}},"6":"vow"}},"bulwark":{"max":15,"grow":{"a":{"blk":1},"d":{}},"perks":{"3":{"a":{"keepBlk":1},"d":{"c":-1}},"6":"vow"}},"grace":{"max":15,"grow":{"a":{"ap":1},"d":{"dmg":3}},"perks":{"3":{"a":{},"d":{"dmg":7}},"6":"vow"}},"vigil":{"max":10,"grow":{"a":{"blk":1},"d":{}},"perks":{"1":{"a":{"blk":1},"d":{"burst":1}},"3":{"a":{"uc":1},"d":{"selfP":-1}},"4":{"a":{"blk":1},"d":{"burst":1}},"6":"vow","7":{"a":{"blk":1},"d":{"burst":1}},"9":{"a":{"keepBlk":1},"d":{"selfP":-1}},"10":{"a":{"blk":1},"d":{"burst":1}}}},"mercy":{"max":10,"grow":{"a":{},"d":{"dmg":1}},"perks":{"1":{"a":{"dmg":1},"d":{"dmg":1}},"2":{"a":{"heal":1},"d":{"dmg":1}},"3":{"d":{"c":-1}},"4":{"a":{"dmg":1},"d":{"dmg":1}},"5":{"a":{"heal":1},"d":{"dmg":1}},"6":"vow","7":{"a":{"dmg":1},"d":{"dmg":1}},"8":{"a":{"heal":1},"d":{"dmg":1}},"9":{"a":{"heal":1},"d":{"mc":-1}},"10":{"a":{"dmg":1},"d":{"dmg":1}}}},"pillar":{"max":3,"grow":{"a":{"blk":1},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"echo":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"rel":2},"d":{"rel":2}},"6":"vow"}},"eclipse":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow"}},"bloodmark":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow"}},"brand2":{"max":8,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"expT":1},"d":{"weak":1}},"6":"vow","8":{"a":{"expT":1},"d":{"weak":1}}}},"dawn":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"expT":1},"d":{"expT":1}},"6":"vow","9":{"a":{"pierce":1},"d":{"pierce":1}},"12":"vow","15":{"a":{"c":-1},"d":{"c":-1}}}},"kindle":{"max":5,"grow":{"a":{},"d":{}},"perks":{"1":{"d":{"selfP":-1}},"2":{"a":{"empT":1},"d":{"empT":1}},"3":{"a":{"draw":1},"d":{"selfP":-1}},"4":{"d":{"selfP":-1}},"5":{"d":{"selfP":-1}}}},"haste":{"max":15,"grow":{"a":{"heal":1},"d":{"dmg":1}},"perks":{"3":{"a":{"rel":2},"d":{"rel":2}},"6":"vow"}},"ashen":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"weak":1},"d":{"leech":1}},"5":{"a":{"blk":1}},"6":"vow","9":{"a":{"keepBlk":1}},"10":{"a":{"blk":1}},"12":"vow","13":{"a":{"blk":1}},"15":{"a":{"c":-1},"d":{"leech":1}}}},"debt":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow"}},"feast":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"st:poison:v":2}},"6":"vow"}},"lanternv":{"max":10,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"keepBlk":1},"d":{"expT":1}},"6":"vow","9":{"a":{"leech":1},"d":{"expT":1}}}},"oath":{"max":10,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"st:might:v":1},"d":{"st:ward:v":1}},"6":"vow","9":{"a":{"st:might:v":1,"st:might:t":1},"d":{"st:ward:v":1,"st:ward:t":1}}}},"brand3":{"max":10,"grow":{"a":{"dmg":1},"d":{"st:burn:v":1}},"perks":{"3":{"a":{"st:burn:v":1},"d":{"selfP":-1}},"5":{"a":{"st:burn:v":1},"d":{"dmg":1}},"6":"vow","9":{"a":{"st:burn:t":1},"d":{"selfP":-1}}}},"venom":{"max":15,"grow":{"a":{"heal":1},"d":{"st:poison:v":1}},"perks":{"3":{"a":{"heal":3},"d":{"st:poison:v":2}},"6":"vow"}},"thorn":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"blk":3},"d":{"dmg":3}},"6":"vow"}},"sacrament":{"max":15,"grow":{"a":{},"d":{"dmg":1}},"perks":{"3":{"a":{"leech":1},"d":{"pierce":1}},"4":{"a":{"heal":1},"d":{"dmg":1}},"6":"vow","9":{"a":{"heal":1},"d":{"c":-1}},"10":{"a":{"heal":1},"d":{"dmg":1}},"12":"vow","15":{"a":{"heal":1,"leech":1},"d":{"dmg":2}}}},"doomsday":{"max":15,"grow":{"a":{"st:doom:v":2},"d":{"st:doom:v":1}},"perks":{"3":{"a":{"st:doom:v":2},"d":{"st:doom:v":2}},"6":"vow","9":{"a":{"c":-1},"d":{"st:doom:v":2}},"12":"vow","15":{"a":{"st:doom:v":4},"d":{"st:doom:v":3}}}},"sanctify":{"max":9,"grow":{"a":{"blk":1},"d":{}},"perks":{"3":{"a":{"judge":1},"d":{"sinN":1}},"5":{"a":{"blk":1},"d":{"weak":1}},"6":"vow","9":{"a":{"judge":1},"d":{"sinN":1}}}},"meditate":{"max":6,"grow":{"a":{},"d":{}},"perks":{"1":{"a":{"mana":1},"d":{"mana":1}},"2":{"d":{"selfP":-1}},"3":{"a":{"mana":1},"d":{"mana":1}},"4":{"d":{"selfP":-1}},"5":{"a":{"mana":1},"d":{"mana":1}},"6":"vow"}},"twinflame":{"max":10,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"st:might:v":1},"d":{"st:might:v":1}},"6":"vow","9":{"a":{"st:might:v":1,"st:might:t":1},"d":{"st:might:v":1,"st:might:t":1}}}},"plague":{"max":15,"grow":{"a":{"dmg":1},"d":{"st:poison:v":1}},"perks":{"3":{"a":{"dmg":3},"d":{"st:poison:v":2}},"6":"vow"}},"eventide":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"st:regen:v":1},"d":{"st:regen:v":1}},"5":{"a":{"blk":1}},"6":"vow","9":{"a":{"keepBlk":1},"d":{"st:regen:t":1}},"11":{"a":{"blk":1}},"12":"vow","14":{"a":{"blk":1}},"15":{"a":{"c":-1},"d":{"st:regen:v":1}}}},"cinder":{"max":10,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"st:burn:v":1},"d":{"st:burn:v":1}},"4":{"d":{"dmg":1}},"6":"vow","8":{"d":{"dmg":1}},"9":{"a":{"st:burn:v":1},"d":{"c":-1}},"10":{"d":{"dmg":1}}}},"duality":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"exsang":{"max":3,"grow":{"a":{},"d":{"dmg":1}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"bastion":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"pestilence":{"max":3,"grow":{"a":{"dmg":1},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"lantern":{"max":10,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"cross":2}},"6":"vow","9":{"a":{"cross":2},"d":{"draw":1}}}},"tithe":{"max":3,"grow":{"a":{"blk":1},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{}}}},"halotoss":{"max":10,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"pierce":1},"d":{"pierce":1}},"5":{"d":{"dmg":1}},"6":"vow","9":{"d":{"apKill":1}}}},"alms":{"max":10,"grow":{"a":{"heal":1},"d":{"dmg":1}},"perks":{"3":{"a":{"goldFull":2},"d":{"goldKill":2}},"5":{"a":{"goldFull":2},"d":{"dmg":1}},"6":"vow","9":{"a":{"goldFull":2},"d":{"goldKill":3}}}},"bell":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{},"d":{}}}},"weighing":{"max":6,"grow":{"a":{"judge":1},"d":{"sinN":1}},"perks":{"3":{"a":{"draw":1},"d":{"draw":1}},"6":"vow"}},"divided":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"blk":3},"d":{"dmg":3}},"6":"vow"}},"covenant":{"max":3,"grow":{"a":{"draw":1},"d":{"draw":1}},"perks":{"3":{"a":{},"d":{}}}},"mirror":{"max":5,"grow":{"a":{},"d":{"selfP":-1}},"perks":{"2":{"a":{"c":-1},"d":{}},"3":{"a":{"draw":1},"d":{"draw":1}}}},"seal":{"max":5,"grow":{"a":{},"d":{"sealHp":-1}},"perks":{"2":{"a":{"draw":1},"d":{"draw":1}},"3":{"a":{"c":-1},"d":{"c":-1}}}},"verdict":{"max":3,"grow":{"a":{"reapAll":1},"d":{"reapOne":1}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"twohearts":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"wound":{"max":3,"grow":{"a":{"blk":1},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"unburden":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"keepBlk":1},"d":{"dmg":3}},"6":"vow"}},"tally":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"keepBlk":1},"d":{"sinN":1}},"6":"vow"}},"patience":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"blk":3},"d":{"dmg":3}},"6":"vow"}},"hymn":{"max":10,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"uc":1},"d":{"uc":1}},"6":"vow","9":{"a":{"keepBlk":1},"d":{"pierce":1}},"10":{"a":{"uc":1},"d":{"uc":1}}}},"leash":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":2}},"perks":{"3":{"a":{"cross":2},"d":{"pierce":1}},"6":"vow","9":{"a":{"keepBlk":1},"d":{"ls":1}},"12":"vow","15":{"a":{"cross":2},"d":{}}},"every":{"a":2}},"er_cinder":{"max":15,"grow":{"a":{"dmg":2},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_hearth":{"max":15,"grow":{"a":{"blk":1},"d":{"blk":1}},"perks":{"3":{"a":{"keepBlk":1},"d":{"blk":3}},"6":"vow","2":{"a":{"blk":2},"d":{"blk":2}}}},"er_fireball":{"max":15,"grow":{"a":{"dmg":3},"d":{"dmg":1}},"perks":{"3":{"a":{"ht":2},"d":{"vent":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_sparks":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_stoke":{"max":15,"grow":{"a":{"draw":1},"d":{"mana":1}},"perks":{"3":{"a":{"ht":2},"d":{}},"6":"vow","2":{"a":{},"d":{}}}},"er_brand":{"max":15,"grow":{"a":{"st:burn:v":1},"d":{"dmg":1}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"dmg":3}},"6":"vow","2":{"a":{},"d":{"dmg":2}}}},"er_flare":{"max":15,"grow":{"a":{"dmg":2},"d":{"dmg":2}},"perks":{"3":{"a":{"ht":2},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_kiln":{"max":15,"grow":{"a":{"blk":2},"d":{"blk":2}},"perks":{"3":{"a":{"keepBlk":1},"d":{"blk":3}},"6":"vow","2":{"a":{"blk":2},"d":{"blk":2}}}},"er_warmth":{"max":15,"grow":{"a":{"heal":1},"d":{"blk":2}},"perks":{"3":{"a":{"heal":3},"d":{"keepBlk":1}},"6":"vow","2":{"a":{"heal":2},"d":{"blk":2}}}},"er_flicker":{"max":15,"grow":{"a":{"dmg":1},"d":{"st:chill:v":1}},"perks":{"3":{"a":{"dmg":3},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{}}}},"er_ignite":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"ht":2},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_heatwave":{"max":15,"grow":{"a":{"draw":1},"d":{"blk":1}},"perks":{"3":{"a":{"ht":2},"d":{"vent":1}},"6":"vow","2":{"a":{},"d":{"blk":2}}}},"er_backdraft":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_pyre":{"max":15,"grow":{"a":{"dmg":4},"d":{"dmg":2}},"perks":{"3":{"a":{"ht":2},"d":{"dmg":3}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_smoke":{"max":15,"grow":{"a":{"blk":1},"d":{}},"perks":{"3":{"a":{"ht":2},"d":{"c":-1}},"6":"vow","2":{"a":{"blk":2},"d":{}}}},"er_bellows":{"max":15,"grow":{"a":{"ap":1},"d":{"draw":1}},"perks":{"3":{"a":{"ht":2},"d":{"c":-1}},"6":"vow","2":{"a":{},"d":{}}}},"er_meteor":{"max":15,"grow":{"a":{"dmg":2},"d":{"dmg":3}},"perks":{"3":{"a":{"ht":2},"d":{"vent":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_cauter":{"max":15,"grow":{"a":{"heal":1},"d":{"blk":1}},"perks":{"3":{"a":{"heal":3},"d":{"blk":3}},"6":"vow","2":{"a":{"heal":2},"d":{"blk":2}}}},"er_ash":{"max":15,"grow":{"a":{"blk":1},"d":{"blk":1}},"perks":{"3":{"a":{"blk":3},"d":{"keepBlk":1}},"6":"vow","2":{"a":{"blk":2},"d":{"blk":2}}}},"er_wildfire":{"max":15,"grow":{"a":{"st:burn:v":1},"d":{"blk":1}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{},"d":{"blk":2}}}},"er_sear":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"rel":2}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_forge":{"max":9,"grow":{"a":{},"d":{}},"perks":{"1":{"a":{},"d":{"st:regen:v":1}},"2":{"a":{"st:might:v":1},"d":{}},"3":{"a":{"st:might:t":1},"d":{"st:regen:t":1}},"4":{"a":{},"d":{"st:regen:v":1}},"5":{"a":{},"d":{"st:regen:v":1}},"6":"vow","7":{"a":{"st:might:v":1},"d":{}},"8":{"a":{},"d":{"st:regen:v":1}},"9":{"a":{"c":-1},"d":{"c":-1}}}},"er_phoenix":{"max":15,"grow":{"a":{"heal":2},"d":{"heal":1}},"perks":{"3":{"a":{"heal":3},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"heal":2},"d":{"heal":2}}}},"er_combust":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_scorch":{"max":15,"grow":{"a":{"dmg":1},"d":{"blk":1}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_magma":{"max":15,"grow":{"a":{"blk":2},"d":{"blk":2}},"perks":{"3":{"a":{"ht":2},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"blk":2},"d":{"blk":2}}}},"er_fan":{"max":15,"grow":{"a":{"draw":1},"d":{"mana":1}},"perks":{"3":{"a":{"ht":2},"d":{"c":-1}},"6":"vow","2":{"a":{},"d":{}}}},"er_blaze":{"max":15,"grow":{"a":{"dmg":2},"d":{"dmg":2}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_storm":{"max":15,"grow":{"a":{"dmg":1},"d":{"blk":2}},"perks":{"3":{"a":{"dmg":3},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_offering":{"max":15,"grow":{"a":{"ap":1},"d":{"mana":1}},"perks":{"3":{"a":{},"d":{}},"6":"vow","2":{"a":{},"d":{}}}},"er_lantern":{"max":15,"grow":{"a":{"heal":1},"d":{"blk":1}},"perks":{"3":{"a":{"heal":3},"d":{"keepBlk":1}},"6":"vow","2":{"a":{"heal":2},"d":{"blk":2}}}},"er_searing":{"max":15,"grow":{"a":{"dmg":2},"d":{"blk":2}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"vent":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_meltdown":{"max":15,"grow":{"a":{},"d":{"dmg":1}},"perks":{"3":{"a":{"c":-1},"d":{"vent":1}},"6":"vow","2":{"a":{},"d":{"dmg":2}}}},"er_rekindle":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"ifOvh":3},"d":{"vent":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_conflag":{"max":15,"grow":{"a":{"st:burn:v":1},"d":{"blk":1}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"keepBlk":1}},"6":"vow","2":{"a":{},"d":{"blk":2}}}},"er_emberrain":{"max":15,"grow":{"a":{"st:burn:v":1},"d":{"blk":1}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"keepBlk":1}},"6":"vow","2":{"a":{},"d":{"blk":2}}}},"er_fuel":{"max":15,"grow":{"a":{"ht":1},"d":{"dmg":1}},"perks":{"3":{"a":{"ht":2},"d":{"dmg":3}},"6":"vow","2":{"a":{},"d":{"dmg":2}}}},"er_tinder":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{},"d":{}}}},"er_coals":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{},"d":{}}}},"er_cascade":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{},"d":{}}}},"er_boiling":{"max":15,"grow":{"a":{"dmg":2},"d":{"blk":1}},"perks":{"3":{"a":{"ifOvh":3},"d":{"vent":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_smoulder":{"max":15,"grow":{"a":{},"d":{"blk":1}},"perks":{"3":{"a":{"c":-1},"d":{"keepBlk":1}},"6":"vow","2":{"a":{},"d":{"blk":2}}}},"er_sunheart":{"max":3,"grow":{"a":{},"d":{"heatBurst":1}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"er_valve":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{}}}},"er_flashmelt":{"max":3,"grow":{"a":{"dmg":1},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"er_everburn":{"max":3,"grow":{"a":{},"d":{"detX":1}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"er_kindled":{"max":15,"grow":{"a":{"dmg":1},"d":{"blk":1}},"perks":{"3":{"a":{"ht":2},"d":{"blk":3}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_smelt":{"max":15,"grow":{"a":{"dmg":1},"d":{"blk":1}},"perks":{"3":{"a":{"dmg":3},"d":{"keepBlk":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_hymn":{"max":15,"grow":{"a":{"dmg":1},"d":{"blk":1}},"perks":{"3":{"a":{"ifOvh":3},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_eternal":{"max":15,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}},"6":"vow","2":{"a":{},"d":{}}}},"blackdeath":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"unbroken":{"max":3,"grow":{"a":{"blk":2},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"er_thermal":{"max":15,"grow":{"a":{"dmg":1},"d":{"blk":1}},"perks":{"3":{"a":{"rel":2},"d":{"keepBlk":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_engine":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}}};
+var CARD_UP = {"strike":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow"}},"guard":{"max":15,"grow":{"a":{"blk":1},"d":{"blk":1}},"perks":{"3":{"a":{"keepBlk":1},"d":{"blk":3}},"6":"vow"}},"smite":{"max":15,"grow":{"a":{"dmg":2},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":5},"d":{"dmg":3}},"6":"vow"}},"mend":{"max":15,"grow":{"a":{"heal":1},"d":{"dmg":1}},"perks":{"3":{"a":{"heal":3},"d":{"dmg":3}},"6":"vow"}},"prayer":{"max":15,"grow":{"a":{"mana":1},"d":{"mana":1}},"perks":{"3":{"a":{"c":-1},"d":{}},"6":"vow"}},"aegis":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"keepBlk":1},"d":{"dmg":3}},"6":"vow"}},"judgement":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"reck":1},"d":{"reck":1}},"6":"vow"}},"purge":{"max":15,"grow":{"a":{},"d":{"st:poison:v":1}},"perks":{"3":{"a":{"all":1},"d":{"st:poison:v":2}},"6":"vow"}},"sanctuary":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":2}},"perks":{"3":{"a":{"blk":3},"d":{"dmg":5}},"6":"vow"}},"insight":{"max":15,"grow":{"a":{"draw":1},"d":{"draw":1}},"perks":{"3":{"a":{"c":-1},"d":{}},"6":"vow"}},"radiance":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"judge":1},"d":{"sinN":1}},"6":"vow"}},"whisper":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":2}},"perks":{"3":{"a":{"keepBlk":1},"d":{"dmg":5}},"6":"vow"}},"martyr":{"max":15,"grow":{"a":{"heal":1},"d":{"dmg":1}},"perks":{"3":{"a":{"heal":3},"d":{"dmg":3}},"6":"vow"}},"reckon":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"reck":1},"d":{"reck":1}},"6":"vow"}},"brandsin":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"judge":1},"d":{"sinN":1}},"6":"vow"}},"penance":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"judge":1},"d":{"sinN":1}},"6":"vow"}},"scales":{"max":15,"grow":{"a":{"draw":1},"d":{"draw":1}},"perks":{"3":{"a":{"judge":1},"d":{"sinN":1}},"6":"vow"}},"turncoat":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"rel":2},"d":{"rel":2}},"6":"vow"}},"crossing":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"rel":2},"d":{"rel":2}},"6":"vow"}},"tornsoul":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow"}},"unbind":{"max":15,"grow":{"a":{"draw":1},"d":{"ap":1}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}},"6":"vow"}},"blessing":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"st:poison:v":2}},"6":"vow"}},"consecrate":{"max":3,"grow":{"a":{},"d":{"st:poison:v":1}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"lance":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":2}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":5}},"6":"vow"}},"bulwark":{"max":15,"grow":{"a":{"blk":1},"d":{}},"perks":{"3":{"a":{"keepBlk":1},"d":{"c":-1}},"6":"vow"}},"grace":{"max":15,"grow":{"a":{"ap":1},"d":{"dmg":3}},"perks":{"3":{"a":{},"d":{"dmg":7}},"6":"vow"}},"pillar":{"max":3,"grow":{"a":{"blk":1},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"echo":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"rel":2},"d":{"rel":2}},"6":"vow"}},"eclipse":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow"}},"bloodmark":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow"}},"haste":{"max":15,"grow":{"a":{"heal":1},"d":{"dmg":1}},"perks":{"3":{"a":{"rel":2},"d":{"rel":2}},"6":"vow"}},"debt":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow"}},"feast":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"st:poison:v":2}},"6":"vow"}},"venom":{"max":15,"grow":{"a":{"heal":1},"d":{"st:poison:v":1}},"perks":{"3":{"a":{"heal":3},"d":{"st:poison:v":2}},"6":"vow"}},"thorn":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"blk":3},"d":{"dmg":3}},"6":"vow"}},"plague":{"max":15,"grow":{"a":{"dmg":1},"d":{"st:poison:v":1}},"perks":{"3":{"a":{"dmg":3},"d":{"st:poison:v":2}},"6":"vow"}},"duality":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"exsang":{"max":3,"grow":{"a":{},"d":{"dmg":1}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"bastion":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"pestilence":{"max":3,"grow":{"a":{"dmg":1},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"tithe":{"max":3,"grow":{"a":{"blk":1},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{}}}},"bell":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{},"d":{}}}},"divided":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"blk":3},"d":{"dmg":3}},"6":"vow"}},"covenant":{"max":3,"grow":{"a":{"draw":1},"d":{"draw":1}},"perks":{"3":{"a":{},"d":{}}}},"mirror":{"max":5,"grow":{"a":{},"d":{"selfP":-1}},"perks":{"2":{"a":{"c":-1},"d":{}},"3":{"a":{"draw":1},"d":{"draw":1}}}},"seal":{"max":5,"grow":{"a":{},"d":{"sealHp":-1}},"perks":{"2":{"a":{"draw":1},"d":{"draw":1}},"3":{"a":{"c":-1},"d":{"c":-1}}}},"verdict":{"max":3,"grow":{"a":{"reapAll":1},"d":{"reapOne":1}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"twohearts":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"wound":{"max":3,"grow":{"a":{"blk":1},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"unburden":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"keepBlk":1},"d":{"dmg":3}},"6":"vow"}},"tally":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"keepBlk":1},"d":{"sinN":1}},"6":"vow"}},"patience":{"max":15,"grow":{"a":{"blk":1},"d":{"dmg":1}},"perks":{"3":{"a":{"blk":3},"d":{"dmg":3}},"6":"vow"}},"er_cinder":{"max":15,"grow":{"a":{"dmg":2},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_hearth":{"max":15,"grow":{"a":{"blk":1},"d":{"blk":1}},"perks":{"3":{"a":{"keepBlk":1},"d":{"blk":3}},"6":"vow","2":{"a":{"blk":2},"d":{"blk":2}}}},"er_fireball":{"max":15,"grow":{"a":{"dmg":3},"d":{"dmg":1}},"perks":{"3":{"a":{"ht":2},"d":{"vent":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_sparks":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_stoke":{"max":15,"grow":{"a":{"draw":1},"d":{"mana":1}},"perks":{"3":{"a":{"ht":2},"d":{}},"6":"vow","2":{"a":{},"d":{}}}},"er_brand":{"max":15,"grow":{"a":{"st:burn:v":1},"d":{"dmg":1}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"dmg":3}},"6":"vow","2":{"a":{},"d":{"dmg":2}}}},"er_flare":{"max":15,"grow":{"a":{"dmg":2},"d":{"dmg":2}},"perks":{"3":{"a":{"ht":2},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_kiln":{"max":15,"grow":{"a":{"blk":2},"d":{"blk":2}},"perks":{"3":{"a":{"keepBlk":1},"d":{"blk":3}},"6":"vow","2":{"a":{"blk":2},"d":{"blk":2}}}},"er_warmth":{"max":15,"grow":{"a":{"heal":1},"d":{"blk":2}},"perks":{"3":{"a":{"heal":3},"d":{"keepBlk":1}},"6":"vow","2":{"a":{"heal":2},"d":{"blk":2}}}},"er_flicker":{"max":15,"grow":{"a":{"dmg":1},"d":{"st:chill:v":1}},"perks":{"3":{"a":{"dmg":3},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{}}}},"er_ignite":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"ht":2},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_heatwave":{"max":15,"grow":{"a":{"draw":1},"d":{"blk":1}},"perks":{"3":{"a":{"ht":2},"d":{"vent":1}},"6":"vow","2":{"a":{},"d":{"blk":2}}}},"er_backdraft":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_pyre":{"max":15,"grow":{"a":{"dmg":4},"d":{"dmg":2}},"perks":{"3":{"a":{"ht":2},"d":{"dmg":3}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_smoke":{"max":15,"grow":{"a":{"blk":1},"d":{}},"perks":{"3":{"a":{"ht":2},"d":{"c":-1}},"6":"vow","2":{"a":{"blk":2},"d":{}}}},"er_bellows":{"max":15,"grow":{"a":{"ap":1},"d":{"draw":1}},"perks":{"3":{"a":{"ht":2},"d":{"c":-1}},"6":"vow","2":{"a":{},"d":{}}}},"er_meteor":{"max":15,"grow":{"a":{"dmg":2},"d":{"dmg":3}},"perks":{"3":{"a":{"ht":2},"d":{"vent":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_cauter":{"max":15,"grow":{"a":{"heal":1},"d":{"blk":1}},"perks":{"3":{"a":{"heal":3},"d":{"blk":3}},"6":"vow","2":{"a":{"heal":2},"d":{"blk":2}}}},"er_ash":{"max":15,"grow":{"a":{"blk":1},"d":{"blk":1}},"perks":{"3":{"a":{"blk":3},"d":{"keepBlk":1}},"6":"vow","2":{"a":{"blk":2},"d":{"blk":2}}}},"er_wildfire":{"max":15,"grow":{"a":{"st:burn:v":1},"d":{"blk":1}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{},"d":{"blk":2}}}},"er_sear":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"rel":2}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_phoenix":{"max":15,"grow":{"a":{"heal":2},"d":{"heal":1}},"perks":{"3":{"a":{"heal":3},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"heal":2},"d":{"heal":2}}}},"er_combust":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"dmg":3},"d":{"dmg":3}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_scorch":{"max":15,"grow":{"a":{"dmg":1},"d":{"blk":1}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_magma":{"max":15,"grow":{"a":{"blk":2},"d":{"blk":2}},"perks":{"3":{"a":{"ht":2},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"blk":2},"d":{"blk":2}}}},"er_fan":{"max":15,"grow":{"a":{"draw":1},"d":{"mana":1}},"perks":{"3":{"a":{"ht":2},"d":{"c":-1}},"6":"vow","2":{"a":{},"d":{}}}},"er_blaze":{"max":15,"grow":{"a":{"dmg":2},"d":{"dmg":2}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_storm":{"max":15,"grow":{"a":{"dmg":1},"d":{"blk":2}},"perks":{"3":{"a":{"dmg":3},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_offering":{"max":15,"grow":{"a":{"ap":1},"d":{"mana":1}},"perks":{"3":{"a":{},"d":{}},"6":"vow","2":{"a":{},"d":{}}}},"er_lantern":{"max":15,"grow":{"a":{"heal":1},"d":{"blk":1}},"perks":{"3":{"a":{"heal":3},"d":{"keepBlk":1}},"6":"vow","2":{"a":{"heal":2},"d":{"blk":2}}}},"er_searing":{"max":15,"grow":{"a":{"dmg":2},"d":{"blk":2}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"vent":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_meltdown":{"max":15,"grow":{"a":{},"d":{"dmg":1}},"perks":{"3":{"a":{"c":-1},"d":{"vent":1}},"6":"vow","2":{"a":{},"d":{"dmg":2}}}},"er_rekindle":{"max":15,"grow":{"a":{"dmg":1},"d":{"dmg":1}},"perks":{"3":{"a":{"ifOvh":3},"d":{"vent":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"dmg":2}}}},"er_conflag":{"max":15,"grow":{"a":{"st:burn:v":1},"d":{"blk":1}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"keepBlk":1}},"6":"vow","2":{"a":{},"d":{"blk":2}}}},"er_emberrain":{"max":15,"grow":{"a":{"st:burn:v":1},"d":{"blk":1}},"perks":{"3":{"a":{"st:burn:v":2},"d":{"keepBlk":1}},"6":"vow","2":{"a":{},"d":{"blk":2}}}},"er_fuel":{"max":15,"grow":{"a":{"ht":1},"d":{"dmg":1}},"perks":{"3":{"a":{"ht":2},"d":{"dmg":3}},"6":"vow","2":{"a":{},"d":{"dmg":2}}}},"er_tinder":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{},"d":{}}}},"er_coals":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{},"d":{}}}},"er_cascade":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{},"d":{}}}},"er_boiling":{"max":15,"grow":{"a":{"dmg":2},"d":{"blk":1}},"perks":{"3":{"a":{"ifOvh":3},"d":{"vent":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_smoulder":{"max":15,"grow":{"a":{},"d":{"blk":1}},"perks":{"3":{"a":{"c":-1},"d":{"keepBlk":1}},"6":"vow","2":{"a":{},"d":{"blk":2}}}},"er_sunheart":{"max":3,"grow":{"a":{},"d":{"heatBurst":1}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"er_valve":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{}}}},"er_flashmelt":{"max":3,"grow":{"a":{"dmg":1},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"er_everburn":{"max":3,"grow":{"a":{},"d":{"detX":1}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"er_kindled":{"max":15,"grow":{"a":{"dmg":1},"d":{"blk":1}},"perks":{"3":{"a":{"ht":2},"d":{"blk":3}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_smelt":{"max":15,"grow":{"a":{"dmg":1},"d":{"blk":1}},"perks":{"3":{"a":{"dmg":3},"d":{"keepBlk":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_hymn":{"max":15,"grow":{"a":{"dmg":1},"d":{"blk":1}},"perks":{"3":{"a":{"ifOvh":3},"d":{"st:chill:t":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_eternal":{"max":15,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}},"6":"vow","2":{"a":{},"d":{}}}},"blackdeath":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"unbroken":{"max":3,"grow":{"a":{"blk":2},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}},"er_thermal":{"max":15,"grow":{"a":{"dmg":1},"d":{"blk":1}},"perks":{"3":{"a":{"rel":2},"d":{"keepBlk":1}},"6":"vow","2":{"a":{"dmg":2},"d":{"blk":2}}}},"er_engine":{"max":3,"grow":{"a":{},"d":{}},"perks":{"3":{"a":{"c":-1},"d":{"c":-1}}}}};
 const KEYW = ['pierce', 'ls', 'keepBlk', 'shatter', 'all', 'freeSw', 'flip'];
 const cardMax = id => Math.min(RANK_MAX, (CARD_UP[id] && CARD_UP[id].max) || RANK_MAX);
 function upApply(o, dl) { if (!dl) return; for (const k in dl) { const v = dl[k];
@@ -3300,7 +3275,7 @@ const RAR = {common:{n:'Common'}, rare:{n:'Rare'}, epic:{n:'Epic'}, legendary:{n
 const ECHO_HALF = ['dmg','blk','heal','bless','mana','burst','sunder','vuln','draw','ap','selfP','cross','mark','cursed','cHeal','reapS','reapJ'];
 const ECHO_DROP = ['self','selfP','flip','freeSw','bp','hold','holdP','mc','uc','regen','fury','blkdmg','emp','exp','leech','weak','nextFree','swBlk','swDmg','wound','heatBurst','tick','tickV'];
 const echoCap = () => { const cp = COMPANIONS[S && S.comp]; return cp && cp.cap ? cp.cap : eqd('irontether') ? gstp('irontether', 4, 5) : 3; };
-const echoPct = cp => (cp.starter ? cp.pct : .4 + .05 * (compLv() - 1)) + gs('hungryvessel', .1, .02) + .04 * TR('echobond');
+const echoPct = cp => (cp.starter ? cp.pct : .4 + .05 * (compLv() - 1)) + gs('hungryvessel', .1, .02) + .04 * 0;
 function scaleFace(e, pct) {
   if (!pct) return null;
   const o = {...e}; ECHO_DROP.forEach(k => delete o[k]);
@@ -3562,14 +3537,14 @@ const STATUS = {
   vamp:   {n:'Lifesteal', on:'self', d:v => `Heals for ${v}% of the damage dealt`},
 };
 // is the status active right now? form-locked ones only work in their form (enemies have no form)
-const stOn = (h, id) => { const x = h && h.st && h.st[id]; return x && x.v > 0 && (!x.f || !h.form || (h === S.p && (boon('twinsoul') || TR('twinsoul'))) || h.form === x.f || h === S.p && P().form === x.f) ? x : null; };
+const stOn = (h, id) => { const x = h && h.st && h.st[id]; return x && x.v > 0 && (!x.f || !h.form || (h === S.p && (boon('twinsoul') || 0)) || h.form === x.f || h === S.p && P().form === x.f) ? x : null; };
 const stV = (h, id) => { const x = stOn(h, id); return x ? x.v : 0; };
-function addSt(h, id, v, t, f) { if (id === 'burn' && S.p && h !== S.p && boon('rotgarden')) return; if (!h.st) h.st = {}; if (id === 'chill' && t && TR('winterheart')) t++; if (id === 'chill' && t && S.p && h !== S.p && boon('hoarfrost')) t++;
-  if (id === 'chill' && S.p && h !== S.p && HEATD() && dmode() === 'unD') { h.chN = (h.chN || 0) + 1; if (h.chN >= 4 && !h.frzd) { h.chN = 0; h.frzd = 1; h.frozen = Math.max(h.frozen || 0, 1); fxe('frz', {t: h}); log(h.n + ' freezes solid.'); } }
+function addSt(h, id, v, t, f) { if (id === 'burn' && S.p && h !== S.p && boon('rotgarden')) return; if (!h.st) h.st = {}; if (id === 'chill' && t && 0) t++; if (id === 'chill' && t && S.p && h !== S.p && boon('hoarfrost')) t++;
+  if (id === 'chill' && S.p && h !== S.p && HEATD() && false) { h.chN = (h.chN || 0) + 1; if (h.chN >= 4 && !h.frzd) { h.chN = 0; h.frzd = 1; h.frozen = Math.max(h.frozen || 0, 1); fxe('frz', {t: h}); log(h.n + ' freezes solid.'); } }
   if (id === 'burn' && h !== S.p && S.p && S.p.evb) v += 1; // Everburn
   if (h !== S.p && S.f && S.p && ['poison', 'burn', 'doom'].includes(id)) { if (compOn('rat')) v += 1 + Math.floor((compLv() - 1) / 2); S.p.affT = (S.p.affT || 0) + 1; compCombo('aff', S.p.affT); }
   if (h !== S.p && S.f && ST_FX[id] && !FXQ.some(q => q.k === 'stap' && q.t === h && q.id === id)) fxe('stap', {t: h, id});
-  if (h === S.p) { if (f && t && eqd('twinhalo')) t += gstp('twinhalo', 1, 7); if (f && id !== 'weak' && id !== 'frail') v = Math.ceil(v * (1 + .2 * TR('oathkeeper'))); if (id === 'regen' || id === 'ward') v = Math.ceil(v * (1 + .15 * TR('sanctity'))); }
+  if (h === S.p) { if (f && t && eqd('twinhalo')) t += gstp('twinhalo', 1, 7); if (f && id !== 'weak' && id !== 'frail') v = Math.ceil(v * (1 + .2 * 0)); if (id === 'regen' || id === 'ward') v = Math.ceil(v * (1 + .15 * 0)); }
   const o = h.st[id];
   if (!o) { h.st[id] = {v, t: t || 0, f: f || null}; return; }
   if (id === 'poison' || id === 'doom') { o.v += v; if (id === 'doom' && !o.t) o.t = t || 0; return; }
@@ -3594,7 +3569,7 @@ function stTick(h, isP) { if (!h.st) return 0; let dmg = 0; const afl = ['burn',
     else if (on && id === 'regen') { if (isP) healP(x.v + gsr('mendvial', 2, .5)); else h.hp = Math.min(h.max, h.hp + x.v); if (!isP) fxe('eheal', {i: S.f.en.indexOf(h), n: x.v}); }
     else if (on && id === 'ward') h.blk += x.v;
     else if (on && id === 'focus' && isP) h.mana = Math.min(h.maxMana, h.mana + x.v);
-    if (x.t && id !== 'poison' && !(id === 'chill' && !isP && HEATD() && dmode() === 'unD') && !(id === 'burn' && !isP && S.p && S.p.evb)) { x.t--; if (!x.t) x.v = 0; }
+    if (x.t && id !== 'poison' && !(id === 'chill' && !isP && HEATD() && false) && !(id === 'burn' && !isP && S.p && S.p.evb)) { x.t--; if (!x.t) x.v = 0; }
     if (x.v <= 0) delete h.st[id]; }
   if (dmg) { if (isP) { loseHp(dmg, afl.length ? 'afflictions (' + afl.join(', ') + ')' : 'afflictions'); log('Your afflictions bite for ' + dmg + '.'); } else { h.hp = Math.max(0, h.hp - dmg); const pk = Object.keys(parts).filter(k => parts[k] > 0); pk.forEach((k, j) => fxe('hit', {t: h, d: parts[k], col: k, dead: j === pk.length - 1 && h.hp <= 0})); if (h.hp <= 0) h.dying = true; } /* one number per affliction, in its own colour */ }
   return dmg; }
@@ -3605,7 +3580,7 @@ function applySt(e, ts) { const p = P(), bu = p.ampBu && (e.st || []).some(x => 
   if (id === 'doom' && boon('knell')) v = Math.ceil(v * 1.5);
   if (id === 'doom' && boon('slowfuse')) { v *= 2; t = (t || 1) + 1; }
   if (id === 'doom' && eqd('gravebell')) v = Math.ceil(v * (1.25 + .05 * (ilv('gravebell') - 1)));
-  if ((id === 'burn' || id === 'poison' || id === 'doom') && TR('pyre')) v = Math.ceil(v * (1 + .15 * TR('pyre')));
+  if ((id === 'burn' || id === 'poison' || id === 'doom') && 0) v = Math.ceil(v * (1 + .15 * 0));
   if (S0.on === 'self') addSt(p, id, v, t, f); else ts.forEach(x => { if (x.hp > 0) addSt(x, id, v, t, f); }); }); }
 // account talents: every rank costs a little more, and there is no cap
 const ACCT = [ /* v0.137: small capped picks that help a bit; no flat damage, crit, block or lifesteal */
@@ -3623,105 +3598,6 @@ const ACCT_C = [60, 140, 260], acctCost = r => ACCT_C[Math.min(r, ACCT_C.length 
 const atMaxed = x => AT(x.id) >= (x.max || 1), atCan = x => !atMaxed(x) && (META.souls || 0) >= acctCost(AT(x.id));
 const stepN = r => r ? 1 + Math.floor((r - 1) / 4) : 0, stepP = r => r ? (r - 1) % 4 * 25 : 0, stepRoll = r => stepN(r) + (Math.random() * 100 < stepP(r) ? 1 : 0); // a count that grows every 4 ranks; the ranks between add a 25% chance of one more
 const stepTxt = (r, w) => stepP(r) ? ` · ${stepP(r)}% chance of ${w}` : '';
-// duo trees: 5 rows of 2 talents (5 ranks each) and a 1-rank capstone. Row k needs 5k points in that tree; the capstone needs 40.
-const TREES = {fallen: [
-  {id:'grace', n:'Grace', f:'angel', blurb:'The Angel: block, healing and holy light', t:[
-    {id:'steadfast', n:'Steadfast', art:'shield', d:r => `+${5 * r}% block`},
-    {id:'holylight', n:'Holy Light', art:'burst', d:r => `+${3 * r}% Holy damage`},
-    {id:'mender', n:'Mender', art:'heart', d:r => `+${10 * r}% healing`},
-    {id:'mercy', n:'Deep Blessing', art:'heart', d:r => `Bless heals ${r} more each turn`},
-    {id:'firstlight', n:'First Light', art:'shield', d:r => `Start each fight with ${2 * r} block`},
-    {id:'vigil', n:'Standing Guard', art:'hourglass', d:r => `Keep ${10 * r}% of your block for your next turn`},
-    {id:'halo', n:'Hale', art:'rune', d:r => `+${3 * r} max life`},
-    {id:'sanctity', n:'Sanctity', art:'venom', d:r => `Regen and Ward you gain are ${15 * r}% stronger`},
-    {id:'clarity', n:'Clarity', art:'orb', d:r => r >= 5 ? 'Switching is free' : `${20 * r}% chance a switch is free`},
-    {id:'wall', n:'Shield Wall', art:'shield', d:r => `Your first block card each turn gives +${2 * r} block`},
-    {id:'avatar', n:'Avatar of Grace', art:'burst', cap:1, d:() => 'The Angel no longer loses damage each turn'}]},
-  {id:'wrath', n:'Wrath', f:'demon', blurb:'The Demon: raw damage, blood and execution', t:[
-    {id:'fury', n:'Fury', art:'slash', d:r => `+${3 * r}% damage as the Demon`},
-    {id:'shadowm', n:'Shadow Mastery', art:'burst', d:r => `+${3 * r}% Shadow damage`},
-    {id:'bloodthirst', n:'Bloodthirst', art:'heart', d:r => `Demon life costs are ${10 * r}% lower`},
-    {id:'gorge', n:'Gorge', art:'heart', d:r => `Heal ${r} when you kill an enemy`},
-    {id:'hide', n:'Hardened Hide', art:'shield', d:r => `Start each turn with ${r} block`},
-    {id:'savage', n:'Savagery', art:'slash', d:r => `+${2 * r}% crit chance`},
-    {id:'exec', n:'Executioner', art:'skull', d:r => `+${5 * r}% damage to enemies below half life`},
-    {id:'bloodaura', n:'Blood Aura', art:'heart', d:r => `Attacks heal ${r / 2}% of damage dealt`},
-    {id:'rage', n:'Mounting Rage', art:'burst', d:r => `As the Demon: +2 damage, +2 more each turn you stay (max +${r})`},
-    {id:'pyre', n:'Malice', art:'burst', d:r => `Burn, Poison and Doom you inflict are ${15 * r}% stronger`},
-    {id:'heartwrath', n:'Heart of Wrath', art:'skull', cap:1, d:() => 'Kills as the Demon give +2 energy and draw 1'}]},
-  {id:'twilight', n:'Twilight', f:'twin', blurb:'Switching: free changes, tempo and balance', t:[
-    {id:'quick', n:'Quick Change', art:'twin', d:r => `${15 * r}% chance a switch is free`},
-    {id:'turning', n:'Turning', art:'tome', d:r => (r >= 5 ? 'Each switch: draw 1' : `${20 * r}% chance to draw 1 when you switch`) + ' (twice a turn)'},
-    {id:'ascend', n:'Ascend', art:'rune', d:r => (r >= 5 ? 'Each switch: +1 Ult' : `${20 * r}% chance a switch gives +1 Ult`) + ' (twice a turn)'},
-    {id:'afterimage', n:'Afterimage', art:'shield', d:r => `Each switch: Block ${r}`},
-    {id:'crossfate', n:'Crossed Fate', art:'twin', d:r => `Switched: bonuses are ${20 * r}% bigger`},
-    {id:'echobond', n:'Echo Bond', art:'orb', d:r => `Companion echoes ${4 * r}% stronger`},
-    {id:'balance', n:'Balance', art:'twin', d:r => `After you switch: +${3 * r}% damage this turn`},
-    {id:'oathkeeper', n:'Oathkeeper', art:'twin', d:r => r >= 5 ? 'Side-only buffs you gain are twice as strong' : `Side-only buffs you gain are ${20 * r}% stronger`},
-    {id:'flow', n:'Flow', art:'hourglass', d:r => `${20 * r}% chance the first card after a switch costs 0 energy`},
-    {id:'edge', n:'Twilight Edge', art:'slash', d:r => `Your first hit after each switch deals +${r}`},
-    {id:'perfect', n:'Perfect Balance', art:'twin', cap:1, d:() => 'Your first switch each turn is free'}]},
-]};
-// passives: unlimited permanent buffs, bought with points from levels past the talent cap
-const PASSIVES = {fallen: [
-  {id:'vigor', n:'Vigor', art:'heart', f:'angel', d:r => `+${2 * r} max life`},
-  {id:'holym', n:'Holy Might', art:'burst', f:'angel', d:r => `+${2 * r}% Holy damage`},
-  {id:'shadowm2', n:'Infernal Might', art:'burst', f:'demon', d:r => `+${2 * r}% Shadow damage`},
-  {id:'warding', n:'Warding', art:'shield', f:'angel', d:r => `+${2 * r}% block`},
-  {id:'resto2', n:'Renewal', art:'heart', f:'demon', d:r => `+${2 * r}% healing`},
-  {id:'pockets', n:'Deep Pockets', art:'orb', f:'demon', d:r => `+${3 * r}% gold`},
-  {id:'keeneye', n:'Keen Eye', art:'tome', f:'angel', max:25, d:r => `${Math.min(100, 4 * r)}% chance card rewards offer 4 cards`},
-  {id:'hearth', n:'Hearth', art:'heart', f:'angel', d:r => `Rests heal ${2 * r} more`},
-  {id:'flask', n:'Spare Flask', art:'orb', f:'demon', max:20, d:r => `${Math.min(100, 5 * r)}% chance to start each run with an extra Healing Potion`},]};
-// Ember & Rime: Pyre (fire), Glacier (frost), Equilibrium (both). Ids shared with The Fallen (halo, hide, afterimage, quick, turning, ascend, balance, perfect) reuse the same effect.
-TREES.ember = [
-  {id:'pyre', n:'Pyre', f:'angel', blurb:'Ember: build Heat, burn bright, Overheat on purpose', t:[
-    {id:'searing', n:'Searing', art:'slash', d:r => `+${2 * r}% damage`},
-    {id:'firem', n:'Fire Mastery', art:'burst', d:r => `+${2 * r}% Fire damage`},
-    {id:'kindling', n:'Kindling', art:'burst', d:r => `Start each fight with +${Math.ceil(r * .6)} Heat`},
-    {id:'fireproof', n:'Fireproof', art:'shield', d:r => `Overheat hurts you ${4 - Math.max(1, 4 - Math.ceil(r * .6))} less`},
-    {id:'stoked', n:'Stoked', art:'rage', d:r => `+${2 * r}% crit chance`},
-    {id:'pyreheart', n:'Pyre Heart', art:'burst', d:r => `Overheat deals ${r} more`},
-    {id:'hothands', n:'Hot Hands', art:'slash', d:r => `At 6+ Heat, Ember hits deal +${Math.ceil(r / 2)}`},
-    {id:'ashborn', n:'Ashborn', art:'heart', d:r => `Heal ${Math.ceil(r / 2)} when you Overheat`},
-    {id:'halo', n:'Warm Core', art:'heart', d:r => `+${3 * r} max life`},
-    {id:'flashpoint', n:'Flashpoint', art:'shield', d:r => `Gain ${r} block when you Overheat`},
-    {id:'livingflame', n:'Living Flame', art:'burst', cap:1, d:() => 'Overheat doesn\'t hurt you'}]},
-  {id:'glacier', n:'Glacier', f:'demon', blurb:'Rime: chill, freeze, and vent Heat into walls of ice', t:[
-    {id:'frostm', n:'Frost Mastery', art:'burst', d:r => `+${3 * r}% Frost damage`},
-    {id:'glacial', n:'Glacial', art:'shield', d:r => `+${5 * r}% block`},
-    {id:'brittle', n:'Brittle', art:'skull', d:r => `Hits on Chilled enemies deal ${r} more`},
-    {id:'hide', n:'Rimeguard', art:'shield', d:r => `Start each turn with ${r} block`},
-    {id:'coldhands', n:'Cold Hands', art:'rage', d:r => `+${2 * r}% crit chance`},
-    {id:'permafrost', n:'Permafrost', art:'hourglass', d:r => `Keep ${10 * r}% of your block for your next turn`},
-    {id:'icevent', n:'Rime Shell', art:'shield', d:() => 'Block cards get +4'},
-    {id:'numbing', n:'Numbing Cold', art:'skull', d:r => `Chilled enemies deal a further ${3 * r}% less`},
-    {id:'frostlife', n:'Frozen Blood', art:'heart', d:r => `+${3 * r} max life`},
-    {id:'winterrest', n:'Winter Rest', art:'heart', d:r => `Heal ${Math.ceil(r / 2)} at the start of each turn`},
-    {id:'winterheart', n:'Heart of Winter', art:'burst', cap:1, d:() => 'Your Freeze and Chill last 1 turn longer'}]},
-  {id:'equil', n:'Equilibrium', f:'twin', blurb:'Both: switch at the right moment, ride the edge', t:[
-    {id:'afterimage', n:'Steam Shield', art:'shield', d:r => `Each switch: Block ${r}`},
-    {id:'balance', n:'Tempered', art:'twin', d:r => `After you switch: +${3 * r}% damage this turn`},
-    {id:'thermal', n:'Thermal Shock', art:'rage', d:r => `Your first hit after each switch deals +${r}`},
-    {id:'quick', n:'Quick Shift', art:'hourglass', d:r => `${15 * r}% chance switching is free`},
-    {id:'steam', n:'Scalding Steam', art:'burst', d:r => `Switching at 6+ Heat deals ${2 * r} to every enemy`},
-    {id:'controlled', n:'Controlled Burn', art:'orb', d:r => r >= 3 ? 'Rime no longer loses Heat' : `Rank 3: Rime no longer loses Heat (${r}/3)`},
-    {id:'erwell', n:'Reserve', art:'orb', d:r => `Start each fight with ${r} extra mana`},
-    {id:'turning', n:'Fresh Hand', art:'tome', d:r => (r >= 5 ? 'Each switch: draw 1' : `${20 * r}% chance to draw 1 when you switch`) + ' (twice a turn)'},
-    {id:'ascend', n:'Surge', art:'rune', d:r => (r >= 5 ? 'Each switch: +1 Ult' : `${20 * r}% chance a switch gives +1 Ult`) + ' (twice a turn)'},
-    {id:'equivital', n:'Equipoise', art:'heart', d:r => `+${2 * r} max life`},
-    {id:'perfect', n:'Perfect Balance', art:'twin', cap:1, d:() => 'Your first switch each turn is free'}]}];
-PASSIVES.ember = [
-  {id:'vigor', n:'Vigor', art:'heart', f:'angel', d:r => `+${2 * r} max life`},
-  {id:'holym', n:'Fire Might', art:'burst', f:'angel', d:r => `+${2 * r}% Fire damage`},
-  {id:'shadowm2', n:'Frost Might', art:'burst', f:'demon', d:r => `+${2 * r}% Frost damage`},
-  {id:'warding', n:'Warding', art:'shield', f:'demon', d:r => `+${2 * r}% block`},
-  {id:'resto2', n:'Renewal', art:'heart', f:'angel', d:r => `+${2 * r}% healing`},
-  {id:'pockets', n:'Deep Pockets', art:'orb', f:'demon', d:r => `+${3 * r}% gold`},
-  {id:'keeneye', n:'Keen Eye', art:'tome', f:'angel', max:25, d:r => `${Math.min(100, 4 * r)}% chance card rewards offer 4 cards`},
-  {id:'hearth', n:'Hearth', art:'heart', f:'angel', d:r => `Rests heal ${2 * r} more`},
-  {id:'flask', n:'Spare Flask', art:'orb', f:'demon', max:20, d:r => `${Math.min(100, 5 * r)}% chance to start each run with an extra Healing Potion`}
-];
 // Ember & Rime cards: a = Ember (fire) face, d = Rime (frost) face. ht = Heat gained; vent = +N per Heat, then Heat drops to 0; freeze = enemy skips turns.
 const ER_CARDS = {
   er_cinder: {a:{n:'Cinder Shot',c:1,dmg:8}, d:{n:'Frost Nip',c:1,dmg:5,st:[['chill',1,2]]}},
@@ -3745,7 +3621,6 @@ const ER_CARDS = {
   er_ash: {a:{n:'Ash Veil',c:1,blk:5,keepBlk:1}, d:{n:'Mist',c:1,blk:3,draw:1}},
   er_wildfire: {a:{n:'Wildfire',c:2,all:1,st:[['burn',3,3]]}, d:{n:'Rime Field',c:2,blk:6,all:1,st:[['chill',1,2]]}},
   er_sear: {a:{n:'Sear',c:1,dmg:6,xChill:2}, d:{n:'Ice Pick',c:1,dmg:6,rel:3}},
-  er_forge:    {a:{n:'Forge',c:2,st:[['might',2,3]]},     d:{n:'Slow Thaw',c:2,st:[['regen',3,3]]}},
   er_phoenix: {a:{n:'Phoenix Flame',c:2,heal:8}, d:{n:'Snowfall',c:2,heal:4,all:1,st:[['chill',1,2]]}},
   er_combust: {a:{n:'Combust',c:2,dmg:5,hits:2,xChill:2}, d:{n:'Splinter',c:2,dmg:5,hits:3}},
   er_scorch: {a:{n:'Scorch',c:2,dmg:5,all:1,st:[['burn',2,2]]}, d:{n:'Freezing Fog',c:1,blk:3,all:1,st:[['chill',1,2]]}},
@@ -3801,78 +3676,25 @@ const ER_SPELLS = [
   {id:'er_winter',f:'demon',n:"Winter's Wrath",m:6,cd:4,e:{dmg:10,all:1,st:[['chill',1,3]]}}];
 [...SPELL_POOL, ...ER_SPELLS].forEach(s => { s.e.pic = 'sp_' + s.id; }); // each spell may have its own picture in CARD_PIC
 const ER_ULT = {angel:{n:'Pyroclasm',e:{dmg:18,all:1,ht:6}}, demon:{n:'Absolute Zero',e:{dmg:9,all:1,freeze:1,st:[['chill',1,3]]}}};
-const TCAP = 70; // one full tree (51) and 19 into another
 /* ---------- duos: everything that belongs to one duo lives here. To add a duo, add an entry with its own
    card ids (defined in CARDS), starting deck, card pool, spells, ultimates, talent trees and passives, plus hero art in heroSvg.
    The two form keys stay 'angel' and 'demon' internally; `forms` gives them the duo's own names. ---------- */
 const DUOS = {
   fallen: {id:'fallen', n:'The Fallen', blurb:'Heaven and the pit, chained into one body. Neither forgives the other.',
     forms:{angel:{n:'Angel', dmg:'Holy'}, demon:{n:'Demon', dmg:'Shadow'}},
-    hero:(f, part, skin) => heroSvg(f, part, skin), cards:Object.keys(CARDS).filter(id => !RETIRED.includes(id) && !id.startsWith('er_')), start:OWNED_START, startColl:START_COLL, pool:POOL, spells:SPELL_POOL, ult:ULT, trees:TREES.fallen, passives:PASSIVES.fallen},
+    hero:(f, part, skin) => heroSvg(f, part, skin), cards:Object.keys(CARDS).filter(id => !RETIRED.includes(id) && !id.startsWith('er_')), start:OWNED_START, startColl:START_COLL, pool:POOL, spells:SPELL_POOL, ult:ULT},
   ember: {id:'ember', kind:'heat', n:'Ember & Rime', blurb:'A wildfire and a winter, chained into one body. Between them, only steam.',
     forms:{angel:{n:'Ember', dmg:'Fire'}, demon:{n:'Rime', dmg:'Frost'}},
     hero:(f, part) => mageSvg(f, part), cards:Object.keys(ER_CARDS).filter(id => !ER_RETIRED.includes(id)), start:ER_START, startColl:ER_START.concat(['er_heatwave','er_backdraft','er_flicker']),
-    pool:Object.keys(ER_CARDS).filter(id => !ER_RETIRED.includes(id)), spells:ER_SPELLS, ult:ER_ULT, trees:TREES.ember, passives:PASSIVES.ember},
+    pool:Object.keys(ER_CARDS).filter(id => !ER_RETIRED.includes(id)), spells:ER_SPELLS, ult:ER_ULT},
 };
 Object.assign(CARDS, ER_CARDS);
 const newDuoSave = id => ({xp:0, acts:1, t:{}, p:{}, rs:0, coll:Object.fromEntries(DUOS[id].startColl.map(c => [c, {c:0, lv:1}])), decks:[DUOS[id].start.slice(), [], []], deckSel:0});
-const TMAX = (t) => t.cap ? 1 : 5;
-const TREE_LIST = () => DUO_DEF().trees;
-const findTal = id => { for (const tr of TREE_LIST()) { const k = tr.t.findIndex(x => x.id === id); if (k >= 0) return {tree: tr, tal: tr.t[k], row: tr.t[k].cap ? 5 : Math.floor(k / 2)}; } return null; };
-/* ---------- the Chain: replaces the talent trees. Each duo has three tracks (angel, bound, demon) of 7 rows, and every 5 track levels
-   you take one of a row's two perks. A perk is [id, rank]: the trees above stay as the library of effects, and TR() reads only the live ones.
-   In a run the chain sits from -4 (Angel) to 4 (Demon). Since v0.132 every unlocked perk is live everywhere, at its listed rank.
-   Every won fight banks track experience at once, split by how it was played (trackSplit): Bound takes the balance, the leaned-on form the rest. ---------- */
-const CH_CAP = 50, CH_STEP = 5, CH_LV = {bound: [2, 12, 30], angel: [4, 16, 36], demon: [7, 22, 45]}, chAt = (k, i) => CH_LV[k][i], CH_TR = ['angel', 'bound', 'demon'], CH_K = {fallen: {angel: 1, bound: 1, demon: 1}, ember: {angel: 1, bound: 1, demon: 1}}; /* v0.137: the Chain is the duo's bond: 9 small sidegrades that open as the duo levels */ // an old talent taken as a perk works at this many times its listed rank, since only one track is live at a time
-const CH_NEW = { // perks with no old talent behind them. {a}/{d} = form names, {A} = the first form's damage type
-  easyturn:{n:'Easy Turn', art:'twin', d:() => 'Your first 2 switches each fight are free'},
-  lightchain:{n:'Light Chain', art:'twin', d:() => 'Switching costs 1 less mana'},
-  twinsoul:{n:'Twin Soul', art:'twin', d:() => 'Side-only buffs work on both sides'},
-  ascendant:{n:'Ascendant', art:'burst', d:() => '+10% damage'},
-  unchained:{n:'Unchained', art:'rage', d:() => '+10% damage'},
-  feast:{n:'Feast', art:'heart', d:() => 'Each kill heals 5% of your max life'},
-  rampage:{n:'Rampage', art:'skull', d:() => 'Each kill adds 1 to your hits for the rest of the run (max +3)'},
-  retrib:{n:'Retribution', art:'shield', d:() => 'Enemies that hit your block take what it stopped'},
-  holyfire:{n:'Holy Fire', art:'burst', d:() => 'Your hits also Burn 2 for 2 turns'},
-  harmony:{n:'Harmony', art:'twin', d:() => '+15% damage and block'},
-  lastlight:{n:'Last Light', art:'burst', d:() => 'Leftover block at turn\'s end strikes every enemy for half its value'},
-};
-const CHAIN = { /* v0.137: 3 rows per track, opened by duo level (CH_LV); no flat damage, crit or block perks */
-  fallen: {
-    bound: [[['easyturn', 2], ['afterimage', 3]], [['edge', 4], ['turning', 5]], [['twinsoul', 1], ['echobond', 5]]],
-    angel: [[['firstlight', 3], ['mercy', 3]], [['vigil', 3], ['retrib', 1]], [['holyfire', 1], ['lastlight', 1]]],
-    demon: [[['gorge', 4], ['bloodthirst', 4]], [['rage', 3], ['pyre', 2]], [['heartwrath', 1], ['rampage', 1]]]},
-  ember: {
-    bound: [[['easyturn', 2], ['afterimage', 3]], [['thermal', 4], ['steam', 4]], [['twinsoul', 1], ['echobond', 5]]],
-    angel: [[['kindling', 5], ['fireproof', 5]], [['pyreheart', 5], ['ashborn', 5]], [['livingflame', 1], ['holyfire', 1]]],
-    demon: [[['numbing', 3], ['permafrost', 3]], [['brittle', 2], ['winterrest', 1]], [['retrib', 1], ['feast', 1]]]}};
-const chDef = id => CH_NEW[id] || (findTal(id) || {}).tal || Object.values(TREES).flat().flatMap(tr => tr.t).find(x => x.id === id) || {n: id, art: 'rune', d: () => ''}; // this duo's name first, then any duo's
-const chTxt = s => (HEATD() ? s.replace(/the \{([ad])\}/g, '{$1}') : s).replace('{a}', DUO_DEF().forms.angel.n).replace('{d}', DUO_DEF().forms.demon.n).replace('{A}', DUO_DEF().forms.angel.dmg);
-const CH_NOK = ['turning', 'ascend', 'flow', 'quick', 'clarity', 'oathkeeper']; // chances and % boosts: the track multiplier would push them past 100%
-const perkR = ([id, r], k) => CH_NEW[id] || chDef(id).cap || CH_NOK.includes(id) ? r : Math.round(r * (CH_K[DUO_DEF().id] || CH_K.fallen)[k]);
-const perkTxt = (pk, k) => chTxt(chDef(pk[0]).d(perkR(pk, k)));
-const trName = k => k === 'bound' ? 'Bound' : DUO_DEF().forms[k].n;
-const CHS = () => { const D = DUO(); if (!D.ch) D.ch = {x: {angel: 0, bound: 0, demon: 0}, p: {angel: [], bound: [], demon: []}}; return D.ch; };
-const trRaw = k => duoLevel(CHS().x[k] || 0).L - 1, trLv = k => duoLevel(DUO().xp || 0).L; /* v0.137: every track opens with the duo's own level */
-const trRows = () => CHAIN[DUO_DEF().id] || CHAIN.fallen;
-const chOn = (k, c) => k === 'bound' ? Math.abs(c) <= 1 : (k === 'demon' ? c : -c) >= 2;  // the chain is on this type's side
-const chFin = (k, c) => k === 'bound' ? Math.abs(c) <= 1 : (k === 'demon' ? c : -c) >= 4; // ... and where a run of this type should end
-const chLive = (k, c) => 7; /* v0.132: every unlocked perk works everywhere on the Chain, at its listed rank */
-const chEase = f => { const c = S && S.chain != null ? (f === 'demon' ? S.chain : -S.chain) : 0; return c >= 4 ? 0 : c >= 2 ? .5 : 1; }; // leaning into a form eases its drawback: half while Strained, none at Unbound
-const chZone = c => Math.abs(c) <= 1 ? 'Bound' : Math.abs(c) >= 4 ? 'Unbound' : 'Strained';
-// the duo's own mechanic changes with the Chain: Bound, the forms feed each other; Unbound, one form goes big and the other suffers ('unA' = Angel/Ember end, 'unD' = Demon/Rime end)
-const dmode = () => { if (!S || S.chain == null || !S.p) return 'bound'; /* v0.142.3: no Chain since 0.138, so every run is Bound: One Body / Thermal Cycle. It returned 'Strained' by mistake */ const c = S.chain; return Math.abs(c) <= 1 ? 'bound' : c <= -4 ? 'unA' : c >= 4 ? 'unD' : 'str'; };
 const jcap = () => 6 + (eqd('judgeseal') && !HEATD() ? 2 + Math.floor(ilv('judgeseal') / 6) : 0); // Judgement and Sin meters hold up to 8
 // The Fallen meters: Angel Judge cards fill Judgement, the Demon's next attack spends it. Demon Sin cards fill Sin, the Angel's next block spends it
-function addJS(k, n) { const p = P(); if (HEATD() || !n || !p) return; if (k === 'sin' && dmode() === 'unA') return; const was = p[k] || 0; p[k] = Math.max(0, Math.min(jcap(), was + n)); if (n > 0 && was + n > jcap() && !(k === 'judg' && dmode() === 'unA')) { log((k === 'judg' ? 'Judgement' : 'Sin') + ' is full. ' + (was + n - jcap()) + ' wasted.'); if (!p.jsFullT) { p.jsFullT = 1; fxe('call', {txt: (k === 'judg' ? 'Judgement' : 'Sin') + ' full', small: 1}); } } if (k === 'judg' && dmode() === 'unA' && p.judg >= jcap()) { const f = F(), t = f && f.en[f.tgt] && f.en[f.tgt].hp > 0 ? f.en[f.tgt] : alive()[0]; if (t) { const v = 2 * p.judg; p.judg = 0; fxe('call', {txt: 'Verdict!'}); pureHit(t, v, 'Judgement fires: '); } } }
-function jsSpent(k, n) { if (dmode() !== 'bound' || !n) return; const o = k === 'judg' ? 'sin' : 'judg', g = Math.floor(n / 2); if (g) { P()[o] = Math.min(jcap(), (P()[o] || 0) + g); log('One Body: +' + g + (o === 'sin' ? ' Sin.' : ' Judgement.')); } }
-const heatMax = () => HEATD() && P() && P().sunH ? 7 : HEATD() && dmode() === 'unA' ? 15 : 10;
-const chOpen = () => 0 && CH_TR.reduce((a, k) => a + trRows()[k].filter((r, i) => trLv(k) >= chAt(k, i) && CHS().p[k][i] == null).length, 0);
-let TRK = '', TRM = {};
-function trMap() { const c = S && S.p && S.chain != null ? S.chain : null, key = META.duoSel + '|' + c + '|' + (DUO().chv || 0);
-  if (key === TRK) return TRM; TRK = key; TRM = {}; if (c == null) return TRM;
-  CH_TR.forEach(k => { const T = trRows()[k], P0 = CHS().p[k]; for (let i = 0; i < Math.min(T.length, chLive(k, c)); i++) { const j = P0[i]; if (j == null || trLv(k) < chAt(k, i)) continue; const pk = T[i][j]; TRM[pk[0]] = (TRM[pk[0]] || 0) + perkR(pk, k); } });
-  return TRM; }
+function addJS(k, n) { const p = P(); if (HEATD() || !n || !p) return; if (k === 'sin' && false) return; const was = p[k] || 0; p[k] = Math.max(0, Math.min(jcap(), was + n)); if (n > 0 && was + n > jcap() && !(k === 'judg' && false)) { log((k === 'judg' ? 'Judgement' : 'Sin') + ' is full. ' + (was + n - jcap()) + ' wasted.'); if (!p.jsFullT) { p.jsFullT = 1; fxe('call', {txt: (k === 'judg' ? 'Judgement' : 'Sin') + ' full', small: 1}); } } if (k === 'judg' && false && p.judg >= jcap()) { const f = F(), t = f && f.en[f.tgt] && f.en[f.tgt].hp > 0 ? f.en[f.tgt] : alive()[0]; if (t) { const v = 2 * p.judg; p.judg = 0; fxe('call', {txt: 'Verdict!'}); pureHit(t, v, 'Judgement fires: '); } } }
+function jsSpent(k, n) { if (false || !n) return; const o = k === 'judg' ? 'sin' : 'judg', g = Math.floor(n / 2); if (g) { P()[o] = Math.min(jcap(), (P()[o] || 0) + g); log('One Body: +' + g + (o === 'sin' ? ' Sin.' : ' Judgement.')); } }
+const heatMax = () => HEATD() && P() && P().sunH ? 7 : HEATD() && false ? 15 : 10;
 const ARM = [
   {id:'reliquary',s:'Relic',n:'Cracked Reliquary',t:'+6 max life',cost:40, tl:l => `+${6 + 2 * (l - 1)} max life`},
   {id:'wellstone',s:'Ring',n:'Wellstone Ring',t:'+2 max mana',cost:60, tl:l => `+${2 + Math.floor((l - 1) / 2)} max mana`},
@@ -4042,7 +3864,7 @@ try { const s = JSON.parse(localStorage.getItem('fallen-grace') || 'null');
 if (META.coll || META.decks) { const d = META.duo.fallen = Object.assign(newDuoSave('fallen'), META.duo.fallen || {});
   if (META.coll && Object.keys(META.coll).length) d.coll = META.coll; if (META.decks) d.decks = META.decks; if (META.deckSel != null) d.deckSel = META.deckSel;
   delete META.coll; delete META.decks; delete META.deckSel; }
-Object.keys(DUOS).forEach(id => { META.duo[id] = Object.assign(newDuoSave(id), META.duo[id] || {}); if (id === 'fallen') ['chorus','reckon','brandsin'].forEach(c => { if (!META.duo.fallen.coll[c]) META.duo.fallen.coll[c] = {c:0, lv:1}; }); if (!Object.keys(META.duo[id].coll).length) META.duo[id].coll = newDuoSave(id).coll; });
+Object.keys(DUOS).forEach(id => { META.duo[id] = Object.assign(newDuoSave(id), META.duo[id] || {}); if (id === 'fallen') ['reckon','brandsin'].forEach(c => { if (!META.duo.fallen.coll[c]) META.duo.fallen.coll[c] = {c:0, lv:1}; }); if (!Object.keys(META.duo[id].coll).length) META.duo[id].coll = newDuoSave(id).coll; });
 if (!META.duoSel || !DUOS[META.duoSel]) META.duoSel = 'fallen';
 if (META.v < 3) { const fc = META.duo.fallen.coll; ['eclipse','bloodmark'].forEach(id => { if (!fc[id]) fc[id] = {c:0, lv:1}; });
   const d0 = META.duo.fallen.decks[0], old = ['strike','guard','smite','mend','prayer','aegis','insight','turncoat','crossing','martyr'];
@@ -4098,6 +3920,8 @@ if (!META.cp141) try { /* v0.141 Ember card pass: retired Ember cards leave deck
   if (d) { Object.keys(d.coll || {}).forEach(id => { if (!ER_RETIRED.includes(id)) return; const c = d.coll[id] || {}; n += 10 + 4 * (c.c || 0) + 25 * Math.max(c.r || 0, (c.lv || 1) - 1); delete d.coll[id]; });
     (d.decks || []).forEach((dk, j) => { if (!Array.isArray(dk)) return; const kept = dk.filter(id => !ER_RETIRED.includes(id)); if (kept.length === dk.length) return; const fill = DUOS.ember.startColl.filter(id => !kept.includes(id) && (d.coll || {})[id]); while (kept.length < dk.length && fill.length) kept.push(fill.shift()); d.decks[j] = kept; }); }
   META.souls = (META.souls || 0) + n; META.cp141 = 1; } catch (e) { META.cp141 = 1; console.error('cp141 migration', e); }
+/* v0.142.4: retired cards are gone from the game; any id it no longer knows leaves collections and decks */
+Object.values(META.duo || {}).forEach(d => { if (!d) return; Object.keys(d.coll || {}).forEach(id => { if (!CARDS[id]) delete d.coll[id]; }); (d.decks || []).forEach((dk, j) => { if (Array.isArray(dk)) d.decks[j] = dk.filter(id => CARDS[id]); }); });
 
 /* ---------- sound, music and haptics (all made in code, no files) ----------
    Two buses (effects, music) into a gentle compressor, with a generated stone-hall reverb on sends.
@@ -4221,10 +4045,6 @@ const Music = (() => {
   };
 })();
 document.addEventListener('visibilitychange', () => { if (!AC) return; const q = document.hidden ? AC.suspend() : META.opt.sound || META.opt.music ? AC.resume() : null; if (q && q.catch) q.catch(() => {}); }); // iOS can refuse the audio device (silent switch, another app); that is not a crash
-// the Chain replaced the trees: points spent in each tree become that track's levels (a full tree = a full track), picks start empty, passives stay
-Object.keys(META.duo).forEach(id => { const D = META.duo[id]; if (!D || D.ch) return; const T = TREES[id] || [], sp = tr => tr.t.reduce((a, x) => a + ((D.t || {})[x.id] || 0), 0), xpL = L => { let x = 0; for (let l = 1; l <= L; l++) x += (l <= 10 ? 40 + l : 40 + 4 * l); return x; }, lv = {};
-  T.forEach(tr => { lv[tr.f === 'twin' ? 'bound' : tr.f] = Math.min(CH_CAP, Math.round(sp(tr) * CH_CAP / 51)); });
-  D.ch = {x: {angel: xpL(lv.angel || 0), bound: xpL(lv.bound || 0), demon: xpL(lv.demon || 0)}, p: {angel: [], bound: [], demon: []}}; D.psOld = Math.max(0, duoLevel(D.xp || 0).L - 1 - TCAP); });
 if (!META.heatV) { const h = Math.max(META.heatMax || 0, META.wins > 0 ? 1 : 0); Object.values(META.duo).forEach(d => { d.heatMax = Math.max(d.heatMax || 0, h); }); META.heatV = 1; } // Heat became per duo: old saves keep their progress on every duo they have
 { const d = META.duo.ember; if (d && d.coll && !d.coll.er_cauter) { d.coll.er_cauter = {c: 0, lv: 1}; const dk = d.decks[0], k = dk.indexOf('er_flicker'); if (k >= 0) dk[k] = 'er_cauter'; } } // v0.54: Cauterize joined the starting deck, as its second heal
 const hz = n => (S.heat || 0) >= n;
@@ -4238,12 +4058,6 @@ const DUO = () => META.duo[META.duoSel] || META.duo.fallen;
 const DUO_DEF = () => DUOS[META.duoSel] || DUOS.fallen;
 const DK = k => DUO_DEF().id + (skinOf() !== 'default' ? '~' + skinOf() : '') + ':' + k; // hero sprites are stored per duo and skin
 const AT = id => { const x = ACCT.find(y => y.id === id); return x ? Math.min(x.max || 1, (META.atal || {})[id] || 0) : 0; }; /* v0.137: ranks are capped; retired talents read 0 */
-const TR = id => trMap()[id] || 0;
-const PS = id => (DUO().p || {})[id] || 0;
-const has = id => TR(id) > 0;
-const treeSpent = tr => tr.t.reduce((a, x) => a + TR(x.id), 0);
-const talSpent = () => TREE_LIST().reduce((a, tr) => a + treeSpent(tr), 0);
-const pasSpent = () => DUO_DEF().passives.reduce((a, x) => a + PS(x.id), 0);
 let RUNKIT = null; const kit = () => RUNKIT || (S && S.p && S.daily && S.daily.kit) || null; // the Daily's shared build replaces your gear while that run lasts
 const eqd = id => kit() ? kit().gear.includes(id) : Object.values(META.arm.eq).includes(id);
 // item levels: META.arm.own[id] holds the best item level you own (old saves: 1). Worn gear's numbers grow with it.
@@ -4272,25 +4086,21 @@ const gDiff = (a, b) => { a = fw(a); b = fw(b); const A = a.split(/(\d+)/), B = 
 function lvCost(L) { return L <= 10 ? 40 + L : 40 + 4 * L; } /* the first 10 levels come quickly; after that each one costs a little more */
 function duoLevel(xp) { let L = 1, need = lvCost(1); while (xp >= need) { xp -= need; L++; need = lvCost(L); } return {L, into: xp, need}; }
 const earned = () => duoLevel(DUO().xp).L - 1;
-const dtPoints = () => chOpen(); // perks waiting to be picked
-const psEarned = () => 0 && CH_TR.reduce((a, k) => a + Math.max(0, trRaw(k) - CH_CAP), 0) + (DUO().psOld || 0); // every level past a full track, plus what old saves had
-const psPoints = () => Math.max(0, psEarned() - pasSpent());
-const healMult = () => (1 + .1 * TR('mender')) * (1 - bX('heal') / 100) * (hz(14) ? .75 : 1) * (pen('starve') ? .67 : 1) ;
+const healMult = () => (1 + .1 * 0) * (1 - bX('heal') / 100) * (hz(14) ? .75 : 1) * (pen('starve') ? .67 : 1) ;
 function healP(n) { const p = P(), h = Math.round(n * healMult()), g = Math.max(0, Math.min(h, p.maxHp - p.hp)); p.hp += g; if (S.f && h > 0) { p.healT = (p.healT || 0) + 1; compCombo('heal', p.healT); } return h; }
-const blockMult = () => (1 + .15 * TR('harmony')) * (boon('woundtithe') ? .75 : 1);
+const blockMult = () => (1 + .15 * 0) * (boon('woundtithe') ? .75 : 1);
 function dmgMult(e, t, ty) { const p = P();
-  let m = 1 + .15 * TR('harmony') + (boon('glass') ? .3 : 0) + (mut('glass') ? .4 : 0) + (pen('glass') ? .3 : 0) + (.03 * TR('fury') + .1 * TR('unchained') + .1 * TR('ascendant'));
-  if (ty === 'holy') m += .03 * TR('holylight') + .02 * TR('firem');
-  m += .02 * TR('searing');
-  if (ty === 'shadow') m += .03 * TR('shadowm') + .03 * TR('frostm');
-  if (p.switched) m += .03 * TR('balance');
-  if (t && t.hp < t.max / 2) m += .05 * TR('exec');
+  let m = 1 + .15 * 0 + (boon('glass') ? .3 : 0) + (mut('glass') ? .4 : 0) + (pen('glass') ? .3 : 0) + (.03 * 0 + .1 * 0 + .1 * 0);
+  if (ty === 'holy') m += .03 * 0 + .02 * 0;
+  m += .02 * 0;
+  if (ty === 'shadow') m += .03 * 0 + .03 * 0;
+  if (p.switched) m += .03 * 0;
+  if (t && t.hp < t.max / 2) m += .05 * 0;
   if (t && p.shpt && stOn(t, 'chill')) m += .3; // Shatterpoint
   if (t && t.id === 'colossus' && alive().some(x => x.id === 'bonearcher')) m *= .5; // Bone Wall
   if (boon('lonely') && S.f && alive().length === 1) m += .2;
   if (boon('tr_hunter') && S.f && S.f.kind !== 'fight') m += .3;
   if (fate('glass')) m += .2;
-  if (!HEATD()) { const dm = dmode(); if ((dm === 'unA' && p.form === 'demon') || (dm === 'unD' && p.form === 'angel')) m *= .75; }
   return m; }
 const impMana = () => META.comp === 'imp' && META.comps.imp ? 3 + loyLv('imp') : 0;
 const wellMana = () => eqd('wellstone') ? 2 + Math.floor((ilv('wellstone') - 1) / 2) : 0;
@@ -4298,8 +4108,8 @@ const wellMana = () => eqd('wellstone') ? 2 + Math.floor((ilv('wellstone') - 1) 
 const spM = s => { if (!s.m) return 0; if (S.p && S.f && compOn('imp') && !S.p.spN) return 0; const p = S.p, bead = eqd('thriftbeads') && p && (p.spN || 0) < gstp('thriftbeads', 1, 5) ? 1 : 0; return Math.max(1, s.m - (boon('frugal') ? 1 : 0) - bead); };
 const swCost = () => { const c0 = swCost0(), c = c0 + (boon('twinflame') && c0 > 0 ? 1 : 0) + (boon('lentlight') ? 1 : 0) + bX('swm'); if (boon('splitsoul')) return 0; if (boon('tollgate') && S.f && S.p) return S.p.swT ? 2 * c : 0; return c; };
 const rageT = () => (hz(2) ? 3 : 4) - (mut('tide') ? 1 : 0); // enemies enrage after this turn
-const swCost0 = () => boon('martyr') || mut('thin') || (S.tut && S.tut <= 6) ? 0 : Math.max(0, (mut('flow') ? 4 : SWITCH) - TR('lightchain') - (boon('loosechain') ? 1 : 0)) + (pen('sever') ? 1 : 0) + (hz(15) && S.f && !(P().swF > 0) ? 2 : 0);
-const lifeCost = v => Math.max(1, Math.round(pc(v) * (1 - .1 * TR('bloodthirst'))));
+const swCost0 = () => boon('martyr') || mut('thin') || (S.tut && S.tut <= 6) ? 0 : Math.max(0, (mut('flow') ? 4 : SWITCH) - 0 - (boon('loosechain') ? 1 : 0)) + (pen('sever') ? 1 : 0) + (hz(15) && S.f && !(P().swF > 0) ? 2 : 0);
+const lifeCost = v => Math.max(1, Math.round(pc(v) * (1 - .1 * 0)));
 const save = () => { try { localStorage.setItem('fallen-grace', JSON.stringify(META)); } catch (e) {} };
 if (META.souls == null) { META.souls = Math.floor((META.gold || 0) / 4); delete META.gold; } // v7: gold became per-run; account savings convert to souls
 // crash catcher: keep the last few errors for bug reports, save progress, and tell the player calmly
@@ -4411,14 +4221,13 @@ function newDaily(key = dayKey()) {
 }
 function startAct(n) { S.act = n; S.eliteSkip = 0; if (S.boons && S.boons.includes('vane')) S.vane = rnd(3); S.step = 1; const B = biome(); (META.places = META.places || {})[(S.acts || ['graves'])[n - 1] || 'graves'] = 1; const BS = bossList(B); S.bossId = BS[rnd(BS.length)]; S.guardId = B.guards[rnd(B.guards.length)]; }
 function newRun(heat, daily, S0len, pens) {
-  const tpl = RUNKIT ? RUNKIT.deck : deckValid(DUO().decks[DUO().deckSel]) ? DUO().decks[DUO().deckSel] : DUO_DEF().start, mhp = 60 + 4 * AT('vitality') + 3 * TR('halo') + 3 * TR('frostlife') + 2 * TR('equivital') + gsr('reliquary', 6, 2);
+  const tpl = RUNKIT ? RUNKIT.deck : deckValid(DUO().decks[DUO().deckSel]) ? DUO().decks[DUO().deckSel] : DUO_DEF().start, mhp = 60 + 4 * AT('vitality') + 3 * 0 + 3 * 0 + 2 * 0 + gsr('reliquary', 6, 2);
   heat = Math.min(heat || 0, heatCap());
   S = {screen:'doors', step:1, xp:0, gold:20, log:[], sheet:null, newCards:0, copies:0, heat, comp: (c => c && META.comps[META.comp] ? (c.duo && c.duo !== META.duoSel ? 'fledgling' : META.comp) : null)(COMPANIONS[META.comp]),
     p:{hp:mhp, maxHp:mhp, blk:0, mana:10 + wellMana() + impMana(), maxMana:10 + wellMana() + impMana(), regen:2, ap:5, form:'angel',
        stack:0, ult:0, ultAcc:0, ultNeed:10, pots:[], deck:tpl.map(id => ({id, u: ++uid, lv: RUNKIT ? kitLv(id) : cLv(id)})), furyT:0, haloT:0, sil:0, cds:{}, switched:false, fx:null,
        spells:{angel:[null, null], demon:[null, null]}, blessT:0, blessV:0, lostT:0, bp:false}};
   if (!META.tut && !heat) S.tut = 1;
-  Object.assign(S, {runType: null, chain: null, /* v0.138: the Chain is gone; Tension took its place */ chF: 0, chH: 0, chHide: !META.runs, trRun: {angel: 0, bound: 0, demon: 0}});
   S.pen = daily || S.tut ? [] : (pens || []).filter(id => penIds().includes(id));
   if (pen('glass')) { S.p.maxHp = Math.ceil(S.p.maxHp * 2 / 3); S.p.hp = S.p.maxHp; }
   if (pen('hollow')) S.p.deck = shuffle(S.p.deck).slice(0, Math.max(4, S.p.deck.length - 4));
@@ -4506,7 +4315,7 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
   rollTraits(en, kind); if (fate('fuse') || fate('bare')) en.forEach(e => { e.dm = (e.dm || 1) * (fate('fuse') ? 1.25 : 1.1); });
   if (S.fights) p.mana = Math.min(p.maxMana, p.mana + 2 * p.regen);
   S.fights = (S.fights || 0) + 1;
-  Object.assign(p, {spN: 0, sunH: 0, shpt: 0, evb: 0, judg: 0, sin: 0, vUsed: false, shatterN: 0, seal: false, sealHp: 0, ramp: TR('rampage') ? S.rampN || 0 : 0, swBlk: 0, swDmg: 0, tenX: 0, ampHt: 0, ampV: 0, ampBu: 0, ampSm: 0, ampSh: 0, ampFz: 0, ampJ: 0, ampS: 0, ampT: 0, ampB: 0, ampP: 0, ampR: 0, swFree: 0, swTen: 0, woundP: 0, woundN: 0, tickB: 0, tickC: 0, cov: null, ten: 0, tenR: 0, lastC: null, lastPrev: null, heat: HEATD() ? 2 + Math.ceil(TR('kindling') * .6) : 0, thermal: false, em:{holy:0, shadow:0}, nextFree:null, blk:0, stack:0, furyT:0, haloT:0, sil:0, burst:0, blessT:0, lostT:0, bp:false, echoes:0, compFirst:false, cds:{}, free:false, freeLeft:AT('firstbreath') + TR('easyturn'), lsAcc:0, edge:false, flowFree:false, wallUsed:false, kindle:compOn('imp'), bones:0, st:{}});
+  Object.assign(p, {spN: 0, sunH: 0, shpt: 0, evb: 0, judg: 0, sin: 0, vUsed: false, shatterN: 0, seal: false, sealHp: 0, ramp: 0 ? S.rampN || 0 : 0, swBlk: 0, swDmg: 0, tenX: 0, ampHt: 0, ampV: 0, ampBu: 0, ampSm: 0, ampSh: 0, ampFz: 0, ampJ: 0, ampS: 0, ampT: 0, ampB: 0, ampP: 0, ampR: 0, swFree: 0, swTen: 0, woundP: 0, woundN: 0, tickB: 0, tickC: 0, cov: null, ten: 0, tenR: 0, lastC: null, lastPrev: null, heat: HEATD() ? 2 + Math.ceil(0 * .6) : 0, thermal: false, em:{holy:0, shadow:0}, nextFree:null, blk:0, stack:0, furyT:0, haloT:0, sil:0, burst:0, blessT:0, lostT:0, bp:false, echoes:0, compFirst:false, cds:{}, free:false, freeLeft:AT('firstbreath') + 0, lsAcc:0, edge:false, flowFree:false, wallUsed:false, kindle:compOn('imp'), bones:0, st:{}});
   if (S.comp && COMPANIONS[S.comp] && eqd('bellcollar')) p.echoes = gstp('bellcollar', 1, 5);
   if (S.comp && boon('tr_echo')) p.echoes = Math.min(echoCap(), (p.echoes || 0) + 3);
   if (bX('bleed')) loseHp(bX('bleed'), 'your omens');
@@ -4529,9 +4338,9 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
   if (boon('locket')) p.ult = p.ultNeed;
   p.opener = boon('opening');
   if (eqd('plaguemask')) en.forEach(x => addSt(x, 'poison', gsr('plaguemask', 3, .5)));
-  p.blk += 2 * TR('firstlight') + gsr('warding', 5, 2);
+  p.blk += 2 * 0 + gsr('warding', 5, 2);
   if (AT('deepwell')) p.mana = Math.min(p.maxMana, p.mana + AT('deepwell'));
-  if (TR('erwell')) p.mana = Math.min(p.maxMana, p.mana + TR('erwell'));
+  if (0) p.mana = Math.min(p.maxMana, p.mana + 0);
   if (eqd('emberheart')) p.mana = Math.min(p.maxMana, p.mana + 3 + Math.floor((ilv('emberheart') - 1) / 2));
   S.arm = null; S.info = null;
   S.f = {kind, en, tgt:0, turn:0, draw:shuffle(p.deck.map(c => ({...c}))), disc:[], hand:[], keepMode:false};
@@ -4575,19 +4384,19 @@ function startTurn() {
   if (f.turn > 1 && boon('bloodward') && blkWas >= 3) { const v = Math.floor(blkWas / 3); p.hp = Math.min(p.maxHp, p.hp + v); log('Bloodward: ' + v + ' life from your block.'); }
   if (f.turn > 1 && f.turn % 3 === 0 && boon('bell')) { S.shake = true; fxe('call', {txt: 'The bell tolls'}); alive().forEach(t => pureHit(t, 12, 'The bell tolls: ')); loseHp(4, "the Undertaker's Bell"); }
   if (f.turn > 1 && boon('coin') && !f.bound) { const stk = p.stack; flipForm(); p.stack = stk; log('The coin turns. You become the ' + FN(p.form) + '.'); }
-  if (p.blessT > 0) { const h = healP((p.blessV + TR('mercy')) * (p.form === 'demon' ? 2 : 1)); p.blessT--; log('Your blessing heals ' + h + '.'); }
+  if (p.blessT > 0) { const h = healP((p.blessV + 0) * (p.form === 'demon' ? 2 : 1)); p.blessT--; log('Your blessing heals ' + h + '.'); }
   const rage = rageT();
   if (f.turn > rage) { alive().forEach(e => e.str += hz(16) ? 4 : 3); log(f.turn === rage + 1 ? 'Their patience snaps. They hit harder every turn now.' : 'Their fury grows.'); }
-  if (f.turn > 1 && TR('winterrest')) healP(Math.ceil(TR('winterrest') / 2));
+  if (f.turn > 1 && 0) healP(Math.ceil(0 / 2));
   if (f.turn > 1 && compOn('tortoise')) p.blkCarry = Math.floor(blkWas * (.1 + .02 * (compLv() - 1)));
-  if (f.turn > 1) { p.blk = p.keepBlk ? (p.keepBlk = false, p.blk) : Math.max(Math.floor(p.blk * .1 * Math.min(10, TR('vigil') + TR('permafrost'))), boon('bastion') ? Math.floor(p.blk / 2) : 0); if (boon('spring')) p.mana = Math.min(p.maxMana, p.mana + 1); if (mut('flow')) p.mana = Math.min(p.maxMana, p.mana + 2); if (boon('sanguine') && p.form === 'demon') healP(3); p.blk += TR('hide'); p.blk += p.bones || 0; p.mana = Math.min(p.maxMana, p.mana + Math.ceil((p.regen + (p.haloT ? p.haloV || 2 : 0)) / (mut('thin') ? 2 : 1))); if (p.haloT) p.haloT--; }
+  if (f.turn > 1) { p.blk = p.keepBlk ? (p.keepBlk = false, p.blk) : Math.max(Math.floor(p.blk * .1 * Math.min(10, 0 + 0)), boon('bastion') ? Math.floor(p.blk / 2) : 0); if (boon('spring')) p.mana = Math.min(p.maxMana, p.mana + 1); if (mut('flow')) p.mana = Math.min(p.maxMana, p.mana + 2); if (boon('sanguine') && p.form === 'demon') healP(3); p.blk += 0; p.blk += p.bones || 0; p.mana = Math.min(p.maxMana, p.mana + Math.ceil((p.regen + (p.haloT ? p.haloV || 2 : 0)) / (mut('thin') ? 2 : 1))); if (p.haloT) p.haloT--; }
   if (boon('tr_iron')) p.blk += 5; if (boon('aegis')) p.blk += 3; /* after the block reset, so it lasts the turn */
   if (p.blkCarry) { p.blk += p.blkCarry; p.blkCarry = 0; }
   for (const k in p.cds) if (p.cds[k] > 0) p.cds[k]--;
   if (f.turn > 1) stTick(p, true);
   if (p.undy && !p.woundP) { p.undy = 0; p.woundN = 0; }
   if (p.woundP) { const d = Math.round(p.woundN * p.woundP / 100); p.woundP = 0; p.woundN = 0; if (d) { S.shake = true; fxe('call', {txt: 'Repaid!'}); alive().forEach(t => pureHit(t, d, 'The wound repays: ')); } }
-  if (f.turn === 1) p.blk += TR('hide');
+  if (f.turn === 1) p.blk += 0;
   if (f.turn > 1 && p.tickB) { alive().forEach(t => addSt(t, 'burn', p.tickB, 2)); addHeat(1); }
   if (f.turn > 1 && p.tickC) { alive().forEach(t => addSt(t, 'chill', 1, 2)); p.blk += blkOf(p.tickC); }
   draw(Math.max(0, 5 - f.hand.length + (boon('tr_reach') ? 1 : 0) + (fate('fuse') ? 1 : 0) + (mut('tide') ? 1 : 0) + (boon('sight') ? 1 : 0) + (boon('hollow') ? 2 : 0) + (boon('stillborn') ? 2 : 0) + (boon('earlygrave') && f.turn === 1 ? 3 : 0) + (boon('vane') && S.vane === 2 ? 1 : 0) + (f.turn === 1 && AT('secondlook') ? AT('secondlook') : 0) - (f.turn === 1 ? bX('draw') : 0)));
@@ -4598,12 +4407,12 @@ function startTurn() {
    Rime cools 2 Heat a turn, its hits on Chilled enemies are Brittle (+3), and Vent cards spend all Heat for +N per Heat. */
 const HEATD = () => DUO_DEF().kind === 'heat', HEAT_MAX = 10;
 const ventAmt = e => !e || !HEATD() ? 0 : (e.vent ? (e.vent + (boon('deepvent') ? 1 : 0)) * (P().heat || 0) * (P().ampV && !e.ampV ? 2 : 1) : 0) + (e.perHeat ? (e.perHeat + (boon('deepvent') ? 1 : 0)) * (P().heat || 0) : 0); // perHeat scales with Heat and keeps it
-function addHeat(n) { const p = P(); if (!HEATD() || !n || dmode() === 'unD') return; p.heat = Math.max(0, Math.min(heatMax(), (p.heat || 0) + n)); if (p.heat >= heatMax()) overheat(); } // Unbound Rime: Heat stays at 0
-function overheat() { P().ovhT = true; charge(2); const p = P(), d = (dmode() === 'unA' ? 12 : 10) + 3 * Math.min(2, (S.act || 1) - 1) + TR('pyreheart') + (boon('wildheat') ? 5 : 0) - (boon('kindled') ? 3 : 0) + (eqd('coalheart') ? 3 + Math.floor((ilv('coalheart') - 1) / 2) : 0), burn = TR('livingflame') || p.sunH || boon('kindled') ? 0 : Math.floor(Math.max(1, 4 - Math.ceil(TR('fireproof') * .6)) * chEase('angel'));
+function addHeat(n) { const p = P(); if (!HEATD() || !n || false) return; p.heat = Math.max(0, Math.min(heatMax(), (p.heat || 0) + n)); if (p.heat >= heatMax()) overheat(); } // Unbound Rime: Heat stays at 0
+function overheat() { P().ovhT = true; charge(2); const p = P(), d = (false ? 12 : 10) + 3 * Math.min(2, (S.act || 1) - 1) + 0 + (boon('wildheat') ? 5 : 0) - (boon('kindled') ? 3 : 0) + (eqd('coalheart') ? 3 + Math.floor((ilv('coalheart') - 1) / 2) : 0), burn = 0 || p.sunH || boon('kindled') ? 0 : Math.floor(Math.max(1, 4 - Math.ceil(0 * .6)) * 1);
   p.heat = 0; log('OVERHEAT! Flame engulfs every enemy for ' + d + '.'); sfx('big'); S.shake = true; fxe('ovh'); fxe('ult', {form: 'angel'});
   alive().forEach(x => { const h = hit(x, d); stat('dmg', h); fxe('hit', {t: x, d, col: 'angel', dead: x.hp <= 0}); if (x.hp <= 0) { x.dying = true; sfx('kill'); } });
   const burnX = compOn('ashwing') ? Math.max(0, burn - 2) : burn; if (burnX) { loseHp(burnX, 'Overheat'); log('The heat sears you for ' + burnX + '.'); }
-  if (TR('ashborn')) healP(Math.ceil(TR('ashborn') / 2)); if (TR('flashpoint')) p.blk += TR('flashpoint'); stat('overheats'); compCombo('ovh', 1); }
+  if (0) healP(Math.ceil(0 / 2)); if (0) p.blk += 0; stat('overheats'); compCombo('ovh', 1); }
 /* v0.140 side checks. Veil: while this intent shows, only that side's cards hurt it. A charge's brkF: only that side's hits stagger it */
 const veilOf = t => t && t.hp > 0 && t.next && t.next.veil && !t.frozen && !t.stag ? t.next.veil : null;
 const veiled = t => { const v = veilOf(t); return !!v && P().form !== v; };
@@ -4616,10 +4425,10 @@ const tollN = () => { const p = P(); return p ? (p.lostT || 0) * (p.ampT ? 2 : 1
 const purgeOn = t => t && t.hp > 0 && t.st && t.st.poison ? t.st.poison.v || 0 : 0;
 function calc(e, t) {
   const p = P(); let d = e.blkdmg ? p.blk : e.dmg + ventAmt(e) + (e.bash ? p.blk || 0 : 0);
-  if (p.form === 'demon' && !p.sil && !HEATD()) d += 2 + Math.min(2 * (p.stack + 1), TR('rage'));
-  if (HEATD() && !p.sil) { if (p.form === 'angel') { d += (e.dmg != null ? 3 : 0) + Math.floor(Math.min(10, p.heat || 0) / 2) + ((p.heat || 0) >= 6 ? Math.ceil(TR('hothands') / 2) : 0); if (t && stOn(t, 'chill') && e.dmg != null) d += 4 + TR('brittle'); } else if (t && stOn(t, 'chill') && dmode() === 'unD') d += 4; } // Rime chills, Ember shatters: Brittle is Ember's payoff
-  if (HEATD() && p.thermal && e.dmg != null) d += TR('thermal');
-  if (p.edge && e.dmg != null) d += TR('edge');
+  if (p.form === 'demon' && !p.sil && !HEATD()) d += 2 + Math.min(2 * (p.stack + 1), 0);
+  if (HEATD() && !p.sil) { if (p.form === 'angel') { d += (e.dmg != null ? 3 : 0) + Math.floor(Math.min(10, p.heat || 0) / 2) + ((p.heat || 0) >= 6 ? Math.ceil(0 / 2) : 0); if (t && stOn(t, 'chill') && e.dmg != null) d += 4 + 0; } else if (t && stOn(t, 'chill') && false) d += 4; } // Rime chills, Ember shatters: Brittle is Ember's payoff
+  if (HEATD() && p.thermal && e.dmg != null) d += 0;
+  if (p.edge && e.dmg != null) d += 0;
   if (eqd('dusk')) d += 1 + Math.floor((ilv('dusk') - 1) / 3);
   d += stV(p, 'might'); // status: might
   if (p.furyT) d += 3;
@@ -4635,10 +4444,10 @@ function calc(e, t) {
   if (e.ifOvh && p.ovhT) d += e.ifOvh;
   if (p.twf) d += p.twf; if (p.ramp) d += p.ramp;
   if (boon('bottled')) d += Math.max(0, 3 - (p.pots || []).length); d += (p.lash || 0) + (p.stub || 0) + (p.redM || 0);
-  if (e.cross && p.switched) d += Math.round(e.cross * (1 + .2 * TR('crossfate')));
-  if (!HEATD() && p.form === 'demon' && !e.ty && e.dmg != null) { if (p.sin && dmode() === 'unD') d += Math.floor(p.sin / 2); } // Verdict: the Demon's next attack spends Judgement; Unbound Demon: Sin feeds every hit
-  if (p.form === 'angel' && !TR('avatar') && !HEATD()) d -= Math.floor(p.stack * chEase('angel'));
-  if (e.twin && p.switched) d *= 2 + .2 * TR('crossfate');
+  if (e.cross && p.switched) d += Math.round(e.cross * (1 + .2 * 0));
+  if (!HEATD() && p.form === 'demon' && !e.ty && e.dmg != null) { if (p.sin && false) d += Math.floor(p.sin / 2); } // Verdict: the Demon's next attack spends Judgement; Unbound Demon: Sin feeds every hit
+  if (p.form === 'angel' && !0 && !HEATD()) d -= Math.floor(p.stack * 1);
+  if (e.twin && p.switched) d *= 2 + .2 * 0;
   if (!HEATD() && p.form === 'demon' && !e.ty && e.dmg != null && p.judg && !p.vUsed) d += (e.reck || 2) * p.judg * (e.verX || 1); // Verdict: a flat bonus added after the card's own multipliers
   if (t && VENG() && t.id === VENG().id && !S.daily && !S.endless) d *= 1.25;
   if (e.xFrozen && t && t.frozen) d *= e.xFrozen * (p.ampSh ? 2 : 1);
@@ -4658,7 +4467,7 @@ function calc(e, t) {
     if (t.mirror && ty === (t.mform === 'angel' ? 'holy' : 'shadow')) d /= 2;
     if (veiled(t)) return 0;
     if (t.ward && ty === t.ward) d /= 2;
-    const im = immOf(t); if (im === ty) { if (Math.abs(S.chain || 0) < 4) return 0; d *= .5; } else if (im && !t.boss) d *= 1.25; } // Unbound: immunity becomes half damage
+    const im = immOf(t); if (im === ty) return 0; else if (im && !t.boss) d *= 1.25; }
   d *= dmgMult(e, t, ty);
   if (boon('glasshalo') && p.form === 'angel') d *= .7;
   if (stOn(p, 'weak')) d *= .75; // status: weak
@@ -4668,7 +4477,7 @@ function calc(e, t) {
 const curseN = t => Object.keys(t.st || {}).filter(id => STATUS[id] && STATUS[id].bad && t.st[id].v > 0).length + (t.ex && t.ex.holy ? 1 : 0) + (t.ex && t.ex.shadow ? 1 : 0) + (t.leechT ? 1 : 0) + (t.sil ? 1 : 0) + (t.vuln ? 1 : 0);
 const cursed = t => !!(t.vuln || t.sil || t.mark || t.leechT || Object.keys(t.st || {}).some(id => STATUS[id].bad) || (t.ex && (t.ex.holy || t.ex.shadow)));
 const blkOf = v => Math.max(0, blkOf0(v) - (v > 0 ? (boon('overflow') ? 2 : 0) + (boon('bloodward') ? 1 : 0) + fadeN() : 0));
-const blkOf0 = v => Math.round((v + (HEATD() && TR('icevent') ? 4 : 0) + (!P().sil && (HEATD() ? P().form === 'demon' && dmode() !== 'unA' : P().form === 'angel') ? 2 : 0)) * (blockMult() + (.05 * TR('steadfast') + .05 * TR('glacial'))) * (stOn(P(), 'frail') ? .75 : 1) * (boon('glasshalo') && P().form === 'angel' ? 2 : 1)); // status: frail
+const blkOf0 = v => Math.round((v + (HEATD() && 0 ? 4 : 0) + (!P().sil && (HEATD() ? P().form === 'demon' && true : P().form === 'angel') ? 2 : 0)) * (blockMult() + (.05 * 0 + .05 * 0)) * (stOn(P(), 'frail') ? .75 : 1) * (boon('glasshalo') && P().form === 'angel' ? 2 : 1)); // status: frail
 function hit(t, d, pierce) { const a = pierce ? 0 : Math.min(t.blk, d), h0 = t.hp; t.blk -= a; t.hp = Math.max(0, t.hp - (d - a)); t.fx = '-' + d; brkHit(t, d);
   if (h0 > 0 && t.hp <= 0) venge(t);
   return h0 - t.hp; }
@@ -4691,9 +4500,9 @@ function applyEff(e) {
   let dealt = 0, leeched = 0, kills = 0, over = false; const feast = e.cHeal && tg.hp > 0 && cursed(tg), curses = e.healCurse && tg.hp > 0 ? curseN(tg) : 0;
   const bashX = (e.bash || e.blkdmg) && p.ampB ? 2 : 1; if (bashX > 1) { p.ampB = 0; fxe('call', {txt: 'Bash ×2', small: 1}); }
   if (e.dmg != null || e.blkdmg) for (let n = 0; n < (e.hits || 1) * bashX; n++) ts.forEach(t => {
-    if (t.hp <= 0) return; if (veiled(t)) { if (!n) fxe('etxt', {t, txt: 'Veiled', c: '200,200,230'}); return; } let dd = calc(e, t); if (p.opener && dd > 0) dd *= 2; if (boon('brittle') && t.frozen && dd > 0) { dd *= 3; t.frozen = 0; log('Brittle Ice: the Freeze shatters.'); } const crit = dd > 0 && (p.critNext ? !(p.critNext = 0) : Math.random() < ((2 * TR('savage') + 2 * TR('coldhands') + 2 * TR('stoked')) + (boon('tr_eye') ? 20 : 0) + (compOn('cat') ? 4 + 3 * compLv() + (eqd('hungryvessel') ? 5 + ilv('hungryvessel') - 1 : 0) : 0)) / 100); if (crit) { p.critT = (p.critT || 0) + 1; compCombo('crit', p.critT); }
+    if (t.hp <= 0) return; if (veiled(t)) { if (!n) fxe('etxt', {t, txt: 'Veiled', c: '200,200,230'}); return; } let dd = calc(e, t); if (p.opener && dd > 0) dd *= 2; if (boon('brittle') && t.frozen && dd > 0) { dd *= 3; t.frozen = 0; log('Brittle Ice: the Freeze shatters.'); } const crit = dd > 0 && (p.critNext ? !(p.critNext = 0) : Math.random() < ((2 * 0 + 2 * 0 + 2 * 0) + (boon('tr_eye') ? 20 : 0) + (compOn('cat') ? 4 + 3 * compLv() + (eqd('hungryvessel') ? 5 + ilv('hungryvessel') - 1 : 0) : 0)) / 100); if (crit) { p.critT = (p.critT || 0) + 1; compCombo('crit', p.critT); }
     if (crit) { dd = Math.round(dd * 2); sfx('crit'); bounty('crits'); } if (t.id === 'gargoyle' && dd < 6) dd = 0; const hp0 = t.hp, ab = e.pierce ? 0 : Math.min(t.blk || 0, Math.max(0, dd)); // ab: what the enemy's block soaks, shown apart from the number
-    const h = hit(t, dd, e.pierce); stat('dmg', h); if (dd > (STATS().maxHit || 0)) STATS().maxHit = dd; if (((boon('holyfire') && p.form === 'angel') || TR('holyfire')) && h > 0 && !e.ty && t.hp > 0) addSt(t, 'burn', 2, 2); if (boon('reaper') && t.hp > 0 && t.hp < t.max * .1) { t.hp = 0; venge(t); } if (boon('tr_exec') && h > 0 && t.hp > 0 && t.hp < t.max * .2) { t.hp = 0; venge(t); } dealt += h; p.lsAcc = (p.lsAcc || 0) + h * (AT('siphon') / 2 + TR('bloodaura') / 2 + stV(p, 'vamp')) / 100;
+    const h = hit(t, dd, e.pierce); stat('dmg', h); if (dd > (STATS().maxHit || 0)) STATS().maxHit = dd; if (((boon('holyfire') && p.form === 'angel') || 0) && h > 0 && !e.ty && t.hp > 0) addSt(t, 'burn', 2, 2); if (boon('reaper') && t.hp > 0 && t.hp < t.max * .1) { t.hp = 0; venge(t); } if (boon('tr_exec') && h > 0 && t.hp > 0 && t.hp < t.max * .2) { t.hp = 0; venge(t); } dealt += h; p.lsAcc = (p.lsAcc || 0) + h * (AT('siphon') / 2 + 0 / 2 + stV(p, 'vamp')) / 100;
     if (stV(t, 'thorns') && h > 0) loseHp(stV(t, 'thorns')); // status: thorns on enemies
     if (hz(19) && FOES[t.id] && FOES[t.id].final && t.hp > 0 && t.hp <= t.max / 4 && !t.rage25) { t.rage25 = 1; t.str += 6; fxe('etxt', {t, txt: 'Enraged +6', c: '255,90,70'}); }
     if (t.id === 'bloodknight' && p.form === 'demon' && h > 0 && t.hp > t.max / 2) { const hl = Math.floor(h / 2); t.hp = Math.min(t.max, t.hp + hl); fxe('etxt', {t, txt: 'Drinks ' + hl, c: '255,110,100'}); }
@@ -4702,8 +4511,8 @@ function applyEff(e) {
     S.bigHit = Math.max(S.bigHit || 0, dd); if (dd >= 25) bounty('bighit', dd);
     if (t.hp <= 0) { kills++; if (boon('tr_rush')) { p.ap += 1; draw(1); } if (dd >= Math.max(20, hp0 * 2)) over = true; bounty('kills'); const V = VENG(); if (V && t.id === V.id && !V.paid && !S.daily && !S.endless) { V.paid = 1; META.souls = (META.souls || 0) + 20; fxe('call', {txt: 'Vengeance! +20 souls'}); save(); }
       sfx('kill'); if (boon('reaper')) healP(2); if (boon('idol')) { S.idolK = (S.idolK || 0) + 1; if (S.idolK === 25) { fxe('call', {txt: 'The idol wakes'}); log('The Feeding Idol wakes: +1 energy every turn.'); } } if (eqd('hungeridol')) healP(2 + Math.floor((ilv('hungeridol') - 1) / 2)); if (compOn('wolf')) { healP(cs(2)); S.echoed = true; } if (compOn('crow')) { p.bones = (p.bones || 0) + cs(2); p.blk += cs(2); S.echoed = true; } }
-    if (t.hp <= 0) { if (TR('feast')) healP(Math.round(p.maxHp * .05)); if (TR('rampage')) p.ramp = S.rampN = Math.min(3, (S.rampN || 0) + 1); }
-    if (t.hp <= 0) { if (TR('gorge')) log('You gorge. +' + healP(TR('gorge')) + ' life.'); if (TR('heartwrath')) { p.ap += 2; draw(1); log('Heart of Wrath: +2 energy, draw 1.'); } } });
+    if (t.hp <= 0) { if (0) healP(Math.round(p.maxHp * .05)); if (0) p.ramp = S.rampN = Math.min(3, (S.rampN || 0) + 1); }
+    if (t.hp <= 0) { if (0) log('You gorge. +' + healP(0) + ' life.'); if (0) { p.ap += 2; draw(1); log('Heart of Wrath: +2 energy, draw 1.'); } } });
   if (kills >= 2) { fxe('call', {txt: kills >= 3 ? 'Triple kill!' : 'Double kill!'}); bounty('multi'); S.shake = true; } else if (over) fxe('call', {txt: 'Overkill!', small: 1});
   if (dealt > 0) { p.edge = false; p.opener = false; }
   if (e.reck && p.form === 'angel' && e.dmg != null && dealt > 0 && p.sin && !HEATD()) { const n = p.sin; p.sin = 0; log('Reckoned: ' + n + ' Sin spent.'); fxe('call', {txt: 'Reckon!', small: 1}); jsSpent('sin', n); }
@@ -4761,9 +4570,9 @@ function applyEff(e) {
   if (e.uc) p.ult = Math.min(p.ultNeed, p.ult + e.uc);
   if (e.bp) p.bp = true;
   if (dealt > 0) p.thermal = false;
-  if (e.blk) { p.blk += blkOf(e.blk + (e.dmg == null ? ventAmt(e) : 0)) + (e.cross && p.switched ? Math.round(e.cross * (1 + .2 * TR('crossfate'))) : 0);
-    if (TR('wall') && !p.wallUsed) { p.wallUsed = true; p.blk += 2 * TR('wall'); }
-    if (!HEATD() && p.form === 'angel' && p.sin && dmode() !== 'unD') { const n = p.sin, a = (e.reck || 2) * n * (e.absX || 1), hh = Math.floor(n * (e.absX || 1) / 2); p.sin = 0; p.blk += a; healP(hh); compCombo('meter', 1); log('Absolved: +' + a + ' block, +' + hh + ' life.'); fxe('call', {txt: 'Absolved!', small: 1}); jsSpent('sin', n); } }
+  if (e.blk) { p.blk += blkOf(e.blk + (e.dmg == null ? ventAmt(e) : 0)) + (e.cross && p.switched ? Math.round(e.cross * (1 + .2 * 0)) : 0);
+    if (0 && !p.wallUsed) { p.wallUsed = true; p.blk += 2 * 0; }
+    if (!HEATD() && p.form === 'angel' && p.sin && true) { const n = p.sin, a = (e.reck || 2) * n * (e.absX || 1), hh = Math.floor(n * (e.absX || 1) / 2); p.sin = 0; p.blk += a; healP(hh); compCombo('meter', 1); log('Absolved: +' + a + ' block, +' + hh + ' life.'); fxe('call', {txt: 'Absolved!', small: 1}); jsSpent('sin', n); } }
   if (e.blkX) p.blk = Math.round(p.blk * e.blkX);
   if (e.keepBlk) p.keepBlk = true;
   if (e.freeSw) p.free = true;
@@ -4781,7 +4590,7 @@ function applyEff(e) {
   if (e.flip) flipForm();
   if (e.tick) { p[e.tick === 'burn' ? 'tickB' : 'tickC'] += e.tickV; log(e.n + ': the fight turns.'); fxe('call', {txt: e.n + '!'}); }
   if (HEATD()) { if (e.heatBurst && p.heat) { const h = p.heat; p.heat = 0; fxe('vent', {form: p.form}); log('You boil over: ' + h + ' Heat.'); const vx = p.ampV ? 2 : 1; p.ampV = 0; alive().forEach(t => pureHit(t, h * vx * (e.heatBurst + (boon('deepvent') ? 1 : 0)), e.n + ': ')); if (e.vaultB) p.blk += h * e.vaultB; } if (e.vent && p.heat) { log('You vent ' + p.heat + ' Heat.'); p.heat = 0; p.ampV = 0; } if (e.ht) { const x = e.ht > 0 && p.ampHt ? 2 : 1; if (x > 1) p.ampHt = 0; addHeat(e.ht * x); }
-    if (e.freeze) { const fx2 = p.ampFz ? 2 : 1; p.ampFz = 0; ts.forEach(t => { if (t.hp > 0) { t.frozen = Math.max(t.frozen || 0, e.freeze * fx2 + (TR('winterheart') ? 1 : 0)); fxe('frz', {t}); } }); }
+    if (e.freeze) { const fx2 = p.ampFz ? 2 : 1; p.ampFz = 0; ts.forEach(t => { if (t.hp > 0) { t.frozen = Math.max(t.frozen || 0, e.freeze * fx2 + (0 ? 1 : 0)); fxe('frz', {t}); } }); }
     if (e.ovh) overheat();
     if (e.heatZero) p.heat = 0; if (e.sunheart) { p.sunH = 1; log('Sunheart: you Overheat at 7, unburnt.'); fxe('call', {txt: 'Sunheart'}); if ((p.heat || 0) >= heatMax()) overheat(); }
     if (e.heatDbl) { p.heat = Math.min(heatMax() - 1, (p.heat || 0) * 2); log('Heat doubled: ' + p.heat + '.'); } }
@@ -4895,17 +4704,17 @@ function castUlt() {
   const p = P(); if (p.ult < p.ultNeed) return;
   p.ult = 0; S.heroAct = 'cast'; sfx('ult'); fxe('ult', {form: p.form}); S.shake = true; S.medalFx = 'ult'; applyEff(DUO_DEF().ult[p.form].e); log(DUO_DEF().ult[p.form].n + '!'); after();
 }
-const freeSwitch = () => { const p = P(); return p.free || p.swFree || p.swTurn || (TR('perfect') && !p.switched) || p.freeLeft > 0; };
+const freeSwitch = () => { const p = P(); return p.free || p.swFree || p.swTurn || (0 && !p.switched) || p.freeLeft > 0; };
 function switchForm() {
   if (F().bound) { toast('The chains hold. No switching here'); return; }
   if (boon('coin')) { toast('The coin decides your side'); return; }
   const p = P(); let cost = freeSwitch() ? 0 : swCost();
   if (boon('splitsoul') && !freeSwitch()) { if (p.ap < 1) { toast('Switching needs 1 energy'); buzz(30); return render(); } p.ap--; }
   if (p.mana < cost) { log('Switching needs ' + cost + ' mana.'); toast('Switching needs ' + cost + ' mana'); buzz(30); return render(); }
-  if (p.swFree || p.swTurn) {} else if (p.free) p.free = false; else if (TR('perfect') && !p.switched) {} else if (p.freeLeft > 0) p.freeLeft--;
-  if (cost && Math.random() < .15 * TR('quick')) { cost = 0; log('Quick change: the switch is free.'); }
+  if (p.swFree || p.swTurn) {} else if (p.free) p.free = false; else if (0 && !p.switched) {} else if (p.freeLeft > 0) p.freeLeft--;
+  if (cost && Math.random() < .15 * 0) { cost = 0; log('Quick change: the switch is free.'); }
   p.mana -= cost;
-  if (cost && Math.random() < .2 * TR('clarity')) { p.mana = Math.min(p.maxMana, p.mana + cost); log('Clarity refunds the switch.'); }
+  if (cost && Math.random() < .2 * 0) { p.mana = Math.min(p.maxMana, p.mana + cost); log('Clarity refunds the switch.'); }
   if (boon('stubborn')) { loseHp(3, 'the Stubborn Chain'); p.stub = 0; }
   flipForm(); if (boon('twinwounds') && !HEATD()) { p.judg = 0; p.sin = 0; } P().swPend = true; P().swT = (P().swT || 0) + 1; compCombo('switch', P().swT); tutEvent('switch'); S.medalFx = 'sw'; charge(2); reactSwitch();
   if (boon('martyr')) { loseHp(2); log("Martyr's Turn: the change costs 2 life."); return after(); }
@@ -4918,19 +4727,19 @@ function flipForm() {
   S.flip = true; S.morph = true; sfx(p.form); fxe('morph', {form: p.form}); log('You become the ' + FN(p.form) + '.');
   if (S.f && p.swBlk) p.blk += blkOf(p.swBlk); if (S.f && p.swDmg) alive().forEach(t => pureHit(t, p.swDmg, 'Two Hearts: '));
   if (p.form === 'angel' && p.bp) { p.bp = false; p.blk += p.lostT; log('Your spilled blood hardens. +' + p.lostT + ' block.'); }
-  if (S.f && dmode() === 'bound') { // One Body / Thermal Cycle: what one form stored, the other spends
+  if (S.f && true) { // One Body / Thermal Cycle: what one form stored, the other spends
     if (HEATD()) { if (p.form === 'demon' && p.heat) { const h = p.heat; p.blk += h; alive().forEach(t => addSt(t, 'chill', 1, 2)); p.heat = Math.floor(h / 2); log('Thermal cycle: ' + h + ' Heat becomes block and Chill.'); fxe('call', {txt: 'Quench +' + h}); }
       if (p.form === 'angel' && alive().some(t => stOn(t, 'chill'))) { p.shatterN = 4; log('Thermal cycle: your next Ember card shatters the Chilled for +4.'); } } }
   if (S.f) {
     if (p.form === 'angel' && eqd('dawnstone')) addSt(p, 'ward', gsr('dawnstone', 3, .5), 2);
     if (p.form === 'demon' && eqd('duskstone')) addSt(p, 'might', 2 + Math.floor((ilv('duskstone') - 1) / 3), 2);
-    if ((p.swDrawT || 0) < 2 && Math.random() < .2 * TR('turning')) { draw(1); p.swDrawT = (p.swDrawT || 0) + 1; } /* switch payoffs fire at most twice a turn */
-    if ((p.swUltT || 0) < 2 && Math.random() < .2 * TR('ascend')) { p.ult = Math.min(p.ultNeed, p.ult + 1); p.swUltT = (p.swUltT || 0) + 1; }
-    if (TR('afterimage')) p.blk += TR('afterimage');
+    if ((p.swDrawT || 0) < 2 && Math.random() < .2 * 0) { draw(1); p.swDrawT = (p.swDrawT || 0) + 1; } /* switch payoffs fire at most twice a turn */
+    if ((p.swUltT || 0) < 2 && Math.random() < .2 * 0) { p.ult = Math.min(p.ultNeed, p.ult + 1); p.swUltT = (p.swUltT || 0) + 1; }
+    if (0) p.blk += 0;
     if (boon('knot')) p.blk += 4;
-    if (Math.random() < .2 * TR('flow')) p.flowFree = true;
-    p.edge = TR('edge') > 0; stat('switches');
-    if (HEATD()) { p.thermal = TR('thermal') > 0; if ((p.heat || 0) >= 6 && TR('steam')) alive().forEach(x => { const h = hit(x, 2 * TR('steam')); fxe('hit', {t: x, d: 2 * TR('steam'), col: 'demon', dead: x.hp <= 0}); if (x.hp <= 0) x.dying = true; }); }
+    if (Math.random() < .2 * 0) p.flowFree = true;
+    p.edge = 0 > 0; stat('switches');
+    if (HEATD()) { p.thermal = 0 > 0; if ((p.heat || 0) >= 6 && 0) alive().forEach(x => { const h = hit(x, 2 * 0); fxe('hit', {t: x, d: 2 * 0, col: 'demon', dead: x.hp <= 0}); if (x.hp <= 0) x.dying = true; }); }
     if (boon('twinflame')) { p.twf = (p.twf || 0) + 3; log('Twin Flame: hits +' + p.twf + ' this turn.'); }
     if (boon('tide')) alive().forEach(x => { const h = hit(x, 5); fxe('hit', {t: x, d: 5, col: p.form, dead: x.hp <= 0}); if (x.hp <= 0) x.dying = true; }); }
   const cp = COMPANIONS[S.comp];
@@ -4953,13 +4762,13 @@ function strike(v, pierce, by) { const p0 = P(), h0 = p0.hp;
   if (boon('veil') && S.f && !S.f.veil && v - (pierce ? 0 : Math.min(p0.blk, v)) >= 10) { v -= 7; S.f.veil = 1; log("The Mourner's Veil takes 5 off the blow."); }
   strike0(v, pierce, by); if (boon('woundtithe') && S.f) p0.wtM = (p0.wtM || 0) + Math.max(0, h0 - p0.hp); }
 function strike0(v, pierce, by) { if (boon('tr_thorns') && v > 0) v = Math.max(0, v - 2); const p = P(), a = pierce ? 0 : by && by.id === 'archon' && p.switched ? Math.min(Math.floor(p.blk / 2), v) : Math.min(p.blk, v), h0 = p.hp; if (by && by.id === 'furnace' && v > 0 && a >= v) addSt(p, 'burn', 3, 2); p.blk -= a; if (v - a > 0) S.hurt = {why: by ? by.n + (by.next && by.next.sig ? "'s " + by.next.sig : '') : 'a blow', v: v - a, pierce: !!pierce, sig: !!(by && by.next && by.next.sig), by: by && by.id};
-  if (by && a >= 1 && TR('retrib') && by.hp > 0) { const r = a; by.hp = Math.max(0, by.hp - r); fxe('hit', {t: by, d: r, col: 'angel', dead: by.hp <= 0}); if (by.hp <= 0) by.dying = true; log('Retribution: ' + r + ' back.'); } p.hp = Math.max(0, p.hp - woundCap(v - a)); if (p.hp < h0 && S.f) { S.f.hurt = 1; p.hurtAcc = (p.hurtAcc || 0) + (h0 - p.hp); while (p.hurtAcc >= 5) { p.hurtAcc -= 5; charge(1); } } p.fx = '-' + v; nineLives(); S.lastStrike = Math.max(0, h0 - p.hp);
+  if (by && a >= 1 && 0 && by.hp > 0) { const r = a; by.hp = Math.max(0, by.hp - r); fxe('hit', {t: by, d: r, col: 'angel', dead: by.hp <= 0}); if (by.hp <= 0) by.dying = true; log('Retribution: ' + r + ' back.'); } p.hp = Math.max(0, p.hp - woundCap(v - a)); if (p.hp < h0 && S.f) { S.f.hurt = 1; p.hurtAcc = (p.hurtAcc || 0) + (h0 - p.hp); while (p.hurtAcc >= 5) { p.hurtAcc -= 5; charge(1); } } p.fx = '-' + v; nineLives(); S.lastStrike = Math.max(0, h0 - p.hp);
   { const late = S.f && S.f.eTurn && !FAST, snd = k => late ? setTimeout(() => sfx(k), 180) : sfx(k); // enemy turn: the sound lands with the lunge, not before it
   if (v - a > 0) { snd(v - a >= 12 ? 'big' : 'hurt'); if (v - a >= 12) S.shake = true; } else snd('block'); }
   if (a) fxe('blocked', {a, full: a >= v}); }
 const FX_LINE = {rally:'roars and swells with power', smother:'smothers you in ash', immolate:'sets you alight', curse:'whispers a curse', blight:'spews a cloud of blight', swarm:'knits its flesh back together', knell:'tolls a bell for you'};
 // what an enemy's move will deal (or guard) right now; the intent shows the same number
-function foeVal(e, m) { m = m || e.next; return Math.round(((m.vf ? m.vf[P().form] : m.v || 0) + e.str + (m.k !== 'blk' ? stV(e, 'might') : 0) + (hz(3) && m.k !== 'blk' && m.v ? (hz(18) ? 4 : 2) : 0) + (hz(1) && m.k !== 'blk' && m.v ? 1 : 0) + (m.k !== 'blk' && m.v ? bX('edmg') : 0)) * (m.k === 'blk' ? (stOn(e, 'frail') ? .75 : 1) : TUNE.dmg * (HEATD() ? EMB_DMG * (1 - .02 * Math.min(9, S.heat || 0)) : FAL_DMG) * heatDmg() * (e.dm || 1) * (mut('glass') ? 1.4 : 1) * (boon('lonely') && S.f && alive().length >= 3 ? 1.3 : 1) * (stOn(e, 'weak') ? .75 : 1) * (stOn(e, 'chill') ? .75 - .03 * TR('numbing') : 1))); }
+function foeVal(e, m) { m = m || e.next; return Math.round(((m.vf ? m.vf[P().form] : m.v || 0) + e.str + (m.k !== 'blk' ? stV(e, 'might') : 0) + (hz(3) && m.k !== 'blk' && m.v ? (hz(18) ? 4 : 2) : 0) + (hz(1) && m.k !== 'blk' && m.v ? 1 : 0) + (m.k !== 'blk' && m.v ? bX('edmg') : 0)) * (m.k === 'blk' ? (stOn(e, 'frail') ? .75 : 1) : TUNE.dmg * (HEATD() ? EMB_DMG * (1 - .02 * Math.min(9, S.heat || 0)) : FAL_DMG) * heatDmg() * (e.dm || 1) * (mut('glass') ? 1.4 : 1) * (boon('lonely') && S.f && alive().length >= 3 ? 1.3 : 1) * (stOn(e, 'weak') ? .75 : 1) * (stOn(e, 'chill') ? .75 - .03 * 0 : 1))); }
 const foeHits = m => ['atk', 'big', 'brk'].includes(m.k) || (m.k === 'charge' && false);
 function incoming() { return alive().reduce((a, e) => a + (e.frozen || e.stag || !e.next || !foeHits(e.next) ? 0 : foeVal(e)), 0); } // a staggered enemy loses its turn, so it threatens nothing
 function enemyAct(e, again) {
@@ -5021,7 +4830,7 @@ async function endTurn() { const armK = S.f ? F().cArm : null; if (S.f) F().cArm
   if (boon('patient') && !p.playedT) p.patient = 3;
   if (boon('contract') && p.ap > 0) loseHp(3, 'the Contract in Blood');
   if (boon('stubborn') && !p.switched) p.stub = Math.min(10, (p.stub || 0) + 2);
-  if (TR('lastlight') && p.blk >= 2) { const v = Math.floor(p.blk / 2); alive().forEach(t => pureHit(t, v, 'Last Light: ')); }
+  if (0 && p.blk >= 2) { const v = Math.floor(p.blk / 2); alive().forEach(t => pureHit(t, v, 'Last Light: ')); }
   f.hand.forEach(c => { const e = side(c), v = e.holdP ? lifeCost(e.holdP) : e.hold; if (v) { loseHp(v, e.n + ' (held at turn end)'); log(e.n + ' burns you for ' + v + '.'); } });
   if (armK != null && f.hand[armK] && !f.hand.some(c => c.keep)) f.hand[armK].keep = true; // the card you had raised stays for next turn
   if (boon('stillborn')) { const gone = f.hand.filter(c => !c.keep); if (gone.length) { (f.gone = f.gone || []).push(...gone); f.hand = f.hand.filter(c => c.keep); log('Stillborn Hand: ' + gone.length + ' unplayed card' + (gone.length > 1 ? 's are' : ' is') + ' Banished.'); } }
@@ -5030,8 +4839,8 @@ async function endTurn() { const armK = S.f ? F().cArm : null; if (S.f) F().cArm
   if (reacts('witch').length && p.form === p.formT0) { loseHp(6, 'the Crossroads'); fxe('etxt', {t: reacts('witch')[0], txt: 'Crossroads −6', c: '200,170,255'}); }
   if (!HEATD() && !boon('ledger')) { const cool = Math.max(0, (compOn('vesper') ? 1 : 2) - (eqd('judgeseal') ? 1 : 0)); if (p.judg && p.judg >= (p.j0 || 0)) p.judg = Math.max(0, p.judg - cool); if (p.sin && p.sin >= (p.s0 || 0)) p.sin = Math.max(0, p.sin - cool); } // an unspent meter cools by 2
   p.tenR = 0; /* an unspent release fades with the turn */
-  if (!HEATD()) { p.stack = F().bound ? 1 : p.stack + 1; if (p.form === 'demon') { const bl = Math.floor(p.stack * chEase('demon')) * (boon('redcommunion') ? 2 : 1); if (bl && boon('redcommunion')) p.redM = (p.redM || 0) + 2; if (bl) { loseHp(bl, "the Demon's bleed"); log('The Demon feeds on you for ' + bl + '.'); } } }
-  else if (p.form === 'demon' && p.heat && dmode() !== 'unA') { const cool = TR('controlled') >= 3 ? 0 : 1; p.heat = Math.max(0, p.heat - cool); }
+  if (!HEATD()) { p.stack = F().bound ? 1 : p.stack + 1; if (p.form === 'demon') { const bl = Math.floor(p.stack * 1) * (boon('redcommunion') ? 2 : 1); if (bl && boon('redcommunion')) p.redM = (p.redM || 0) + 2; if (bl) { loseHp(bl, "the Demon's bleed"); log('The Demon feeds on you for ' + bl + '.'); } } }
+  else if (p.form === 'demon' && p.heat && true) { const cool = 0 >= 3 ? 0 : 1; p.heat = Math.max(0, p.heat - cool); }
   if (p.furyT) p.furyT--;
   if (p.em) { if (p.em.holy) p.em.holy--; if (p.em.shadow) p.em.shadow--; }
   if (p.sil) p.sil--;
@@ -5074,7 +4883,7 @@ function winFight() {
   if (boon('bonedice')) { const r = rnd(3), dk = P().deck.filter(canUp); if (r === 0) { S.gold = Math.max(0, S.gold - 10); toast('Bone Dice: lose 10 gold'); } else if (r === 1 || !dk.length) { S.gold += 15; toast('Bone Dice: +15 gold'); } else { const c = dk[rnd(dk.length)]; runUp(c, 1); toast('Bone Dice: ' + side(c).n + ' ' + rkLabel(c.lv - 1)); } }
   loyGain(k); S.gold += g; S.goldRun = (S.goldRun || 0) + g; S.lastGold = g; if (S.tithe) { S.gold += S.tithe; S.goldRun += S.tithe; S.lastGold += S.tithe; log('The tithe returns: +' + S.tithe + ' gold.'); S.tithe = 0; } stat('fights'); (S.rs = S.rs || {})[k] = (S.rs[k] || 0) + 1; stat('gold', g); if (k === 'elite') stat('elites'); if (k === 'guardian') stat('guards'); if (k === 'boss') stat('bosses');
   F().en.forEach(e => { const K = STATS().kills; K[e.id] = (K[e.id] || 0) + 1; }); save();
-  S.lastXp = kx; payTrack(Math.round(kx * (1 + 0.1 * ((S.heat || 0) + penRew()) + .1 * AT('insight'))));
+  S.lastXp = kx;
   const mk = k === 'boss' ? 1 + Math.floor(hRew() / 2) + (S.act >= S.runLen ? S.runLen - 1 : 0) : k === 'guardian' ? 1 : 0; S.lastMarks = mk;
   /* v0.137: marks are gone; souls only */
   const finalAct = k === 'boss' && S.act >= S.runLen;
@@ -5087,15 +4896,6 @@ function winFight() {
   S.chV = null;
   S.loot = S.preLoot || rollLoot(k); S.preLoot = null; if (S.lootTakes === 2 && S.loot.length < 3) S.loot.push(makeDrop('common', S.loot)); S.lootIntro = true; S.lootTitle = null; S.lootSel = S.loot.length === 1 ? 0 : null; save(); S.screen = 'loot'; render();
 }
-// track experience from one won fight: Bound takes the balance (1 - |Angel share - Demon share|), the form you leaned on takes the rest
-function trackSplit(f) { const a = f.cA || 0, d = f.cD || 0, n = a + d; if (!n) return {angel: 0, bound: 1, demon: 0}; const w = 1 - Math.abs(a - d) / n, lean = 1 - w;
-  return {angel: a > d ? lean : 0, bound: w, demon: d > a ? lean : 0}; }
-function payTrack(xp) { const f = F(); if (!f || !xp) return; const sp = trackSplit(f), got = {}, CS = CHS(), T = S.trRun || (S.trRun = {angel: 0, bound: 0, demon: 0});
-  CH_TR.forEach(k => { const v = Math.round(xp * sp[k]); if (!v) return; got[k] = v; CS.x[k] = (CS.x[k] || 0) + v; T[k] = (T[k] || 0) + v; });
-  S.lastTr = null; save(); } /* v0.137: tracks no longer level on their own */
-// the Chain after each won fight: 75%+ of cards in one form pulls it 1 that way; neither above 60% with 2+ real switches pulls it 1 to the middle
-const chMove = (f, c) => { const a = f.cA || 0, d = f.cD || 0, n = a + d; if (!n) return c; return Math.max(-4, Math.min(4, c + (d / n >= .75 ? 1 : a / n >= .75 ? -1 : d / n <= .6 && a / n <= .6 && (f.sw || 0) >= 2 ? -Math.sign(c) : 0))); };
-// end of a run: the run's experience banks into its type's track, kept in proportion to the fights held, halved if it ends off target
 function afterLoot() { S.loot = null; S.lootBack = null; S.bountyNote = 0; if (S.lootBoss) { S.lootBoss = false; return endRun(true); }
   if (S.endless) { if (S.fromFight && !S.drafted) { S.drafted = true; S.draft = libPicks(); if (S.draft.length) { S.screen = 'draft'; return render(); } }
     if (S.boonNext) { S.boonNext = false; return offerBoon('A boon for the next round', 'next'); }
@@ -5410,19 +5210,6 @@ function buyAcct(id) {
   const x = ACCT.find(y => y.id === id); if (!x || !atCan(x)) return; const c = acctCost(AT(id));
   tdStart(); META.souls -= c; META.atal[id] = AT(id) + 1; render();
 }
-// why a duo talent can't take another rank right now ('' when it can)
-function talBlock(id) {
-  const f = findTal(id); if (!f) return 'Unknown';
-  if (TR(id) >= TMAX(f.tal)) return 'Maxed';
-  const need = f.tal.cap ? 40 : f.row * 5, have = treeSpent(f.tree);
-  if (have < need) return `Needs ${need} points in ${f.tree.n} (${have} spent)`;
-  if (dtPoints() < 1) return talSpent() >= TCAP ? 'All talent points spent' : 'No talent points';
-  return '';
-}
-function buyTal(id) { if (talBlock(id)) return; tdStart(); DUO().t[id] = TR(id) + 1; render(); }
-function buyPas(id) { const x = DUO_DEF().passives.find(y => y.id === id); if (psPoints() < 1 || (x && x.max && PS(id) >= x.max)) return; tdStart(); DUO().p[id] = PS(id) + 1; render(); }
-const respecCost = () => 25 * ((DUO().rs || 0) + 1);
-function respec() { const c = respecCost(); if (META.souls < c || !talSpent()) return; META.souls -= c; DUO().t = {}; DUO().rs = (DUO().rs || 0) + 1; S.rsArm = false; S.tsel = null; save(); render(); }
 const SHOP = {
   buy: id => { const it = ALL_GEAR().find(x => x.id === id), c = ilCost(it || {cost: 0}, GEAR_IL); if (!it || META.arm.own[id] || META.souls < c) return; META.souls -= c; META.arm.own[id] = GEAR_IL; autoEq(it); },
   equip: id => { const it = ALL_GEAR().find(x => x.id === id); if (!it || !META.arm.own[id]) return; if (META.arm.eq[it.s] !== id && !META.arm.eq[it.s] && CURIO_SLOTS.includes(it.s) && curioN() >= GEAR_MAX) { const worn = CURIO_SLOTS.map(sl => ALL_GEAR().find(x => x.id === META.arm.eq[sl])).filter(Boolean); S.confirm = {t: `Wear ${it.n}?`, art: sprite(gearIcon(it)), d: 'You wear 3 at most. Take one off:', opts: worn.map(w => ({n: w.n, act: 'eqswap', i: w.id + '|' + id}))}; return; } /* v0.142.1: at the cap, offer a swap */ META.arm.eq[it.s] = META.arm.eq[it.s] === id ? null : id; },
@@ -5438,7 +5225,7 @@ const shop = (k, v) => { const s0 = META.souls, eq0 = JSON.stringify(META.arm.eq
 /* ---------- drawing ---------- */
 const TYN = k => DUO_DEF().forms[k === 'holy' ? 'angel' : 'demon'].dmg;
 // the block the Angel's next block card will really give: banked Sin adds 2 a point (Absolve doubles it), like Judgement on the Demon's attacks
-const absPrev = e => { const p = P(); return e && e.blk && p && !HEATD() && p.form === 'angel' && p.sin && dmode() !== 'unD' ? (e.reck || 2) * p.sin * (e.absX || 1) : 0; };
+const absPrev = e => { const p = P(); return e && e.blk && p && !HEATD() && p.form === 'angel' && p.sin && true ? (e.reck || 2) * p.sin * (e.absX || 1) : 0; };
 function lines(e, live) {
   const sw = live && P().switched, o = [], d = live && e.dmg != null ? calc(e, liveTgt()) : e.dmg, b = live && e.blk ? blkOf(e.blk) + (e.cross && sw ? e.cross : 0) + absPrev(e) : e.blk;
   if (e.dmg != null) o.push(`<span${e.ty ? ' class="phys"' : ''}>${ic('sword')}<b>${d}</b>${e.hits ? ' x' + e.hits : ''}${e.all ? ' all' : ''}</span>`);
@@ -5495,7 +5282,7 @@ function hitTotal(e, t) { const p = P(), hs = e.hits || 1; let a = calc(e, t); i
   const sv = p.vUsed, sm = t ? t.mark : 0; if (!HEATD() && p.form === 'demon' && !e.ty && a > 0) p.vUsed = true; if (t) t.mark = 0; let b = calc(e, t); p.vUsed = sv; if (t) t.mark = sm; if (p.opener && b > 0) b *= 2;
   return {per: a, tot: a + (hs - 1) * b, even: a === b}; }
 const MAIN_ORDER = ['blk', 'heal', 'bless', 'mana', 'draw', 'ap'];
-const MAIN_DROP = {'scales-a': ['draw'], 'scales-d': ['draw'], 'grace-a': ['heal'], 'kindle-a': ['draw'], 'venom-d': ['dmg'], 'brand3-d': ['dmg']};
+const MAIN_DROP = {'scales-a': ['draw'], 'scales-d': ['draw'], 'grace-a': ['heal'], 'venom-d': ['dmg']};
 const mainLock = e => { if (e && MAIN_DROP[e.pic]) { e = {...e}; MAIN_DROP[e.pic].forEach(k => delete e[k]); } if (!e || !e.bk || e.dmg != null || e.blkdmg) return e; const keep = MAIN_ORDER.includes(e.mk) && e[e.mk] ? [e.mk] : e.bk, o = {...e}; MAIN_ORDER.forEach(k => { if (!keep.includes(k)) delete o[k]; }); return o; };
 function cardMain(e, live) { return cardMain0(mainLock(e), live); }
 function cardMain0(e, live) {
@@ -5943,7 +5730,7 @@ function pvBar(en, i, f) { const h = bar(en.hp, en.max, '', en.hp, 'e' + S.fight
 const bar = (v, max, cls, txt, key) => { const w = Math.max(0, Math.min(100, 100 * v / max));
   return `<div class="bar ${cls || ''}"${key ? ` data-k="${key}" data-p="${w}"` : ''}><b style="width:${w}%"></b><i style="width:${w}%"></i><em>${txt != null ? txt : v + ' / ' + max}</em></div>`; };
 // what will hurt you on its own before your next turn: the Demon's bleed plus your own Burn, Poison and a Doom about to land. Red when it, with the hits on their way, would kill you
-function foreChip(p) { const st = p.st || {}, parts = [], bl = !HEATD() && p.form === 'demon' && !F().bound ? Math.floor((p.stack + 1) * chEase('demon')) : 0;
+function foreChip(p) { const st = p.st || {}, parts = [], bl = !HEATD() && p.form === 'demon' && !F().bound ? Math.floor((p.stack + 1) * 1) : 0;
   if (bl) parts.push(['bleed', bl]); if (st.burn && st.burn.v > 0) parts.push(['Burn', st.burn.v]); if (st.poison && st.poison.v > 0) parts.push(['Poison', st.poison.v]); if (st.doom && st.doom.v > 0 && (st.doom.t || 0) <= 1) parts.push(['Doom', st.doom.v]);
   if (!parts.length) return ''; const tot = parts.reduce((a, x) => a + x[1], 0), inc = S.f && S.f.eTurn ? 0 : Math.max(0, incoming() - p.blk), lethal = tot + inc >= p.hp;
   TIPS.fore = (lethal ? '<b>This could kill you.</b> ' : '') + 'Before your next turn: ' + parts.map(([k, v]) => (k === 'bleed' ? 'the Demon bleeds ' : k + ' ') + v).join(', ') + (bl ? '. Switch to stop the bleed.' : '.');
@@ -5993,21 +5780,21 @@ const MODE_T = {fallen: {bound: '<b>One Body</b>: spending one meter fills the o
     str: '<b>Strained</b>: switching doesn\'t vent Heat, but your main form\'s drawback is halved.',
     unA: '<b>Unbound Ember</b>: Heat caps at 15 and never cools. Overheat deals 2 more and doesn\'t hurt you. Rime loses its +2 block.',
     unD: '<b>Unbound Rime</b>: Chill never fades, 4 Chill freezes, Rime deals +4 vs Chilled. No Heat.'}};
-const blkKeep = () => { const p = P(); if (!p) return ''; if (p.keepBlk) return 'All of it stays next turn.'; const v = Math.max(10 * Math.min(10, TR('vigil') + TR('permafrost')), boon('bastion') ? 50 : 0); return v ? (v === 50 ? 'Half' : v + '%') + ' stays next turn.' : 'Resets each turn.'; };
+const blkKeep = () => { const p = P(); if (!p) return ''; if (p.keepBlk) return 'All of it stays next turn.'; const v = Math.max(10 * Math.min(10, 0 + 0), boon('bastion') ? 50 : 0); return v ? (v === 50 ? 'Half' : v + '%') + ' stays next turn.' : 'Resets each turn.'; };
 const tipTxt = k => k === 'block' ? TIPS.block.replace('Resets each turn.', blkKeep()) : k === 'heat_angel' && S.p ? TIPS[k].replace('At 10 Heat', 'At ' + heatMax() + ' Heat') : TIPS[k];
 const tipBtn = (k, inner, cls) => `<button class="tipb ${cls || ''}${S.tip === k ? ' on' : ''}" data-act="tip" data-i="${k}" aria-label="What is this?">${inner}</button>`;
 function formPerks(p) {
   const ang = p.form === 'angel', chip = (cls, v, icon) => `<span class="${cls}">${v}${pxi(icon)}</span>`, wrap = (k, up, dn) => tipBtn(k, `<span class="perks">${up}${dn ? '<i></i>' + dn : ''}</span>`);
   if (HEATD() && !p.sil) { const h = p.heat || 0;
-    if (ang) return wrap('heat_' + p.form, chip('up', '+' + (3 + Math.floor(Math.min(10, h) / 2)), 'sword'), chip('up', '+' + (4 + TR('brittle')), 'st-frail'));
-    return wrap('heat_' + p.form, chip('up', dmode() === 'unA' ? '+0' : '+2', 'shield'), dmode() === 'unD' ? chip('up', '+4', 'st-frail') : ''); }
+    if (ang) return wrap('heat_' + p.form, chip('up', '+' + (3 + Math.floor(Math.min(10, h) / 2)), 'sword'), chip('up', '+' + (4 + 0), 'st-frail'));
+    return wrap('heat_' + p.form, chip('up', false ? '+0' : '+2', 'shield'), false ? chip('up', '+4', 'st-frail') : ''); }
   if (p.sil) return wrap(p.form, chip('down', '0', 'st-silence'), '');
-  const fa = Math.floor(p.stack * chEase('angel')), bn = Math.floor((p.stack + 1) * chEase('demon')), cost = ang ? (TR('avatar') || !chEase('angel') ? 0 : fa) : bn;
+  const fa = Math.floor(p.stack * 1), bn = Math.floor((p.stack + 1) * 1), cost = ang ? (0 || !1 ? 0 : fa) : bn;
   return wrap(p.form, chip('up', '+2', ang ? 'shield' : 'sword'), cost ? chip('down', '−' + cost, ang ? 'sword' : 'heart') : '');
 }
 // the Fallen meters by the portrait: gold Judgement (spent by the Demon's next attack), red Sin (spent by the Angel's next block)
 function jsMeters(p) { if (HEATD()) return ''; const seg = n => Array.from({length: jcap()}, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join(''), one = (k, c) => tipBtn(k, `<span class="jsg ${c}${p[k] ? ' has' : ''}${(p[k] || 0) >= jcap() ? ' full' : ''}">${pxi(k === 'judg' ? 'st-judge' : 'st-sin')}<span class="jsegs">${seg(p[k] || 0)}</span><b>${p[k] || 0}</b></span>`);
-  return `<span class="jsm">${one('judg', 'jj')}${dmode() === 'unA' ? '' : one('sin', 'js')}</span>`; }
+  return `<span class="jsm">${one('judg', 'jj')}${false ? '' : one('sin', 'js')}</span>`; }
 function hudStats(p, fight) {
   const h = p.heat || 0, heat = HEATD() ? tipBtn('heat_' + p.form, `<span class="heatg${h >= heatMax() ? ' ovh' : ''}">${pxi('heat')}<span class="hsegs">${Array.from({length: heatMax()}, (_, k) => `<i class="${k < h ? 'on' : ''}${k >= heatMax() - 3 ? ' hot' : ''}"></i>`).join('')}</span><b>${h}</b></span>`)
     : '';
@@ -6885,7 +6672,7 @@ function vLoot() {
       ${blocked ? '' : `<button class="rwtake" data-act="ltake" data-i="${i}">Take</button>`}</div>`; }).join('');
   const chosen = sel != null && L[sel], fromChest = !S.lootTitle, ch = Stage.back('chest1_' + (S.lootBoss ? 2 : S.chestT || 0));
   const head = fromChest ? `<div class="schest" style="--cc:${RRGB[top]}"><span class="crays"></span><span class="cglow"></span><img src="${ch.url}" alt=""></div>` : vista('chest', (intro ? 'pop' : '') + ' small');
-  const rew = [S.lastGold ? `${coin()}<b>+${S.lastGold}</b> gold` : '', S.lastXp ? `<b>+${S.lastXp}</b> exp` : '', ...CH_TR.filter(k => S.lastTr && S.lastTr[k]).map(k => `<b class="trx ${k === 'bound' ? 'twin' : k}">+${S.lastTr[k]}</b> ${trName(k)}`)].filter(Boolean).concat(S.lastMarks ? [`<span class="mkic"></span><b>+${S.lastMarks}</b> mark${S.lastMarks > 1 ? 's' : ''}`] : []).map(x => `<span>${x}</span>`).join('');
+  const rew = [S.lastGold ? `${coin()}<b>+${S.lastGold}</b> gold` : '', S.lastXp ? `<b>+${S.lastXp}</b> exp` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('');
   return `${topBar()}<div class="screen center spoils2${intro ? ' intro' : ''}">${head}<h2>${S.lootBoss ? 'The boss\'s hoard' : S.lootTitle || 'Spoils'}</h2>
     <div class="srew">${rew}</div><p class="lootsub">${S.bountyNote ? '<span class="lucky">Bounty complete</span> · ' : ''}${(S.lootTakes || 1) > 1 && L.length > 1 ? `<span class="lucky">Lucky chest</span> · take two of ${L.length}` : L.length > 1 ? `Take one of ${L.length}` : 'Yours to take'}</p><i class="pg-split"></i>
     <div class="rws">${cards}</div>
@@ -7580,7 +7367,7 @@ let CAMP_ST = null, CAMP_NAMES = {};
 function vCamp() {
   // the daily gift waits as a pill in the Today strip instead of opening over the camp
   const owned = DUO_DEF().cards.filter(id => DUO().coll[id]).length, total = DUO_DEF().cards.length;
-  const canTal = dtPoints() > 0 || chOpen() > 0 || ACCT.some(atCan);
+  const canTal = ACCT.some(atCan);
   const canUp = Object.values(DUO().coll).some(canForge);
   const comp = COMPANIONS[META.comp] && META.comps[META.comp] ? COMPANIONS[META.comp].n : 'no companion';
   // a save from before the camp scene starts with everything it already has marked as seen
@@ -7730,7 +7517,7 @@ function vGearSheet(id) { const x = ALL_GEAR().find(g => g.id === id); if (!x ||
 `; void [nx, cost, max, arm]; }
 function vDuo() {
   if (!S.duo) return '';
-  const id = META.duoSel, D = DUO(), l = duoLevel(D.xp), acts = D.acts || 1, pts = dtPoints(), FL = FORM_LINE[id] || FORM_LINE.fallen;
+  const id = META.duoSel, D = DUO(), l = duoLevel(D.xp), acts = D.acts || 1, pts = 0, FL = FORM_LINE[id] || FORM_LINE.fallen;
   const best = META.best ? 'Act ' + ROMAN[Math.min(5, Math.ceil(META.best / (ACT_STEPS + 1)))] : '—';
   const sa = Pix.get(DK('duo-angel')), sd = Pix.get(DK('duo-demon')), tier = typeof talkTier === 'function' ? talkTier(id) : 1;
   const FI = FORM_IC[id] || FORM_IC.fallen;
@@ -8797,7 +8584,7 @@ function bondView(lv) { const L = lv.L, rows = [[1, 3], [TEN_LV[0], 4], [TEN_LV[
     <div class="atl2">${rows.map(([l, n]) => `<div class="at2${L >= l ? ' on' : ' dim'}"><span class="at2t"><b>Tension ${n}</b><small>${L >= l ? 'Your bond holds ' + n : 'Level ' + l}</small></span></div>`).join('')}</div>`; }
 function vTalents() {
   const t = S.ttab || 'account', lv = duoLevel(DUO().xp);
-  const tabs = `<button class="dtab ${t === 'account' ? 'on' : ''}" data-act="ttab" data-i="account">Account${rdot(ACCT.some(atCan))}</button>` + Object.keys(DUOS).filter(duoOwned).map(id => `<button class="dtab ${t === 'duo' && id === META.duoSel ? 'on' : ''}" data-act="ttab" data-i="duo" data-d="${id}">${DUOS[id].n}${rdot(id === META.duoSel && (dtPoints() > 0 || psPoints() > 0))}</button>`).join('');
+  const tabs = `<button class="dtab ${t === 'account' ? 'on' : ''}" data-act="ttab" data-i="account">Account${rdot(ACCT.some(atCan))}</button>` + Object.keys(DUOS).filter(duoOwned).map(id => `<button class="dtab ${t === 'duo' && id === META.duoSel ? 'on' : ''}" data-act="ttab" data-i="duo" data-d="${id}">${DUOS[id].n}${''}</button>`).join('');
   let body = '';
   if (t === 'account') body = `<i class="pg-split"></i>
     <div class="atl2">${ACCT.map(x => { const r = AT(x.id), c = acctCost(r), nw = tdNew(r, x.id, 'a'), mx = atMaxed(x), ok = atCan(x);
@@ -8806,7 +8593,7 @@ function vTalents() {
   else body = bondView(lv);
   const tds = tdSummary(), tbar = tds && tds.ranks ? `<div class="tdbar${TDRAFT.fresh ? ' in' : ''}"><span><b>${tds.ranks}</b> new rank${tds.ranks > 1 ? 's' : ''}${tds.souls ? ` · ${soul()}${tds.souls}` : ''}</span><button class="btn" data-act="tdundo">Undo</button><button class="btn pri" data-act="tdapply">Confirm</button></div>` : '';
   if (TDRAFT) TDRAFT.fresh = false;
-  return `${tbar}<div class="screen armory talents mk${tbar ? ' drafting' : ''}"><div class="ahead">${hback(tbar ? 'tdleave' : 'camp')}${sprite('gear-talents', 'arack')}<div><h2>Talents</h2><span class="agold">${t === 'duo' ? `Level ${lv.L}${chOpen() ? ` · <b>${chOpen()}</b> to pick` : ''}` : `${soul()} <b>${META.souls || 0}</b> souls`}</span></div></div>
+  return `${tbar}<div class="screen armory talents mk${tbar ? ' drafting' : ''}"><div class="ahead">${hback(tbar ? 'tdleave' : 'camp')}${sprite('gear-talents', 'arack')}<div><h2>Talents</h2><span class="agold">${t === 'duo' ? `Level ${lv.L}` : `${soul()} <b>${META.souls || 0}</b> souls`}</span></div></div>
     <div class="dtabs${Object.keys(DUOS).filter(duoOwned).length > 1 ? ' many' : ''}">${tabs}</div>${body}
 </div>`;
 }
@@ -8887,8 +8674,6 @@ const CONFIRMS = {
   prov: d => { const x = PROVISIONS.find(y => y.id === d.i); return x && {t: `Pack ${x.n}?`, art: sprite(x.art), d: x.d + '. Used up when the run starts.', cost: x.cost, cur: 'souls', ok: 'Pack it'}; },
   _atl: d => { const x = ACCT.find(y => y.id === d.i); if (!x) return null; const r = AT(d.i);
     if (atMaxed(x)) return null; return {t: `${x.n} · rank ${r + 1}?`, art: talIcon(x.art, x.f), d: x.d(r + 1), sub: r ? 'Now: ' + x.d(r) : 'Every duo gets it', cost: acctCost(r), cur: 'souls', ok: 'Learn'}; },
-  _tlearn: d => { const f = findTal(d.i); if (!f) return null; const x = f.tal, r = TR(d.i); return {t: `Learn ${x.n}?`, art: talIcon(x.art, f.tree.f), d: x.d(r + 1), sub: r ? 'Now: ' + x.d(r) : f.tree.n + ' tree', cost: 1, cur: 'talent point', ok: 'Learn'}; },
-  _plearn: d => { const x = DUO_DEF().passives.find(y => y.id === d.i); if (!x) return null; const r = PS(d.i); return {t: `${x.n} · rank ${r + 1}?`, art: talIcon(x.art, x.f), d: x.d(r + 1), cost: 1, cur: 'passive point', ok: 'Learn'}; },
   ltake: d => { const L = S.loot || [], x = L[+d.i]; if (!x || L.length < 2) return null; const inf = dropInfo(x);
     return {t: `Take ${inf.n}?`, art: dropArt(x), d: inf.s, sub: (S.lootTakes || 1) > 1 ? 'Lucky chest. You get one more after this.' : `The other ${L.length - 1 === 1 ? 'reward is' : L.length - 1 + ' rewards are'} left behind.`, ok: 'Take it'}; },
   loottake: () => { const L = S.loot || [], x = L[S.lootSel]; if (!x || L.length < 2) return null; const inf = dropInfo(x);
@@ -9040,6 +8825,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.142.4', d: '5 Dec', n: ["Behind-the-scenes cleanup: the old talent trees, the Chain and retired cards are fully removed. Nothing about play changes"]},
   {v: '0.142.3', d: '5 Dec', n: ["Fixed: 18 omens did nothing since 0.137, including Trophy Hunter, Iron Welcome, Brutal, Mending Chain, Bastion and Gold Fever. They work now, at the stronger numbers they show", "Fixed: switching's duo bonus was off. The Fallen's One Body (spending one meter fills the other by half) and Ember's Thermal Cycle (Rime turns Heat into block and Chill) work in every run again", "Ember & Rime enemies hit softer, more so at higher Dread", "Removed leftovers of the Chain, bone dust, gear salvage and old keywords from menus and the glossary"]},
   {v: '0.142.2', d: '5 Dec', n: ["Gear now has 3 slots to match the 3 you can wear: Idols join Relics, Amulets join Charms, Sigils join Rings. Equip swaps within a slot", "The daily build now gives 3 pieces of gear, not 6"]},
   {v: '0.142.1', d: '5 Dec', n: ["Equipping gear while you already wear three now asks which piece to swap out, instead of doing nothing"]},
@@ -9966,14 +9752,7 @@ const ACT = {
   talents: () => { S.duo = false; S.ttab = uiTab('ttab', 'account'); S.screen = 'talents'; render(); },
   dtal: () => { S.duo = false; S.ttab = 'duo'; S.screen = 'talents'; render(); },
   ttab: d => { if (d.d && d.d !== META.duoSel && duoOwned(d.d) && !S.p) { META.duoSel = d.d; S.trk = null; save(); } S.ttab = UI().ttab = d.i; S.rsArm = false; render(); }, dsub: d => { S.dsub = d.i; render(); }, tree: d => { S.tree = d.i; S.dsub = 'talents'; S.tsel = null; S.rsArm = false; render(); },
-  tsel: d => { S.tsel = d.i; render(); }, tlearn: d => buyTal(d.i), plearn: d => buyPas(d.i), atl: d => buyAcct(d.i),
-  rtype: d => { if (CH_TR.includes(d.i)) DUO().rtype = d.i; save(); render(); },
-  trk: d => { S.trk = d.i; S.dsub = 'track'; S.chSel = null; render(); },
-  chsel: d => { const [k, i, j] = d.i.split(':'); S.chSel = {k, i: +i, j: +j}; render(); },
-  chtake: () => { const c = S.chSel; if (!c) return; const P0 = CHS().p[c.k], cur = P0[c.i], cost = cur == null ? 0 : respecCost();
-    if (trLv(c.k) < chAt(c.k, c.i) || cur === c.j || META.souls < cost) return; if (cost) { META.souls -= cost; DUO().rs = (DUO().rs || 0) + 1; }
-    P0[c.i] = c.j; DUO().chv = (DUO().chv || 0) + 1; save(); render(); },
-  respec: () => { if (TDRAFT) tdUndo(); if (!S.rsArm) { S.rsArm = true; return render(); } respec(); },
+   atl: d => buyAcct(d.i),
   tdundo: () => { tdUndo(); render(); toast('Picks undone'); }, tdapply: () => { const n = (tdSummary() || {}).ranks || 0; tdApply(); render(); if (n) toast(`${n} talent rank${n > 1 ? 's' : ''} learned`, 'buy'); },
   tdleave: () => { const sm = tdSummary(); if (!sm || !sm.ranks) { TDRAFT = null; return ACT.camp(); } S.confirm = {a: 'tdkeep', t: 'Keep your new talents?', art: sprite('prop-shrine'), d: `You picked ${sm.ranks} new rank${sm.ranks > 1 ? 's' : ''} but haven't confirmed them.`, ok: 'Confirm and leave', alt: {act: 'tddrop', n: 'Discard'}}; render(); },
   tdkeep: () => { tdApply(); ACT.camp(); }, tddrop: () => { S.confirm = null; tdUndo(); ACT.camp(); },
@@ -10298,7 +10077,7 @@ function buildSprites() {
 // TESTING ONLY: a tester button on the Options screen that grants souls and marks. Remove before launch.
 ACT.testsouls = () => { META.souls = (META.souls || 0) + 5000; save(); render(); }; ACT.testlegend = d => { startReveal({r: 'legendary', t: 'card', v: 'seal'}); render(); }; ACT.testvow = () => { const id = DUO_DEF().cards.find(x => DUO().coll[x]), c = DUO().coll[id]; c.lv = 2; c.emp = 4; c.vows = []; c.c = 10; save(); S = {screen: 'forge', ftab: 'cards'}; render(); }; { const r0 = render; render = function () { r0(); if (S.screen !== 'options') return; const host = $app.querySelector('.screen .pg-body') || $app.querySelector('.screen'); if (host) host.insertAdjacentHTML('afterbegin', `<button class="btn testbtn" data-act="testsouls" style="flex:none;display:block;margin-bottom:10px;height:auto;white-space:normal;padding-block:10px;border-color:#9ec4ff;color:#bfe0ff">Tester · +5000 souls, +20 marks <small style="display:block;font-size:11px;opacity:.75">You have ${META.souls} souls · ${META.marks} marks</small></button><button class="btn testbtn" data-act="testlegend" style="flex:none;display:block;margin-bottom:10px;height:auto;padding-block:10px;border-color:#9ec4ff;color:#bfe0ff">Tester · play the legendary reveal</button><button class="btn testbtn" data-act="testvow" style="flex:none;display:block;margin-bottom:10px;height:auto;padding-block:10px;border-color:#9ec4ff;color:#bfe0ff">Tester · set a card one forge from a vow</button>`); }; }
 // TESTING ONLY: the tester sandbox (Options › Testing): jump to any act, duo, fight, enemy, chest or scene without playing. Remove before launch.
-{ const SB = {act: 'graves', duo: 'fallen', zone: '0'}, go = (k, id) => { META.tut = true; (META.duosOwned = META.duosOwned || {})[SB.duo] = 1; META.duoSel = SB.duo; Object.keys(FOES).forEach(f => META.seen.en[f] = 1); save(); dropRun(); newRun(0); Math.random = NATIVE_RANDOM; S.acts = [SB.act, SB.act]; S.runLen = 2; startAct(1); S.chHide = false; S.chain = +SB.zone; const fk = id ? (FOES[id].final ? 'boss' : FOES[id].guard ? 'guardian' : 'fight') : k; if (['fight', 'elite', 'guardian', 'boss', 'foe', 'c0', 'c1', 'c2', 'c3'].includes(k)) { if (k === 'c3') META.lchest = 99; const kind = k === 'foe' ? fk : k[0] === 'c' ? ['fight', 'elite', 'boss', 'boss'][+k[1]] : kind0(k); S.step = kind === 'boss' ? ACT_STEPS + 1 : kind === 'guardian' ? GUARD_STEP : 3; startFight(kind, id ? [id] : null); if (k[0] === 'c') { F().en.forEach(e => e.hp = 0); render(); return winChest(); } return render(); } S.step = 2; if (k === 'doors') { S.screen = 'doors'; rollDoors(); return render(); } if (k === 'act') { S.screen = 'act'; return render(); } S.doors = [k]; S.doorIds = [null]; openDoor(0); render(); }, kind0 = k => k; ACT.sand = () => { S = {screen: 'sandbox'}; render(); }; ACT.sbset = d => { SB[d.k] = d.i; render(); }; ACT.sbgo = d => go(d.i, d.f); const r1 = render; render = function () { if (S.screen !== 'sandbox') r1(); else { $app.className = ''; document.body.classList.remove('campmode'); } $app.querySelectorAll('h1,h2,h3,.aname,.dname').forEach(el => { if (!el.childElementCount && el.textContent.includes('&')) el.innerHTML = el.innerHTML.replace(/&amp;/g, '<span class="amp">&amp;</span>'); }); if (S.screen === 'options') { const host = $app.querySelector('.screen .pg-body') || $app.querySelector('.screen'); if (host) host.insertAdjacentHTML('beforeend', '<button class="btn testbtn" data-act="sand" style="flex:none;display:block;margin-bottom:10px;height:auto;padding-block:10px;border-color:#9ec4ff;color:#bfe0ff">Tester · sandbox: jump to any fight, enemy, chest or scene</button>'); } if (S.screen !== 'sandbox') return; const chip = (k, v, n) => `<button class="dtab${SB[k] === v ? ' on' : ''}" data-act="sbset" data-k="${k}" data-i="${v}">${n}</button>`, btn = (k, n) => `<button class="btn" data-act="sbgo" data-i="${k}" style="min-height:44px">${n}</button>`, inAct = id => (BIOMES[SB.act].foes || []).concat(BIOMES[SB.act].elites || [], BIOMES[SB.act].guards || [], BIOMES[SB.act].bosses || []).includes(id); $app.innerHTML = `<div class="screen armory"><div class="ahead">${hback('options')}<div><h2>Sandbox</h2><span class="agold">Tester only</span></div></div><i class="pg-split"></i> <p class="psec-h">Act</p><div class="dtabs">${Object.keys(BIOMES).map(b => chip('act', b, b)).join('')}</div><p class="psec-h">Duo</p><div class="dtabs">${Object.keys(DUOS).map(d => chip('duo', d, DUOS[d].n)).join('')}</div> <p class="psec-h">Chain zone</p><div class="dtabs">${[['-4', 'Unbound A'], ['-2', 'Strained A'], ['0', 'Bound'], ['2', 'Strained D'], ['4', 'Unbound D']].map(([v, n]) => chip('zone', v, n)).join('')}</div><p class="psec-h">Fights</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${btn('fight', 'Fight')}${btn('elite', 'Elite')}${btn('guardian', 'Gatekeeper')}${btn('boss', 'Boss')}</div> <p class="psec-h">Chests</p><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${btn('c0', 'Wood')}${btn('c1', 'Iron')}${btn('c2', 'Gilded')}${btn('c3', 'Legendary')}</div> <p class="psec-h">Scenes</p><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${btn('doors', 'Doors')}${btn('act', 'Act intro')}${btn('rest', 'Rest')}${btn('shop', 'Merchant')}${btn('scales', 'Event')}${btn('hood', 'Hooded')}</div> <p class="psec-h">Fight one enemy (this act first)</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${Object.keys(FOES).sort((a, b) => inAct(b) - inAct(a)).map(id => `<button class="btn" data-act="sbgo" data-i="foe" data-f="${id}" style="min-height:44px;font-size:12px${inAct(id) ? '' : ';opacity:.6'}">${FOES[id].n}</button>`).join('')}</div></div>`; }; }
+{ const SB = {act: 'graves', duo: 'fallen', zone: '0'}, go = (k, id) => { META.tut = true; (META.duosOwned = META.duosOwned || {})[SB.duo] = 1; META.duoSel = SB.duo; Object.keys(FOES).forEach(f => META.seen.en[f] = 1); save(); dropRun(); newRun(0); Math.random = NATIVE_RANDOM; S.acts = [SB.act, SB.act]; S.runLen = 2; startAct(1); const fk = id ? (FOES[id].final ? 'boss' : FOES[id].guard ? 'guardian' : 'fight') : k; if (['fight', 'elite', 'guardian', 'boss', 'foe', 'c0', 'c1', 'c2', 'c3'].includes(k)) { if (k === 'c3') META.lchest = 99; const kind = k === 'foe' ? fk : k[0] === 'c' ? ['fight', 'elite', 'boss', 'boss'][+k[1]] : kind0(k); S.step = kind === 'boss' ? ACT_STEPS + 1 : kind === 'guardian' ? GUARD_STEP : 3; startFight(kind, id ? [id] : null); if (k[0] === 'c') { F().en.forEach(e => e.hp = 0); render(); return winChest(); } return render(); } S.step = 2; if (k === 'doors') { S.screen = 'doors'; rollDoors(); return render(); } if (k === 'act') { S.screen = 'act'; return render(); } S.doors = [k]; S.doorIds = [null]; openDoor(0); render(); }, kind0 = k => k; ACT.sand = () => { S = {screen: 'sandbox'}; render(); }; ACT.sbset = d => { SB[d.k] = d.i; render(); }; ACT.sbgo = d => go(d.i, d.f); const r1 = render; render = function () { if (S.screen !== 'sandbox') r1(); else { $app.className = ''; document.body.classList.remove('campmode'); } $app.querySelectorAll('h1,h2,h3,.aname,.dname').forEach(el => { if (!el.childElementCount && el.textContent.includes('&')) el.innerHTML = el.innerHTML.replace(/&amp;/g, '<span class="amp">&amp;</span>'); }); if (S.screen === 'options') { const host = $app.querySelector('.screen .pg-body') || $app.querySelector('.screen'); if (host) host.insertAdjacentHTML('beforeend', '<button class="btn testbtn" data-act="sand" style="flex:none;display:block;margin-bottom:10px;height:auto;padding-block:10px;border-color:#9ec4ff;color:#bfe0ff">Tester · sandbox: jump to any fight, enemy, chest or scene</button>'); } if (S.screen !== 'sandbox') return; const chip = (k, v, n) => `<button class="dtab${SB[k] === v ? ' on' : ''}" data-act="sbset" data-k="${k}" data-i="${v}">${n}</button>`, btn = (k, n) => `<button class="btn" data-act="sbgo" data-i="${k}" style="min-height:44px">${n}</button>`, inAct = id => (BIOMES[SB.act].foes || []).concat(BIOMES[SB.act].elites || [], BIOMES[SB.act].guards || [], BIOMES[SB.act].bosses || []).includes(id); $app.innerHTML = `<div class="screen armory"><div class="ahead">${hback('options')}<div><h2>Sandbox</h2><span class="agold">Tester only</span></div></div><i class="pg-split"></i> <p class="psec-h">Act</p><div class="dtabs">${Object.keys(BIOMES).map(b => chip('act', b, b)).join('')}</div><p class="psec-h">Duo</p><div class="dtabs">${Object.keys(DUOS).map(d => chip('duo', d, DUOS[d].n)).join('')}</div> <p class="psec-h">Chain zone</p><div class="dtabs">${[['-4', 'Unbound A'], ['-2', 'Strained A'], ['0', 'Bound'], ['2', 'Strained D'], ['4', 'Unbound D']].map(([v, n]) => chip('zone', v, n)).join('')}</div><p class="psec-h">Fights</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${btn('fight', 'Fight')}${btn('elite', 'Elite')}${btn('guardian', 'Gatekeeper')}${btn('boss', 'Boss')}</div> <p class="psec-h">Chests</p><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${btn('c0', 'Wood')}${btn('c1', 'Iron')}${btn('c2', 'Gilded')}${btn('c3', 'Legendary')}</div> <p class="psec-h">Scenes</p><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${btn('doors', 'Doors')}${btn('act', 'Act intro')}${btn('rest', 'Rest')}${btn('shop', 'Merchant')}${btn('scales', 'Event')}${btn('hood', 'Hooded')}</div> <p class="psec-h">Fight one enemy (this act first)</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${Object.keys(FOES).sort((a, b) => inAct(b) - inAct(a)).map(id => `<button class="btn" data-act="sbgo" data-i="foe" data-f="${id}" style="min-height:44px;font-size:12px${inAct(id) ? '' : ';opacity:.6'}">${FOES[id].n}</button>`).join('')}</div></div>`; }; }
 // TESTING ONLY: open the game with #souls on the address for +5000 souls and +20 marks. Remove before launch.
 if (location.hash === '#souls') { META.souls = (META.souls || 0) + 5000; save(); history.replaceState(null, '', location.pathname); }
 // TESTING ONLY: open the game with #unlock on the address to own every duo. Remove before launch.
@@ -10469,7 +10248,7 @@ function practiceDone() { const pr = S.practice; if (!pr) return; const e = S.f 
 $app.addEventListener('animationend', ev => { if (ev.target === $app && ev.animationName === 'appshake') $app.classList.remove('shake'); });
 addEventListener('pagehide', saveRun); document.addEventListener('visibilitychange', () => { if (document.hidden) saveRun(); });
 { let r = null; try { r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); } catch (e) {}
-  if (r && r.S && r.S.p) { S = r.S; S.chain = null; /* v0.138: runs saved before Tension drop the Chain */ uid = Math.max(uid, r.uid || 0); if (r.duo && DUOS[r.duo]) META.duoSel = r.duo; busy = false; S.opening = false;
+  if (r && r.S && r.S.p) { S = r.S; delete S.chain; delete S.runType; delete S.trRun; /* runs saved before Tension drop the Chain */ if (S.p && S.p.deck) S.p.deck = S.p.deck.filter(c => CARDS[c.id]); if (S.f) ['hand', 'draw', 'disc', 'gone'].forEach(k => { if (S.f[k]) S.f[k] = S.f[k].filter(c => CARDS[c.id]); }); uid = Math.max(uid, r.uid || 0); if (r.duo && DUOS[r.duo]) META.duoSel = r.duo; busy = false; S.opening = false;
     if (S.daily && r.rs != null) Math.random = seeded(r.rs);
     try { render(); } catch (e) { logErr(String(e && e.message || e), 'resume'); dropRun(); Math.random = NATIVE_RANDOM; S = {screen:'camp'}; } } }
 if (!FAST && !navigator.webdriver) S.title = true; // the title page on every fresh launch (headless tests and the sim skip it)
