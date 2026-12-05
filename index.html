@@ -2858,7 +2858,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.143.1-test'; // bump for every build you send to testers
+const VERSION = '0.143.2-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -8822,6 +8822,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.143.2', d: '5 Dec', n: ["Hit words that land together fan out in different directions, so you can read each one"]},
   {v: '0.143.1', d: '5 Dec', n: ["Fixed: after a big killing blow the hero, the chest and the scene could jitter for seconds"]},
   {v: '0.143', d: '5 Dec', n: ["Elites, gatekeepers and bosses now aim their heavy blow at one side: the side that breaks their veil takes more, so switch in, then switch out", "Fallen elite, gatekeeper and boss fights last longer and hit softer each turn, so there's room to read and switch. Fury waits two more turns in them"]},
   {v: '0.142.5', d: '5 Dec', n: ["Removed old leftovers: item levels on the Wanderer, the gear-upgrade link in the Forge, mark icons, and the Mark glossary entry"]},
@@ -9184,6 +9185,7 @@ const FX = (() => {
     if (parts.length || flash || vig > .01 || low) requestAnimationFrame(loop); else { on = false; x.clearRect(0, 0, W, H); }
   }
   // texts landing near each other within 0.45s step up a slot each, so numbers and words never print on top of one another
+  const CSLOT = [], CDIR = [[0, 0], [-1, -1], [1, 1], [0, 2], [1, -2], [-1, 2]];
   const TSLOT = []; function textAt(txt, px, py, c, s, o) { const now = performance.now(); for (let i = TSLOT.length - 1; i >= 0; i--) if (now - TSLOT[i].t > 450) TSLOT.splice(i, 1);
     const n = TSLOT.filter(q => Math.abs(q.x - px) < 70 && Math.abs(q.y - py) < 40).length; TSLOT.push({x: px, y: py, t: now}); add(Object.assign({type:'text', txt, x:px, y:py - n * 24, c, s, vx:RND(-50, 50), vy:-240, g:520, life:1}, o)); }
   function burst(px, py, n, c, o) { for (let i = 0; i < n; i++) { const a = RND(0, 6.283), v = RND(o.v0 || 150, o.v1 || 480);
@@ -9211,7 +9213,10 @@ const FX = (() => {
                  : {type:'glow', x:px, y:py, vx:RND(-50, 50), vy:RND(-170, -40), dr:1, s:RND(1.5, 3.8), life:RND(.6, 1.4), c:MR() < .5 ? COL.ember : c, delay:dd + RND(0, .3)}); }
         add({type:'ring', x:cx, y:r.bottom - r.height * .06, r0:6, r1:rw * .95, sq:.28, s:3, c, life:.6, delay:dd});
         add({type:'glow', x:cx, y:cy, s:rw * 1.1, life:.35, c:COL.white, a:.6, delay:dd}); } }
-    else if (ev.k === 'call') { const big = !ev.small; textAt(ev.txt, W / 2, H * (big ? .3 : .36), big ? '255,236,190' : '255,214,150', big ? 40 : 26, {vy: big ? -50 : -80, g: 10, vx: 0, glow: big ? '255,140,60' : null});
+    else if (ev.k === 'call') { const big = !ev.small, now = performance.now(); /* words that land together fan out: the first rises in the middle, the next go up-left, up-right, then below, each a little smaller, so all of them can be read */
+      for (let i = CSLOT.length - 1; i >= 0; i--) if (now - CSLOT[i] > 900) CSLOT.splice(i, 1); const k = CSLOT.length % CDIR.length; CSLOT.push(now); const [dx, dy] = CDIR[k];
+      const sz = (big ? 40 : 26) * (k ? .72 : 1), hw = ev.txt.length * sz * .3 + 10, tx = Math.max(hw, Math.min(W - hw, W / 2 + dx * W * .2)), ty = H * .3 + dy * 58;
+      add({type: 'text', txt: ev.txt, x: tx, y: ty, c: big ? '255,236,190' : '255,214,150', s: sz, vx: dx * 50, vy: (big ? -50 : -70) + dy * 12, g: 10, life: 1, delay: k * .1, glow: big && !k ? '255,140,60' : null});
       if (big) { flash = {x: W / 2, y: H * .3, c: '255,200,120', a: .22, k: 1.3}; for (let i = 0; i < 26; i++) { const a = RND(0, 6.283), v = RND(160, 420); add({type: 'spark', x: W / 2, y: H * .3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 300, dr: 2, life: RND(.4, .8), s: RND(1.5, 3), c: '255,214,120'}); } } }
     else if (ev.k === 'chest' && r) { const cc = ev.cc || '255,210,90', top = r.top + r.height * .45;
       for (let i = 0; i < 70 + ev.tier * 30; i++) { const a = -Math.PI / 2 + RND(-.75, .75), v = RND(260, 720);
