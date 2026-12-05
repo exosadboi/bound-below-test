@@ -2858,7 +2858,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.142.5-test'; // bump for every build you send to testers
+const VERSION = '0.143-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -2940,7 +2940,7 @@ const CARDS = {
 };
 /* v0.139 card pass: these leave the Fallen pool. They stay defined so old saves, records and a run in progress still read them */
 const RETIRED = ['halo','chorus','bloodprice','vigil','mercy','brand2','dawn','kindle','ashen','lanternv','oath','brand3','sacrament','doomsday','sanctify','meditate','twinflame','eventide','cinder','lantern','halotoss','alms','weighing','hymn','leash'];
-const FIGHT_HP = {fallen: 2.8, ember: 1.8}, FIGHT_DM = .72; /* v0.140: Fallen normal fights hit softer per turn and last longer */ /* v0.138: normal fights last about 3 turns (was 1.25 for both) */
+const FIGHT_HP = {fallen: 2.8, ember: 1.8}, FIGHT_DM = .72, BIG_FAL = {hp: 1.4, dm: .66}; /* v0.140: Fallen normal fights hit softer per turn and last longer */ /* v0.138: normal fights last about 3 turns (was 1.25 for both) */
 const SWITCH = 2; /* v0.138: Tension and Fade replace the mana tax */
 const TEN_LV = [12, 30], tenMax = () => 3 + TEN_LV.filter(l => duoLevel(DUO().xp || 0).L >= l).length + (S && S.f && S.p ? S.p.tenX || 0 : 0); /* the bond: Tension holds 3, 4 at duo level 12, 5 at 30 */
 const OWNED_START = ['aegis','guard','smite','radiance','reckon','brandsin','mend','prayer','turncoat','bloodmark'];
@@ -3047,63 +3047,63 @@ const FOES = {
   hound:  {n:'Carrion Hound',hp:27,tr:{holy:-3},moves:[{k:'atk',v:11},{k:'big',v:15,st:['poison',3]}]},
   cultist:{n:'Cultist',hp:29,tr:{shadow:-3},moves:[{k:'cast',fx:'str'},{k:'atk',v:8},{k:'cast',fx:'curse',st:['weak',1,2]}]},
   brute:  {n:'Brute',hp:54,tr:{holy:-3,shadow:3},moves:[{k:'big',v:18},{k:'blk',v:8},{k:'brk',v:9}]},
-  warden: {n:'Iron Warden',hp:75,blk:30,iron:1,moves:[{k:'blk',v:12,veil:'angel'},{k:'big',v:20},{k:'atk',v:12}]},
+  warden: {n:'Iron Warden',hp:75,blk:30,iron:1,moves:[{k:'blk',v:12,veil:'angel'},{k:'big',v:20,vf:{angel:26,demon:14}},{k:'atk',v:12}]},
   bloodfly:{n:'Bloodfly',hp:20,tr:{holy:3},moves:[{k:'atk',v:6,st:['poison',2]},{k:'cast',fx:'drain'}]},
   wisp:   {n:'Wisp',hp:30,tr:{shadow:3},moves:[{k:'cast',fx:'mend'},{k:'atk',v:8,st:['frail',1,2]}]},
   penitent:{n:'Penitent',hp:42,tr:{shadow:-3},moves:[{k:'atk',v:9},{k:'cast',fx:'rage',st:['thorns',3,2]},{k:'big',vf:{angel:8,demon:20}}]},
-  mirror: {n:'Mirror Knight',hp:85,mirror:1,moves:[{k:'blk',v:12,veil:'demon'},{k:'big',v:18},{k:'atk',v:12}]},
+  mirror: {n:'Mirror Knight',hp:85,mirror:1,moves:[{k:'blk',v:12,veil:'demon'},{k:'big',v:18,vf:{demon:23,angel:13}},{k:'atk',v:12}]},
   // second bosses: one more per place. They join the rotation (and the Codex) only once their sprite exists in FOE_PIC (see bossReady)
-  gravewarden: {n:'The Gravewarden',hp:232,final:1,title:'Who Buries the Faithful',moves:[{k:'atk',v:17,st:['frail',1,2]},{k:'cast',fx:'summon',sum:'husk'},{k:'charge',v:29,sig:'Last Rites',brkF:'demon'},{k:'blk',v:14,st:['ward',4,3],veil:'angel'},{k:'big',v:26}],
+  gravewarden: {n:'The Gravewarden',hp:232,final:1,title:'Who Buries the Faithful',moves:[{k:'atk',v:17,st:['frail',1,2]},{k:'cast',fx:'summon',sum:'husk'},{k:'charge',v:29,sig:'Last Rites',brkF:'demon'},{k:'blk',v:14,st:['ward',4,3],veil:'angel'},{k:'big',v:26,vf:{angel:34,demon:18}}],
     p2:{n:'The dead answer', line:'The earth splits. Every grave he dug empties at once.', tug:3, summon:['husk'], moves:[{k:'cast',fx:'summon',sum:'husk'},{k:'atk',v:20},{k:'charge',v:33,sig:'Mass Burial'},{k:'big',v:27}]}},
-  ashchoir: {n:'The Ash Choir',hp:220,final:1,title:'Who Sing the City Down',moves:[{k:'cast',fx:'rally',st:['might',3,3]},{k:'atk',v:16,st:['burn',3,2]},{k:'charge',v:30,sig:'Hymn of Cinders',st:['burn',4,3],brkF:'angel'},{k:'cast',fx:'smother',st:['frail',1,2],veil:'demon'},{k:'big',v:25}],
+  ashchoir: {n:'The Ash Choir',hp:220,final:1,title:'Who Sing the City Down',moves:[{k:'cast',fx:'rally',st:['might',3,3]},{k:'atk',v:16,st:['burn',3,2]},{k:'charge',v:30,sig:'Hymn of Cinders',st:['burn',4,3],brkF:'angel'},{k:'cast',fx:'smother',st:['frail',1,2],veil:'demon'},{k:'big',v:25,vf:{demon:32,angel:18}}],
     p2:{n:'The choir screams', line:'The voices rise into one note. The air itself catches fire.', aura:['burn',2,1], str:1, moves:[{k:'atk',v:19,st:['burn',3,3]},{k:'charge',v:35,sig:'Crescendo'},{k:'cast',fx:'rally',st:['might',4,3]},{k:'big',v:27}]}},
-  drowned: {n:'The Drowned Bishop',hp:240,final:1,title:'Who Preaches Under the Bog',moves:[{k:'cast',fx:'blight',st:['poison',4]},{k:'atk',v:17,st:['weak',1,2]},{k:'charge',v:28,sig:'Undertow',st:['poison',6],brkF:'angel'},{k:'blk',v:16,st:['thorns',3,2],veil:'demon'},{k:'big',v:25}],
+  drowned: {n:'The Drowned Bishop',hp:240,final:1,title:'Who Preaches Under the Bog',moves:[{k:'cast',fx:'blight',st:['poison',4]},{k:'atk',v:17,st:['weak',1,2]},{k:'charge',v:28,sig:'Undertow',st:['poison',6],brkF:'angel'},{k:'blk',v:16,st:['thorns',3,2],veil:'demon'},{k:'big',v:25,vf:{demon:32,angel:18}}],
     p2:{n:'The water rises', line:'Black water floods in. He walks on it. You do not.', tug:3, aura:['poison',1], moves:[{k:'atk',v:19,st:['poison',3]},{k:'charge',v:32,sig:'Drown the Faithful',st:['poison',6]},{k:'blk',v:18},{k:'big',v:26}]}},
-  abbess: {n:'The Bell Abbess',hp:215,final:1,title:'Who Rings the Midnight Bell',moves:[{k:'cast',fx:'knell',st:['doom',12,2]},{k:'atk',v:16,st:['frail',1,2]},{k:'charge',v:29,sig:'Midnight Toll',brkF:'demon'},{k:'blk',v:18,veil:'angel'},{k:'big',v:25}],
+  abbess: {n:'The Bell Abbess',hp:215,final:1,title:'Who Rings the Midnight Bell',moves:[{k:'cast',fx:'knell',st:['doom',12,2]},{k:'atk',v:16,st:['frail',1,2]},{k:'charge',v:29,sig:'Midnight Toll',brkF:'demon'},{k:'blk',v:18,veil:'angel'},{k:'big',v:25,vf:{angel:32,demon:18}}],
     p2:{n:'The bell cracks', line:'The great bell splits. Its last note will not stop.', blk:20, st:['thorns',3,3], moves:[{k:'brk',v:17},{k:'charge',v:33,sig:'Death Knell',st:['doom',10,2]},{k:'cast',fx:'knell',st:['doom',12,2]},{k:'big',v:27}]}},
-  voidmother: {n:'The Void Mother',hp:226,final:1,title:'Who Births the Dark',moves:[{k:'cast',fx:'summon',sum:'spawn'},{k:'cast',fx:'sil',veil:'demon'},{k:'charge',v:29,sig:'Unmaking',pierce:1,brkF:'angel'},{k:'atk',v:17},{k:'big',v:26}],
+  voidmother: {n:'The Void Mother',hp:226,final:1,title:'Who Births the Dark',moves:[{k:'cast',fx:'summon',sum:'spawn'},{k:'cast',fx:'sil',veil:'demon'},{k:'charge',v:29,sig:'Unmaking',pierce:1,brkF:'angel'},{k:'atk',v:17},{k:'big',v:26,vf:{demon:34,angel:18}}],
     p2:{n:'The dark opens', line:'She tears the sky open. Something vast looks through.', aura:'drain', str:1, moves:[{k:'atk',v:19},{k:'charge',v:33,sig:'Unbirth',pierce:1},{k:'cast',fx:'summon',sum:'spawn'},{k:'big',v:27}]}},
-  guardian:{n:'The Gatekeeper',hp:120,guard:1,moves:[{k:'blk',v:14,st:['ward',4,3],veil:'demon'},{k:'atk',v:15},{k:'big',v:24}]},
+  guardian:{n:'The Gatekeeper',hp:120,guard:1,moves:[{k:'blk',v:14,st:['ward',4,3],veil:'demon'},{k:'atk',v:15},{k:'big',v:24,vf:{demon:31,angel:17}}]},
   // the Burning City
   zealot:    {n:'Burning Zealot',hp:32,tr:{holy:3},moves:[{k:'atk',v:8,st:['burn',2,2]},{k:'cast',fx:'rally',st:['might',3,2]},{k:'atk',v:9}]},
   cinderling:{n:'Cinderling',hp:20,tr:{shadow:-3},moves:[{k:'atk',v:6,st:['burn',2,2]},{k:'atk',v:7}]},
   molten:    {n:'Molten Brute',hp:56,tr:{holy:3,shadow:-3},moves:[{k:'big',vf:{angel:22,demon:10}},{k:'blk',v:10,st:['thorns',3,2]},{k:'atk',v:11}]},
   ashwraith: {n:'Ash Wraith',hp:28,tr:{holy:3},moves:[{k:'cast',fx:'smother',st:['frail',1,2]},{k:'atk',v:10}]},
-  bloodknight:{n:'Blood Knight',hp:88,moves:[{k:'atk',v:13,ls:1},{k:'blk',v:12,veil:'angel'},{k:'big',v:19,ls:1}]},
-  pyrepriest:{n:'Pyre Priest',hp:78,tr:{shadow:-3},moves:[{k:'cast',fx:'immolate',st:['burn',4,3]},{k:'atk',v:12},{k:'cast',fx:'rally',st:['might',3,2],veil:'demon'}]},
-  furnace:   {n:'The Furnace',hp:130,guard:1,moves:[{k:'blk',v:16,st:['ward',4,3],veil:'angel'},{k:'big',v:24,st:['burn',3,2]},{k:'atk',v:15}]},
-  tyrant:    {n:'The Ember Tyrant',hp:218,final:1,title:'Lord of the Burning City',moves:[{k:'cast',fx:'rally',st:['might',4,3]},{k:'big',v:25,st:['burn',4,3]},{k:'charge',v:31,sig:'Meteor',brkF:'angel'},{k:'cast',fx:'summon',sum:'cinderling',veil:'demon'},{k:'atk',v:18}],
+  bloodknight:{n:'Blood Knight',hp:88,moves:[{k:'atk',v:13,ls:1},{k:'blk',v:12,veil:'angel'},{k:'big',v:19,vf:{angel:25,demon:13},ls:1}]},
+  pyrepriest:{n:'Pyre Priest',hp:78,tr:{shadow:-3},moves:[{k:'cast',fx:'immolate',st:['burn',4,3]},{k:'atk',v:12,vf:{demon:16,angel:8}},{k:'cast',fx:'rally',st:['might',3,2],veil:'demon'}]},
+  furnace:   {n:'The Furnace',hp:130,guard:1,moves:[{k:'blk',v:16,st:['ward',4,3],veil:'angel'},{k:'big',v:24,vf:{angel:31,demon:17},st:['burn',3,2]},{k:'atk',v:15}]},
+  tyrant:    {n:'The Ember Tyrant',hp:218,final:1,title:'Lord of the Burning City',moves:[{k:'cast',fx:'rally',st:['might',4,3]},{k:'big',v:25,vf:{demon:32,angel:18},st:['burn',4,3]},{k:'charge',v:31,sig:'Meteor',brkF:'angel'},{k:'cast',fx:'summon',sum:'cinderling',veil:'demon'},{k:'atk',v:18}],
     p2:{n:'The city erupts', line:'The Tyrant splits the earth. A molten shell shields him from one form. The other breaks through.', immune:1, aura:['burn',2,1], moves:[{k:'atk',v:21,st:['burn',3,3]},{k:'charge',v:36,sig:'Cataclysm'},{k:'cast',fx:'summon',sum:'cinderling'},{k:'big',v:28}]}},
   // the Plague Fens
   plaguerat: {n:'Plague Rat',hp:17,tr:{holy:3},moves:[{k:'atk',v:6,st:['poison',2]},{k:'atk',v:7}]},
   boghag:    {n:'Bog Hag',hp:34,tr:{shadow:-3},moves:[{k:'cast',fx:'curse',st:['weak',1,2]},{k:'cast',fx:'mend'},{k:'atk',vf:{angel:13,demon:6}}]},
   leechfiend:{n:'Leech Fiend',hp:30,moves:[{k:'atk',v:8,ls:1},{k:'atk',v:9,ls:1}]},
   thornling: {n:'Thornling',hp:26,tr:{holy:-3},moves:[{k:'blk',v:8,st:['thorns',3,2]},{k:'atk',v:9}]},
-  hexpriest: {n:'Hex Priest',hp:82,moves:[{k:'cast',fx:'knell',st:['doom',16,2]},{k:'atk',v:12},{k:'blk',v:10,veil:'demon'}]},
-  fentroll:  {n:'Fen Troll',hp:108,tr:{shadow:3},moves:[{k:'atk',v:14},{k:'cast',fx:'swarm',st:['regen',6,3],veil:'angel'},{k:'big',v:20}]},
-  witch:     {n:'Witch of the Crossroads',hp:125,guard:1,moves:[{k:'cast',fx:'twist',st:['weak',1,2]},{k:'atk',v:15},{k:'cast',fx:'knell',st:['doom',14,2],veil:'demon'}]},
+  hexpriest: {n:'Hex Priest',hp:82,moves:[{k:'cast',fx:'knell',st:['doom',16,2]},{k:'atk',v:12,vf:{demon:16,angel:8}},{k:'blk',v:10,veil:'demon'}]},
+  fentroll:  {n:'Fen Troll',hp:108,tr:{shadow:3},moves:[{k:'atk',v:14},{k:'cast',fx:'swarm',st:['regen',6,3],veil:'angel'},{k:'big',v:20,vf:{angel:26,demon:14}}]},
+  witch:     {n:'Witch of the Crossroads',hp:125,guard:1,moves:[{k:'cast',fx:'twist',st:['weak',1,2]},{k:'atk',v:15,vf:{demon:20,angel:10}},{k:'cast',fx:'knell',st:['doom',14,2],veil:'demon'}]},
   // the Frozen Abbey
   frostwraith:{n:'Frost Wraith',hp:30,tr:{holy:3},moves:[{k:'atk',v:9,st:['frail',1,2]},{k:'atk',v:9}]},
   icemonk:   {n:'Ice Monk',hp:38,tr:{shadow:3},moves:[{k:'blk',v:10,st:['ward',3,2]},{k:'atk',vf:{angel:6,demon:15}}]},
   bonearcher:{n:'Bone Archer',hp:24,tr:{holy:3},moves:[{k:'atk',v:10,pierce:1},{k:'atk',v:8}]},
-  gargoyle:  {n:'Gargoyle',hp:92,blk:20,moves:[{k:'blk',v:14,st:['ward',5,2],veil:'demon'},{k:'big',v:22},{k:'atk',v:12}]},
-  bellmonk:  {n:'Bell-Ringer',hp:84,moves:[{k:'cast',fx:'knell',st:['weak',1,2]},{k:'cast',fx:'str',veil:'angel'},{k:'big',v:18}]},
-  colossus:  {n:'Rime Colossus',hp:125,guard:1,moves:[{k:'cast',fx:'summon',sum:'bonearcher',veil:'angel'},{k:'big',v:22},{k:'blk',v:14}]},
+  gargoyle:  {n:'Gargoyle',hp:92,blk:20,moves:[{k:'blk',v:14,st:['ward',5,2],veil:'demon'},{k:'big',v:22,vf:{demon:29,angel:15}},{k:'atk',v:12}]},
+  bellmonk:  {n:'Bell-Ringer',hp:84,moves:[{k:'cast',fx:'knell',st:['weak',1,2]},{k:'cast',fx:'str',veil:'angel'},{k:'big',v:18,vf:{angel:23,demon:13}}]},
+  colossus:  {n:'Rime Colossus',hp:125,guard:1,moves:[{k:'cast',fx:'summon',sum:'bonearcher',veil:'angel'},{k:'big',v:22,vf:{angel:29,demon:15}},{k:'blk',v:14}]},
   // the Abyss Gate
   voideye:   {n:'Void Eye',hp:28,tr:{holy:3},moves:[{k:'cast',fx:'drain'},{k:'atk',v:9,st:['weak',1,1]}]},
   shade:     {n:'Shade',hp:24,tr:{holy:3,shadow:-3},moves:[{k:'atk',vf:{angel:15,demon:6}},{k:'atk',v:7,pierce:1}]},
   spawn:     {n:'Abyss Spawn',hp:34,moves:[{k:'atk',v:9,st:['poison',2]},{k:'big',v:13}]},
-  devourer:  {n:'Devourer',hp:100,moves:[{k:'big',v:21,ls:1},{k:'atk',v:13},{k:'cast',fx:'rally',st:['might',3,3],veil:'angel'}]},
-  voidknight:{n:'Void Knight',hp:95,mirror:1,moves:[{k:'blk',v:12,veil:'angel'},{k:'atk',v:14,pierce:1},{k:'big',v:20}]},
-  archon:    {n:'The Fallen Archon',hp:125,guard:1,moves:[{k:'blk',v:14,veil:'demon'},{k:'atk',v:14},{k:'big',v:21,st:['doom',8,2]}]},
-  starfall:  {n:'The Fallen Star',hp:226,final:1,title:'Light That Fell Through Heaven',moves:[{k:'cast',fx:'knell',st:['doom',15,2]},{k:'big',v:25},{k:'charge',v:28,sig:'Starfall',pierce:1,brkF:'demon'},{k:'cast',fx:'summon',sum:'spawn',veil:'angel'},{k:'atk',v:16,st:['burn',2,3]}],
+  devourer:  {n:'Devourer',hp:100,moves:[{k:'big',v:21,vf:{angel:27,demon:15},ls:1},{k:'atk',v:13},{k:'cast',fx:'rally',st:['might',3,3],veil:'angel'}]},
+  voidknight:{n:'Void Knight',hp:95,mirror:1,moves:[{k:'blk',v:12,veil:'angel'},{k:'atk',v:14,pierce:1},{k:'big',v:20,vf:{angel:26,demon:14}}]},
+  archon:    {n:'The Fallen Archon',hp:125,guard:1,moves:[{k:'blk',v:14,veil:'demon'},{k:'atk',v:14},{k:'big',v:21,vf:{demon:27,angel:15},st:['doom',8,2]}]},
+  starfall:  {n:'The Fallen Star',hp:226,final:1,title:'Light That Fell Through Heaven',moves:[{k:'cast',fx:'knell',st:['doom',15,2]},{k:'big',v:25,vf:{angel:32,demon:18}},{k:'charge',v:28,sig:'Starfall',pierce:1,brkF:'demon'},{k:'cast',fx:'summon',sum:'spawn',veil:'angel'},{k:'atk',v:16,st:['burn',2,3]}],
     p2:{n:'The sky collapses', line:'The stars go out one by one. Your power drains into the dark.', aura:'drain', str:1, moves:[{k:'atk',v:18},{k:'charge',v:32,sig:'Supernova',pierce:1},{k:'cast',fx:'summon',sum:'spawn'},{k:'big',v:26,st:['burn',3,3]}]}},
-  plague: {n:'The Plague Mother',hp:248,final:1,title:'Queen of the Fens',moves:[{k:'cast',fx:'blight',st:['poison',5]},{k:'atk',v:17,st:['poison',2]},{k:'charge',v:25,sig:'Pestilence',st:['poison',5],brkF:'angel'},{k:'cast',fx:'swarm',st:['regen',8,3],veil:'demon'},{k:'big',v:25}],
+  plague: {n:'The Plague Mother',hp:248,final:1,title:'Queen of the Fens',moves:[{k:'cast',fx:'blight',st:['poison',5]},{k:'atk',v:17,st:['poison',2]},{k:'charge',v:25,sig:'Pestilence',st:['poison',5],brkF:'angel'},{k:'cast',fx:'swarm',st:['regen',8,3],veil:'demon'},{k:'big',v:25,vf:{demon:32,angel:18}}],
     p2:{n:'The brood awakens', line:'Her belly splits. The swarm pours out, and it drags at your chains.', tug:3, aura:['poison',1], summon:['plaguerat'], moves:[{k:'cast',fx:'summon',sum:'plaguerat'},{k:'atk',v:18,st:['poison',3]},{k:'charge',v:30,sig:'Great Blight',st:['poison',6]},{k:'big',v:25}]}},
-  hollow: {n:'The Hollow King',hp:215,final:1,title:'Who Sits the Frozen Throne',moves:[{k:'blk',v:16,st:['thorns',3,2],veil:'demon'},{k:'atk',v:16},{k:'charge',v:26,sig:'Execution',brkF:'angel'},{k:'cast',fx:'knell',st:['doom',15,2]},{k:'big',v:24,st:['frail',1,2]}],
+  hollow: {n:'The Hollow King',hp:215,final:1,title:'Who Sits the Frozen Throne',moves:[{k:'blk',v:16,st:['thorns',3,2],veil:'demon'},{k:'atk',v:16},{k:'charge',v:26,sig:'Execution',brkF:'angel'},{k:'cast',fx:'knell',st:['doom',15,2]},{k:'big',v:24,vf:{demon:31,angel:17},st:['frail',1,2]}],
     p2:{n:'Crown of bones', line:'The King rises, armoured in the dead. He takes your chain in his fist.', tug:3, blk:20, st:['thorns',3,3], moves:[{k:'brk',v:16},{k:'charge',v:29,sig:'Final Toll',st:['doom',10,2]},{k:'blk',v:18},{k:'big',v:26}]}},
   boss:   {n:'The Twin Seraph',hp:231,boss:1,final:1,form:'light',title:'Guardian of the Hallowed Graves',moves:{
-            light:[{k:'blk',v:10},{k:'atk',v:16},{k:'charge',v:28,sig:'Judgement of Two',brkF:'demon'},{k:'cast',fx:'sil',veil:'demon'}],
+            light:[{k:'blk',v:10},{k:'atk',v:16,vf:{demon:21,angel:11}},{k:'charge',v:28,sig:'Judgement of Two',brkF:'demon'},{k:'cast',fx:'sil',veil:'demon'}],
             dark:[{k:'big',v:26},{k:'brk',v:10,st:['burn',3,3]},{k:'atk',v:17}]},
             p2:{n:'The twins tear apart', line:'Light and shadow wrench apart. Strike the wrong face and nothing lands.', str:1, immune:1}},
 };
@@ -3159,7 +3159,7 @@ const actsOpen = () => Math.min(3, DUO().acts || 1);
 const runLens = () => Array.from({length: actsOpen()}, (_, i) => i + 1);
 const defLen = () => { const l = +(META.lastRun || {}).len; return runLens().includes(l) ? l : Math.min(actsOpen(), 3); };
 const HEAT_LEN = 3, hRew = () => (S.runLen || 1) >= HEAT_LEN ? S.heat || 0 : 0; // Heat's rewards and unlocks need a run of 3+ acts, or a one-act Heat 10 run is the best farm
-const TUNE = {hp:1.4, dmg:.8}, FAL_DMG = .70, EMB_DMG = .9, FAL_HP = .95; /* v0.139: the Fallen card pass cut Leech, Lifesteal, Regen and Ward, so enemies hit the Fallen a little softer */ // global balance knobs: enemy life and enemy damage multipliers
+const TUNE = {hp:1.4, dmg:.8}, FAL_DMG = .64, EMB_DMG = .9, FAL_HP = .95; /* v0.139: the Fallen card pass cut Leech, Lifesteal, Regen and Ward, so enemies hit the Fallen a little softer */ // global balance knobs: enemy life and enemy damage multipliers
 const GUARD_HINT = {guardian:'Stone grinding against stone', furnace:'The roar of a great fire', witch:'Laughter at a crossroads', colossus:'Bones, clattering into place', archon:'Wings, beating against nothing'};
 const BOSS_HINT = {gravewarden:'A shovel, biting into earth', ashchoir:'Singing, and the crackle of flame', drowned:'Water lapping at stone', abbess:'A single bell, tolling', voidmother:'A heartbeat, far too large', boss:'Light and dark, breathing together', plague:'Coughing, and the buzz of flies', hollow:'A crown, scraping across stone', tyrant:'A throne of embers, crackling', starfall:'Silence, then a falling star'};
 const SCOUT = {bound:'Locked Door', scales:'The Scales', bell:'Bell Tower', fight:'Fight', elite:'Elite', rest:'Rest', hood:'Hooded Man', chance:'Chance', cdoor:'Secret', guardian:'Gatekeeper', shop:'Merchant'};
@@ -4105,7 +4105,7 @@ const wellMana = () => eqd('wellstone') ? 2 + Math.floor((ilv('wellstone') - 1) 
 // what a spell costs right now: Frugal Prayers takes 1 off, Thrift Beads 1 off the first spell(s) of a fight; a costed spell never drops below 1
 const spM = s => { if (!s.m) return 0; if (S.p && S.f && compOn('imp') && !S.p.spN) return 0; const p = S.p, bead = eqd('thriftbeads') && p && (p.spN || 0) < gstp('thriftbeads', 1, 5) ? 1 : 0; return Math.max(1, s.m - (boon('frugal') ? 1 : 0) - bead); };
 const swCost = () => { const c0 = swCost0(), c = c0 + (boon('twinflame') && c0 > 0 ? 1 : 0) + (boon('lentlight') ? 1 : 0) + bX('swm'); if (boon('splitsoul')) return 0; if (boon('tollgate') && S.f && S.p) return S.p.swT ? 2 * c : 0; return c; };
-const rageT = () => (hz(2) ? 3 : 4) - (mut('tide') ? 1 : 0); // enemies enrage after this turn
+const rageT = () => (hz(2) ? 3 : 4) - (mut('tide') ? 1 : 0) + (!HEATD() && S.f && S.f.kind !== 'fight' ? 2 : 0); /* v0.143: Fallen big fights run longer, so Fury waits 2 more turns */ // enemies enrage after this turn
 const swCost0 = () => boon('martyr') || mut('thin') || (S.tut && S.tut <= 6) ? 0 : Math.max(0, (mut('flow') ? 4 : SWITCH) - 0 - (boon('loosechain') ? 1 : 0)) + (pen('sever') ? 1 : 0) + (hz(15) && S.f && !(P().swF > 0) ? 2 : 0);
 const lifeCost = v => Math.max(1, Math.round(pc(v) * (1 - .1 * 0)));
 const save = () => { try { localStorage.setItem('fallen-grace', JSON.stringify(META)); } catch (e) {} };
@@ -4306,7 +4306,7 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
   P().swF = 0; P().keepBlk = false; const p = P(), scale = (1 + 0.06 * (S.step - 1)) * actHp();
   const ids = pre ? pre.slice() : foeIds(kind);
   const hm = (1 + bX('elife') / 100) * (HEATD() ? 1.1 : .85) * (fate('hoard') || fate('lean') ? 1.1 : 1) * (1 + .08 * (S.tolls || 0)) * (mut('thick') ? 1.25 : 1) * (hz(1) ? 1.1 : 1) * (hz(10) ? 1.1 : 1) * heatHp();
-  const en = ids.map(id => spawnFoe(id, (FOES[id].final ? (hz(8) ? 1.25 : 1) * actHp() : FOES[id].guard ? actHp() : scale) * hm)); if ((S.act || 1) === 1 && S.step <= 3 && kind === 'fight' && !S.endless) en.forEach(e => { e.dm = (e.dm || 1) * .85; }); if (kind === 'fight') en.forEach(e => { e.hp = e.max = Math.round(e.max * (HEATD() ? FIGHT_HP.ember : FIGHT_HP.fallen)); /* v0.138: room to switch */ e.dm = (e.dm || 1) * (HEATD() ? .85 : FIGHT_DM); }); if (S.tut) en.forEach(e => { e.hp = e.max = Math.round(e.max * .55); e.dm = (e.dm || 1) * .7; }); /* v0.142: the first fight teaches, it doesn't punish */ if (mut('night')) en.forEach(e => addSt(e, 'ward', 3, 3)); if (!S.endless && (S.act || 1) === 1 && !(S.heat > 0)) en.forEach(e => { if (FOES[e.id] && FOES[e.id].final) e.dm = (e.dm || 1) / 1.15; }); // a first-act boss at Dread 0 keeps its old hits, so a new player's first boss isn't a wall // normal fights run longer and hit softer, so the form rhythm has time to matter // the first doors of a run hit softer, so a new player isn't flattened before they learn to switch
+  const en = ids.map(id => spawnFoe(id, (FOES[id].final ? (hz(8) ? 1.25 : 1) * actHp() : FOES[id].guard ? actHp() : scale) * hm)); if ((S.act || 1) === 1 && S.step <= 3 && kind === 'fight' && !S.endless) en.forEach(e => { e.dm = (e.dm || 1) * .85; }); if (kind === 'fight') en.forEach(e => { e.hp = e.max = Math.round(e.max * (HEATD() ? FIGHT_HP.ember : FIGHT_HP.fallen)); /* v0.138: room to switch */ e.dm = (e.dm || 1) * (HEATD() ? .85 : FIGHT_DM); }); else if (!HEATD()) en.forEach(e => { e.hp = e.max = Math.round(e.max * BIG_FAL.hp); e.dm = (e.dm || 1) * BIG_FAL.dm; }); /* v0.143: Fallen elites, gatekeepers and bosses last long enough for several side checks */ if (S.tut) en.forEach(e => { e.hp = e.max = Math.round(e.max * .55); e.dm = (e.dm || 1) * .7; }); /* v0.142: the first fight teaches, it doesn't punish */ if (mut('night')) en.forEach(e => addSt(e, 'ward', 3, 3)); if (!S.endless && (S.act || 1) === 1 && !(S.heat > 0)) en.forEach(e => { if (FOES[e.id] && FOES[e.id].final) e.dm = (e.dm || 1) / 1.15; }); // a first-act boss at Dread 0 keeps its old hits, so a new player's first boss isn't a wall // normal fights run longer and hit softer, so the form rhythm has time to matter // the first doors of a run hit softer, so a new player isn't flattened before they learn to switch
  if (kind === 'elite') en.forEach(e => { e.hp = e.max = Math.round(e.max * ELITE_K.hp); e.dm = (e.dm || 1) * ELITE_K.dmg; }); /* v0.137: elites are a real gamble */
  if (pen('hunter') && S.step === 5 && kind === 'elite') en.forEach(e => { e.hp = e.max = Math.round(e.max * 1.25); e.dm = (e.dm || 1) * 1.25; });
   { let big = 0; en.forEach(e => { if (e.next && e.next.k === 'big') { for (let t = 0; big && t < 6 && e.next.k === 'big'; t++) pick(e); big = 1; } }); } /* one heavy opener per fight at most */
@@ -8822,6 +8822,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.143', d: '5 Dec', n: ["Elites, gatekeepers and bosses now aim their heavy blow at one side: the side that breaks their veil takes more, so switch in, then switch out", "Fallen elite, gatekeeper and boss fights last longer and hit softer each turn, so there's room to read and switch. Fury waits two more turns in them"]},
   {v: '0.142.5', d: '5 Dec', n: ["Removed old leftovers: item levels on the Wanderer, the gear-upgrade link in the Forge, mark icons, and the Mark glossary entry"]},
   {v: '0.142.4', d: '5 Dec', n: ["Behind-the-scenes cleanup: the old talent trees, the Chain and retired cards are fully removed. Nothing about play changes"]},
   {v: '0.142.3', d: '5 Dec', n: ["Fixed: 18 omens did nothing since 0.137, including Trophy Hunter, Iron Welcome, Brutal, Mending Chain, Bastion and Gold Fever. They work now, at the stronger numbers they show", "Fixed: switching's duo bonus was off. The Fallen's One Body (spending one meter fills the other by half) and Ember's Thermal Cycle (Rime turns Heat into block and Chill) work in every run again", "Ember & Rime enemies hit softer, more so at higher Dread", "Removed leftovers of the Chain, bone dust, gear salvage and old keywords from menus and the glossary"]},
