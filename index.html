@@ -2861,7 +2861,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.145.1-test'; // bump for every build you send to testers
+const VERSION = '0.146-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -2973,7 +2973,7 @@ const DECK_SIZE = 10;
 const UPK = ['dmg','blk','heal','bless','mana','mark','sunder','burst','cross','cursed','cHeal','reapS','reapJ','swBlk','swDmg','wound','heatBurst','tickV'];
 // card ranks. A card's level value is its rank + 1 (1 = not upgraded). Rarity never changes; ranks add power.
 // Each face has a fixed path: most ranks grow its numbers, +3 adds a perk, +5 is a vow you choose in the Forge (v0.137 cap).
-const ELITE_K = {hp: 1.3, dmg: 1.1};
+const ELITE_K = {hp: 1.3, dmg: 1.1}; const A1_BIG = {hp: 1.25, dm: 1.15};
 const RANK_MAX = 5, RUN_UP_MAX = 2, RANK_PERK = [3], RANK_CHOICE = [5]; /* v0.137: ranks stop at +5: a perk at +3, a vow at +5 */
 const upKey = k => k === 3 ? 3 : k === 5 ? 6 : 0; /* CARD_UP data still lists perks at 3/6/9/12/15: +3 takes the +3 perk, +5 takes the first vow */
 const MINOR = ['judge', 'sinN', 'regen', 'cov', 'weak', 'silence', 'blkSw'], GROW_ST = x => !['weak', 'frail', 'chill'].includes(x[0]);
@@ -4323,6 +4323,7 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
   const hm = (1 + bX('elife') / 100) * (HEATD() ? 1.1 : .85) * (fate('hoard') || fate('lean') ? 1.1 : 1) * (1 + .08 * (S.tolls || 0)) * (mut('thick') ? 1.25 : 1) * (hz(1) ? 1.1 : 1) * (hz(10) ? 1.1 : 1) * heatHp();
   const en = ids.map(id => spawnFoe(id, (FOES[id].final ? (hz(8) ? 1.25 : 1) * actHp() : FOES[id].guard ? actHp() : scale) * hm)); if ((S.act || 1) === 1 && S.step <= 3 && kind === 'fight' && !S.endless) en.forEach(e => { e.dm = (e.dm || 1) * .85; }); if (kind === 'fight') en.forEach(e => { e.hp = e.max = Math.round(e.max * (HEATD() ? FIGHT_HP.ember : FIGHT_HP.fallen)); /* v0.138: room to switch */ e.dm = (e.dm || 1) * (HEATD() ? .85 : FIGHT_DM); }); else if (!HEATD()) en.forEach(e => { e.hp = e.max = Math.round(e.max * BIG_FAL.hp); e.dm = (e.dm || 1) * BIG_FAL.dm; }); /* v0.143: Fallen elites, gatekeepers and bosses last long enough for several side checks */ if (S.tut) en.forEach(e => { e.hp = e.max = Math.round(e.max * .55); e.dm = (e.dm || 1) * .7; }); /* v0.142: the first fight teaches, it doesn't punish */ if (mut('night')) en.forEach(e => addSt(e, 'ward', 3, 3)); if (!S.endless && (S.act || 1) === 1 && !(S.heat > 0)) en.forEach(e => { if (FOES[e.id] && FOES[e.id].final) e.dm = (e.dm || 1) / 1.15; }); // a first-act boss at Dread 0 keeps its old hits, so a new player's first boss isn't a wall // normal fights run longer and hit softer, so the form rhythm has time to matter // the first doors of a run hit softer, so a new player isn't flattened before they learn to switch
  if (kind === 'elite') en.forEach(e => { e.hp = e.max = Math.round(e.max * ELITE_K.hp); e.dm = (e.dm || 1) * ELITE_K.dmg; }); /* v0.137: elites are a real gamble */
+ if ((S.act || 1) === 1 && kind !== 'fight' && !S.endless && !S.tut && (S.heat || 0) >= 1) en.forEach(e => { e.hp = e.max = Math.round(e.max * A1_BIG.hp); e.dm = (e.dm || 1) * A1_BIG.dm; }); /* v0.146: Act I elites, gatekeepers and bosses died in 2–3 turns for no life; Dread 0 stays gentle for new players */
  if (pen('hunter') && S.step === 5 && kind === 'elite') en.forEach(e => { e.hp = e.max = Math.round(e.max * 1.25); e.dm = (e.dm || 1) * 1.25; });
   { let big = 0; en.forEach(e => { if (e.next && e.next.k === 'big') { for (let t = 0; big && t < 6 && e.next.k === 'big'; t++) pick(e); big = 1; } }); } /* one heavy opener per fight at most */
   rollTraits(en, kind); if (fate('fuse') || fate('bare')) en.forEach(e => { e.dm = (e.dm || 1) * (fate('fuse') ? 1.25 : 1.1); });
@@ -8822,6 +8823,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.146', d: '6 Dec', n: ["From Dread 1, Act I elites, gatekeepers and bosses are tougher: more life, harder hits"]},
   {v: '0.145.1', d: '6 Dec', n: ["Behind-the-scenes cleanup: old unused code removed, sturdier saves and stats"]},
   {v: '0.145', d: '6 Dec', n: ["Ember & Rime get their own bond: pick one of two perks every few levels, from Warm Start to Hoarfrost"]},
   {v: '0.144.1', d: '6 Dec', n: ["Twin Souls only heals on your own first switch each turn, not on Swap cards"]},
