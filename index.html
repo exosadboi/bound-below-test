@@ -2557,7 +2557,7 @@ body.calm #fx{z-index:0} /* dust drifts behind the text, not over it */
 #app .fvial .bleedc.lethal{color:#fff;background:#b3261e;animation:lethalp 1s ease-in-out infinite} @keyframes lethalp{50%{box-shadow:0 0 0 1px #ff8a7a,0 0 10px 2px rgba(255,80,60,.7)}}
 #holdz .hinfo{max-width:300px;margin:auto;padding:16px 18px;background:#141019;box-shadow:0 0 0 2px #3a3040,0 0 0 4px #0a080c,0 12px 40px rgba(0,0,0,.6);text-align:center} #holdz .hinfo h3{margin:0 0 8px;color:#e8d9b0} #holdz .hinfo p{margin:4px 0;font-size:15px;line-height:1.3} #holdz .hinfo .ok{color:#9be8a6} #holdz .hinfo .bad{color:#ff8a7a} #holdz .hinfo .htr{margin-top:8px}
 #app .biomel .nextk{color:#c9b98a}
-#ftip{position:fixed;left:50%;top:64px;z-index:60;width:max-content;max-width:min(300px,calc(100vw - 32px));transform:translate(-50%,-8px);opacity:0;pointer-events:none;padding:5px 10px;font:400 13px/1.25 var(--body,inherit);color:#e8e0d0;text-align:center;background:#16111c;box-shadow:0 0 0 2px #c9a24a,0 0 0 4px #0a080c,0 10px 30px rgba(0,0,0,.6);transition:opacity .25s,transform .25s} #ftip.on{opacity:1;transform:translate(-50%,0)} #ftip b{color:#f0d070}
+#ftip{position:fixed;left:50%;top:64px;z-index:60;width:max-content;max-width:min(300px,calc(100vw - 180px));transform:translate(-50%,-8px);opacity:0;pointer-events:none;padding:5px 10px;font:400 13px/1.25 var(--body,inherit);color:#e8e0d0;text-align:center;background:#16111c;box-shadow:0 0 0 2px #c9a24a,0 0 0 4px #0a080c,0 10px 30px rgba(0,0,0,.6);transition:opacity .25s,transform .25s} #ftip.on{opacity:1;transform:translate(-50%,0)} #ftip b{color:#f0d070}
 #app .field.stg .en .enote>span{display:block;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:normal}
 #app .oclaim,.oclaim{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px}
 .cgrid .cback2{position:relative} .cgrid .cback2 .cb-arch{position:absolute;left:50%;top:50%;margin:0!important;transform:translate(-50%,-50%)!important} .cgrid .gcard.cback2:not(.hinted){border-image:none!important;border:2px solid #4a3f36!important;box-shadow:inset 0 0 0 2px #15111a,0 4px 0 rgba(0,0,0,.6)!important}
@@ -2741,6 +2741,12 @@ body.ddout.ddrop .dghost{filter:grayscale(1) brightness(.55) drop-shadow(0 10px 
 #app .ecopy{margin:4px 0 0;text-align:center;font-size:12px;color:#a69cad} #app .fall{width:100%;margin:0 0 8px}
 #app .door{position:relative} #app .door .dprize{position:absolute;top:4px;right:4px;width:22px;height:22px;display:grid;place-items:center;filter:drop-shadow(0 0 6px rgba(255,200,90,.8));animation:dprz 1.8s ease-in-out infinite alternate} #app .door .dprize .pi{width:18px;height:18px} @keyframes dprz{to{filter:drop-shadow(0 0 2px rgba(255,200,90,.3))}}
 #app .erow .eaff{display:inline-grid;place-items:center;width:15px;height:15px;margin-right:2px;background:rgba(40,8,8,.85);box-shadow:0 0 0 1px #a83a2a;font-style:normal} #app .erow .eaff .pi{width:11px;height:11px}
+/* v0.148: enemy rules are small tappable icons, not a text plate */
+#app .field.stg .en .erow .enc{position:relative;display:inline-flex;align-items:center;gap:1px;height:20px;min-width:20px;padding:0 3px;font-style:normal;cursor:pointer;pointer-events:auto;background:rgba(12,10,14,.88);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+#app .field.stg .en .erow .enc::before{content:"";position:absolute;inset:-6px}
+#app .field.stg .en .erow .enc .pi{width:14px;height:14px} #app .field.stg .en .erow .enc b{font:400 10.667px/1 var(--num);color:#f2e8d6}
+#app .field.stg .en .erow .enc.holy{box-shadow:inset 0 0 0 1px #c9a24a} #app .field.stg .en .erow .enc.shadow{box-shadow:inset 0 0 0 1px #b8402a} #app .field.stg .en .erow .enc.p2how{box-shadow:inset 0 0 0 1px #ffe9a8}
+#app .field.stg .en .erow .enc.immt b{color:#ff6a5a}
 
 .fstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 6px} .fstrip .acard{width:100%;margin:0} .fstrip.f10{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px} .fstrip .fse{aspect-ratio:40/58;background:rgba(0,0,0,.35);box-shadow:inset 0 0 10px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.07)}
 #app .emvp{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 2px} #app .emvp .acard{width:72px;flex:none;margin:0} #app .emvp p{margin:0;text-align:left;font-size:13px;line-height:1.5;color:#a69cad} #app .emvp b{color:var(--gold);font-weight:400}
@@ -2862,7 +2868,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.147-test'; // bump for every build you send to testers
+const VERSION = '0.148-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4680,7 +4686,7 @@ function playCard(i) {
   const formAtPlay = p.form; if (formAtPlay === 'demon') f.cD = (f.cD || 0) + 1; else f.cA = (f.cA || 0) + 1; if (p.swPend) { p.swPend = false; f.sw = (f.sw || 0) + 1; } // the Chain: a switch counts once a card follows it
   S.heroAct = e.dmg != null || e.blkdmg ? 'atk' : e.blk ? 'blk' : 'cast';
   if (e.c > 0) p.chain = (p.chain || 0) + 1; bounty('cards'); bounty('chain', p.chain || 0);
-  if (e.c > 0 && p.chain >= 3) { sfx('chain'); if (p.chain === 5) { p.ult = Math.min(p.ultNeed, p.ult + 2); fxe('call', {txt: 'Streak ×5!'}); buzz([15, 30, 15]); } else if (p.chain >= 3) fxe('call', {txt: 'Streak ×' + p.chain, small: 1}); }
+  if (e.c > 0 && p.chain >= 3) { sfx('chain'); if (p.chain === 5) { p.ult = Math.min(p.ultNeed, p.ult + 2); fxe('call', {txt: 'Streak ×5!'}); buzz([15, 30, 15]); } }
   p.lastPrev = p.lastC; p.lastC = c; p.playedT = (p.playedT || 0) + 1;
   if (!e.mirror) { p.lastEff = e; p.lastEffT = f.turn; } // the Mirror replays this; a Mirror never mirrors a Mirror
   log('You play ' + e.n + '.'); tutEvent('play'); p.cardPlay = true; const fm0 = p.form, b0 = p.blk, h0 = p.heat || 0; if ((p.ten || 0) < tenMax()) { p.ten = (p.ten || 0) + 1; p.tenAt = Date.now(); } applyEff(e); addJS(fm0 === 'angel' ? 'judg' : 'sin', 1);
@@ -4695,8 +4701,8 @@ function playCard(i) {
   echo(c, formAtPlay); reactCard(e); if ((e.c || 0) > 0) charge(1); after(); return true; // 0-cost cards and spells no longer charge the ultimate
 }
 // elites and gatekeepers that answer what you do
-const REACT = {warden:{n:'Iron Will', d:'+6 block when you play a 0-cost card'}, bloodknight:{n:'Blood Drinker', d:'Heals half the Demon damage it takes while above half life'}, pyrepriest:{n:'Zeal', d:'+2 damage each time you switch'}, hexpriest:{n:'Hex', d:'Each turn, your 4th card onward costs 2 life'}, bellmonk:{n:'Toll', d:'Every 3rd card you play in a turn, it gets 6 block'}, devourer:{n:'Hunger', d:'Heals 6 each time you switch'}, voidknight:{n:'Void Plate', d:'+8 block each time you switch'}, gargoyle:{n:'Stone Skin', d:'Hits under 6 do nothing'},
-  furnace:{n:'Stoke', d:'Fully blocking its attack gives you 3 Burn'}, witch:{n:'Crossroads', d:'End your turn in the form you began it, take 6'}, colossus:{n:'Bone Wall', d:'Takes half damage while a Bone Archer stands'}, archon:{n:'Judgement', d:'If you switched this turn, its hits ignore half your block'}};
+const REACT = {warden:{n:'Iron Will', ic:'shield', d:'0-cost card: +6 block'}, bloodknight:{n:'Blood Drinker', ic:'st-vamp', d:'Above half life, heals from Demon hits'}, pyrepriest:{n:'Zeal', ic:'switch', d:'You switch: +2 damage'}, hexpriest:{n:'Hex', ic:'st-hex', d:'4th card a turn on: −2 life'}, bellmonk:{n:'Toll', ic:'shield', d:'Every 3rd card a turn: +6 block'}, devourer:{n:'Hunger', ic:'switch', d:'You switch: heals 6'}, voidknight:{n:'Void Plate', ic:'switch', d:'You switch: +8 block'}, gargoyle:{n:'Stone Skin', ic:'shield', d:'Hits under 6 do nothing'},
+  furnace:{n:'Stoke', ic:'st-burn', d:'Fully block it: you Burn 3'}, witch:{n:'Crossroads', ic:'switch', d:'End in your starting form: take 6'}, colossus:{n:'Bone Wall', ic:'skull', d:'Half damage while an Archer stands'}, archon:{n:'Judgement', ic:'st-judge', d:'Switched this turn: ignores half your block'}};
 const reacts = id => alive().filter(x => x.id === id);
 function reactSwitch() { if (hz(11) && F().kind === 'elite') alive().forEach(x => { x.str += 2; fxe('etxt', {t: x, txt: '+2 damage', c: '255,140,120'}); }); reacts('pyrepriest').forEach(x => { x.str += 2; fxe('etxt', {t: x, txt: 'Zeal +2', c: '255,140,120'}); }); reacts('devourer').forEach(x => { x.hp = Math.min(x.max, x.hp + 6); fxe('etxt', {t: x, txt: 'Heals 6', c: '140,230,150'}); }); reacts('voidknight').forEach(x => { x.blk += 8; fxe('etxt', {t: x, txt: 'Guard +8', c: '191,224,255'}); }); }
 function reactCard(e) { const p = P();
@@ -5340,40 +5346,40 @@ function cardWords(e, live, skip) {
   if (e.cleanse) add('', `Unburden: cure your ${e.cleanse === 'burn' ? 'Burn' : e.cleanse === 'rot' ? 'Poison and Doom' : 'Poison, Burn and Doom'}${e.cHealN ? ` · Heal ${e.cHealN} for each` : ''}`, 'ok');
   if (e.xferAff) add('', 'Unburden: give your Poison, Burn and Doom to the target');
   if (e.heldX) add('', `Kept: +${e.heldX}`, 'ok'); if (e.noFrenzy) add('', 'No Frenzy'); if (e.perHeat) add('', `+${e.perHeat} per Heat`);
-  if (e.sunheart) add('', "This fight: you Overheat at 7 Heat and it doesn't hurt you", 'ok'); if (e.heatZero) add('', 'Lose all Heat');
+  if (e.sunheart) add('', 'This fight: Overheat at 7, painless', 'ok'); if (e.heatZero) add('', 'Lose all Heat');
   if (e.heatDbl) add('', 'Double your Heat (max 9)'); if (e.vaultB) add('', `Block ${e.vaultB} per Heat spent`);
-  if (e.burnUp) add('', `Burning enemies get +${e.burnUp} Burn first`); if (e.blkBurn) add('', `+1 per Burn on enemies (max +${e.blkBurn})`);
-  if (e.snuff) add('', `Remove all enemy Burn · Block equal to it (max ${e.snuff})`); if (e.shpt) add('', 'This fight: +30% damage to Chilled', 'ok');
-  if (e.everburn) add('', 'This fight: enemy Burn never runs out, and Burn you apply is +1', 'ok');
+  if (e.burnUp) add('', `+${e.burnUp} Burn to burning enemies first`); if (e.blkBurn) add('', `+1 per Burn on enemies (max +${e.blkBurn})`);
+  if (e.snuff) add('', `Clear enemy Burn · block = Burn (max ${e.snuff})`); if (e.shpt) add('', 'This fight: +30% damage to Chilled', 'ok');
+  if (e.everburn) add('', 'This fight: Burn never fades, +1 Burn', 'ok');
   if (e.regen) add('', `Focus ${e.regen}${t(e.turns)}`, 'mn');
   if (e.uc) add('', `+${e.uc} Ult`);
-  if (e.bp) add('', 'If you switch to Angel this turn: block equal to the life paid');
+  if (e.bp) add('', 'Switch to Angel this turn: block = life paid');
   if (e.freeSw) add('', 'Free switch');
   if (e.flip) add('', 'Swap: then switch, free');
   if (e.cursed) add('', `+${e.cursed} vs afflicted`);
   if (e.perJ) add('', `+${e.perJ} per Judgement`, 'holy');
   if (e.perS) add('', `+${e.perS} per Sin`, 'shadow');
   if (e.perSw) { const n = live ? P().swF || 0 : 0; add('', `+${e.perSw} per switch this fight${n ? ' (' + n + ')' : ''}`, n ? 'on' : ''); }
-  if (e.dmgL || e.blkL || e.healL) { const n = live ? tollN() : 0; add('', `Toll: + the life you lost this turn${n ? ' (' + n + ')' : ''}`, n ? 'on' : ''); }
+  if (e.dmgL || e.blkL || e.healL) { const n = live ? tollN() : 0; add('', `Toll: + life lost this turn${n ? ' (' + n + ')' : ''}`, n ? 'on' : ''); }
   if (e.keepBlk) add('', 'Lasting: this block stays into next turn');
   if (e.blkX) add('', 'Double your block');
   if (e.perCurse) add('', `+${e.perCurse} per affliction on the target`);
   if (e.healCurse) add('', `Heal ${e.healCurse} per affliction on the target`, 'ok');
-  if (e.detonate) add('', `Steam: ${e.all ? 'every enemy\'s' : 'the target\'s'} ${STATUS[e.detonate].n} hits ×${e.detX || 2} now, then clears`, 'bad');
-  if (e.spread) add('', `Spread ${STATUS[e.spread].n}: copy the target's ${STATUS[e.spread].n} to all`, 'bad');
+  if (e.detonate) add('', `Steam: ${STATUS[e.detonate].n} hits ×${e.detX || 2} now${e.all ? ' on all' : ''}`, 'bad');
+  if (e.spread) add('', `Spread ${STATUS[e.spread].n} to all`, 'bad');
   if (e.stX) add('', `${e.stXn === 3 ? 'Triple' : 'Double'} ${STATUS[e.stX].n}${e.all ? ' on all' : ''}`, 'bad');
-  if (e.rel) { const on = live && P().tenR; add('', `Release: +${e.rel} when it takes your Tension${on ? ' ✓' : ''}`, on ? 'on' : ''); }
-  if (e.reck) { const a = /-a$/.test(e.pic || ''); add('', `Reckon: spends your ${a ? 'Sin' : 'Judgement'}, ${e.reck} per point`, a ? 'shadow' : 'holy'); }
+  if (e.rel) { const on = live && P().tenR; add('', `Release +${e.rel}${on ? ' ✓' : ''}`, on ? 'on' : ''); }
+  if (e.reck) { const a = /-a$/.test(e.pic || ''); add('', `Reckon: +${e.reck} per ${a ? 'Sin' : 'Judgement'}`, a ? 'shadow' : 'holy'); }
   if (e.bash) add('', 'Bash: + your block');
-  if (e.purge) add('', `Purge${e.purge > 1 ? ' twice' : ''}: ${e.all ? 'every enemy\'s' : 'the target\'s'} Poison hits at once, then clears`, 'bad');
+  if (e.purge) add('', `Purge${e.purge > 1 ? ' twice' : ''}: Poison hits at once${e.all ? ' on all' : ''}`, 'bad');
   if (e.ampJ) add('', 'Your next Judgement gain ×2', 'holy'); if (e.ampS) add('', 'Your next Sin gain ×2', 'shadow'); if (e.ampT) add('', 'Your next Toll counts twice', 'ok');
-  if (e.ampBl) add('', 'Life you lose this turn counts double for Toll'); if (e.ampB) add('', 'Your next Bash hits twice'); if (e.ampP) add('', 'Your next Purge hits twice', 'bad');
+  if (e.ampBl) add('', 'Toll counts double this turn'); if (e.ampB) add('', 'Your next Bash hits twice'); if (e.ampP) add('', 'Your next Purge hits twice', 'bad');
   if (e.ampHt) add('', 'Your next Heat gain ×2', 'heatw'); if (e.ampV) add('', 'Your next Vent ×2', 'vent'); if (e.ampBu) add('', 'Your next Burn ×2', 'bad'); if (e.ampSm) add('', 'Your next Steam ×2', 'bad');
   if (e.ampSh) add('', 'Your next Shatter ×2'); if (e.ampFz) add('', 'Your next Freeze lasts twice as long');
   if (e.ampR) add('', 'Your next Release counts twice', 'ok'); if (e.tenUp) add('', `This fight: +${e.tenUp} max Tension`, 'ok');
-  if (e.reapAll) add('', `Empty both meters: every enemy takes ${e.reapAll} per point`, 'holy'); if (e.reapOne) add('', `Empty both meters into the target: ${e.reapOne} per point`, 'shadow');
-  if (e.swFree) add('', 'Rest of this fight: switching is free', 'ok'); if (e.swTen) add('', `Rest of this fight: each switch hits all for your Tension ×${e.swTen}`, 'ok');
-  if (e.swTurn) add('', 'Switching is free for the rest of this turn', 'ok'); if (e.undy) add('', 'Undying until your next turn', 'ok');
+  if (e.reapAll) add('', `Empty both meters: ${e.reapAll} per point to all`, 'holy'); if (e.reapOne) add('', `Empty both meters: ${e.reapOne} per point`, 'shadow');
+  if (e.swFree) add('', 'Free switching this fight', 'ok'); if (e.swTen) add('', `This fight: switching hits all for Tension ×${e.swTen}`, 'ok');
+  if (e.swTurn) add('', 'Free switching this turn', 'ok'); if (e.undy) add('', 'Undying until your next turn', 'ok');
   if (e.ovh) add('', 'Overheat now', 'heatw');
   if (e.ifOvh) { const on = live && P().ovhT; add('', `Overheat: +${e.ifOvh} if you Overheated this turn${on ? ' ✓' : ''}`, on ? 'on' : ''); }
   if (e.xFrozen) add('', `Shatter: ×${e.xFrozen} vs Frozen`);
@@ -5818,12 +5824,12 @@ function vFight() {
     const iv = e.frozen || e.stag ? '' : foeHits(e.next) || e.next.k === 'blk' ? foeVal(e) : e.next.k === 'cast' ? castVal(e.next) : '';
     const tags = [e.blk ? badge('block', 'shield', e.blk, 0, 'blkb') : '', ...Object.keys(e.st || {}).map(id => stBadge(e, id)), e.frozen ? badge('frozen', 'st-frozen', '', e.frozen, 'bad s-chill') : '', e.sil ? badge('silence', 'st-silence', '', e.sil, 'bad') : '', e.vuln ? badge('hex', 'st-hex', '+' + e.vuln, e.vulnT, 'bad') : '',
       e.ex && e.ex.holy ? badge('exholy', 'st-expose', '', e.ex.holy, 'bad holy') : '', e.ex && e.ex.shadow ? badge('exshadow', 'st-expose', '', e.ex.shadow, 'bad shadow') : '', e.leechT ? badge('leech', 'st-leech', '', e.leechT, 'bad') : '', e.weakT ? badge('eweak', 'st-weak', '', e.weakT, 'bad') : '', e.str ? badge('str', 'st-str', '+' + e.str, 0, 'good') : '', e.p2on && FOES[e.id].p2.tug ? badge('tug', 'st-silence', '', FOES[e.id].p2.tug - (e.tugN || 0), 'bad') : '',
-      e.boss ? `<span class="sbt">▲${FN(e.form === 'light' ? 'demon' : 'angel')} · ${2 - e.bt % 2}</span>` : ''].filter(Boolean).join('');
+      ].filter(Boolean).join('');
     const wasHit = !!e.fx; e.fx = null;
     const ac = dying ? ' dying' : act === 'atk' || act === 'big' || act === 'brk' ? ' act-atk' : act ? ' act-cast' : wasHit ? ' hit' : '';
     const at = spotOf(e, i, f), edge = at[0] > 76 ? ' er' : at[0] < 30 ? ' el' : '';
     return `<button class="en ${i === f.tgt && !dying ? 'tgt' : ''}${ac}${edge}" data-act="tgt" data-i="${i}" data-hold="en:${i}" style="left:${at[0]}%;top:${at[1]}%;z-index:${Math.round(at[1])}"><span class="intent i-${e.next.k}${e.next.sig && e.next.k !== 'charge' ? ' bsig' : ''}${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? ' isil' : ''}" title="${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? 'Silenced: this does nothing' : it[1]}">${sideOf(e) ? `<i class="vmark v-${HEATD() ? 'h' : ''}${sideOf(e)}${veiled(e) || (e.brk && e.brk.f && P().form !== e.brk.f) ? ' off' : ''}">${pxi(formIc(sideOf(e)))}</i>` : ''}${ic(it[0])}${iv !== '' ? `<b class="iv">${iv}</b>` : ''}<span class="itx">${e.frozen ? pxi('st-frozen') : e.next.vf && !e.stag ? pxi(formIc(vfBad(e.next))) : e.next.sig ? e.next.sig + (e.brk && e.next.k !== 'charge' ? ` ${e.brk.got}/${e.brk.need}` : '') : e.next.st && !e.stag ? (it[0] === 'st-' + e.next.st[0] ? '' : PIC['st-' + e.next.st[0]] ? pxi('st-' + e.next.st[0]) : STATUS[e.next.st[0]].n) : ''}</span></span>
-      ${foeArt(e.id, e.ward || e.form)}<span class="elab">${e.boss || (FOES[e.id] || {}).final || (FOES[e.id] || {}).guard ? `<span class="ename">${e.n}</span>` : ''}${i === f.tgt ? traitTag(e, true) : ''}<span class="erow">${traitChips(e)}<span class="etrs">${Object.entries(e.tr || {}).map(([k, v]) => `<i class="etr ${k} ${v > 0 ? 'wk' : 'rs'}" data-act="etrtip" data-i="${k}:${v}" role="button" aria-label="${v > 0 ? 'Weak to' : 'Resists'} ${TYN(k)}"><b>${v > 0 ? '▲' : '▼'}</b>${PIC[k] ? pxi(trK(k)) : ''}</i>`).join('')}</span>${pvBar(e, i, f)}</span><span class="tags">${tags}</span></span></button>`; }).join('');
+      ${foeArt(e.id, e.ward || e.form)}<span class="elab"><span class="erow">${traitChips(e)}${noteChips(e, i)}<span class="etrs">${Object.entries(e.tr || {}).map(([k, v]) => `<i class="etr ${k} ${v > 0 ? 'wk' : 'rs'}" data-act="etrtip" data-i="${k}:${v}" role="button" aria-label="${v > 0 ? 'Weak to' : 'Resists'} ${TYN(k)}"><b>${v > 0 ? '▲' : '▼'}</b>${PIC[k] ? pxi(trK(k)) : ''}</i>`).join('')}</span>${pvBar(e, i, f)}</span><span class="tags">${tags}</span></span></button>`; }).join('');
   const tags = Object.keys(p.st || {}).map(id => stBadge(p, id, p.st[id].f && p.st[id].f !== p.form)).join('') + (p.em ? ['holy', 'shadow'].filter(k => p.em[k]).map(k => badge('emp' + k, 'rage', '+50%', p.em[k], 'good ' + k)).join('') : '') + (p.nextFree ? badge('nextfree', 'cards', '0', 0, 'good ' + (p.nextFree === 'angel' ? 'holy' : 'shadow')) : '') + (p.free ? badge('freesw', 'st-free', '', 0, 'good') : '') + (p.furyT ? badge('fury', 'rage', '+3', p.furyT, 'good') : '') + (p.haloT ? badge('halo', 'st-manaup', '+' + (p.haloV || 2), p.haloT, 'good mn') : '') + (p.blessT ? badge('bless', 'st-bless', p.blessV, p.blessT, 'good') : '');
   const fx = p.fx; p.fx = null;
   const morph = S.morph; S.morph = false;
@@ -6270,22 +6276,30 @@ const P2_HOW = {boss: 'Hit with the form it is weak to.', tyrant: 'Its shell blo
   starfall: 'Drains mana. Spend it fast.', plague: 'Kill the rats first.',
   hollow: 'Break or Pierce the bone.'};
 function trK(k) { return typeof HEATD === 'function' && HEATD() ? (k === 'holy' ? 'st-burn' : k === 'shadow' ? 'st-chill' : k) : k; } // weakness chips show fire and frost for Ember & Rime
+// an enemy's special rules: icon, colour class and one short line each. Text in the hold sheet, tappable icons on the fight plate
+function foeNotes(e) { const n = [], c = f => formIc(f) === 'holy' || formIc(f) === 'heat' ? 'holy' : 'shadow';
+  if (e.iron) n.push({ic: 'shield', c: 'shadow', t: `${TYN('shadow')} halved while it guards`});
+  if (REACT[e.id]) n.push({ic: REACT[e.id].ic || 'star', c: '', t: `<b>${REACT[e.id].n}:</b> ${REACT[e.id].d}`});
+  if (e.next && e.next.vf) { const bad = vfBad(e.next), ok = bad === 'angel' ? 'demon' : 'angel'; n.push({ic: 'sword', c: c(bad), v: e.next.vf[bad], t: `Hits the ${FN(bad)} ${e.next.vf[bad]}, the ${FN(ok)} ${e.next.vf[ok]}`}); }
+  { const v = veilOf(e); if (v) n.push({c: c(v), t: `Only the ${FN(v)} can hurt it this turn`, side: 1});
+    const b = e.brk && e.brk.f || e.next && e.next.k === 'charge' && e.next.brkF; if (b) n.push({c: c(b), t: `Only the ${FN(b)} can stagger it`, side: 1}); }
+  const im = immOf(e); if (im) n.push({ic: im, c: 'immt ' + im, v: '✕', t: `Immune to ${TYN(im)}`});
+  if (e.ward === 'both') n.push({ic: 'st-ward', c: '', t: 'Warded: swaps each turn'});
+  else if (e.ward) n.push({ic: 'st-ward', c: e.ward, t: `Warded: halves ${TYN(e.ward)}`});
+  if (e.mirror) { const m = e.mform === 'angel' ? 'holy' : 'shadow'; n.push({ic: 'st-ward', c: m, t: `Mirrors you: halves ${TYN(m)}`}); }
+  if (e.mark) n.push({ic: 'st-expose', c: 'holy', v: '+' + e.mark, t: `Marked +${e.mark}`});
+  if (e.boss) { const w = e.form === 'light' ? 'demon' : 'angel', k = 2 - e.bt % 2; n.push({ic: w === 'angel' ? 'holy' : 'shadow', c: c(w), v: '▲' + k, t: `Weak to the ${FN(w)} · ${k} turn${k > 1 ? 's' : ''}`}); }
+  if (e.p2on && P2_HOW[e.id]) n.push({ic: 'star', c: 'p2how', t: P2_HOW[e.id]});
+  return n; }
+// the fight plate: one small icon per rule (the side marks already sit on the intent); tap one to read it
+const noteChips = (e, i) => foeNotes(e).map((x, k) => x.side ? '' : `<i class="enc ${x.c}" data-act="enote" data-i="${i}:${k}" role="button" aria-label="${x.t.replace(/<[^>]+>/g, '')}">${pxi(x.ic)}${x.v != null ? `<b>${x.v}</b>` : ''}</i>`).join('');
 function traitTag(e, notesOnly) {
-  // compact chips: ▲ takes extra damage from that type, ▼ takes less (notesOnly: just the special rules, for the fight plate)
+  // compact chips: ▲ takes extra damage from that type, ▼ takes less (notesOnly: just the special rules, for the hold sheet)
   const t = notesOnly ? [] : Object.entries(e.tr || {}).map(([k, v]) => `<span class="trc ${k} ${v > 0 ? 'wk' : 'rs'}" title="${v > 0 ? 'Vulnerable to' : 'Resists'} ${TYN(k)}"><b>${v > 0 ? '▲' : '▼'}</b>${PIC[k] ? pxi(trK(k)) : ''}${TYN(k)}</span>`);
-  if (e.iron) t.push(`<span class="shadow">${TYN('shadow')} halved while guarded</span>`);
-  if (REACT[e.id]) t.push(`<span class="dim"><b>${REACT[e.id].n}:</b> ${REACT[e.id].d}</span>`);
-  if (e.next && e.next.vf) t.push(`<span class="${formIc(vfBad(e.next)) === 'holy' || formIc(vfBad(e.next)) === 'heat' ? 'holy' : 'shadow'}">Hits ${FN(vfBad(e.next))} ${e.next.vf[vfBad(e.next)]} · ${FN(vfBad(e.next) === 'angel' ? 'demon' : 'angel')} ${e.next.vf[vfBad(e.next) === 'angel' ? 'demon' : 'angel']}</span>`);
-  { const v = veilOf(e), c = f => formIc(f) === 'holy' || formIc(f) === 'heat' ? 'holy' : 'shadow'; if (v) t.push(`<span class="${c(v)}">Veiled: only the ${FN(v)} hurts it this turn</span>`);
-    const b = e.brk && e.brk.f || e.next && e.next.k === 'charge' && e.next.brkF; if (b) t.push(`<span class="${c(b)}">Only the ${FN(b)} can stagger it</span>`); }
-  const im = immOf(e); if (im) t.push(`<span class="immt ${im}">Immune to ${TYN(im)}</span>`);
-  if (e.ward === 'both') t.push('<span class="dim">Warded: swaps each turn</span>');
-  else if (e.ward) t.push(`<span class="${e.ward}">Warded: halves ${TYN(e.ward)}</span>`);
-  if (e.mirror) t.push(`<span class="${e.mform === 'angel' ? 'holy' : 'shadow'}">Mirrors you: halves ${TYN(e.mform === 'angel' ? 'holy' : 'shadow')}</span>`);
-  if (e.mark) t.push(`<span class="holy">Marked +${e.mark}</span>`);
-  if (e.p2on && P2_HOW[e.id] && notesOnly) t.push(`<span class="p2how">${P2_HOW[e.id]}</span>`);
+  foeNotes(e).forEach(x => t.push(`<span class="${x.c || 'dim'}">${x.t}</span>`));
   return t.length ? `<span class="traits${notesOnly ? ' enote' : ''}">${t.join('<br>')}</span>` : '';
 }
+
 const HERO_ROBE = 'M80 24C68 24 63 36 65 47L52 116H108L95 47C97 36 92 24 80 24Z', HERO_HORNS = 'M72 32C64 24 63 14 67 5C70 15 74 22 79 27ZM88 32C96 24 97 14 93 5C90 15 86 22 81 27Z';
 // wings are generated: feathers fan off a curved bone (Angel), membranes stretch between finger bones (Demon)
 function angelWing() {
@@ -6477,24 +6491,12 @@ function compEl(fm) {
   const pips = Array.from({length: max}, (_, k) => `<i class="${k < n ? 'full' : ''}"></i>`).join('');
   return `<div class="comp ${on ? 'on' : 'rest'}${echoed ? ' echo' : ''}" data-act="compinfo" data-i="${S.comp}">${compFig(S.comp)}<span class="epips" aria-label="${n} echoes">${pips}</span><span class="cap">${cp.n} · ${on ? cp.tag : n ? 'waiting' : 'switch to charge'}</span></div>`;
 }
-const NOTE = {spent:'Banish: leaves this fight once played.', heldX:'Kept: raise it and end your turn. Next turn it gets the bonus.', cleanse:'Cure: strips those afflictions off you.', xferAff:'Gives your Poison, Burn and Doom to the target.', judge:'Judge: fills Judgement. The Demon\'s next attack spends it.', sinN:'Sin: fills Sin. The Angel\'s next block spends it.', verX:'Spends Judgement for double.', absX:'Spends Sin for double.', ty:'Physical: ignores weakness and resistance.', all:'Hits every enemy.', shatter:'Break all: strips all block.', silence:'Silence: the enemy cannot guard or cast.',
+const NOTE = {spent:'Banish: leaves this fight once played.', heldX:'Kept: raise it, end your turn, get the bonus.', judge:'Judgement: the Demon\'s next attack spends it.', sinN:'Sin: the Angel\'s next block spends it.', verX:'Spends Judgement for double.', absX:'Spends Sin for double.', ty:'Physical: ignores weakness and resistance.', silence:'Silence: the enemy cannot guard or cast.',
   vuln:'Hex: the enemy takes extra damage.', hold:'Fester: hurts if still in your hand at turn end.', twin:'Double if you switched this turn.',
-  cross:'Bonus if you switched this turn.', flip:'Then switches your side for free.', freeSw:'Your next switch costs no mana.',
-  selfP:'Life cost: a share of your max life.', holdP:'Fester: hurts if still in your hand at turn end.', mc:'Also costs mana.',
-  pierce:'Pierce: ignores block.', sunder:'Breaks part of the enemy block.', hits:'Hits more than once.',
-  mark:'Mark: your next Demon hit on it deals extra.', ls:'Lifesteal: heals half the damage.',
-  bless:'Blessing: heals each turn. Double as the Demon.', uc:'Charges your ultimate.',
-  blkdmg:'Deals damage equal to your block.', bp:'Switch to Angel this turn: block equal to life paid.',
-  burst:'Rage: bonus damage on every hit this turn.', fury:'Rage: bonus damage on every hit.', emp:'Empower: +50% damage of that type.', exp:'Expose: takes +50% of that type.',
+  cross:'Bonus if you switched this turn.',   selfP:'Life cost grows with max life.', holdP:'Fester: hurts if still in your hand at turn end.', mc:'Also costs mana.',
+  mark:'Mark: your next Demon hit on it deals extra.', bless:'Blessing: heals each turn. Double as the Demon.', blkdmg:'Deals damage equal to your block.', burst:'Rage: bonus damage on every hit this turn.', fury:'Rage: bonus damage on every hit.', emp:'Empower: +50% damage of that type.', exp:'Expose: takes +50% of that type.',
   leech:'Leech: hits on it heal you half.', weak:'Weak: deals 25% less damage.',
-  nextFree:'Your next other-side card this turn is free.', cursed:'Afflicted: has any affliction or debuff.',
-  cHeal:'Afflicted: has any affliction or debuff.',
-  perJ:'Counts your Judgement without spending it.', perS:'Counts your Sin without spending it.',
-  perSw:'Counts your switches this fight.', dmgL:'Counts life lost this turn.', blkL:'Counts life lost this turn.', healL:'Counts life lost this turn.',
-  keepBlk:'Lasting: this block stays one more turn.', blkX:'Doubles your block.',
-  perCurse:'Counts each different affliction on the enemy.', healCurse:'Counts each different affliction on the enemy.',
-  detonate:'Detonate: sets it all off now for double, then it ends.', spread:'Spread: copies it to every enemy.', stX:'Doubles the stacks already there.',
-  ovh:'Overheat now.', ifOvh:'Bonus if you Overheated this turn.', xFrozen:'Double vs Frozen.', xChill:'Double vs Chilled.'};
+  nextFree:'Your next other-side card this turn is free.'};
 function describe(name, e, tail) {
   const notes = Object.keys(NOTE).filter(k => e[k]).map(k => NOTE[k]).join(' ');
   return `<b>${name}:</b> ${lines(e, 1).join(' ')}${notes ? '<br>' + notes : ''}<br>${tail}`;
@@ -6757,7 +6759,7 @@ function bounties() { const day = dayKey(); if (!META.bounty || META.bounty.day 
   return META.bounty.list; }
 // progress: add n (or, for "max" bounties, keep the best value)
 function bounty(id, n = 1) { if (FAST && !window.SIMB || S && S.practice) return; const L = bounties(); L.forEach(b => { if (b.id !== id) return; const B = BOUNTIES.find(x => x.id === id); if (b.p >= B.g) return;
-  b.p = B.max ? Math.max(b.p, n) : b.p + n; if (b.p >= B.g) { b.p = B.g; S.bountyDone = (S.bountyDone || []).concat(B.n(B.g)); if (S.screen === 'fight' && S.f && alive().length) fxe('call', {txt: 'Bounty complete!', small: 1}); else S.bountyNote = 1; } }); }
+  b.p = B.max ? Math.max(b.p, n) : b.p + n; if (b.p >= B.g) { b.p = B.g; S.bountyDone = (S.bountyDone || []).concat(B.n(B.g)); S.bountyNote = 1; } }); }
 const bountyUnclaimed = () => bounties().filter(b => { const B = BOUNTIES.find(x => x.id === b.id); return b.p >= B.g && !b.c; });
 // vengeance: whatever killed you is marked; next run you hit it harder and it pays souls
 const VENG = () => META.veng && FOES[META.veng.id] ? META.veng : null;
@@ -8824,6 +8826,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.148', d: '6 Dec', n: ["Enemy rules are small icons under the life bar. Tap one to read it, hold the enemy for all of them", "Boss names show in the opening banner, not over the fight", "Shorter card text when you hold a card, with no repeated notes", "Fewer callouts in fights: no Streak ×3/×4 or Bounty popups"]},
   {v: '0.147', d: '6 Dec', n: ["Less text: shorter tips, tutorial, rules and empty screens", "Tip boxes are smaller and fade sooner", "Rules sheet matches the current game (switching costs 2 mana)"]},
   {v: '0.146', d: '6 Dec', n: ["From Dread 1, Act I elites, gatekeepers and bosses are tougher: more life, harder hits"]},
   {v: '0.145.1', d: '6 Dec', n: ["Behind-the-scenes cleanup: old unused code removed, sturdier saves and stats"]},
@@ -9218,7 +9221,7 @@ const FX = (() => {
         add({type:'glow', x:cx, y:cy, s:rw * 1.1, life:.35, c:COL.white, a:.6, delay:dd}); } }
     else if (ev.k === 'call') { const big = !ev.small, now = performance.now(); /* words that land together fan out: the first rises in the middle, the next go up-left, up-right, then below, each a little smaller, so all of them can be read */
       for (let i = CSLOT.length - 1; i >= 0; i--) if (now - CSLOT[i] > 900) CSLOT.splice(i, 1); const k = CSLOT.length % CDIR.length; CSLOT.push(now); const [dx, dy] = CDIR[k];
-      const sz = (big ? 40 : 26) * (k ? .72 : 1), hw = ev.txt.length * sz * .3 + 10, tx = Math.max(hw, Math.min(W - hw, W / 2 + dx * W * .2)), ty = H * .3 + dy * 58;
+      const sz = (big ? 40 : 26) * (k ? .72 : 1), hw = ev.txt.length * sz * .3 + 10 + Math.abs(dx) * 50, tx = Math.max(hw, Math.min(W - hw, W / 2 + dx * W * .2)), ty = H * .3 + dy * 58;
       add({type: 'text', txt: ev.txt, x: tx, y: ty, c: big ? '255,236,190' : '255,214,150', s: sz, vx: dx * 50, vy: (big ? -50 : -70) + dy * 12, g: 10, life: 1, delay: k * .1, glow: big && !k ? '255,140,60' : null});
       if (big) { flash = {x: W / 2, y: H * .3, c: '255,200,120', a: .22, k: 1.3}; for (let i = 0; i < 26; i++) { const a = RND(0, 6.283), v = RND(160, 420); add({type: 'spark', x: W / 2, y: H * .3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 300, dr: 2, life: RND(.4, .8), s: RND(1.5, 3), c: '255,214,120'}); } } }
     else if (ev.k === 'chest' && r) { const cc = ev.cc || '255,210,90', top = r.top + r.height * .45;
@@ -9930,6 +9933,7 @@ const ACT = {
   skip: () => { S.picks = null; S.spellPick = null; S.spellNew = null; afterLoot(); },
   nextact: () => nextAct(), lensel: d => { S.lenSel = +d.i; render(); },
   actview: d => { const v = Math.max(1, Math.min(3, (S.actView || S.lenSel || defLen()) + +d.i)); S.actView = v; if (v <= actsOpen()) S.lenSel = v; render(); },
+  enote: d => { const [i, k] = d.i.split(':'), e = F().en[+i], x = e && foeNotes(e)[+k]; if (x) toast(x.t.replace(/<[^>]+>/g, '')); },
   etrtip: d => { const [k, v] = d.i.split(':'), n = Math.abs(+v), fm = k === 'holy' ? 'angel' : 'demon'; toast(+v > 0 ? `Weak to ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} extra damage to it.` : `Resists ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} less damage to it.`); },
   drft: d => takeDraft(+d.i), drftforge: d => { S.confirm = null; takeDraft(+d.i, true); }, drftskip: () => { S.draft = null; afterLoot(); }, bpick: d => takeBoon(d.i), boons: () => { S.sheet = 'boons'; render(); },
   pickburn: d => { S.burnPick = +d.i; S.trade = null; render(); }, unpick: () => { S.burnPick = null; S.trade = null; render(); }, burn: () => burn(), htrade: () => hoodTrade(), htake: d => hoodTake(+d.i), chance: chance,
