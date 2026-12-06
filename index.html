@@ -2741,6 +2741,8 @@ body.ddout.ddrop .dghost{filter:grayscale(1) brightness(.55) drop-shadow(0 10px 
 #app .ecopy{margin:4px 0 0;text-align:center;font-size:12px;color:#a69cad} #app .fall{width:100%;margin:0 0 8px}
 #app .door{position:relative} #app .door .dprize{position:absolute;top:4px;right:4px;width:22px;height:22px;display:grid;place-items:center;filter:drop-shadow(0 0 6px rgba(255,200,90,.8));animation:dprz 1.8s ease-in-out infinite alternate} #app .door .dprize .pi{width:18px;height:18px} @keyframes dprz{to{filter:drop-shadow(0 0 2px rgba(255,200,90,.3))}}
 #app .erow .eaff{display:inline-grid;place-items:center;width:15px;height:15px;margin-right:2px;background:rgba(40,8,8,.85);box-shadow:0 0 0 1px #a83a2a;font-style:normal} #app .erow .eaff .pi{width:11px;height:11px}
+/* v0.150: "Black Market" fits beside the souls chip; bond lines readable (the pixel font only snaps to 8 or 16) */
+@media (max-width:420px){#app .market2 .ahead .arack{display:none!important}} #app .bopt b{font-size:16px} #app .bopt small{font-size:16px;line-height:1.05}
 /* v0.149: the tutorial box fits its line; Skip is a small link */
 #app .coach{gap:2px;padding:6px 10px} #app .field>.log:has(.coach){width:auto!important;max-width:190px}
 #app .coach .tskip{background:none;border:0;padding:6px 8px 0;font:400 11px/1 var(--body);color:#a69cad;text-decoration:underline;cursor:pointer}
@@ -2871,7 +2873,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.149-test'; // bump for every build you send to testers
+const VERSION = '0.150-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -8829,6 +8831,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.150', d: '6 Dec', n: ["Black Market title fits on phones", "Bond perk lines on the Talents page are readable"]},
   {v: '0.149', d: '6 Dec', n: ["Your first run has no place twist", "Smaller tutorial boxes with a small Skip link", "The Keep · End turn button fits on small phones"]},
   {v: '0.148', d: '6 Dec', n: ["Enemy rules are small icons under the life bar. Tap one to read it, hold the enemy for all of them", "Boss names show in the opening banner, not over the fight", "Shorter card text when you hold a card, with no repeated notes", "Fewer callouts in fights: no Streak ×3/×4 or Bounty popups"]},
   {v: '0.147', d: '6 Dec', n: ["Less text: shorter tips, tutorial, rules and empty screens", "Tip boxes are smaller and fade sooner", "Rules sheet matches the current game (switching costs 2 mana)"]},
