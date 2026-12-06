@@ -2492,9 +2492,7 @@ body.calm #fx{z-index:0} /* dust drifts behind the text, not over it */
 #app .gtile{position:relative;flex:none;width:52px;height:52px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 30%,#1a1620),#0b090e 80%);box-shadow:inset 0 0 0 2px var(--rc),inset 0 0 0 4px #0b090e}
 #app .gtile img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
 #app .gtile.r-legendary{box-shadow:inset 0 0 0 2px var(--rc),inset 0 0 0 4px #0b090e,0 0 10px -2px var(--rc)}
-#app .gmodes{display:flex;gap:8px;margin:2px 0 8px;flex:none} #app .gmb{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:4px solid transparent;border-image:var(--k-btn) 16 fill / 16px stretch;background:none;color:#ece3d3;font:400 15px/1 var(--head,inherit);text-transform:uppercase;letter-spacing:1px}
-#app .gmb.on{border-image:var(--k-pri) 16 fill / 16px stretch;color:#1a1208} #app .gmb .pi{width:20px;height:20px}
-#app .glist{display:flex;flex-direction:column;gap:2px;flex:none;padding-bottom:12px} #app .forgehub.salving .glist{padding-bottom:84px}
+#app .glist{display:flex;flex-direction:column;gap:2px;flex:none;padding-bottom:12px}
 #app .grow:not(.btn):not(span){display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:5px 4px;background:none;border:0;border-bottom:1px solid rgba(226,198,118,.1);text-align:left;color:inherit}
 #app .grow .gtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px} #app .grow .gtx b{font-size:15px;font-weight:400} #app .grow .gtx small{font-size:13px;line-height:1.3;color:#b8b0c0}
 #app .grow .gnext{color:#9be8a6} #app .grow .gworn{flex:none;font-size:11px;color:#9be8a6;text-transform:uppercase;letter-spacing:1px}
@@ -2560,9 +2558,6 @@ body.calm #fx{z-index:0} /* dust drifts behind the text, not over it */
 #app .biomel .nextk{color:#c9b98a}
 #ftip{position:fixed;left:50%;top:64px;z-index:60;width:min(320px,calc(100vw - 32px));transform:translate(-50%,-8px);opacity:0;pointer-events:none;padding:10px 14px;font:400 15px/1.3 var(--body,inherit);color:#e8e0d0;text-align:center;background:#16111c;box-shadow:0 0 0 2px #c9a24a,0 0 0 4px #0a080c,0 10px 30px rgba(0,0,0,.6);transition:opacity .25s,transform .25s} #ftip.on{opacity:1;transform:translate(-50%,0)} #ftip b{color:#f0d070}
 #app .field.stg .en .enote>span{display:block;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:normal}
-#app .gmodes.g3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px} #app .gmodes.g3 .gmb{min-width:0;padding-inline:4px;justify-content:center} #app .gmodes.g3 .gmb b{overflow:hidden;text-overflow:clip;white-space:nowrap}
-@media (max-width:430px){#app .gmodes.g3 .gmb>:not(b){display:none!important} #app .gmodes.g3 .gmb b{letter-spacing:.06em}}
-@media (max-width:345px){#app .gmodes.g3{gap:2px} #app .gmodes.g3 .gmb{padding-inline:0!important} #app .gmodes.g3 .gmb b{letter-spacing:0;font-size:13.333px!important}}
 #app .oclaim,.oclaim{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px}
 .cgrid .cback2{position:relative} .cgrid .cback2 .cb-arch{position:absolute;left:50%;top:50%;margin:0!important;transform:translate(-50%,-50%)!important} .cgrid .gcard.cback2:not(.hinted){border-image:none!important;border:2px solid #4a3f36!important;box-shadow:inset 0 0 0 2px #15111a,0 4px 0 rgba(0,0,0,.6)!important}
 #app .dtabs.wrap4{flex-wrap:wrap;row-gap:6px;height:auto!important} #app .dtabs.wrap4 .dtab{font-size:16px!important;flex:1 1 calc(33.333% - 6px)!important;padding:9px 2px!important;min-width:0}
@@ -2866,7 +2861,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.144-test'; // bump for every build you send to testers
+const VERSION = '0.144.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4094,17 +4089,8 @@ const dropIL = k => Math.max(1, Math.min(40, 2 * (S.act || 1) - 1 + Math.floor(h
 const heatCap = () => DUO().heatMax || 0;
 const shopIL = () => Math.max(1, Math.min(30, Math.max(...Object.keys(DUOS).map(id => (META.duo[id] && META.duo[id].acts) || 1)) + Math.floor(Math.max(...Object.values(META.duo).map(d => d.heatMax || 0)) / 2)));
 const ilCost = (x, l) => Math.round(x.cost * (1 + .3 * (l - 1)));
-const IL_MAX = 20, salvVal = l => 4 * l + 2, dupVal = l => 3 * l, dustUp = l => 5 + 4 * l; // bone dust: what salvage gives and an item level costs
-const dust = () => `<span class="dustic">${pxi('skull')}</span>`;
 // gear text at a given item level: {n} placeholders are filled by x.sc(l)
 const gT = (x, l) => x.tl ? x.tl(l || 1) : x.t;
-// gear upgrades skip item levels where nothing changes: one upgrade goes to the next level that changes the text, and costs the levels it skips
-const gNext = (x, l) => { const t = gT(x, l); for (let n = l + 1; n <= IL_MAX; n++) if (gT(x, n) !== t) return n; return null; };
-const gCost = (x, l) => { const n = gNext(x, l); if (!n) return 0; let c = 0; for (let i = l; i < n; i++) c += dustUp(i); return c; };
-const gSteps = x => { let k = 0, l = 1; while ((l = gNext(x, l))) k++; return k; }, gStep = (x, l) => { let k = 0, n = 1; while ((n = gNext(x, n)) && n <= l) k++; return k; };
-// the new text with each changed number shown as old → new
-const gDiff = (a, b) => { a = fw(a); b = fw(b); const A = a.split(/(\d+)/), B = b.split(/(\d+)/); if (A.length !== B.length || A.some((p, i) => i % 2 === 0 && p !== B[i])) return fw(b);
-  return B.map((p, i) => i % 2 && p !== A[i] ? `<span class="gold">${A[i]}</span>→<b class="gupn">${p}</b>` : p).join(''); };
 function lvCost(L) { return L <= 10 ? 40 + L : 40 + 4 * L; } /* the first 10 levels come quickly; after that each one costs a little more */
 function duoLevel(xp) { let L = 1, need = lvCost(1); while (xp >= need) { xp -= need; L++; need = lvCost(L); } return {L, into: xp, need}; }
 const earned = () => duoLevel(DUO().xp).L - 1;
@@ -4739,14 +4725,14 @@ function switchForm() {
   p.mana -= cost;
   if (cost && Math.random() < .2 * 0) { p.mana = Math.min(p.maxMana, p.mana + cost); log('Clarity refunds the switch.'); }
   if (boon('stubborn')) { loseHp(3, 'the Stubborn Chain'); p.stub = 0; }
-  flipForm(); if (boon('twinwounds') && !HEATD()) { p.judg = 0; p.sin = 0; } P().swPend = true; P().swT = (P().swT || 0) + 1; if (P().swT === 1 && !HEATD()) { if (bd('quickhand')) draw(1); if (bd('secondwind')) P().ap += 1; } compCombo('switch', P().swT); tutEvent('switch'); S.medalFx = 'sw'; charge(2); reactSwitch();
+  flipForm(); if (boon('twinwounds') && !HEATD()) { p.judg = 0; p.sin = 0; } P().swPend = true; P().swT = (P().swT || 0) + 1; if (P().swT === 1 && !HEATD()) { if (bd('quickhand')) draw(1); if (bd('secondwind')) P().ap += 1; if (bd('twinsoul')) healP(2); } compCombo('switch', P().swT); tutEvent('switch'); S.medalFx = 'sw'; charge(2); reactSwitch();
   if (boon('martyr')) { loseHp(2); log("Martyr's Turn: the change costs 2 life."); return after(); }
   if (P().swDmg) return after();
   render();
 }
 function flipForm() {
   if (S.f && S.f.bound) return log('The chains hold you in place.');
-  const p = P(); p.form = p.form === 'angel' ? 'demon' : 'angel'; p.stack = 0; p.switched = true; if (S.f) { p.tenR = p.ten || 0; p.ten = 0; if (p.tenR) p.tenRAt = Date.now(); if (p.swTen && p.tenR) { const d = p.tenR * p.swTen; alive().forEach(t => pureHit(t, d, 'Twice Damned: ')); } } p.swF = (p.swF || 0) + 1; if (S.screen === 'fight') bounty('switch'); if (eqd('pairamulet') && S.screen === 'fight') healP(2 + Math.floor((ilv('pairamulet') - 1) / 3)); if (boon('tr_mend') && S.f) healP(4); if (S.f && bd('twinsoul') && !HEATD() && !(p.swT > 0)) healP(2); if (twist('abyss') && S.f && S.screen === 'fight') { p.hp = Math.max(1, p.hp - 1); }
+  const p = P(); p.form = p.form === 'angel' ? 'demon' : 'angel'; p.stack = 0; p.switched = true; if (S.f) { p.tenR = p.ten || 0; p.ten = 0; if (p.tenR) p.tenRAt = Date.now(); if (p.swTen && p.tenR) { const d = p.tenR * p.swTen; alive().forEach(t => pureHit(t, d, 'Twice Damned: ')); } } p.swF = (p.swF || 0) + 1; if (S.screen === 'fight') bounty('switch'); if (eqd('pairamulet') && S.screen === 'fight') healP(2 + Math.floor((ilv('pairamulet') - 1) / 3)); if (boon('tr_mend') && S.f) healP(4); if (twist('abyss') && S.f && S.screen === 'fight') { p.hp = Math.max(1, p.hp - 1); }
   S.flip = true; S.morph = true; sfx(p.form); fxe('morph', {form: p.form}); log('You become the ' + FN(p.form) + '.');
   if (S.f && p.swBlk) p.blk += blkOf(p.swBlk); if (S.f && p.swDmg) alive().forEach(t => pureHit(t, p.swDmg, 'Two Hearts: '));
   if (p.form === 'angel' && p.bp) { p.bp = false; p.blk += p.lostT; log('Your spilled blood hardens. +' + p.lostT + ' block.'); }
@@ -7531,13 +7517,13 @@ function equipList(list, sl, empty) { const mine = list.filter(x => x.s === sl &
 // gear at the Forge: pick what you want to do first (Upgrade or Salvage), then the list for it; plain view shows every effect
 // the duo switcher on pages that show one duo's things (Prepare, Codex, Decks, Forge); a run in progress keeps its duo
 const duoPick = () => !S.p && Object.keys(DUOS).filter(duoOwned).length > 1 ? `<div class="wduosel"><button class="kib dcyc" data-act="duocycle" data-i="-1" aria-label="Previous duo">${pxi('back')}</button><b>${DUO_DEF().n}</b><button class="kib dcyc" data-act="duocycle" data-i="1" aria-label="Next duo">${pxi('next')}</button></div>` : '';
-// one piece of gear at the Forge: what it does, what the next level does, raise or salvage
+// one piece of gear: what it does; wear it or melt it
 function vGearSheet(id) { const x = ALL_GEAR().find(g => g.id === id); if (!x || !META.arm.own[id]) return '<h2>Gone</h2>';
-  const l = ilv(id), nx = gNext(x, l), cost = gCost(x, l), max = !nx, dn = META.dust || 0, on = META.arm.eq[x.s] === id, arm = S.sellArm === id;
+  const l = ilv(id), on = META.arm.eq[x.s] === id;
   return `<div class="gshead">${sprite(gearIcon(x), 'gsic')}<div><h2>${x.n}</h2><span class="dim small">${x.s}${on ? ' · worn' : ''}${GEAR_DUO[id] ? ` · ${DUOS[GEAR_DUO[id]].n} only` : ''}</span></div></div><i class="pg-split"></i>
     <div class="gsnow"><small>Now</small><p>${fw(gT(x, l))}</p></div>
     ${S.p ? '' : `<button class="btn${on ? '' : ' pri'} gseq" data-act="equip" data-i="${id}">${on ? 'Take off' : 'Equip'}</button>${on ? '' : `<button class="btn gseq askfirst" data-act="melt" data-i="${id}">Melt for ${soul()}${meltVal(x)}</button>`}`}
-`; void [nx, cost, max, arm]; }
+`; }
 function vDuo() {
   if (!S.duo) return '';
   const id = META.duoSel, D = DUO(), l = duoLevel(D.xp), acts = D.acts || 1, pts = 0, FL = FORM_LINE[id] || FORM_LINE.fallen;
@@ -8674,7 +8660,7 @@ function vArmory() {
     <div class="glist">${SUPPLIES.map(x => { const D = POTS[x.k], sl = META.souls || 0, ok = sl >= x.cost && META.stash.length < 3, packed = META.stash.filter(k => k === x.k).length;
       return `<div class="grow eq${ok ? '' : ' poor'}"><span class="gtile r-${x.cost >= 60 ? 'epic' : x.cost >= 45 ? 'rare' : 'common'}">${sprite('item-potion_' + x.k)}<i class="ilb">×${D.ch}</i></span><span class="gtx"><b class="gn">${D.n}</b><small>${D.d}${packed ? ` · <span class="gworn">${packed} packed</span>` : ''}</small></span>
         <button class="gbtn askfirst${ok ? ' pri' : ''}" data-act="buypot" data-i="${x.k}" ${ok ? '' : 'disabled'} aria-label="Buy ${D.n} for ${x.cost} souls">${soul()}${x.cost}</button></div>`; }).join('')}</div>`;
-  return `<div class="screen armory mk curios forgehub${S.gmode === 'salv' && t !== 'sup' ? ' salving' : ''}"><div class="ahead">${hback(S.fromCheck ? 'deckcheck' : 'camp')}${sprite(Pix.get('head-curios') ? 'head-curios' : 'item-amuletc', 'arack')}<div><h2>Gear</h2><span class="agold"><b>${curioN()}</b> / ${GEAR_MAX} worn</span></div></div>
+  return `<div class="screen armory mk curios forgehub"><div class="ahead">${hback(S.fromCheck ? 'deckcheck' : 'camp')}${sprite(Pix.get('head-curios') ? 'head-curios' : 'item-amuletc', 'arack')}<div><h2>Gear</h2><span class="agold"><b>${curioN()}</b> / ${GEAR_MAX} worn</span></div></div>
     <div class="dtabs">${tabs}</div>${body}
 </div>`;
 }
@@ -8854,6 +8840,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.144.1', d: '6 Dec', n: ["Twin Souls only heals on your own first switch each turn, not on Swap cards"]},
   {v: '0.144', d: '6 Dec', n: ["Gear you don't want can be melted into souls. Melted gear never drops again", "The Fallen's talents are now a bond: every few levels, pick one of two perks. Change them between runs"]},
   {v: '0.143.2', d: '5 Dec', n: ["Hit words that land together fan out in different directions, so you can read each one"]},
   {v: '0.143.1', d: '5 Dec', n: ["Fixed: after a big killing blow the hero, the chest and the scene could jitter for seconds"]},
@@ -9794,13 +9781,13 @@ const ACT = {
   tdundo: () => { tdUndo(); render(); toast('Picks undone'); }, tdapply: () => { const n = (tdSummary() || {}).ranks || 0; tdApply(); render(); if (n) toast(`${n} talent rank${n > 1 ? 's' : ''} learned`, 'buy'); },
   tdleave: () => { const sm = tdSummary(); if (!sm || !sm.ranks) { TDRAFT = null; return ACT.camp(); } S.confirm = {a: 'tdkeep', t: 'Keep your new talents?', art: sprite('prop-shrine'), d: `You picked ${sm.ranks} new rank${sm.ranks > 1 ? 's' : ''} but haven't confirmed them.`, ok: 'Confirm and leave', alt: {act: 'tddrop', n: 'Discard'}}; render(); },
   tdkeep: () => { tdApply(); ACT.camp(); }, tddrop: () => { S.confirm = null; tdUndo(); ACT.camp(); },
-  armory: () => { S.sheet = null; S.fromCheck = S.screen === 'deckcheck'; S.screen = 'armory'; S.atab = uiTab('atab', 'you'); S.sellArm = null; render(); }, atab: d => { S.atab = UI().atab = d.i; S.sellArm = null; S.gmode = null; render(); }, petgear: () => { ACT.armory(); S.atab = 'pet'; S.gmode = null; render(); }, aslot: d => { S.aslot = d.i; S.sellArm = null; render(); },
+  armory: () => { S.sheet = null; S.fromCheck = S.screen === 'deckcheck'; S.screen = 'armory'; S.atab = uiTab('atab', 'you'); render(); }, atab: d => { S.atab = UI().atab = d.i; render(); }, petgear: () => { ACT.armory(); S.atab = 'pet'; S.gmode = null; render(); }, aslot: d => { S.aslot = d.i; render(); },
   comparm: d => { S = {screen:'companions'}; render();
     const el = $app.querySelector(`[data-comp="${d.i}"]`); if (el) { el.scrollIntoView({block:'center'}); el.classList.add('focus'); } },
-  roost: () => { S = {screen:'companions', rtab: uiTab('rtab', 'comps')}; render(); }, rtab: d => { S.rtab = UI().rtab = d.i; S.sellArm = null; render(); },
+  roost: () => { S = {screen:'companions', rtab: uiTab('rtab', 'comps')}; render(); }, rtab: d => { S.rtab = UI().rtab = d.i; render(); },
   buyans: d => { const sku = S.sheet && S.sheet.buy; if (!sku) return; Stats.send('buy', {sku, price: skuInfo(sku).price, step: d.i}); S.sheet = null; toast(d.i === 'yes' ? 'Thanks, noted' : 'Noted'); render(); },
   market: () => { UI().dealSeen = dayKey(); S = {screen:'market', mtab: uiTab('mtab', 'today')}; render(); }, purchase: d => purchase(d.i), wear: d => wear(d.i), mtab: d => { S.mtab = d.i; if (d.i !== 'souls') UI().mtab = d.i; if (d.i === 'today') UI().dealSeen = dayKey(); render(); }, mslot: d => { S.mslot = d.i; render(); }, cslot: d => { S.cslot = d.i; render(); },
-  buycache: d => buyCache(+d.i), cachex: () => { S.cacheOpen = null; render(); }, deal: d => buyDeal(+d.i), prov: d => buyProv(d.i), wander: d => buyWander(d.i), buycos: d => { const c = COSMETICS.find(y => y.id === d.i); if (!c || !c.souls || owns(c.id) || (META.souls || 0) < c.souls) return; META.souls -= c.souls; COS().owned[c.id] = 1; sfx('chime'); save(); render(); }, buy: d => shop('buy', d.i), equip: d => { S.sellArm = null; shop('equip', d.i); }, buycomp: d => shop('comp', d.i), buypot: d => shop('pot', d.i),
+  buycache: d => buyCache(+d.i), cachex: () => { S.cacheOpen = null; render(); }, deal: d => buyDeal(+d.i), prov: d => buyProv(d.i), wander: d => buyWander(d.i), buycos: d => { const c = COSMETICS.find(y => y.id === d.i); if (!c || !c.souls || owns(c.id) || (META.souls || 0) < c.souls) return; META.souls -= c.souls; COS().owned[c.id] = 1; sfx('chime'); save(); render(); }, buy: d => shop('buy', d.i), equip: d => { shop('equip', d.i); }, buycomp: d => shop('comp', d.i), buypot: d => shop('pot', d.i),
   options: () => { S.resetArm = false; S.screen = 'options'; render(); },
   opt: d => { META.opt[d.i] = !META.opt[d.i]; save(); setVols(); if (d.i === 'music' || d.i === 'sound') Music.kick(); if (d.i === 'haptics' && META.opt.haptics) buzz(20);
     // flip the switch in place: a full re-render here made iOS jump the page
@@ -9814,7 +9801,7 @@ const ACT = {
   achclaim: d => { const a = ACH.find(x => x.id === d.i); if (claimAch(d.i)) { sfx('coin'); buzz(20); save(); render(); toast(`+${soul()}${a.sl}${a.mk ? ' · +' + a.mk + ' marks' : ''}`, 'buy'); } },
   achall: () => { let n = 0; achUnclaimed().forEach(a => { n += claimAch(a.id); }); if (n) { sfx('chime'); buzz([20, 30, 40]); save(); render(); } },
   unpack: d => { const k = META.stash[+d.i]; if (!k) return; META.stash.splice(+d.i, 1); META.souls = (META.souls || 0) + (POTS[k].cost || 0); sfx('coin'); save(); render(); },
-  eslot: d => { S.eslot = d.i; S.sellArm = null; render(); },
+  eslot: d => { S.eslot = d.i; render(); },
   bclaim: d => { const b = bounties().find(x => x.id === d.i), B = BOUNTIES.find(x => x.id === d.i); if (!b || b.c || b.p < B.g) return; b.c = 1; META.souls = (META.souls || 0) + B.sl; toast(`Bounty claimed · +${soul()}${B.sl}`, 'buy'); sfx('coin'); buzz(20); save(); render(); },
   todaydaily: () => ACT.pdaily(), drftreroll: () => { if (S.rrAct === S.act || !S.draft) return; S.rrAct = S.act; S.draft = draftPicks(); S.draft.rv = true; render(); }, sharerun: () => shareRun(), giftopen: () => { if (!offerDue()) return; S.sheet = {offer: offerNext(), pend: 1}; render(); }, // the gift opens first and waits for a Claim tap, like bounties and achievements
   introskip: () => { if (!S.intro || S.intro.done) return; S.intro.done = true; render(); }, // a tap jumps to the end card
@@ -9909,9 +9896,9 @@ const ACT = {
   vowpick: d => { const P2 = S.vowPick, c = P2 && DUO().coll[P2.id]; if (!c || !vowDue(P2.id) || !VOWS[d.i]) return; (c.vows = c.vows || []).push(d.i); save(); S.vowPick = null; S.forge = {id: P2.id, from: P2.from, to: VOWS[d.i].n + ' · ' + rarLabel(P2.id)}; sfx('win'); buzz([30, 40, 80]); render(); },
   forgex: () => { S.forge = null; render(); },
   revx: () => { if (performance.now() - S.revealT < 900) return; S.reveal = null; render(); },
-  forge: () => { S = {screen: 'forge', ftab: uiTab('ftab', 'cards')}; render(); }, ftab: d => { S.ftab = UI().ftab = d.i; S.sellArm = null; S.gmode = null; S.gsel = null; render(); },
+  forge: () => { S = {screen: 'forge', ftab: uiTab('ftab', 'cards')}; render(); }, ftab: d => { S.ftab = UI().ftab = d.i; render(); },
   goff: d => { if (S.p) return; const it = ALL_GEAR().find(x => x.id === d.i); if (it && META.arm.eq[it.s] === it.id) shop('equip', it.id); },
-  gearsel: d => { S.sellArm = null; S.sheet = {gear: d.i}; render(); },
+  gearsel: d => { S.sheet = {gear: d.i}; render(); },
   peek: () => toast('Hold a card to read it'),
   faceflip: () => { S.face = (S.face || 'angel') === 'angel' ? 'demon' : 'angel'; S.fflip = performance.now(); render(); },
   menu: () => { S.quitArm = false; S.sheet = 'menu'; render(); },
