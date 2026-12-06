@@ -2741,6 +2741,10 @@ body.ddout.ddrop .dghost{filter:grayscale(1) brightness(.55) drop-shadow(0 10px 
 #app .ecopy{margin:4px 0 0;text-align:center;font-size:12px;color:#a69cad} #app .fall{width:100%;margin:0 0 8px}
 #app .door{position:relative} #app .door .dprize{position:absolute;top:4px;right:4px;width:22px;height:22px;display:grid;place-items:center;filter:drop-shadow(0 0 6px rgba(255,200,90,.8));animation:dprz 1.8s ease-in-out infinite alternate} #app .door .dprize .pi{width:18px;height:18px} @keyframes dprz{to{filter:drop-shadow(0 0 2px rgba(255,200,90,.3))}}
 #app .erow .eaff{display:inline-grid;place-items:center;width:15px;height:15px;margin-right:2px;background:rgba(40,8,8,.85);box-shadow:0 0 0 1px #a83a2a;font-style:normal} #app .erow .eaff .pi{width:11px;height:11px}
+/* v0.151: Prepare holds the three gear slots in a row and the Dread dial */
+.prep .wgear{display:flex;justify-content:center;gap:16px;margin:2px 0 6px} .prep .wgear .wkit{width:56px} .prep .wgear .wkit small{display:block!important;font-size:8px}
+@media (max-height:700px){.prep .wstage .wduo img{width:36%!important} .prep .wcomp .cfig{height:30px!important} .prep .wread{display:none} .prep .pdread .hlast{display:none} .prep .wgear{margin:0 0 4px}}
+.prep .pdread{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:6px} .prep .pdread .hnum{min-width:110px} .prep .pdread .hlast{margin:0;font-size:13px;text-align:center;color:#d8b48a} .prep .pdread .hlast i{font-style:normal;color:#ffb45a;margin-right:6px} .prep .pdread .preward{margin:0}
 /* v0.150: "Black Market" fits beside the souls chip; bond lines readable (the pixel font only snaps to 8 or 16) */
 @media (max-width:420px){#app .market2 .ahead .arack{display:none!important}} #app .bopt b{font-size:16px} #app .bopt small{font-size:16px;line-height:1.05}
 /* v0.149: the tutorial box fits its line; Skip is a small link */
@@ -2873,7 +2877,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.150-test'; // bump for every build you send to testers
+const VERSION = '0.151-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3193,7 +3197,7 @@ function pickActs(n) { const keys = Object.keys(BIOMES), out = []; while (out.le
 // how many acts this duo has unlocked (1-5), and the run lengths it can choose
 const actsOpen = () => Math.min(3, DUO().acts || 1);
 const runLens = () => Array.from({length: actsOpen()}, (_, i) => i + 1);
-const defLen = () => { const l = +(META.lastRun || {}).len; return runLens().includes(l) ? l : Math.min(actsOpen(), 3); };
+const defLen = () => Math.min(actsOpen(), 3); // v0.151: a Campaign run goes as deep as you have opened; beating the deepest boss opens the next act
 const HEAT_LEN = 3, hRew = () => (S.runLen || 1) >= HEAT_LEN ? S.heat || 0 : 0; // Heat's rewards and unlocks need a run of 3+ acts, or a one-act Heat 10 run is the best farm
 const TUNE = {hp:1.4, dmg:.8}, FAL_DMG = .64, EMB_DMG = .9, FAL_HP = .95; /* v0.139: the Fallen card pass cut Leech, Lifesteal, Regen and Ward, so enemies hit the Fallen a little softer */ // global balance knobs: enemy life and enemy damage multipliers
 const GUARD_HINT = {guardian:'Stone grinding against stone', furnace:'The roar of a great fire', witch:'Laughter at a crossroads', colossus:'Bones, clattering into place', archon:'Wings, beating against nothing'};
@@ -7581,27 +7585,16 @@ function vDescent() { const D = DAILY(), el = !endlessOpen(), chest = Stage.back
   const bgv = k => typeof BG_ART !== 'undefined' && BG_ART.vista && BG_ART.vista[k] ? ` style="--mbg:url(${BG_ART.vista[k]})"` : '', MBG = {pcamp: 'graves', pdaily: 'city', pend: 'abyss'};
   const row = (act, tone, art, n, d, st, off, tag) => `<button class="dmode ${tone}" data-act="${act}" ${off ? 'disabled' : ''}${bgv(MBG[act])}>${tag ? `<i class="dtag">${tag}</i>` : ''}<span class="dart">${art}</span><span class="dtx"><b>${off ? '🔒 ' : ''}${n}</b><small>${d}</small><em>${st}</em></span></button>`;
   return `<div class="screen descent mk"><div class="ahead">${hback('camp')}<div><h2>Venture forth</h2></div></div><div class="dmodes">
-    ${row('pcamp', 'r-rare', `<img src="${CAMP_ART[16].u}" alt="">`, 'Campaign', '', `Act ${ROMAN[actsOpen()]} reached${heatCap() ? ' · Dread ' + heatCap() : ''}`)}
+    ${row('pcamp', 'r-rare', `<img src="${CAMP_ART[16].u}" alt="">`, 'Campaign', '', `${actsOpen()} act${actsOpen() > 1 ? 's' : ''} deep${actsOpen() < 3 ? ' · beat the last boss to go deeper' : ''}`)}
     ${row('pdaily', 'r-legendary', (c => c ? `<img src="${c.url}" alt="">` : '')(Pix.get('mode-daily') || chest), 'Daily', '', dailyDone() ? `Done today · score ${D.lastScore || 0}` : D.streak ? `${D.streak} day streak` : 'One attempt a day', false, dailyDone() ? '' : 'New today')}
     ${row('pend', 'r-common', (h => h ? `<img src="${h.url}" alt="">` : foeArt('hollow', 'light'))(Pix.get('mode-endless') || Pix.get('foe-hollow-')), 'Endless', 'Boss rush', el ? 'Beat an act boss to unlock' : DUO().endBest ? `Best: round ${DUO().endBest}` : 'No best yet', el)}</div></div>`;
 }
-// Campaign: how deep and how hot, then on to your build
-const hasRunSel = () => !!META.runs || runLens().length > 1 || heatCap() > 0;
-const ACT_ART = ['', 'graves', 'city', 'abyss']; // preset look per depth; the places in a run stay random
-function vHeatSel() { const h = S.heatSel || 0, len = S.lenSel || defLen(), max = heatCap(), pays = len >= HEAT_LEN, a = actsOpen(), v = S.actView || len, lk = v > a;
-  const pl = penOpen() ? penLv(S.penSel) : 0, hp = h + pl, rew = !hp ? '' : pays ? `<b>+${hp * 10}%</b> souls` : `Rewards need ${HEAT_LEN} acts`, last = h ? heatLines(h).slice(-1)[0] : null;
-  return `<div class="screen heatsel mk"><div class="ahead">${hback('descent')}<div><h2>Campaign</h2></div></div><div class="hstage">
-    <div class="actcar${lk ? ' locked' : ''}" style="--abg:url(${BG_ART.vista[ACT_ART[v]]})">
-      <button class="acar prev" data-act="actview" data-i="-1" ${v <= 1 ? 'disabled' : ''} aria-label="Previous act">‹</button>
-      <div class="acinfo"><h3>Act ${ROMAN[v]}</h3>${lk ? `<p class="aclock">${pxi('lock')}Complete Act ${ROMAN[v - 1]} first</p>` : `<p>${v * (ACT_STEPS + 1)} doors</p>`}</div>
-      <button class="acar next" data-act="actview" data-i="1" ${v >= 3 ? 'disabled' : ''} aria-label="Next act">›</button>
-      <div class="acdots">${[1, 2, 3].map(n => `<i class="${n === v ? 'on' : ''}${n > a ? ' lk' : ''}"></i>`).join('')}</div></div>
-    <div class="heatdial${max ? '' : ' locked'}"><button class="hbtn" data-act="heat" data-i="-1" ${h <= 0 ? 'disabled' : ''} aria-label="Lower Dread">−</button><span class="hflame${h ? '' : ' cold'}">${sprite(h ? 'heat-lit' : 'heat-cold', 'hfb')}</span><b class="hnum">${max ? '' : pxi('lock')}Dread ${h}</b><button class="hbtn" data-act="heat" data-i="1" ${h >= max ? 'disabled' : ''} aria-label="Raise Dread">+</button></div>
-    <div class="hslot hs-last">${!max ? '<p class="preward">Win a run to unlock</p>' : last ? `<p class="hlast"><i>${last[0]}</i>${last[1]}</p>` : ''}</div>
-    ${penOpen() ? `<button class="penrow${pl ? ' on' : ''}" data-act="pensheet">${pxi('st-doom')}<b>Penance ${pl}</b><span class="pencnt">${(S.penSel || []).length}/${penOpen()}</span></button>` : ''}
-    <div class="hslot hs-rew">${rew ? `<p class="preward">${rew}</p>` : ''}</div></div>
-    ${sfoot(`<button class="btn pri descend" data-act="deckcheck" ${lk ? 'disabled' : ''}>Next</button>`)}</div>`;
-}
+// v0.151: the Campaign screen is gone; a run covers every open act and Dread sits on Prepare
+// Dread on Prepare: shown once a win has opened it
+function dreadRow() { const max = heatCap(); if (!max) return ''; const h = S.heatSel || 0, pl = penOpen() ? penLv(S.penSel) : 0, hp = h + pl, pays = defLen() >= HEAT_LEN, last = h ? heatLines(h).slice(-1)[0] : null;
+  return `<div class="pdread"><div class="heatdial"><button class="hbtn" data-act="heat" data-i="-1" ${h <= 0 ? 'disabled' : ''} aria-label="Lower Dread">−</button><span class="hflame${h ? '' : ' cold'}">${sprite(h ? 'heat-lit' : 'heat-cold', 'hfb')}</span><b class="hnum">Dread ${h}</b><button class="hbtn" data-act="heat" data-i="1" ${h >= max ? 'disabled' : ''} aria-label="Raise Dread">+</button></div>
+    ${last ? `<p class="hlast"><i>${last[0]}</i>${last[1]}</p>` : ''}${hp ? `<p class="preward">${pays ? `<b>+${hp * 10}%</b> souls` : `Rewards need ${HEAT_LEN} acts`}</p>` : ''}
+    ${penOpen() ? `<button class="penrow${pl ? ' on' : ''}" data-act="pensheet">${pxi('st-doom')}<b>Penance ${pl}</b><span class="pencnt"> · ${(S.penSel || []).length}/${penOpen()}</span></button>` : ''}</div>`; }
 function wSlot(sl, id, fixed) { const it = id && ARM.find(x => x.id === id), inner = `<span class="wkitb">${it ? sprite(gearIcon(it)) : '<i>+</i>'}${fixed ? '<u aria-hidden="true">×</u>' : ''}</span><small>${it ? it.n.split(' ').pop() : sl}</small>`;
   return fixed ? `<span class="wkit${it ? ' full' : ''}" title="${it ? it.n + ': ' + it.t : sl}">${inner}</span>` : `<button class="wkit${it ? ' full' : ''}" data-act="pslot" data-i="${sl}" aria-label="${sl}: ${it ? it.n : 'empty'}">${inner}</button>`; }
 function vDeckCheck() {
@@ -7610,15 +7603,15 @@ function vDeckCheck() {
   const strip = faceStrip(d, id => K ? kitLv(id) : cLv(id), DECK_SIZE, 'peek').replace('class="fstrip"', 'class="fstrip f10"');
   const sa = Pix.get(DK('duo-angel')), sd = Pix.get(DK('duo-demon')), len = S.lenSel || defLen(), builds = deckBuilds(d).filter(x => BUILDS[x[0]]);
   const mode = S.endSel ? 'Endless' : daily ? (DAILY().streak ? DAILY().streak + ' day streak' : 'Same for everyone') : `${len} act${len > 1 ? 's' : ''}${S.heatSel ? ' · Dread ' + S.heatSel : ''}`;
-  const sl = (a, b) => `<div class="wcol">${[a, b, b + 1].slice(0, 3).map(n => { const k = CURIO_SLOTS[n]; return wSlot(k, K ? K.gear[n] : META.arm.eq[k], !!K); }).join('')}</div>`;
   const cb = cs ? (COMPANIONS[cs].combo ? COMPANIONS[cs].combo.n : 'Starter') : '', cf = cs && Pix.get('comp-' + cs) ? (idleA('cf-' + cs) ? compAnim(cs) : idleFig(compFig(cs), Pix.get('comp-' + cs).url, {cut: .5, delay: -.7})) : '', comp = cs ? (K ? `<span class="wcomp">${cf}<b>${COMPANIONS[cs].n}</b><small>${cb}</small></span>` : `<button class="wcomp" data-act="pick" data-i="comp">${cf}<b>${COMPANIONS[cs].n}</b><small>${cb}</small></button>`) : ncomp && !K ? '<button class="wcomp" data-act="pick" data-i="comp"><b>Alone</b></button>' : '';
   const read = daily ? "Today's build" : S.endSel ? (DUO().endBest ? `Best: round ${DUO().endBest}` : 'Boss rush') : builds[0] ? BUILDS[builds[0][0]].n + ' build' : 'Your build', n = DUO().decks.length;
   const deck = S.endSel ? endlessPanel() : `<div class="wdeck">${K ? '' : `<div class="wdh"><button class="alink" data-act="dstep" data-i="-1" aria-label="Previous deck">‹</button><b>Deck ${i + 1} of ${n}${ok ? '' : ` <small class="neg">${d.length}/${DECK_SIZE}</small>`}</b><button class="alink" data-act="dstep" data-i="1" aria-label="Next deck">›</button><button class="alink" data-act="decks">Edit</button></div>`}
     ${strip}</div>`;
-  return `<div class="screen prep mk${K ? ' wfixed' : ''}"><div class="ahead">${hback(!daily && !S.endSel && META.runs && hasRunSel() ? 'heatsel' : META.runs ? 'descent' : 'camp')}<div><h2>${daily ? 'Daily' : 'Prepare'}</h2><span class="agold">${mode}</span></div></div>
+  return `<div class="screen prep mk${K ? ' wfixed' : ''}"><div class="ahead">${hback(META.runs ? 'descent' : 'camp')}<div><h2>${daily ? 'Daily' : 'Prepare'}</h2><span class="agold">${mode}</span></div></div>
     ${VENG() && !K ? `<p class="pveng">Vengeance: +25% damage to ${FOES[VENG().id].n} this run</p>` : ''}
     ${K ? '' : duoPick()}
-    <div class="wstage${anyc ? '' : ' nokit'}">${anyc ? sl(0, 1) : ''}<div class="wmid"><p class="wread">${read}</p>${sa && sd ? `<div class="wduo">${frontFig('angel', sa.url)}${frontFig('demon', sd.url)}</div>` : ''}${comp}</div>${anyc ? sl(3, 4) : ''}</div>
+    <div class="wstage nokit"><div class="wmid"><p class="wread">${read}</p>${sa && sd ? `<div class="wduo">${frontFig('angel', sa.url)}${frontFig('demon', sd.url)}</div>` : ''}${comp}</div></div>${anyc ? `<div class="wgear">${CURIO_SLOTS.map((k, n) => wSlot(k, K ? K.gear[n] : META.arm.eq[k], !!K)).join('')}</div>` : ''}
+    ${!K && !S.endSel ? dreadRow() : ''}
     ${K ? deck + dailyPanel() : deck}
     ${sfoot(`<button class="btn pri descend" data-act="begin" ${S.endSel || K ? (K && dailyDone() ? 'disabled' : '') : ok ? '' : 'disabled'}>${S.endSel ? 'Begin the rush' : K ? (dailyDone() ? 'Done for today' : 'Begin the Daily') : S.heatSel ? 'Descend · Dread ' + S.heatSel : 'Descend'}</button>`)}</div>`;
 }
@@ -8831,6 +8824,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.151', d: '6 Dec', n: ["No more act picker: a Campaign run goes as deep as you have opened. Beat the last boss to open the next act", "Dread and Penance moved onto Prepare, one less screen before a run", "Prepare shows your three gear slots, not six"]},
   {v: '0.150', d: '6 Dec', n: ["Black Market title fits on phones", "Bond perk lines on the Talents page are readable"]},
   {v: '0.149', d: '6 Dec', n: ["Your first run has no place twist", "Smaller tutorial boxes with a small Skip link", "The Keep · End turn button fits on small phones"]},
   {v: '0.148', d: '6 Dec', n: ["Enemy rules are small icons under the life bar. Tap one to read it, hold the enemy for all of them", "Boss names show in the opening banner, not over the fight", "Shorter card text when you hold a card, with no repeated notes", "Fewer callouts in fights: no Streak ×3/×4 or Bounty popups"]},
@@ -8955,7 +8949,7 @@ function vEnd() {
     ${S.endless ? `<p class="heat">Endless: ${S.endScore} round${S.endScore === 1 ? '' : 's'} cleared${S.endBest ? ' · new best' : ''}${S.lbRank ? ' · #' + S.lbRank + ' on the board' : ''}</p>` : ''}
     ${endRecap()}<div class="egains"><div><b>+${S.xp}</b><small>exp</small></div><div><b>${soul()}${S.soulsRun || 0}</b><small>souls${S.goldSouls ? ` · ${S.goldSouls} from gold` : ''}</small></div>${S.newCards ? `<div><b>${S.newCards}</b><small>new card${S.newCards > 1 ? 's' : ''}</small></div>` : ''}</div>
     <div class="elv"><span>Level ${lv.L}</span><span class="elvb kbar"><i style="width:${Math.round(100 * lv.into / Math.max(1, lv.need))}%"></i></span><span>${S.lvAfter > S.lvBefore ? `<b class="holy">Level up! +${S.lvAfter - S.lvBefore} talent point${S.lvAfter - S.lvBefore > 1 ? 's' : ''}</b>` : ''}</span></div>
-    ${S.actUnlocked ? `<p class="heat">Act ${ROMAN[S.actUnlocked]} unlocked for ${DUO_DEF().n}.</p>` : ''}${S.unlocked ? `<p class="heat">${S.unlocked === 1 ? 'Dread unlocked. Turn it up on your next Campaign.' : 'Dread ' + S.unlocked + ' unlocked.'}</p>` : ''}${S.penNew ? `<p class="heat">Penance: ${S.penNew.join(', ')}</p>` : ''}
+    ${S.actUnlocked ? `<p class="heat">Act ${ROMAN[S.actUnlocked]} opens. Your next run goes deeper.</p>` : ''}${S.unlocked ? `<p class="heat">${S.unlocked === 1 ? 'Dread unlocked. Turn it up on your next Campaign.' : 'Dread ' + S.unlocked + ' unlocked.'}</p>` : ''}${S.penNew ? `<p class="heat">Penance: ${S.penNew.join(', ')}</p>` : ''}
     ${(S.newAch || []).map(a => `<p class="achpop">${pxi('trophy')}<span><b>${a.n}</b> · ${a.sl} souls in the Journal</span></p>`).join('')}
     ${vf ? `<div class="eveng">${vart ? `<img src="${vart.url}" alt="">` : ''}<div><b>Vengeance</b><span>Next run you deal <em>+25%</em> damage to ${vf.n}. Kill one for <em>${soul()}20</em>.</span></div></div>` : S.vengPaid ? '<p class="holy">Vengeance paid in full.</p>' : ''}
     <div class="ebounty"><p class="mksec"><span>Today's bounties</span></p><ul>${bl}</ul></div>
@@ -9080,7 +9074,7 @@ function paginate(root) {
 }
 let SHK_AT = 0, SHK_T = 0;
 function render() {
-  const v = {fate:vFate, act:vAct, shop:vShop, journal:vJournal, edraft:vEDraft, board:vBoard, draft:vDraft, boon:vBoon, camp:vCamp, armory:vArmory, companions:vCompanions, market:vMarket, forge:vForgeHub, options:vOptions, deckcheck:vDeckCheck, descent:vDescent, heatsel:vHeatSel, decks:vDecks, codex:vCodex, talents:vTalents, doors:vDoors, fight:vFight, reward:vReward, loot:vLoot, hood:vHood, chance:vChance, end:vEnd,
+  const v = {fate:vFate, act:vAct, shop:vShop, journal:vJournal, edraft:vEDraft, board:vBoard, draft:vDraft, boon:vBoon, camp:vCamp, armory:vArmory, companions:vCompanions, market:vMarket, forge:vForgeHub, options:vOptions, deckcheck:vDeckCheck, descent:vDescent, decks:vDecks, codex:vCodex, talents:vTalents, doors:vDoors, fight:vFight, reward:vReward, loot:vLoot, hood:vHood, chance:vChance, end:vEnd,
     rest: vRest}[S.screen];
   const html = v(), entering = S.screen !== lastScreen; lastScreen = S.screen;
   const snap = fxSnap();
@@ -9823,12 +9817,12 @@ const ACT = {
     META.duoSel = own[(own.indexOf(META.duoSel) + +d.i + own.length) % own.length]; S.dsel = null; if (S.heatSel) S.heatSel = Math.min(S.heatSel, heatCap()); save(); render(); }, duoX: () => { S.duo = false; render(); },
   soon: d => { S.sheet = {msg: d.i}; render(); },
   descent: () => { if (!duoMet(META.duoSel || 'fallen') && DUO_INTRO[META.duoSel || 'fallen']) return playIntro(META.duoSel || 'fallen'); S.duo = false; S.dailySel = S.endSel = false; if (!META.runs) return ACT.deckcheck(); S.screen = 'descent'; render(); },
-  pcamp: () => { S.dailySel = S.endSel = false; S.lenSel = defLen(); S.heatSel = Math.min((META.lastRun || {}).heat || 0, heatCap()); S.penSel = ((META.lastRun || {}).pen || []).filter(id => penIds().includes(id)); if (hasRunSel()) ACT.heatsel(); else ACT.deckcheck(); }, heatsel: () => { S.screen = 'heatsel'; S.actView = S.lenSel || defLen(); render(); },
+  pcamp: () => { S.dailySel = S.endSel = false; S.lenSel = defLen(); S.heatSel = Math.min((META.lastRun || {}).heat || 0, heatCap()); S.penSel = ((META.lastRun || {}).pen || []).filter(id => penIds().includes(id)); ACT.deckcheck(); },
   pdaily: () => { S.dailySel = true; S.endSel = false; S.heatSel = 0; ACT.deckcheck(); }, pend: () => { if (!endlessOpen()) return; S.endSel = true; S.dailySel = false; S.heatSel = 0; ACT.deckcheck(); },
   dstep: d => { const n = DUO().decks.length; S.dsel = ((S.dsel != null ? S.dsel : DUO().deckSel) + +d.i + n) % n; render(); },
   pslot: d => { S.pslot = d.i; S.sheet = {pick: 'curio'}; render(); },
   deckcheck: () => { S.duo = false; S.dsel = DUO().deckSel; S.fromCheck = false; S.screen = 'deckcheck'; render(); },
-  again: () => { const L = META.lastRun || {}; if (L.endless && endlessOpen()) return newEndless(); if (!deckValid(DUO().decks[DUO().deckSel])) return ACT.deckcheck(); newRun(Math.min(L.heat || 0, heatCap()), false, L.len || defLen(), L.pen || []); },
+  again: () => { const L = META.lastRun || {}; if (L.endless && endlessOpen()) return newEndless(); if (!deckValid(DUO().decks[DUO().deckSel])) return ACT.deckcheck(); newRun(Math.min(L.heat || 0, heatCap()), false, defLen(), L.pen || []); },
   begin: () => { META.lastRun = {heat: S.heatSel || 0, len: S.lenSel || defLen(), endless: !!S.endSel, pen: (S.penSel || []).slice()}; if (S.endSel) { if (endlessOpen()) newEndless(); return; } if (S.dailySel) { if (!dailyDone()) newDaily(); return; } const i = S.dsel != null ? S.dsel : DUO().deckSel; if (!deckValid(DUO().decks[i])) return; DUO().deckSel = i; save(); newRun(S.heatSel || 0, false, S.lenSel || defLen(), S.penSel || []); },
   edrft: d => takeEDraft(+d.i),
   board: () => { const back = S.screen; S.screen = 'board'; S.boardBack = back === 'end' ? 'camp' : 'deckcheck'; S.lbTab = S.lbTab || 'endless'; render(); lbFetch(); },
@@ -9938,8 +9932,7 @@ const ACT = {
     if (c) { c.c++; S.copies++; } else { DUO().coll[id] = newColl(id); S.newCards++; }
     save(); P().deck.push({id, u: ++uid, lv: cLv(id)}); S.picks = null; afterLoot(); },
   skip: () => { S.picks = null; S.spellPick = null; S.spellNew = null; afterLoot(); },
-  nextact: () => nextAct(), lensel: d => { S.lenSel = +d.i; render(); },
-  actview: d => { const v = Math.max(1, Math.min(3, (S.actView || S.lenSel || defLen()) + +d.i)); S.actView = v; if (v <= actsOpen()) S.lenSel = v; render(); },
+  nextact: () => nextAct(),
   enote: d => { const [i, k] = d.i.split(':'), e = F().en[+i], x = e && foeNotes(e)[+k]; if (x) toast(x.t.replace(/<[^>]+>/g, '')); },
   etrtip: d => { const [k, v] = d.i.split(':'), n = Math.abs(+v), fm = k === 'holy' ? 'angel' : 'demon'; toast(+v > 0 ? `Weak to ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} extra damage to it.` : `Resists ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} less damage to it.`); },
   drft: d => takeDraft(+d.i), drftforge: d => { S.confirm = null; takeDraft(+d.i, true); }, drftskip: () => { S.draft = null; afterLoot(); }, bpick: d => takeBoon(d.i), boons: () => { S.sheet = 'boons'; render(); },
@@ -10044,7 +10037,6 @@ $app.addEventListener('contextmenu', ev => ev.preventDefault());
     if (ev.target.closest('.chips,.dstrip,.bfilt,.hand,input,textarea,.cslots,[data-drag]')) return sw = null; sw = {x: t.clientX, y: t.clientY, t: Date.now()}; }, {passive: true});
   $app.addEventListener('touchend', ev => { if (!sw) return; const t = ev.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, d0 = sw; sw = null;
     if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6 || Date.now() - d0.t > 600) return;
-    if (S.screen === 'heatsel') { const bt = $app.querySelector(dx < 0 ? '.acar.next' : '.acar.prev'); if (bt && !bt.disabled) bt.click(); return; }
     const tabs = [...$app.querySelectorAll('.screen > .dtabs:not(.sub) .dtab, .screen .pg-head > .dtabs:not(.sub) .dtab')]; const i = tabs.findIndex(b => b.classList.contains('on')); if (i < 0) return;
     const nx = tabs[i + (dx < 0 ? 1 : -1)]; if (nx) { nx.click(); $app.classList.add(dx < 0 ? 'swl' : 'swr'); setTimeout(() => $app.classList.remove('swl', 'swr'), 260); } }, {passive: true}); }
 { const cc = document.getElementById('campc'), live = () => S.screen === 'camp' && !S.sheet && !S.duo;
