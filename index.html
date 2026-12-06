@@ -1639,6 +1639,7 @@ html,body{overscroll-behavior:none}
 .epip{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:3px 1px;width:64px;filter:drop-shadow(0 0 5px rgba(255,190,60,.35))}
 .epip img{width:20px;image-rendering:pixelated} .epip img.off{opacity:.22;filter:grayscale(1)}
 .hudrow>.tip,.hudrow>.sppop{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:8px;z-index:70;width:min(300px,92vw)}
+.hudrow>.tip{width:max-content;max-width:min(260px,88vw);padding:5px 10px;font-size:12.5px;line-height:1.3;text-align:center}
 .perkrow{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:-4px;position:relative;z-index:2}
 .perkrow .btags{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
 .perkrow .stats{display:flex;justify-content:center}
@@ -2556,7 +2557,7 @@ body.calm #fx{z-index:0} /* dust drifts behind the text, not over it */
 #app .fvial .bleedc.lethal{color:#fff;background:#b3261e;animation:lethalp 1s ease-in-out infinite} @keyframes lethalp{50%{box-shadow:0 0 0 1px #ff8a7a,0 0 10px 2px rgba(255,80,60,.7)}}
 #holdz .hinfo{max-width:300px;margin:auto;padding:16px 18px;background:#141019;box-shadow:0 0 0 2px #3a3040,0 0 0 4px #0a080c,0 12px 40px rgba(0,0,0,.6);text-align:center} #holdz .hinfo h3{margin:0 0 8px;color:#e8d9b0} #holdz .hinfo p{margin:4px 0;font-size:15px;line-height:1.3} #holdz .hinfo .ok{color:#9be8a6} #holdz .hinfo .bad{color:#ff8a7a} #holdz .hinfo .htr{margin-top:8px}
 #app .biomel .nextk{color:#c9b98a}
-#ftip{position:fixed;left:50%;top:64px;z-index:60;width:min(320px,calc(100vw - 32px));transform:translate(-50%,-8px);opacity:0;pointer-events:none;padding:10px 14px;font:400 15px/1.3 var(--body,inherit);color:#e8e0d0;text-align:center;background:#16111c;box-shadow:0 0 0 2px #c9a24a,0 0 0 4px #0a080c,0 10px 30px rgba(0,0,0,.6);transition:opacity .25s,transform .25s} #ftip.on{opacity:1;transform:translate(-50%,0)} #ftip b{color:#f0d070}
+#ftip{position:fixed;left:50%;top:64px;z-index:60;width:max-content;max-width:min(300px,calc(100vw - 32px));transform:translate(-50%,-8px);opacity:0;pointer-events:none;padding:5px 10px;font:400 13px/1.25 var(--body,inherit);color:#e8e0d0;text-align:center;background:#16111c;box-shadow:0 0 0 2px #c9a24a,0 0 0 4px #0a080c,0 10px 30px rgba(0,0,0,.6);transition:opacity .25s,transform .25s} #ftip.on{opacity:1;transform:translate(-50%,0)} #ftip b{color:#f0d070}
 #app .field.stg .en .enote>span{display:block;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:normal}
 #app .oclaim,.oclaim{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px}
 .cgrid .cback2{position:relative} .cgrid .cback2 .cb-arch{position:absolute;left:50%;top:50%;margin:0!important;transform:translate(-50%,-50%)!important} .cgrid .gcard.cback2:not(.hinted){border-image:none!important;border:2px solid #4a3f36!important;box-shadow:inset 0 0 0 2px #15111a,0 4px 0 rgba(0,0,0,.6)!important}
@@ -2861,7 +2862,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.146-test'; // bump for every build you send to testers
+const VERSION = '0.147-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4968,8 +4969,8 @@ const LTYPE = {gold:'Gold', pot:'Potion', card:'New card', copies:'Forge copies'
 function dropInfo(d) {
   if (d.t === 'gold') return {n: d.v + ' gold', s: ''};
   if (d.t === 'pot') return {n: POTS[d.v].n, s: ''};
-  if (d.t === 'card') { const c = CARDS[d.v]; return {n: c.a.n + ' / ' + c.d.n, s: hardChest() ? 'Joins this run, and your collection' : DUO().coll[d.v] ? '+1 copy for the Forge' : 'New card for your collection'}; }
-  if (d.t === 'copies') { const c = CARDS[d.v]; return {n: d.n + '× ' + c.a.n + ' / ' + c.d.n, s: d.n + (d.n > 1 ? ' copies' : ' copy') + ' for the Forge' + (hardChest() ? ', and one joins this run' : '')}; }
+  if (d.t === 'card') { const c = CARDS[d.v]; return {n: c.a.n === c.d.n ? c.a.n : c.a.n + ' / ' + c.d.n, s: hardChest() ? 'Joins this run too' : DUO().coll[d.v] ? '+1 copy' : ''}; }
+  if (d.t === 'copies') { const c = CARDS[d.v]; return {n: d.n + '× ' + (c.a.n === c.d.n ? c.a.n : c.a.n + ' / ' + c.d.n), s: hardChest() ? 'One joins this run' : ''}; }
   if (d.t === 'spell') { const s = DUO_DEF().spells.find(x => x.id === d.v); return {n: s.n, s: `<span class="${s.f === 'angel' ? 'holy' : 'shadow'}">${FN(s.f)}</span> · ${s.m} mana · ${cardWords(s.e, false).map(w => w.replace(/<\/?span[^>]*>/g, '')).join(', ')}`}; }
   if (d.t === 'gear') { const g = ALL_GEAR().find(x => x.id === d.v), had = +META.arm.own[d.v] || 0; return {n: g.n, s: had ? 'Already yours · becomes 15 souls' : g.s + ' · ' + fw(gT(g, GEAR_IL))}; }
   if (d.t === 'comp') { const c = COMPANIONS[d.v]; return {n: c.n, s: c.kind + ' companion · ' + (c.combo ? c.combo.n : 'starter') + ' · yours to keep'}; }
@@ -5249,7 +5250,7 @@ function lines(e, live) {
   if (e.silence) o.push(`<span>Silence · ${e.silence} turns</span>`);
   if (e.cleanse) o.push(`<span>Cure ${e.cleanse === 'burn' ? 'Burn' : e.cleanse === 'rot' ? 'Poison, Doom' : 'afflictions'}${e.cHealN ? `, heal ${e.cHealN} each` : ''}</span>`);
   if (e.xferAff) o.push('<span>Give it your afflictions</span>');
-  if (e.heldX) o.push(`<span>Kept: +${e.heldX}</span>`); if (e.noFrenzy) o.push('<span>No Toll</span>'); if (e.perHeat) o.push(`<span>+${e.perHeat} per Heat</span>`);
+  if (e.heldX) o.push(`<span>Kept: +${e.heldX}</span>`); if (e.noFrenzy) o.push('<span>No Frenzy</span>'); if (e.perHeat) o.push(`<span>+${e.perHeat} per Heat</span>`);
   if (e.sunheart) o.push('<span>Overheat at 7, unburnt</span>'); if (e.heatZero) o.push('<span>Heat to 0</span>'); if (e.heatDbl) o.push('<span>Double your Heat</span>');
   if (e.vaultB) o.push(`<span>${ic('shield')}+${e.vaultB} per Heat</span>`); if (e.burnUp) o.push(`<span>+${e.burnUp} Burn on the Burning</span>`); if (e.blkBurn) o.push(`<span>${ic('shield')}= enemy Burn</span>`);
   if (e.snuff) o.push(`<span>Snuff Burn into ${ic('shield')}</span>`); if (e.shpt) o.push('<span>Chilled take +30%</span>'); if (e.everburn) o.push('<span>Burn never fades</span>');
@@ -5758,19 +5759,19 @@ function hud(mid, act) { const p = P();
     <div class="vcol">${vial('mn', p.mana, p.maxMana, p.mana, 'pmn', 'Mana')}${tipBtn('mana', `<span class="vmax">of ${p.maxMana}</span>`, 'vt')}</div>${act ? `<div class="hud-act">${act}</div>` : ''}</div>`; }
 // tap-to-explain for the panel's icons
 const TIPS = {
-  block: '<b>Block</b> soaks damage. Resets each turn. Red means hits get through.',
-  bleed: '<b>Bleed</b>: the Demon loses life each turn, more the longer you stay. Switch to reset it.',
+  block: '<b>Block</b> soaks hits. Resets each turn.',
+  bleed: '<b>Bleed</b>: the Demon loses life each turn. Switch to reset.',
   ap: '<b>Energy</b> pays for cards. 5 a turn.',
-  chain: '<b>Streak</b>: your 3rd card in a turn hits +1, your 4th and later +2.',
-  fury: '<b>Fury</b>: in long fights, enemies deal 3 more each turn.',
+  chain: '<b>Streak</b>: 3rd card +1, 4th on +2.',
+  fury: '<b>Fury</b>: enemies deal 3 more each turn.',
   hp: '<b>Life</b>. At 0 the run ends.',
-  mana: '<b>Mana</b> pays for spells and switching. Leftovers carry over.',
-  angel: '<b>Angel</b>: +2 block on block cards. −1 damage each turn you stay.',
-  judg: '<b>Judgement</b>: Angel cards fill it. The Demon\'s next attack spends it: +2 damage a point.',
-  sin: '<b>Sin</b>: Demon cards fill it. The Angel\'s next block spends it: +2 block a point, heals half.',
-  demon: '<b>Demon</b>: +2 damage. Bleed each turn you stay. Frenzy: attacks after your 3rd in a turn cost 2 life.',
-  heat_angel: '<b>Ember</b>: +3 damage, +1 per 2 Heat, +4 vs Chilled. At 10 Heat you <b>Overheat</b>: 10 to all enemies, 4 to you.',
-  heat_demon: '<b>Rime</b>: +2 block on block cards. Loses 1 Heat a turn. Chilled enemies deal 25% less.'};
+  mana: '<b>Mana</b> pays for spells and switching. Carries over.',
+  angel: '<b>Angel</b>: +2 block. Weaker each turn she stays.',
+  judg: '<b>Judgement</b>: +2 damage a point on the Demon\'s next attack.',
+  sin: '<b>Sin</b>: +2 block a point on the Angel\'s next block.',
+  demon: '<b>Demon</b>: +2 damage. Bleeds each turn. 4th attack on costs 2 life.',
+  heat_angel: '<b>Ember</b>: +1 damage per 2 Heat. At 10 Heat you <b>Overheat</b>.',
+  heat_demon: '<b>Rime</b>: +2 block. Cools 1 Heat a turn.'};
 // the duo mode chip by the portrait: which way the Chain has set the duo's mechanic, and what is stored
 const MODE_N = {fallen: {bound: 'One Body', str: 'Strained', unA: 'Unbound Angel', unD: 'Unbound Demon'}, heat: {bound: 'Thermal Cycle', str: 'Strained', unA: 'Unbound Ember', unD: 'Unbound Rime'}};
 const MODE_T = {fallen: {bound: '<b>One Body</b>: spending one meter fills the other by half.',
@@ -7352,12 +7353,12 @@ const PROP_ART = {
 };
 // places in the camp: what opens them for a new player
 const CAMP_PLACES = {
-  11: {n:'Gear', ok:() => META.runs >= 1, hint:'Finish your first run and the gear tent opens.'},
-  13: {n:'Talents', ok:() => META.runs >= 1, hint:'Finish a run to wake the altar.'},
-  10: {n:'Black Market', ok:() => META.runs >= 4 || Object.values(META.duo).some(d => (d.acts || 1) >= 2), hint:'Beat the first act boss, or finish four runs, and the town opens its gates.'},
-  12: {n:'The Den', ok:() => Object.keys(META.comps || {}).length > 0, hint:'Find a companion first. Fights drop them, rarely.'},
+  11: {n:'Gear', ok:() => META.runs >= 1, hint:'Finish a run to open it.'},
+  13: {n:'Talents', ok:() => META.runs >= 1, hint:'Finish a run to wake it.'},
+  10: {n:'Black Market', ok:() => META.runs >= 4 || Object.values(META.duo).some(d => (d.acts || 1) >= 2), hint:'Beat an act boss or finish 4 runs.'},
+  12: {n:'The Den', ok:() => Object.keys(META.comps || {}).length > 0, hint:'Find a companion first.'},
   14: {n:'Codex', ok:() => true}, 15: {n:'Decks', ok:() => true}, 16: {n:'The Descent', ok:() => true},
-  17: {n:'Forge', ok:() => META.runs >= 1, hint:'Finish your first run and the forge is lit.'}};
+  17: {n:'Forge', ok:() => META.runs >= 1, hint:'Finish a run to light it.'}};
 // one new place opens per run, with a short reveal, so the first win doesn't light up the whole camp at once
 const PLACE_ORDER = [13, 17, 11, 12, 10], PLACE_OPEN = {13: 'The altar wakes. Spend souls on talents.', 17: 'The forge is lit. Spare copies make cards stronger.', 11: 'The gear tent opens. Curios for you, gear for your companion.', 12: 'The Den opens. Your companions rest here.', 10: 'The town opens its gates. The Black Market trades in souls.'};
 PLACE_ORDER.forEach(id => { const P0 = CAMP_PLACES[id], c = P0.ok; P0.cond = c; P0.ok = () => c() && !!(META.opened || {})[id]; });
@@ -7481,7 +7482,7 @@ function vForgeHub() {
       return `<div class="cslot${ok ? ' fready' : ''}${dim ? ' fidle' : ''}">${bigCard(id, 'peek', id)}<span class="lvrow"><span class="frg"><i style="width:${Math.round(100 * Math.min(1, c.c / need))}%"></i></span><small>${Math.min(c.c, need)}/${need}</small></span>
         ${vowDue(id) ? `<button class="mini up glow" data-act="vowopen" data-i="${id}">Choose vow</button>` : ok ? `<button class="mini up glow" data-act="upg" data-i="${id}">Forge</button>` : `<small class="fnext">${cRank(id) >= cardMax(id) ? 'Max rank' : '→ +' + (cRank(id) + 1)}</small>`}</div>`; };
     const nReady = ids.filter(id => canForge(C[id]) && !vowDue(id)).length;
-    body = `${faceBar()}${nReady > 1 ? `<button class="btn pri fall" data-act="forgeall">Forge all · ${nReady}</button>` : ''}${live.length ? `<div class="cgrid q4 fgrid">${live.map(slot).join('')}</div>` : '<div class="aempty">No copies yet. Your three most-played cards earn copies after each run.</div>'}
+    body = `${faceBar()}${nReady > 1 ? `<button class="btn pri fall" data-act="forgeall">Forge all · ${nReady}</button>` : ''}${live.length ? `<div class="cgrid q4 fgrid">${live.map(slot).join('')}</div>` : '<div class="aempty">Play cards to earn copies.</div>'}
       ${idle.length ? `<div class="mksec"><span>No copies</span></div><div class="cgrid q4 fgrid">${idle.map(slot).join('')}</div>` : ''}`; }
   return `<div class="screen armory forgehub"><div class="ahead">${hback('camp')}${sprite('gear-forge', 'arack')}<div><h2>The Forge</h2></div></div>
     ${duoPick()}<i class="pg-split"></i>${body}</div>`; }
@@ -7536,15 +7537,15 @@ function dtabs(sel, act) {
 }
 /* ---------- tutorial ---------- */
 const TUT = [
-  {scr:'doors', ev:'door', hl:'.door', t:'Choose a door. Each one whispers what waits behind it.'},
-  {scr:'fight', ev:'zoom', hl:'.hand .card', t:'Hold a card to read both its sides. Let go to close.'},
-  {scr:'fight', ev:'play', hl:'.hand', t:'Tap a card, then tap an enemy to play it.'},
-  {scr:'fight', ev:'play', hl:'.medal', t:'Each card forges a link of Tension. Play another.'}, /* v0.142: the tutorial teaches Tension */
-  {scr:'fight', ev:'switch', hl:'[data-act=switch]', t:() => `Tap your portrait to become the ${FN('demon')}. Your cards flip, and the links break loose.`},
-  {scr:'fight', ev:'play', hl:'.hand', t:() => 'Your next card gets +1 per link. ' + (HEATD() ? 'Rime chills; Ember hits Chilled harder.' : 'The Demon hits harder, but bleeds.')},
-  {scr:'fight', ev:'end', hl:'[data-act=end]', t:'Out of energy? Press End turn for a fresh hand.'},
-  {scr:'fight', ev:'speed', hl:'.intent', t:'Enemy turn speed? Change it any time in Options.'}, // asked right after the first enemy turn
-  {scr:'fight', ev:'ok', hl:'.intent', t:'Icons above enemies show their next move. Build Tension, then switch.'},
+  {scr:'doors', ev:'door', hl:'.door', t:'Pick a door.'},
+  {scr:'fight', ev:'zoom', hl:'.hand .card', t:'Hold a card to read it.'},
+  {scr:'fight', ev:'play', hl:'.hand', t:'Tap a card, then an enemy.'},
+  {scr:'fight', ev:'play', hl:'.medal', t:'Each card adds Tension. Play another.'}, /* v0.142: the tutorial teaches Tension */
+  {scr:'fight', ev:'switch', hl:'[data-act=switch]', t:() => `Tap your portrait to switch. Your hand flips.`},
+  {scr:'fight', ev:'play', hl:'.hand', t:'Your next card gets +1 per Tension.'},
+  {scr:'fight', ev:'end', hl:'[data-act=end]', t:'Out of energy? End turn.'},
+  {scr:'fight', ev:'speed', hl:'.intent', t:'Enemy turn speed?'}, // asked right after the first enemy turn
+  {scr:'fight', ev:'ok', hl:'.intent', t:'Icons show each enemy\'s next move.'},
 ];
 const tutStep = () => S.tut && S.p ? TUT[S.tut - 1] : null;
 function tutEvent(ev) {
@@ -7558,13 +7559,13 @@ function coach() {
   return `<div class="coach"><span>${typeof s.t === 'function' ? s.t() : s.t}</span><span class="row" style="justify-content:center">${s.ev === 'ok' ? '<button class="mini on" data-act="tutok">Got it</button>' : ''}${s.ev === 'speed' ? `<button class="mini${META.opt.fast ? '' : ' on'}" data-act="tutspeed" data-i="0">Normal</button><button class="mini${META.opt.fast ? ' on' : ''}" data-act="tutspeed" data-i="1">Fast</button>` : ''}${s.ev === 'speed' ? '' : '<button class="mini" data-act="tutskip">Skip tutorial</button>'}</span></div>`;
 }
 function endlessPanel() { const L = LB.local().endless || [];
-  return `<div class="dailyp"><div class="dmod"><b>Draft</b><small>Build a ${edraftN()}-card deck from your library, one pick of three at a time</small></div>
-    <div class="dmod"><b>Rush</b><small>Elite, gatekeeper, boss, then a new place. Heal 20% between rounds</small></div>
+  return `<div class="dailyp"><div class="dmod"><b>Draft</b><small>Pick ${edraftN()} cards, one of three at a time</small></div>
+    <div class="dmod"><b>Rush</b><small>Elite, gatekeeper, boss, repeat. Heal 20% between</small></div>
     <p class="preward">${DUO().endBest ? `Best <b>${DUO().endBest}</b>` : 'No best yet'}${L.length ? ` · top <b>${L[0].score}</b>` : ''} · <button class="alink" data-act="board">Leaderboard</button></p></div>`;
 }
 function dailyPanel() { const mods = dailyMods(), D = DAILY();
   return `<div class="dailyp">${mods.map(id => { const m = MUTATORS.find(x => x.id === id); return `<div class="dmod"><b>${m.n}</b><small>${m.d}</small></div>`; }).join('')}
-    <p class="preward">${dailyDone() ? `Today's score <b>${D.lastScore || 0}</b> · come back tomorrow` : 'One attempt · this exact build for everyone'}${D.best ? ` · best <b>${D.best}</b>` : ''}</p></div>`;
+    <p class="preward">${dailyDone() ? `Today's score <b>${D.lastScore || 0}</b> · come back tomorrow` : 'One try · same build for all'}${D.best ? ` · best <b>${D.best}</b>` : ''}</p></div>`;
 }
 const runMarks = (h, len) => len * (2 + Math.floor((len >= HEAT_LEN ? h : 0) / 2)) + len - 1; // gatekeeper + boss each act, plus the final boss bonus
 // step 1: choose your descent
@@ -7628,14 +7629,14 @@ function vPick(k) {
 }
 // builds: what each card feeds. The deck builder counts them and can filter your collection by one.
 const BUILDS = {
-  verdict: {n:'Verdict', c:'#e8c860', d:'Fill a meter with one form, spend it with the other.'},
-  turncoat: {n:'Tension', c:'#c89cff', d:'Build Tension, then switch. Release cards cash it in, Swap cards switch for free.'},
-  blood: {n:'Blood', c:'#e0503a', d:'The Demon Bleeds. The Angel turns life lost this turn into damage, block and healing with Toll.'},
-  bulwark: {n:'Bulwark', c:'#8fc8ff', d:'Stack Lasting block as the Angel, then Bash with it as the Demon.'},
-  affliction: {n:'Affliction', c:'#7ac83a', d:'Poison as the Demon, then Purge it all at once as the Angel.'},
-  vent: {n:'Heat', c:'#ffd27a', d:'Ember builds Heat and Overheats. Rime Vents it into one big hit or wall.'},
-  shatter: {n:'Shatter', c:'#bfe6ff', d:'Chill and Freeze as Rime, then Shatter them as Ember.'},
-  burn: {n:'Burn', c:'#e8541a', d:'Burn as Ember, then turn it to Steam as Rime: it all hits at once.'},
+  verdict: {n:'Verdict', c:'#e8c860', d:'One form fills a meter. The other spends it.'},
+  turncoat: {n:'Tension', c:'#c89cff', d:'Build Tension, then switch.'},
+  blood: {n:'Blood', c:'#e0503a', d:'Bleed as the Demon. Toll turns it into power.'},
+  bulwark: {n:'Bulwark', c:'#8fc8ff', d:'Stack Lasting block, then Bash with it.'},
+  affliction: {n:'Affliction', c:'#7ac83a', d:'Poison as the Demon. Purge as the Angel.'},
+  vent: {n:'Heat', c:'#ffd27a', d:'Build Heat, then Vent it all at once.'},
+  shatter: {n:'Shatter', c:'#bfe6ff', d:'Chill as Rime. Shatter as Ember.'},
+  burn: {n:'Burn', c:'#e8541a', d:'Burn as Ember. Steam it as Rime.'},
 };
 const CARD_TAGS = {
   brandsin:['verdict'], radiance:['verdict'], tally:['verdict'], scales:['verdict'], judgement:['verdict'], reckon:['verdict'], penance:['verdict'], bell:['verdict'], verdict:['verdict'], whisper:['blood'], martyr:['blood'], bloodmark:['blood'], lance:['blood'], grace:['blood'], debt:['blood'], exsang:['blood'], tithe:['blood'], wound:['blood'], prayer:['blood'], insight:['blood'], mend:['blood'], guard:['bulwark'], aegis:['bulwark'], bulwark:['bulwark'], sanctuary:['bulwark'], patience:['bulwark'], thorn:['bulwark'], pillar:['bulwark'], bastion:['bulwark'], unbroken:['bulwark'], purge:['affliction'], blessing:['affliction'], plague:['affliction'], feast:['affliction'], venom:['affliction'], unburden:['affliction'], consecrate:['affliction'], pestilence:['affliction'], blackdeath:['affliction'], turncoat:['turncoat'], crossing:['turncoat'], haste:['turncoat'], echo:['turncoat'], eclipse:['turncoat'], tornsoul:['turncoat'], unbind:['turncoat'], divided:['turncoat'], duality:['turncoat'], twohearts:['turncoat'], covenant:['turncoat'],
@@ -7732,10 +7733,10 @@ function suggestDeck(b, seed) { const own = ownedIds(); if (!BUILDS[b]) b = best
 function swapTip(d) { const top = (deckBuilds(d).filter(x => BUILDS[x[0]])[0] || [])[0]; if (!top) return null; const on = id => cardTags(id).includes(top), nDef = d.filter(isDef).length;
   const out = d.filter(id => !(isDef(id) && nDef <= 2)).sort((x, y) => (on(x) - on(y)) || cardVal(x) - cardVal(y))[0], inn = ownedIds().filter(id => !d.includes(id) && on(id)).sort((x, y) => cardVal(y) - cardVal(x))[0];
   if (!out || !inn || (on(out) && cardVal(inn) <= cardVal(out) + .5)) return null;
-  return {out, inn, why: on(out) ? `${CARDS[inn].a.n} has done more` : `${CARDS[out].a.n} is off-build. ${CARDS[inn].a.n} feeds ${BUILDS[top].n}`}; }
+  return {out, inn, why: on(out) ? 'Has done more' : 'Fits ' + BUILDS[top].n}; }
 function vSuggest() { const d = curDeck(), own = ownedIds(), bl = Object.keys(BUILDS).filter(t => own.filter(id => cardTags(id).includes(t)).length >= 4), sw = d.length >= DECK_SIZE ? swapTip(d) : null;
   return `<h2>Suggest</h2><i class="pg-split"></i>${sw ? `<p class="psec-h">One swap</p>${shopRow({icon: '⇄', n: `${CARDS[sw.out].a.n} → ${CARDS[sw.inn].a.n}`, d: sw.why, act: `<button class="abtn eq" data-act="dswap" data-i="${sw.out}|${sw.inn}">Swap</button>`})}` : ''}
-    <p class="psec-h">${d.length ? 'Rebuild' : 'Build'} this deck around</p><div class="bchips">${buildChip('all', null, false, 'dsugb').replace('>All', '>Best')}${bl.map(t => buildChip(t, null, false, 'dsugb')).join('')}</div>
+    <p class="psec-h">Build around</p><div class="bchips">${buildChip('all', null, false, 'dsugb').replace('>All', '>Best')}${bl.map(t => buildChip(t, null, false, 'dsugb')).join('')}</div>
     <button class="alink" data-act="dsugb" data-i="daily">Today's Daily build</button>`; }
 // deck codes: the duo's letter and two base-36 digits per card
 const deckCode = d => 'BB-' + META.duoSel.slice(0, 1).toUpperCase() + '-' + d.map(id => DUO_DEF().cards.indexOf(id).toString(36).padStart(2, '0')).join('');
@@ -7751,8 +7752,8 @@ const GLOSSARY = [
   ['Holy', 'Angel damage.'],
   ['Shadow', 'Demon damage.'],
   ['Physical', 'Ignores weakness and resistance.'],
-  ['Vulnerable / Resists', 'Vulnerable (▲): takes 3 more from that damage type. Resists (▼): takes 3 less. Already counted in your card numbers.'],
-  ['Bleed', 'You lose that much life. Bleed cards cost life, and the Demon also bleeds each turn she stays, more each turn.'],
+  ['Vulnerable / Resists', '▲ takes 3 more from that type. ▼ takes 3 less.'],
+  ['Bleed', 'You lose that much life. The Demon bleeds more each turn she stays.'],
   ['Toll', 'Adds the life you lost this turn to the card\'s number.'],
   ['Frenzy', 'Each Demon attack after your 3rd in a turn costs 2 life.'],
   ['Reckon', 'Spends the other side\'s meter: the number shown per point. The Angel Reckons Sin, the Demon Judgement.'],
@@ -7767,7 +7768,7 @@ const GLOSSARY = [
   ['Energy', 'Pays for cards. You get 5 each turn.'],
   ['Mana', 'Pays for switching and spells. Carries over between fights.'],
   ['Block', 'Absorbs damage. Yours resets each turn.'],
-  ['Switch', 'Costs 3 mana. Every card in your hand flips to its other side.'],
+  ['Switch', 'Costs 2 mana. Your hand flips.'],
   ['Free switch', 'Your next switch costs nothing.'],
   ['Hourglass', 'How many turns it lasts.'],
   ['Pierce', 'Ignores the enemy\'s block.'],
@@ -7790,13 +7791,13 @@ const GLOSSARY = [
   ['Thorns', 'Hurts attackers.'],
   
   ['(Angel) / (Demon)', 'This buff works only while you are on that side.'],
-  ['Judgement', 'Gold meter. Angel cards fill it; the Demon\'s next attack spends it: +2 damage a point. Drains 2 each turn.'],
-  ['Sin', 'Red meter. Demon cards fill it; the Angel\'s next block spends it: +2 block a point, heals half. Drains 2 each turn.'],
+  ['Judgement', 'Angel cards fill it. The Demon\'s next attack spends it: +2 damage a point. Cools 2 a turn.'],
+  ['Sin', 'Demon cards fill it. The Angel\'s next block spends it: +2 block a point. Cools 2 a turn.'],
   ['Tension', 'Every card adds 1. Switching pours it into your next attack, block or heal.'],
   ['Fade', 'From her 3rd turn in a row, the Angel loses 1 block and heal a turn.'],
   ['Purge', 'The target\'s Poison hits all at once, then clears.'],
   ['Heat', 'Ember & Rime meter. Heat cards fill it. +1 Ember damage per 2.'],
-  ['Overheat', 'At 10+ Heat, your next card sets it off: 10 to every enemy (+3 each act), 4 to you, back to 0.'],
+  ['Overheat', 'At full Heat, your next card hits every enemy for 10 and you for 4.'],
   ['Vent', 'Spends all your Heat for the bonus shown per point.'],
   ['Chill', 'Deals 25% less damage. Ember hits on it deal +4.'],
   ['Freeze', 'The enemy skips its next turn.'],
@@ -8583,7 +8584,7 @@ function bondView(lv) { const L = lv.L, duo = META.duoSel || 'fallen', B = BONDS
   const rows = B.map(t => ({lv: t.lv, t})).concat(ten.map(([l, n]) => ({lv: l, n}))).sort((a, b) => a.lv - b.lv);
   const ic = o => sprite('art-' + o.art + '-' + artK(o.f), 'bic');
   return `<div class="dlv tlv"><span class="dlvn">Level <b>${L}</b></span><span class="dlvb kbar"><i style="width:${Math.round(100 * lv.into / Math.max(1, lv.need))}%"></i></span><span class="dlvx">${lv.into} / ${lv.need}</span></div><i class="pg-split"></i>
-    <p class="bondp">${B.length ? (S.p ? 'Locked during a run.' : 'Pick one of each pair. Change them between runs.') : 'Cards build Tension. Switching pours it into your next card.'}</p>
+    <p class="bondp">${B.length ? (S.p ? 'Locked during a run.' : 'Pick one of each pair.') : 'Cards build Tension. Switching pours it into your next card.'}</p>
     <div class="bonds">${rows.map(r => { const open = L >= r.lv;
       if (r.n) return `<div class="bnd bten${open ? ' on' : ' lock'}"><div class="bndh"><span>Level ${r.lv}</span><b>Tension ${r.n}</b></div><small>${open ? 'Your chain holds ' + r.n + ' links' : 'Holds ' + r.n + ' links'}</small></div>`;
       const pk = bondPick(duo, r.lv);
@@ -8641,7 +8642,7 @@ function vArmory() {
   if (t === 'you') { const sl = CURIO_SLOTS.includes(S.aslot) ? S.aslot : 'Relic';
     S.seenNow = ARM.filter(x => x.s === sl && gearNew(x)).map(x => x.id); // shown with its dot this once, then seen
     body = `<div class="cslots big">${slotGrid(ARM, CURIO_SLOTS, sl, 'aslot')}</div><div class="mksec"><span>${sl}</span></div>
-      ${equipList(ARM, sl, 'None yet. Elite and boss chests bring gear.')}`; }
+      ${equipList(ARM, sl, 'Elite and boss chests drop gear.')}`; }
   if (t === 'sup') body = `<div class="sslots">${[0, 1, 2].map(i => { const k = META.stash[i], D = k && POTS[k], free = !k && i === 0 && !META.stash.length;
       return `<div class="sslot${k ? ' full' : free ? ' free' : ''}"><span class="cbox">${k ? sprite('item-potion_' + k) : free ? sprite('item-potion_h') : ''}</span><b>${k ? D.n : free ? POTS.h.n : 'Empty'}</b>
         <small>${k ? `${D.d} · ${D.ch} charge${D.ch > 1 ? 's' : ''}` : free ? 'Free' : ''}</small>${k ? `<button class="alink" data-act="unpack" data-i="${i}">Return ${soul()}${D.cost}</button>` : ''}</div>`; }).join('')}</div>
@@ -8823,6 +8824,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.147', d: '6 Dec', n: ["Less text: shorter tips, tutorial, rules and empty screens", "Tip boxes are smaller and fade sooner", "Rules sheet matches the current game (switching costs 2 mana)"]},
   {v: '0.146', d: '6 Dec', n: ["From Dread 1, Act I elites, gatekeepers and bosses are tougher: more life, harder hits"]},
   {v: '0.145.1', d: '6 Dec', n: ["Behind-the-scenes cleanup: old unused code removed, sturdier saves and stats"]},
   {v: '0.145', d: '6 Dec', n: ["Ember & Rime get their own bond: pick one of two perks every few levels, from Warm Start to Hoarfrost"]},
@@ -8965,35 +8967,31 @@ function vFoeInfo(id) {
     <div class="fistat"><div><b>${kills}</b><small>slain</small></div><div><b>${fell}</b><small>runs ended</small></div></div>`;
 }
 const HELP = `<h2>Rules</h2>
-<p><b>Forms.</b> Angel or Demon. Tap your portrait to switch: 3 mana, and your hand flips.</p>
-<p><b class="holy">Angel:</b> +2 block, −1 damage each turn you stay.<br><b class="shadow">Demon:</b> +2 damage, bleeds each turn you stay. Switching resets both. Each Demon attack after your 3rd in a turn costs 2 life.</p>
-<p><b>Cards</b> cost energy, 5 a turn. Tap to raise, tap again to play. Hold to read both sides.</p>
-<p><b>Ember &amp; Rime.</b> Heat cards fill Heat. Ember: +3 damage, +1 per 2 Heat, +4 on Chilled enemies. At 10 you Overheat. Rime: +2 block, Chill, cools 1 Heat a turn.</p>
-<p><b>Damage types.</b> Angel deals <span class="holy">Holy</span>, Demon deals <span class="shadow">Shadow</span>. <span class="phys">Physical</span> ignores weakness.</p>
+<p><b>Forms.</b> Tap your portrait to switch: 2 mana. Your hand flips.</p>
+<p><b class="holy">Angel:</b> +2 block. Loses damage, then block, the longer she stays.<br><b class="shadow">Demon:</b> +2 damage. Bleeds more each turn she stays. After 3 attacks a turn, each costs 2 life.</p>
+<p><b>Cards</b> cost energy, 5 a turn. Tap to raise, tap to play. Hold to read.</p>
+<p><b>Tension.</b> Every card adds 1. Switching pours it into your next card.</p>
+<p><b>Ember &amp; Rime.</b> Heat cards fill Heat. Ember hits harder with it and Overheats when full. Rime blocks and Chills.</p>
+<p><b>Damage types.</b> Angel deals <span class="holy">Holy</span>, Demon <span class="shadow">Shadow</span>. <span class="phys">Physical</span> ignores weakness.</p>
 <p><b>Mana</b> pays for spells and switching. It carries over.</p>
-<p><b>Your collection.</b> Your camp deck is ${DECK_SIZE} cards. Chest cards join your collection; copies upgrade them.</p>
-<p><b>Spells and ultimate.</b> Tap to read, tap again to cast. The ultimate charges when you play cards that cost energy, switch, take damage, stagger or kill.</p>
-<p><b>Demon prices.</b> Big Demon cards cost life or mana.</p>
-<p><b>Judgement &amp; Sin.</b> Two meters by your portrait. Every Angel card adds 1 Judgement, Judge cards add more; the Demon&rsquo;s next attack spends it. Demon cards fill Sin the same way; the Angel&rsquo;s next block spends it. A meter you don&rsquo;t spend loses 2 at the end of your turn.</p>
-<p><b>Carry-over.</b> Blessings and Marks outlast a switch.</p>
-<p><b>The Chain.</b> Moves after each fight toward the form you played most. Where it sits sets your perks and duo mode.</p>
-<p><b>Progress.</b> Your duo's bond grows with their level: new Chain perks open at levels 2 to 45. Souls buy account talents.</p>
-<p><b>Spells.</b> Learned by winning fights. Two per form.</p>
-<p><b>Building your run.</b> Every fight offers a card for this run. Boons last the whole run.</p>
-<p><b>Acts.</b> Up to 3, each a random place and harder than the last. Beat a boss to open the next.</p>
-<p><b>Bosses.</b> Each act ends with one. Watch for signature hits: deal the shown damage first to stagger it.</p>
-<p><b>Endless.</b> Draft a deck, then elite, gatekeeper, boss, again and again.</p>
-<p><b>Daily Descent.</b> One run a day, same for everyone.</p>
-<p><b>Buffs and afflictions.</b> Tap any icon in a fight to read it.</p>
-<p><b>Dread.</b> Optional difficulty. Each level adds a twist and better rewards.</p> <p><b>Penance.</b> Burdens you choose after Dread 10. Each adds souls.</p>
-<p><b>Long fights.</b> From turn 5, enemies hit 3 harder each turn.</p>
 <p><b>Block.</b> Yours clears each turn. Enemy block stays.</p>
-<p><b>Spoils.</b> Fights drop a chest. Tap it to open. Fight doors show what extra their chest holds.</p>
-<p><b>Companions.</b> Rare. Pick one at the Den. They copy cards from your other form.</p>
+<p><b>Your collection.</b> Your camp deck is ${DECK_SIZE} cards. Copies upgrade cards at the Forge.</p>
+<p><b>Spells and ultimate.</b> Tap to read, tap again to cast. The ultimate fills as you fight.</p>
+<p><b>Judgement &amp; Sin.</b> Angel cards fill Judgement; the Demon's next attack spends it. Demon cards fill Sin; the Angel's next block spends it.</p>
+<p><b>Buffs and afflictions.</b> Tap any icon in a fight to read it.</p>
+<p><b>Long fights.</b> Enemies hit 3 harder each turn after a while.</p>
+<p><b>Keeping cards.</b> Raise a card, then end your turn. It stays.</p>
+<p><b>Building your run.</b> Fights offer cards. Boons last the run.</p>
+<p><b>Acts.</b> Up to 3. Beat the boss to go deeper.</p>
+<p><b>Bosses.</b> Deal the shown damage before a big hit to stagger it.</p>
+<p><b>Spoils.</b> Fights drop a chest. Doors show what it holds.</p>
 <p><b>The Merchant.</b> Cards, boons and potions for gold.</p>
-<p><b>Chance doors.</b> A random event. Never the same twice in a run.</p>
-<p><b>Keeping cards.</b> Raise a card, then end your turn: it stays for next turn.</p>
-<p><b>Enemies</b> show what they plan. Tap one to target it. Some elites answer what you do, and some attacks hit one form harder: the targeted enemy shows how.</p>`;
+<p><b>Chance doors.</b> A random event.</p>
+<p><b>Companions.</b> Pick one at the Den. They copy your other side, weaker.</p>
+<p><b>Endless.</b> Draft a deck, then fight bosses until you fall.</p>
+<p><b>Daily Descent.</b> One run a day, same for everyone.</p>
+<p><b>Dread.</b> Optional difficulty. More twists, better rewards.</p> <p><b>Penance.</b> Burdens after Dread 10. Each adds souls.</p>
+<p><b>Progress.</b> Duo levels open bond perks. Souls buy talents.</p>`;
 // the Chain rail: nine links from the first form to the second, a marker, the run type's goal, and where this fight is heading
 // after a fight that moved the chain
 // tapping the rail: what is live right now
@@ -9042,11 +9040,11 @@ function vCompInfo(id) { const c = COMPANIONS[id]; if (!c) return '<h2>Unknown</
     ${act}`;
 }
 // the rules, a section at a time
-const HELP_SECS = [['fight', 'Basics', ['Forms', 'Angel:', 'Cards', 'Damage types', 'Mana', 'Block']],
+const HELP_SECS = [['fight', 'Basics', ['Forms', 'Angel:', 'Cards', 'Tension', 'Damage types', 'Mana', 'Block']],
   ['duos', 'Duos', ['Ember &amp; Rime']],
-  ['fx', 'Effects', ['Judgement &amp; Sin', 'Buffs and afflictions', 'Carry-over', 'Demon prices', 'Long fights', 'Keeping cards']],
-  ['deck', 'Cards', ['Your collection', 'Spells and ultimate', 'Spells', 'Building your run']],
-  ['run', 'Runs', ['Acts', 'Bosses', 'The Chain', 'The Merchant', 'Chance doors', 'Spoils', 'Companions']],
+  ['fx', 'Effects', ['Judgement &amp; Sin', 'Buffs and afflictions', 'Long fights', 'Keeping cards']],
+  ['deck', 'Cards', ['Your collection', 'Spells and ultimate', 'Building your run']],
+  ['run', 'Runs', ['Acts', 'Bosses', 'The Merchant', 'Chance doors', 'Spoils', 'Companions']],
   ['modes', 'Modes', ['Endless', 'Daily Descent', 'Dread', 'Progress']]];
 function vHelp() { const tab = S.helpTab || 'fight', paras = HELP.split(/(?=<p>)/).filter(x => x.startsWith('<p>'));
   const title = x => ((x.match(/<b[^>]*>([^<]*)<\/b>/) || [])[1] || '').replace(/\.$/, '').trim();
@@ -10137,24 +10135,24 @@ function dropRun() { try { localStorage.removeItem(RUN_KEY); } catch (e) {} }
 { const r0 = render; render = function () { const out = r0.apply(this, arguments); if (S.screen === 'fight') { const top = $app.querySelector('.top'); if (top) { const lim = top.getBoundingClientRect().bottom + 3; $app.querySelectorAll('.intent').forEach(el => { el.style.translate = ''; const d = lim - el.getBoundingClientRect().top; if (d > 0) el.style.translate = '0 ' + Math.ceil(d) + 'px'; }); } } return out; }; }
 // first-sight tips: the first time a term shows up, one line explains it, once ever. It never blocks a tap; any touch dismisses it
 const FTIPS = [
-  ['energy', () => S.screen === 'fight', '<b>Energy</b> pays for cards. You get 5 a turn.'],
-  ['mana', () => S.screen === 'fight' && F().turn >= 2, '<b>Mana</b> pays for switching and spells. It carries over between fights.'],
-  ['bleed', () => S.screen === 'fight' && !HEATD() && P().form === 'demon', '<b>Bleed</b>: the Demon loses life each turn, more the longer you stay. Switch to reset it.'],
-  ['meters', () => S.screen === 'fight' && !HEATD() && (P().judg > 0 || P().sin > 0), '<b>Judgement</b> and <b>Sin</b>: one side fills its meter, the other side spends it.'],
-  ['heat', () => S.screen === 'fight' && HEATD() && P().heat > 0, () => `<b>Heat</b> builds as Ember. At ${heatMax()}+ your next card Overheats and hits all enemies.`],
-  ['ult', () => S.screen === 'fight' && P().ult > 0, 'Your <b>ultimate</b> charges as you play, switch and get hurt. Tap it when full.'],
-  ['veil', () => S.screen === 'fight' && alive().some(e => sideOf(e)), '<b>Side check</b>: a side icon on an intent. Only that side can hurt it, or stagger it, this turn.'],
-  ['brk', () => S.screen === 'fight' && alive().some(e => e.brk), '<b>Stagger</b>: a big attack is coming. Deal the damage shown first to cancel it.'],
-  ['afl', () => S.screen === 'fight' && P().st && (P().st.poison || P().st.burn), '<b>Poison</b> and <b>Burn</b> deal damage each turn and ignore block.'],
-  ['doom', () => S.screen === 'fight' && (alive().some(e => e.st && e.st.doom) || (P().st && P().st.doom)), '<b>Doom</b> counts down, then lands all at once.'],
-  ['chill', () => S.screen === 'fight' && HEATD() && alive().some(e => stOn(e, 'chill')), '<b>Chill</b>: the enemy deals 25% less and takes +4 from Ember hits.'],
-  ['frozen', () => S.screen === 'fight' && alive().some(e => e.frozen), '<b>Frozen</b> enemies skip their turn.'],
-  ['fury', () => S.screen === 'fight' && !!$app.querySelector('.furyc'), 'Long fights get harder: enemies deal 3 more each turn.'],
-  ['echo', () => S.screen === 'fight' && !!$app.querySelector('.hand .card.echo'), '<b>Green glow</b>: your companion also plays this card\'s other side, weaker.'],
-  ['streak', () => S.screen === 'fight' && (P().chain || 0) >= 2, '<b>Streak</b>: from your 3rd card in a turn, hits deal more.'],
-  ['doorhold', () => S.screen === 'doors' && S.doors && S.doors.length > 1, 'Hold a door or enemy to see details.'],
-  ['gold', () => S.screen === 'doors' && S.gold > 0, '<b>Gold</b> is for this run. Spend it at the Merchant; what is left becomes souls.'],
-  ['souls', () => S.screen === 'camp' && !S.p && (META.souls || 0) > 0, '<b>Souls</b> carry over between runs. Spend them in the Black Market.'],
+  ['energy', () => S.screen === 'fight', '<b>Energy</b> pays for cards. 5 a turn.'],
+  ['mana', () => S.screen === 'fight' && F().turn >= 2, '<b>Mana</b> pays for switching. It carries over.'],
+  ['bleed', () => S.screen === 'fight' && !HEATD() && P().form === 'demon', '<b>Bleed</b> grows each turn. Switch to reset.'],
+  ['meters', () => S.screen === 'fight' && !HEATD() && (P().judg > 0 || P().sin > 0), 'One side fills a meter. The other spends it.'],
+  ['heat', () => S.screen === 'fight' && HEATD() && P().heat > 0, () => `At ${heatMax()} <b>Heat</b>, your next card Overheats.`],
+  ['ult', () => S.screen === 'fight' && P().ult > 0, 'Tap your <b>ultimate</b> when full.'],
+  ['veil', () => S.screen === 'fight' && alive().some(e => sideOf(e)), 'Only the side shown can hurt it this turn.'],
+  ['brk', () => S.screen === 'fight' && alive().some(e => e.brk), 'Deal the damage shown to <b>stagger</b> it.'],
+  ['afl', () => S.screen === 'fight' && P().st && (P().st.poison || P().st.burn), '<b>Poison</b> and <b>Burn</b> ignore block.'],
+  ['doom', () => S.screen === 'fight' && (alive().some(e => e.st && e.st.doom) || (P().st && P().st.doom)), '<b>Doom</b> lands when the count hits 0.'],
+  ['chill', () => S.screen === 'fight' && HEATD() && alive().some(e => stOn(e, 'chill')), '<b>Chilled</b> enemies deal 25% less.'],
+  ['frozen', () => S.screen === 'fight' && alive().some(e => e.frozen), '<b>Frozen</b> enemies skip a turn.'],
+  ['fury', () => S.screen === 'fight' && !!$app.querySelector('.furyc'), '<b>Fury</b>: enemies hit harder each turn.'],
+  ['echo', () => S.screen === 'fight' && !!$app.querySelector('.hand .card.echo'), '<b>Green glow</b>: your companion joins in.'],
+  ['streak', () => S.screen === 'fight' && (P().chain || 0) >= 2, '<b>Streak</b>: 3rd card on hits harder.'],
+  ['doorhold', () => S.screen === 'doors' && S.doors && S.doors.length > 1, 'Hold a door for details.'],
+  ['gold', () => S.screen === 'doors' && S.gold > 0, 'Spend <b>gold</b> at the Merchant.'],
+  ['souls', () => S.screen === 'camp' && !S.p && (META.souls || 0) > 0, 'Spend <b>souls</b> in the Black Market.'],
 ];
 { let el = null, shown = null, scr = null, tm = 0; const hideTip = () => { clearTimeout(tm); if (el && shown) { el.classList.remove('on'); shown = null; } };
   addEventListener('pointerdown', hideTip, true);
@@ -10162,7 +10160,7 @@ const FTIPS = [
     try { if (shown && S.screen !== scr) hideTip(); if (shown || FAST || S.tut || S.sheet || S.confirm || S.intro || S.title || busy || (S.f && S.f.eTurn)) return out; const seen = META.ftip = META.ftip || {};
       const t = FTIPS.find(([k, ok]) => !seen[k] && ok()); if (!t) return out;
       seen[t[0]] = 1; save(); if (!el) { el = document.createElement('div'); el.id = 'ftip'; document.body.appendChild(el); }
-      el.innerHTML = typeof t[2] === 'function' ? t[2]() : t[2]; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); shown = t[0]; scr = S.screen; tm = setTimeout(hideTip, 7000); } catch (e) {}
+      el.innerHTML = typeof t[2] === 'function' ? t[2]() : t[2]; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); shown = t[0]; scr = S.screen; tm = setTimeout(hideTip, 4500); } catch (e) {}
     return out; }; }
 // iPhone Safari can show an empty frame while it decodes a freshly created <img>, so a redraw made enemies blink out.
 // The field's pictures are kept between redraws: a new <img> with the same picture is swapped for the old, already-decoded one.
