@@ -2741,6 +2741,9 @@ body.ddout.ddrop .dghost{filter:grayscale(1) brightness(.55) drop-shadow(0 10px 
 #app .ecopy{margin:4px 0 0;text-align:center;font-size:12px;color:#a69cad} #app .fall{width:100%;margin:0 0 8px}
 #app .door{position:relative} #app .door .dprize{position:absolute;top:4px;right:4px;width:22px;height:22px;display:grid;place-items:center;filter:drop-shadow(0 0 6px rgba(255,200,90,.8));animation:dprz 1.8s ease-in-out infinite alternate} #app .door .dprize .pi{width:18px;height:18px} @keyframes dprz{to{filter:drop-shadow(0 0 2px rgba(255,200,90,.3))}}
 #app .erow .eaff{display:inline-grid;place-items:center;width:15px;height:15px;margin-right:2px;background:rgba(40,8,8,.85);box-shadow:0 0 0 1px #a83a2a;font-style:normal} #app .erow .eaff .pi{width:11px;height:11px}
+/* v0.149: the tutorial box fits its line; Skip is a small link */
+#app .coach{gap:2px;padding:6px 10px} #app .field>.log:has(.coach){width:auto!important;max-width:190px}
+#app .coach .tskip{background:none;border:0;padding:6px 8px 0;font:400 11px/1 var(--body);color:#a69cad;text-decoration:underline;cursor:pointer}
 /* v0.148: enemy rules are small tappable icons, not a text plate */
 #app .field.stg .en .erow .enc{position:relative;display:inline-flex;align-items:center;gap:1px;height:20px;min-width:20px;padding:0 3px;font-style:normal;cursor:pointer;pointer-events:auto;background:rgba(12,10,14,.88);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 #app .field.stg .en .erow .enc::before{content:"";position:absolute;inset:-6px}
@@ -2868,7 +2871,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.148-test'; // bump for every build you send to testers
+const VERSION = '0.149-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4243,7 +4246,7 @@ function startAct(n) { S.act = n; S.eliteSkip = 0; if (S.boons && S.boons.includ
 function newRun(heat, daily, S0len, pens) {
   const tpl = RUNKIT ? RUNKIT.deck : deckValid(DUO().decks[DUO().deckSel]) ? DUO().decks[DUO().deckSel] : DUO_DEF().start, mhp = 60 + 4 * AT('vitality') + 3 * 0 + 3 * 0 + 2 * 0 + gsr('reliquary', 6, 2);
   heat = Math.min(heat || 0, heatCap());
-  S = {screen:'doors', step:1, xp:0, gold:20, log:[], sheet:null, newCards:0, copies:0, heat, comp: (c => c && META.comps[META.comp] ? (c.duo && c.duo !== META.duoSel ? 'fledgling' : META.comp) : null)(COMPANIONS[META.comp]),
+  S = {screen:'doors', step:1, xp:0, gold:20, log:[], sheet:null, newCards:0, copies:0, heat, firstRun: !(META.runs > 0) && !daily, comp: (c => c && META.comps[META.comp] ? (c.duo && c.duo !== META.duoSel ? 'fledgling' : META.comp) : null)(COMPANIONS[META.comp]),
     p:{hp:mhp, maxHp:mhp, blk:0, mana:10 + wellMana() + impMana(), maxMana:10 + wellMana() + impMana(), regen:2, ap:5, form:'angel',
        stack:0, ult:0, ultAcc:0, ultNeed:10, pots:[], deck:tpl.map(id => ({id, u: ++uid, lv: RUNKIT ? kitLv(id) : cLv(id)})), furyT:0, haloT:0, sil:0, cds:{}, switched:false, fx:null,
        spells:{angel:[null, null], demon:[null, null]}, blessT:0, blessV:0, lostT:0, bp:false}};
@@ -4309,8 +4312,8 @@ const FATES = {
 const fate = id => !!S && S.fate === id;
 /* place twists: one rule for the whole act, by place */
 const TWISTS = {graves: 'Restless dead: enemies heal 3 at the start of their turn', city: 'Firestorm: every third turn, everyone catches Burn 2', fens: 'Thick rot: Poison never fades', abbey: 'Frozen bells: every fourth turn, enemies gain 8 block', abyss: 'Hungry dark: switching costs 1 life'};
-const twist = id => !!S && !!S.p && !S.endless && !S.daily && (S.acts || ['graves'])[(S.act || 1) - 1] === id;
-const twistLine = () => { if (!S || S.endless || S.daily) return ''; const k = (S.acts || ['graves'])[(S.act || 1) - 1]; return TWISTS[k] || ''; };
+const twist = id => !!S && !!S.p && !S.endless && !S.daily && !S.firstRun && (S.acts || ['graves'])[(S.act || 1) - 1] === id;
+const twistLine = () => { if (!S || S.endless || S.daily || S.firstRun) return ''; const k = (S.acts || ['graves'])[(S.act || 1) - 1]; return TWISTS[k] || ''; };
 function rollTraits(en, kind) { const D = Math.min(20, S.heat || 0), big = kind === 'guardian' || kind === 'boss';
   const n = kind === 'elite' ? (D >= 1) + (D >= 10) : big ? (D >= 3) + (D >= 10) + (kind === 'boss' && (S.hunted === S.act || fate('marked')) ? 1 : 0) : D >= 16 ? 1 : 0; if (!n) return;
   en.forEach(e => { const ks = shuffle(Object.keys(TRAITS).filter(k => !(k === 'shielding' && en.length < 2))).slice(0, n); e.aff = {};
@@ -5854,7 +5857,7 @@ function vFight() {
   const nk = f.hand.filter(c => c.keep).length;
   const foot = f.keepMode
     ? `<button class="btn grow" data-act="keepX">Back</button><button class="btn pri grow" data-act="end">Keep ${nk} · end turn</button>`
-    : `${potRow()}<button class="btn pri grow${S.endArm ? ' armed' : ''}${!f.eTurn && !freeSwitch() && p.mana < swCost() && !f.hand.some((c, i) => { const e = costed(side(c)); return !c.chained && e.c <= p.ap && p.mana >= (e.mc || 0); }) ? ' idle' : ''}" data-act="end">${S.endArm ? 'Energy left · end?' : f.cArm != null ? 'Keep card · end turn' : 'End turn'}</button>`;
+    : `${potRow()}<button class="btn pri grow${S.endArm ? ' armed' : ''}${!f.eTurn && !freeSwitch() && p.mana < swCost() && !f.hand.some((c, i) => { const e = costed(side(c)); return !c.chained && e.c <= p.ap && p.mana >= (e.mc || 0); }) ? ' idle' : ''}" data-act="end">${S.endArm ? 'Energy left · end?' : f.cArm != null ? 'Keep · end turn' : 'End turn'}</button>`;
   const of2 = of, pct = Math.min(1, p.ult / p.ultNeed), cost = freeSwitch() ? 0 : swCost(), canSw = p.mana >= cost && !F().bound;
   const ua = Pix.get((HEATD() ? 'ult-er-' : 'ult-') + fm) || Pix.get('art-' + artFor(u.e) + '-' + artK(fm)), por = Pix.get(DK('duo-' + of2));
   const mfx = S.medalFx; S.medalFx = null;
@@ -7558,7 +7561,7 @@ function tutEvent(ev) {
 function tutDone() { S.tut = 0; META.tut = true; save(); }
 function coach() {
   const s = tutStep(); if (!s || s.scr !== S.screen) return '';
-  return `<div class="coach"><span>${typeof s.t === 'function' ? s.t() : s.t}</span><span class="row" style="justify-content:center">${s.ev === 'ok' ? '<button class="mini on" data-act="tutok">Got it</button>' : ''}${s.ev === 'speed' ? `<button class="mini${META.opt.fast ? '' : ' on'}" data-act="tutspeed" data-i="0">Normal</button><button class="mini${META.opt.fast ? ' on' : ''}" data-act="tutspeed" data-i="1">Fast</button>` : ''}${s.ev === 'speed' ? '' : '<button class="mini" data-act="tutskip">Skip tutorial</button>'}</span></div>`;
+  return `<div class="coach"><span>${typeof s.t === 'function' ? s.t() : s.t}</span><span class="row" style="justify-content:center">${s.ev === 'ok' ? '<button class="mini on" data-act="tutok">Got it</button>' : ''}${s.ev === 'speed' ? `<button class="mini${META.opt.fast ? '' : ' on'}" data-act="tutspeed" data-i="0">Normal</button><button class="mini${META.opt.fast ? ' on' : ''}" data-act="tutspeed" data-i="1">Fast</button>` : ''}${s.ev === 'speed' ? '' : '<button class="tskip" data-act="tutskip">Skip</button>'}</span></div>`;
 }
 function endlessPanel() { const L = LB.local().endless || [];
   return `<div class="dailyp"><div class="dmod"><b>Draft</b><small>Pick ${edraftN()} cards, one of three at a time</small></div>
@@ -8826,6 +8829,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.149', d: '6 Dec', n: ["Your first run has no place twist", "Smaller tutorial boxes with a small Skip link", "The Keep · End turn button fits on small phones"]},
   {v: '0.148', d: '6 Dec', n: ["Enemy rules are small icons under the life bar. Tap one to read it, hold the enemy for all of them", "Boss names show in the opening banner, not over the fight", "Shorter card text when you hold a card, with no repeated notes", "Fewer callouts in fights: no Streak ×3/×4 or Bounty popups"]},
   {v: '0.147', d: '6 Dec', n: ["Less text: shorter tips, tutorial, rules and empty screens", "Tip boxes are smaller and fade sooner", "Rules sheet matches the current game (switching costs 2 mana)"]},
   {v: '0.146', d: '6 Dec', n: ["From Dread 1, Act I elites, gatekeepers and bosses are tougher: more life, harder hits"]},
@@ -10110,7 +10114,7 @@ const Stats = (() => { const QK = 'bound-below-stats-q', t0 = Date.now();
   function send(ev, data) { try { if (!on()) return; const row = Object.assign({ev, at: new Date().toISOString(), v: VERSION, pid: pid(), sid, duo: META.duoSel || 'fallen', runs: META.runs || 0, wins: META.wins || 0, mob: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 1 : 0}, data || {});
       setQ(q().concat([row])); flush(); } catch (e) {} }
   addEventListener('online', flush);
-  let lastLeave = 0; const leave = () => { if (Date.now() - lastLeave < 15000) return; lastLeave = Date.now(); send('leave', {mins: Math.round((Date.now() - t0) / 6e3) / 10, scr: S && S.screen}); };
+  let lastLeave = 0; const leave = () => { if (Date.now() - lastLeave < 15000) return; lastLeave = Date.now(); send('leave', {mins: Math.round((Date.now() - t0) / 6e3) / 10, scr: S && (S.title ? 'title' : S.intro ? 'intro' : S.screen)}); };
   addEventListener('pagehide', leave); document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); }); // iPhone home-screen apps rarely fire pagehide
   return {send, flush}; })();
 // souls in and out: checked once a second, logged with the last button pressed (ev 'souls')
@@ -10127,7 +10131,7 @@ const runInfo = () => S && S.p ? {mode: S.daily ? 'daily' : S.endless ? 'endless
 { const tk = ACT.tutskip; ACT.tutskip = function () { try { Stats.send('tutorial', {done: 0, step: S.tut || 0}); } catch (e) {} return tk.apply(this, arguments); }; }
 { const tdn = tutDone; tutDone = function () { try { if (S.tut) Stats.send('tutorial', {done: 1, step: S.tut}); } catch (e) {} return tdn.apply(this, arguments); }; }
 { const le = logErr; logErr = function (msg, where) { try { Stats.send('error', {msg: String(msg).slice(0, 200), where: String(where || '').slice(0, 120), scr: S && S.screen}); } catch (e) {} return le.apply(this, arguments); }; }
-Stats.send('open', {w: innerWidth, h: innerHeight, standalone: matchMedia('(display-mode: standalone)').matches ? 1 : 0, level: (() => { try { return duoLevel(DUO().xp).L; } catch (e) { return ''; } })()});
+Stats.send('open', {ms: Math.round(performance.now()), w: innerWidth, h: innerHeight, standalone: matchMedia('(display-mode: standalone)').matches ? 1 : 0, level: (() => { try { return duoLevel(DUO().xp).L; } catch (e) { return ''; } })()});
 // a run in progress is kept on every screen it settles on, so closing the app, a call or the phone dropping the page never loses it.
 // It lives beside the save, not in it: a broken run can be thrown away without touching progress.
 const RUN_KEY = 'fallen-grace-run';
