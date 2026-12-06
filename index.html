@@ -1910,6 +1910,14 @@ html,body{overscroll-behavior:none}
 
 /* account talents, two per row */
 .atl2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gacts{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:none} .gmelt{min-height:30px;padding:2px 8px;background:none;border:0;color:var(--dim);font:400 12px/1 var(--body);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:3px} .gmelt img{width:12px}
+.bonds{display:flex;flex-direction:column} .bnd{padding:12px 0 14px;border-top:1px solid rgba(255,255,255,.06)} .bnd:first-child{border-top:0}
+.bndh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px} .bndh span{font-size:12px;color:var(--dim)} .bndh b{font:700 15px/1.1 var(--body);color:var(--gold)}
+.bndp{display:grid;grid-template-columns:1fr 1fr;gap:8px} .bopt{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:44px;padding:10px 6px 9px;text-align:center;background:rgba(255,255,255,.02);border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);color:var(--ink);cursor:pointer}
+.bopt .bic{width:36px;image-rendering:pixelated;opacity:.55;filter:grayscale(.6)} .bopt b{font:700 14px/1.1 var(--body);color:var(--dim)} .bopt small{font-size:12px;line-height:1.25;color:var(--dim)}
+.bopt.on{background:rgba(201,169,90,.09);box-shadow:inset 0 0 0 1px var(--gold)} .bopt.on .bic{opacity:1;filter:none} .bopt.on b{color:var(--ink)} .bopt.on small{color:var(--ink)}
+.bnd.lock{opacity:.4} .bopt:disabled{cursor:default} .bnd.due .bndh b::after{content:'';display:inline-block;width:6px;height:6px;margin-left:6px;vertical-align:middle;border-radius:50%;background:#e0573e}
+.bten small{font-size:12px;color:var(--dim)} .bten.on small{color:var(--ink)}
 .at2{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:10px 6px 8px;text-align:center;background:rgba(255,255,255,.02);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .at2.on{background:linear-gradient(rgba(226,198,118,.08),transparent)} .at2.new{box-shadow:inset 0 0 0 1px var(--gold)}
 .at2i img{width:40px;image-rendering:pixelated} .at2 b{font:700 14px/1.1 var(--body);color:var(--ink)} .at2 b .trank{font-style:normal}
@@ -2858,7 +2866,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.143.2-test'; // bump for every build you send to testers
+const VERSION = '0.144-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -2942,6 +2950,20 @@ const CARDS = {
 const RETIRED = ['halo','chorus','bloodprice','vigil','mercy','brand2','dawn','kindle','ashen','lanternv','oath','brand3','sacrament','doomsday','sanctify','meditate','twinflame','eventide','cinder','lantern','halotoss','alms','weighing','hymn','leash'];
 const FIGHT_HP = {fallen: 2.8, ember: 1.8}, FIGHT_DM = .72, BIG_FAL = {hp: 1.4, dm: .66}; /* v0.140: Fallen normal fights hit softer per turn and last longer */ /* v0.138: normal fights last about 3 turns (was 1.25 for both) */
 const SWITCH = 2; /* v0.138: Tension and Fade replace the mana tax */
+/* v0.144 the bond: every few duo levels a pair of small perks; pick one, change it between runs */
+const BONDS = {fallen: [
+  {lv: 3, n: 'First Link', o: [{id: 'kindled', n: 'Kindled', art: 'chain', f: 'angel', d: 'Start each fight with 1 Tension'}, {id: 'spark', n: 'Spark', art: 'orb', f: 'demon', d: 'Start each fight with 1 Judgement'}]},
+  {lv: 6, n: 'Release', o: [{id: 'sharprel', n: 'Sharp Release', art: 'rage', f: 'demon', d: 'Release adds +1 per link to hits'}, {id: 'warmrel', n: 'Warm Release', art: 'shield', f: 'angel', d: 'Release also gives 1 block per link'}]},
+  {lv: 9, n: 'Two Natures', o: [{id: 'patient', n: 'Patient Light', art: 'heart', f: 'angel', d: "The Angel's Fade starts a turn later"}, {id: 'slowblood', n: 'Slow Blood', art: 'blood', f: 'demon', d: 'The Demon bleeds 1 less each turn'}]},
+  {lv: 16, n: 'The Scales', o: [{id: 'keptj', n: 'Kept Judgement', art: 'rune', f: 'angel', d: 'Judgement cools 1 a turn, not 2'}, {id: 'kepts', n: 'Kept Sin', art: 'rune', f: 'demon', d: 'Sin cools 1 a turn, not 2'}]},
+  {lv: 22, n: 'The Turn', o: [{id: 'quickhand', n: 'Quick Hands', art: 'tome', f: 'angel', d: 'Your first switch each turn draws a card'}, {id: 'secondwind', n: 'Second Wind', art: 'flame', f: 'demon', d: 'Your first switch each turn gives 1 energy'}]},
+  {lv: 40, n: 'Last Link', o: [{id: 'fullchain', n: 'Full Chain', art: 'chain', f: 'demon', d: 'At full Tension, switching is free'}, {id: 'twinsoul', n: 'Twin Souls', art: 'twin', f: 'angel', d: 'Your first switch each turn heals 2'}]},
+]};
+const bondPick = (duo, lv) => { const D = META.duo && META.duo[duo]; return D && D.bond ? D.bond[lv] : null; };
+const bondDue = duo => { const B = BONDS[duo], D = META.duo && META.duo[duo]; if (!B || !D) return false; const L = duoLevel(D.xp || 0).L; return B.some(t => L >= t.lv && !bondPick(duo, t.lv)); };
+/* is this bond perk on for the duo being played? (only Fallen has bonds; a pick only counts once its level is reached) */
+const bd = id => { if (typeof kit === 'function' && kit()) return false; /* the Daily's shared build plays without bonds */ const duo = META.duoSel || 'fallen', D = META.duo && META.duo[duo], B = BONDS[duo]; if (!B || !D) return false;
+  const key = duo + ':' + (D.xp || 0) + ':' + JSON.stringify(D.bond || {}); if (bd.k !== key) { const L = duoLevel(D.xp || 0).L; bd.k = key; bd.s = new Set(B.filter(t => L >= t.lv && D.bond && D.bond[t.lv]).map(t => D.bond[t.lv])); } return bd.s.has(id); };
 const TEN_LV = [12, 30], tenMax = () => 3 + TEN_LV.filter(l => duoLevel(DUO().xp || 0).L >= l).length + (S && S.f && S.p ? S.p.tenX || 0 : 0); /* the bond: Tension holds 3, 4 at duo level 12, 5 at 30 */
 const OWNED_START = ['aegis','guard','smite','radiance','reckon','brandsin','mend','prayer','turncoat','bloodmark'];
 const START_COLL = OWNED_START.concat(['insight','martyr','strike','crossing','eclipse']);
@@ -3267,6 +3289,8 @@ const GEAR_RAR = {dusk: 'legendary', gildring: 'legendary', hungryvessel: 'legen
   reliquary: 'common', bonecharm: 'common', thiefcoin: 'common', thornring: 'common', strawbed: 'common'};
 const GEAR_DUO = {serpentfang: 'fallen', plaguemask: 'fallen', gravebell: 'fallen', judgeseal: 'fallen', censer: 'fallen', coalheart: 'ember', frostvalve: 'ember', rimelocket: 'ember'}; // Poison and Doom: only the Fallen use them
 const gearFits = x => !COMP_SLOTS.includes(x.s) && (!GEAR_DUO[x.id] || GEAR_DUO[x.id] === (META.duoSel || 'fallen')); /* v0.137: companion gear is gone */
+/* v0.144 melting: gear you don't want becomes souls and leaves the drop pool for good, so later drops are things you might want */
+const meltd = id => !!(META.arm && META.arm.melt && META.arm.melt[id]), meltVal = x => ({common: 15, rare: 25, epic: 40, legendary: 60})[gRar(x.id)] || 25;
 const gRar = id => GEAR_RAR[id] || 'rare', GRAR_W = {common: 1, rare: .7, epic: .45, legendary: .25};
 const SUPPLIES = ['xh', 'xm', 'xb', 'xa', 'xf'].map(k => ({k, get cost() { return POTS[k].cost; }}));
 const RAR = {common:{n:'Common'}, rare:{n:'Rare'}, epic:{n:'Epic'}, legendary:{n:'Legendary'}};
@@ -4104,7 +4128,7 @@ const impMana = () => META.comp === 'imp' && META.comps.imp ? 3 + loyLv('imp') :
 const wellMana = () => eqd('wellstone') ? 2 + Math.floor((ilv('wellstone') - 1) / 2) : 0;
 // what a spell costs right now: Frugal Prayers takes 1 off, Thrift Beads 1 off the first spell(s) of a fight; a costed spell never drops below 1
 const spM = s => { if (!s.m) return 0; if (S.p && S.f && compOn('imp') && !S.p.spN) return 0; const p = S.p, bead = eqd('thriftbeads') && p && (p.spN || 0) < gstp('thriftbeads', 1, 5) ? 1 : 0; return Math.max(1, s.m - (boon('frugal') ? 1 : 0) - bead); };
-const swCost = () => { const c0 = swCost0(), c = c0 + (boon('twinflame') && c0 > 0 ? 1 : 0) + (boon('lentlight') ? 1 : 0) + bX('swm'); if (boon('splitsoul')) return 0; if (boon('tollgate') && S.f && S.p) return S.p.swT ? 2 * c : 0; return c; };
+const swCost = () => { if (S.f && S.p && !HEATD() && bd('fullchain') && (S.p.ten || 0) >= tenMax()) return 0; const c0 = swCost0(), c = c0 + (boon('twinflame') && c0 > 0 ? 1 : 0) + (boon('lentlight') ? 1 : 0) + bX('swm'); if (boon('splitsoul')) return 0; if (boon('tollgate') && S.f && S.p) return S.p.swT ? 2 * c : 0; return c; };
 const rageT = () => (hz(2) ? 3 : 4) - (mut('tide') ? 1 : 0) + (!HEATD() && S.f && S.f.kind !== 'fight' ? 2 : 0); /* v0.143: Fallen big fights run longer, so Fury waits 2 more turns */ // enemies enrage after this turn
 const swCost0 = () => boon('martyr') || mut('thin') || (S.tut && S.tut <= 6) ? 0 : Math.max(0, (mut('flow') ? 4 : SWITCH) - 0 - (boon('loosechain') ? 1 : 0)) + (pen('sever') ? 1 : 0) + (hz(15) && S.f && !(P().swF > 0) ? 2 : 0);
 const lifeCost = v => Math.max(1, Math.round(pc(v) * (1 - .1 * 0)));
@@ -4314,6 +4338,7 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
   if (S.fights) p.mana = Math.min(p.maxMana, p.mana + 2 * p.regen);
   S.fights = (S.fights || 0) + 1;
   Object.assign(p, {spN: 0, sunH: 0, shpt: 0, evb: 0, judg: 0, sin: 0, vUsed: false, shatterN: 0, seal: false, sealHp: 0, ramp: 0 ? S.rampN || 0 : 0, swBlk: 0, swDmg: 0, tenX: 0, ampHt: 0, ampV: 0, ampBu: 0, ampSm: 0, ampSh: 0, ampFz: 0, ampJ: 0, ampS: 0, ampT: 0, ampB: 0, ampP: 0, ampR: 0, swFree: 0, swTen: 0, woundP: 0, woundN: 0, tickB: 0, tickC: 0, cov: null, ten: 0, tenR: 0, lastC: null, lastPrev: null, heat: HEATD() ? 2 + Math.ceil(0 * .6) : 0, thermal: false, em:{holy:0, shadow:0}, nextFree:null, blk:0, stack:0, furyT:0, haloT:0, sil:0, burst:0, blessT:0, lostT:0, bp:false, echoes:0, compFirst:false, cds:{}, free:false, freeLeft:AT('firstbreath') + 0, lsAcc:0, edge:false, flowFree:false, wallUsed:false, kindle:compOn('imp'), bones:0, st:{}});
+  if (!HEATD()) { if (bd('kindled')) p.ten = 1; if (bd('spark')) p.judg = 1; } /* bond perks */
   if (S.comp && COMPANIONS[S.comp] && eqd('bellcollar')) p.echoes = gstp('bellcollar', 1, 5);
   if (S.comp && boon('tr_echo')) p.echoes = Math.min(echoCap(), (p.echoes || 0) + 3);
   if (bX('bleed')) loseHp(bX('bleed'), 'your omens');
@@ -4638,9 +4663,9 @@ const tenLinks = p => { const n = tenMax(), t = p.ten || 0, r = p.tenR || 0, now
     else { const a = ag(p.tenBrk); if (k < (p.tenBrkN || 0) && a < 700) { c += ' brk'; st += `;--dx:${k - (n - 1) / 2}`; } }
     h += `<i class="${c}" style="${st}"><b></b></i>`; }
   return `<span class="mten" style="--n:${n}" aria-label="Tension ${t} of ${n}">${h}</span>`; };
-const fadeN = () => { const p = S && S.f && S.p; return p && p.form === 'angel' && !HEATD() && !p.sil ? Math.max(0, (p.stack || 0) - 1) : 0; };
+const fadeN = () => { const p = S && S.f && S.p; return p && p.form === 'angel' && !HEATD() && !p.sil ? Math.max(0, (p.stack || 0) - (bd('patient') ? 2 : 1)) : 0; };
 const relE = e => { if (!S.f || !S.p) return e; const p = P(), v0 = p.tenR || 0, v = v0 ? (v0 + (e.rel || 0)) * (p.ampR ? 2 : 1) : 0, fd = e.heal ? fadeN() : 0; if (!v && !fd) return e;
-  if (v && e.dmg != null) return {...e, dmg: e.dmg + Math.ceil(v / (e.hits || 1)), rel: v};
+  if (v && e.dmg != null) return {...e, dmg: e.dmg + Math.ceil((v + (bd('sharprel') ? v0 : 0)) / (e.hits || 1)), rel: v};
   if (v && e.blk) return {...e, blk: e.blk + v, rel: v};
   if (e.heal) return {...e, heal: Math.max(0, e.heal + v - fd), rel: v};
   return e; };
@@ -4659,7 +4684,7 @@ function playCard(i) {
   if (p.ap < e.c) { log('Not enough energy.'); toast('Not enough energy'); buzz(30); return render(); }
   if (p.mana < (e.mc || 0)) { log(e.n + ' also needs ' + e.mc + ' mana.'); toast(e.n + ' needs ' + e.mc + ' mana'); buzz(30); return render(); }
   p.qUsed = true;
-  { const e2 = relE(e); if (e2.rel) { p.tenBrk = Date.now(); p.tenBrkN = p.tenR; p.tenR = 0; p.ampR = 0; fxe('call', {txt: 'Release +' + e2.rel, small: 1}); } e = e2; }
+  { const e2 = relE(e); if (e2.rel) { if (bd('warmrel') && p.tenR) p.blk += p.tenR; p.tenBrk = Date.now(); p.tenBrkN = p.tenR; p.tenR = 0; p.ampR = 0; fxe('call', {txt: 'Release +' + e2.rel, small: 1}); } e = e2; }
   if (p.kindle) p.kindle = false; else if (p.flowFree) p.flowFree = false; else if (p.nextFree === p.form) p.nextFree = null;
   if (boon('bloodprice') && p.form === 'demon' && side(c).c > 0) loseHp(2);
   p.ap -= e.c; p.mana -= e.mc || 0; f.hand.splice(i, 1); (e.spent ? (f.gone = f.gone || []) : f.disc).push(c); sfx('card'); stat('cards');
@@ -4714,14 +4739,14 @@ function switchForm() {
   p.mana -= cost;
   if (cost && Math.random() < .2 * 0) { p.mana = Math.min(p.maxMana, p.mana + cost); log('Clarity refunds the switch.'); }
   if (boon('stubborn')) { loseHp(3, 'the Stubborn Chain'); p.stub = 0; }
-  flipForm(); if (boon('twinwounds') && !HEATD()) { p.judg = 0; p.sin = 0; } P().swPend = true; P().swT = (P().swT || 0) + 1; compCombo('switch', P().swT); tutEvent('switch'); S.medalFx = 'sw'; charge(2); reactSwitch();
+  flipForm(); if (boon('twinwounds') && !HEATD()) { p.judg = 0; p.sin = 0; } P().swPend = true; P().swT = (P().swT || 0) + 1; if (P().swT === 1 && !HEATD()) { if (bd('quickhand')) draw(1); if (bd('secondwind')) P().ap += 1; } compCombo('switch', P().swT); tutEvent('switch'); S.medalFx = 'sw'; charge(2); reactSwitch();
   if (boon('martyr')) { loseHp(2); log("Martyr's Turn: the change costs 2 life."); return after(); }
   if (P().swDmg) return after();
   render();
 }
 function flipForm() {
   if (S.f && S.f.bound) return log('The chains hold you in place.');
-  const p = P(); p.form = p.form === 'angel' ? 'demon' : 'angel'; p.stack = 0; p.switched = true; if (S.f) { p.tenR = p.ten || 0; p.ten = 0; if (p.tenR) p.tenRAt = Date.now(); if (p.swTen && p.tenR) { const d = p.tenR * p.swTen; alive().forEach(t => pureHit(t, d, 'Twice Damned: ')); } } p.swF = (p.swF || 0) + 1; if (S.screen === 'fight') bounty('switch'); if (eqd('pairamulet') && S.screen === 'fight') healP(2 + Math.floor((ilv('pairamulet') - 1) / 3)); if (boon('tr_mend') && S.f) healP(4); if (twist('abyss') && S.f && S.screen === 'fight') { p.hp = Math.max(1, p.hp - 1); }
+  const p = P(); p.form = p.form === 'angel' ? 'demon' : 'angel'; p.stack = 0; p.switched = true; if (S.f) { p.tenR = p.ten || 0; p.ten = 0; if (p.tenR) p.tenRAt = Date.now(); if (p.swTen && p.tenR) { const d = p.tenR * p.swTen; alive().forEach(t => pureHit(t, d, 'Twice Damned: ')); } } p.swF = (p.swF || 0) + 1; if (S.screen === 'fight') bounty('switch'); if (eqd('pairamulet') && S.screen === 'fight') healP(2 + Math.floor((ilv('pairamulet') - 1) / 3)); if (boon('tr_mend') && S.f) healP(4); if (S.f && bd('twinsoul') && !HEATD() && !(p.swT > 0)) healP(2); if (twist('abyss') && S.f && S.screen === 'fight') { p.hp = Math.max(1, p.hp - 1); }
   S.flip = true; S.morph = true; sfx(p.form); fxe('morph', {form: p.form}); log('You become the ' + FN(p.form) + '.');
   if (S.f && p.swBlk) p.blk += blkOf(p.swBlk); if (S.f && p.swDmg) alive().forEach(t => pureHit(t, p.swDmg, 'Two Hearts: '));
   if (p.form === 'angel' && p.bp) { p.bp = false; p.blk += p.lostT; log('Your spilled blood hardens. +' + p.lostT + ' block.'); }
@@ -4835,9 +4860,9 @@ async function endTurn() { const armK = S.f ? F().cArm : null; if (S.f) F().cArm
   const kept = f.hand.filter(c => c.keep);
   f.hand.forEach(c => delete c.held); f.disc.push(...f.hand.filter(c => !c.keep)); kept.forEach(c => { delete c.keep; c.held = 1; }); f.hand = kept;
   if (reacts('witch').length && p.form === p.formT0) { loseHp(6, 'the Crossroads'); fxe('etxt', {t: reacts('witch')[0], txt: 'Crossroads −6', c: '200,170,255'}); }
-  if (!HEATD() && !boon('ledger')) { const cool = Math.max(0, (compOn('vesper') ? 1 : 2) - (eqd('judgeseal') ? 1 : 0)); if (p.judg && p.judg >= (p.j0 || 0)) p.judg = Math.max(0, p.judg - cool); if (p.sin && p.sin >= (p.s0 || 0)) p.sin = Math.max(0, p.sin - cool); } // an unspent meter cools by 2
+  if (!HEATD() && !boon('ledger')) { const cool = Math.max(0, (compOn('vesper') ? 1 : 2) - (eqd('judgeseal') ? 1 : 0)); if (p.judg && p.judg >= (p.j0 || 0)) p.judg = Math.max(0, p.judg - Math.max(0, cool - (bd('keptj') ? 1 : 0))); if (p.sin && p.sin >= (p.s0 || 0)) p.sin = Math.max(0, p.sin - Math.max(0, cool - (bd('kepts') ? 1 : 0))); } // an unspent meter cools by 2
   p.tenR = 0; /* an unspent release fades with the turn */
-  if (!HEATD()) { p.stack = F().bound ? 1 : p.stack + 1; if (p.form === 'demon') { const bl = Math.floor(p.stack * 1) * (boon('redcommunion') ? 2 : 1); if (bl && boon('redcommunion')) p.redM = (p.redM || 0) + 2; if (bl) { loseHp(bl, "the Demon's bleed"); log('The Demon feeds on you for ' + bl + '.'); } } }
+  if (!HEATD()) { p.stack = F().bound ? 1 : p.stack + 1; if (p.form === 'demon') { const bl = Math.max(0, Math.floor(p.stack * 1) - (bd('slowblood') ? 1 : 0)) * (boon('redcommunion') ? 2 : 1); if (bl && boon('redcommunion')) p.redM = (p.redM || 0) + 2; if (bl) { loseHp(bl, "the Demon's bleed"); log('The Demon feeds on you for ' + bl + '.'); } } }
   else if (p.form === 'demon' && p.heat && true) { const cool = 0 >= 3 ? 0 : 1; p.heat = Math.max(0, p.heat - cool); }
   if (p.furyT) p.furyT--;
   if (p.em) { if (p.em.holy) p.em.holy--; if (p.em.shadow) p.em.shadow--; }
@@ -4917,7 +4942,7 @@ function makeDrop(r, taken) {
   const goldPile = n => ({r, t:'gold', v: gold(n * (1 + 0.1 * (S.heat || 0)))});
   const copies = n => { const d = pick(Object.keys(DUO().coll).map(id => ({r, t:'copies', v:id, n}))); return d; }; // Forge copies of a card you own
   if (r === 'legendary') r = 'epic'; // legendaries and companions only come from the legendary chest
-  if (r === 'epic') { const il = dropIL(S.f ? S.f.kind : 'fight'), big = S.f && (S.f.kind === 'boss' || S.f.kind === 'guardian'), gl = ALL_GEAR().filter(x => gearFits(x) && !META.arm.own[x.id] && il && fresh({t: 'gear', v: x.id}) && (big || gRar(x.id) !== 'legendary'));
+  if (r === 'epic') { const il = dropIL(S.f ? S.f.kind : 'fight'), big = S.f && (S.f.kind === 'boss' || S.f.kind === 'guardian'), gl = ALL_GEAR().filter(x => gearFits(x) && !META.arm.own[x.id] && !meltd(x.id) && il && fresh({t: 'gear', v: x.id}) && (big || gRar(x.id) !== 'legendary'));
     let w = Math.random() * gl.reduce((a, x) => a + GRAR_W[gRar(x.id)], 0), gx = gl.find(x => (w -= GRAR_W[gRar(x.id)]) < 0) || gl[0], g = gx && {r, t:'gear', v:gx.id, il};
     return g || goldPile(80); }
   const empty = [...p.spells.angel, ...p.spells.demon].some(s => !s);
@@ -5209,7 +5234,7 @@ function buyAcct(id) {
   tdStart(); META.souls -= c; META.atal[id] = AT(id) + 1; render();
 }
 const SHOP = {
-  buy: id => { const it = ALL_GEAR().find(x => x.id === id), c = ilCost(it || {cost: 0}, GEAR_IL); if (!it || META.arm.own[id] || META.souls < c) return; META.souls -= c; META.arm.own[id] = GEAR_IL; autoEq(it); },
+  buy: id => { const it = ALL_GEAR().find(x => x.id === id), c = ilCost(it || {cost: 0}, GEAR_IL); if (!it || META.arm.own[id] || META.souls < c) return; META.souls -= c; META.arm.own[id] = GEAR_IL; if (META.arm.melt) delete META.arm.melt[id]; autoEq(it); },
   equip: id => { const it = ALL_GEAR().find(x => x.id === id); if (!it || !META.arm.own[id]) return; if (META.arm.eq[it.s] !== id && !META.arm.eq[it.s] && CURIO_SLOTS.includes(it.s) && curioN() >= GEAR_MAX) { const worn = CURIO_SLOTS.map(sl => ALL_GEAR().find(x => x.id === META.arm.eq[sl])).filter(Boolean); S.confirm = {t: `Wear ${it.n}?`, art: sprite(gearIcon(it)), d: 'You wear 3 at most. Take one off:', opts: worn.map(w => ({n: w.n, act: 'eqswap', i: w.id + '|' + id}))}; return; } /* v0.142.1: at the cap, offer a swap */ META.arm.eq[it.s] = META.arm.eq[it.s] === id ? null : id; },
   comp: id => { const c = COMPANIONS[id]; if (!c || META.comps[id] || META.souls < c.cost) return; META.souls -= c.cost; META.comps[id] = 1; if (!META.comp) META.comp = id; },
   deal: i => buyDeal(+i), prov: id => buyProv(id),
@@ -7502,7 +7527,7 @@ function slotGrid(list, slots, sel, act) { return slots.map(sl => { const id = M
 function equipList(list, sl, empty) { const mine = list.filter(x => x.s === sl && META.arm.own[x.id]).sort((a, b) => (META.arm.eq[sl] === b.id) - (META.arm.eq[sl] === a.id) || ilv(b.id) - ilv(a.id));
   if (!mine.length) return `<div class="aempty">${empty}</div>`;
   return `<div class="glist">${mine.map(x => { const on = META.arm.eq[sl] === x.id;
-    return `<div class="grow eq${on ? ' worn' : ''}"><button class="gpick" data-act="gearsel" data-i="${x.id}">${gTile(x)}<span class="gtx"><b class="gn rn-${gRar(x.id)}">${x.n}${gearNew(x) ? ' <em class="gnew">New</em>' : ''}</b><small>${fw(gT(x, ilv(x.id)))}</small></span></button>${S.p ? '' : `<button class="gbtn${on ? ' goff' : ' pri'}" data-act="equip" data-i="${x.id}">${on ? 'Take off' : 'Equip'}</button>`}</div>`; }).join('')}</div>`; }
+    return `<div class="grow eq${on ? ' worn' : ''}"><button class="gpick" data-act="gearsel" data-i="${x.id}">${gTile(x)}<span class="gtx"><b class="gn rn-${gRar(x.id)}">${x.n}${gearNew(x) ? ' <em class="gnew">New</em>' : ''}</b><small>${fw(gT(x, ilv(x.id)))}</small></span></button>${S.p ? '' : `<span class="gacts"><button class="gbtn${on ? ' goff' : ' pri'}" data-act="equip" data-i="${x.id}">${on ? 'Take off' : 'Equip'}</button>${on ? '' : `<button class="gmelt askfirst" data-act="melt" data-i="${x.id}" aria-label="Melt ${x.n} for ${meltVal(x)} souls">Melt ${soul()}${meltVal(x)}</button>`}</span>`}</div>`; }).join('')}</div>`; }
 // gear at the Forge: pick what you want to do first (Upgrade or Salvage), then the list for it; plain view shows every effect
 // the duo switcher on pages that show one duo's things (Prepare, Codex, Decks, Forge); a run in progress keeps its duo
 const duoPick = () => !S.p && Object.keys(DUOS).filter(duoOwned).length > 1 ? `<div class="wduosel"><button class="kib dcyc" data-act="duocycle" data-i="-1" aria-label="Previous duo">${pxi('back')}</button><b>${DUO_DEF().n}</b><button class="kib dcyc" data-act="duocycle" data-i="1" aria-label="Next duo">${pxi('next')}</button></div>` : '';
@@ -7511,7 +7536,7 @@ function vGearSheet(id) { const x = ALL_GEAR().find(g => g.id === id); if (!x ||
   const l = ilv(id), nx = gNext(x, l), cost = gCost(x, l), max = !nx, dn = META.dust || 0, on = META.arm.eq[x.s] === id, arm = S.sellArm === id;
   return `<div class="gshead">${sprite(gearIcon(x), 'gsic')}<div><h2>${x.n}</h2><span class="dim small">${x.s}${on ? ' · worn' : ''}${GEAR_DUO[id] ? ` · ${DUOS[GEAR_DUO[id]].n} only` : ''}</span></div></div><i class="pg-split"></i>
     <div class="gsnow"><small>Now</small><p>${fw(gT(x, l))}</p></div>
-    ${S.p ? '' : `<button class="btn${on ? '' : ' pri'} gseq" data-act="equip" data-i="${id}">${on ? 'Take off' : 'Equip'}</button>`}
+    ${S.p ? '' : `<button class="btn${on ? '' : ' pri'} gseq" data-act="equip" data-i="${id}">${on ? 'Take off' : 'Equip'}</button>${on ? '' : `<button class="btn gseq askfirst" data-act="melt" data-i="${id}">Melt for ${soul()}${meltVal(x)}</button>`}`}
 `; void [nx, cost, max, arm]; }
 function vDuo() {
   if (!S.duo) return '';
@@ -8576,12 +8601,18 @@ return {sync, back, setBack: (k, v) => { URL_[k] = v; }, get on() { return on; }
 })();
 const artK = f => HEATD() ? (f === 'demon' ? 'frost' : 'fire') : f;
 const talIcon = (art, f) => sprite('art-' + art + '-' + artK(f === 'twin' ? 'angel' : f));
-function bondView(lv) { const L = lv.L, rows = [[1, 3], [TEN_LV[0], 4], [TEN_LV[1], 5]];
-  return `<div class="dlv tlv"><span class="dlvn">Level <b>${L}</b></span><span class="dlvb kbar"><i style="width:${Math.round(100 * lv.into / Math.max(1, lv.need))}%"></i></span><span class="dlvx">${lv.into} / ${lv.need}</span></div><i class="pg-split"></i><p class="bondp">Cards build Tension. Switching pours it into your next card.</p>
-    <div class="atl2">${rows.map(([l, n]) => `<div class="at2${L >= l ? ' on' : ' dim'}"><span class="at2t"><b>Tension ${n}</b><small>${L >= l ? 'Your bond holds ' + n : 'Level ' + l}</small></span></div>`).join('')}</div>`; }
+function bondView(lv) { const L = lv.L, duo = META.duoSel || 'fallen', B = BONDS[duo] || [], ten = [[TEN_LV[0], 4], [TEN_LV[1], 5]];
+  const rows = B.map(t => ({lv: t.lv, t})).concat(ten.map(([l, n]) => ({lv: l, n}))).sort((a, b) => a.lv - b.lv);
+  const ic = o => sprite('art-' + o.art + '-' + o.f, 'bic');
+  return `<div class="dlv tlv"><span class="dlvn">Level <b>${L}</b></span><span class="dlvb kbar"><i style="width:${Math.round(100 * lv.into / Math.max(1, lv.need))}%"></i></span><span class="dlvx">${lv.into} / ${lv.need}</span></div><i class="pg-split"></i>
+    <p class="bondp">${B.length ? (S.p ? 'Locked during a run.' : 'Pick one of each pair. Change them between runs.') : 'Cards build Tension. Switching pours it into your next card.'}</p>
+    <div class="bonds">${rows.map(r => { const open = L >= r.lv;
+      if (r.n) return `<div class="bnd bten${open ? ' on' : ' lock'}"><div class="bndh"><span>Level ${r.lv}</span><b>Tension ${r.n}</b></div><small>${open ? 'Your chain holds ' + r.n + ' links' : 'Holds ' + r.n + ' links'}</small></div>`;
+      const pk = bondPick(duo, r.lv);
+      return `<div class="bnd${open ? '' : ' lock'}${open && !pk ? ' due' : ''}"><div class="bndh"><span>Level ${r.lv}</span><b>${r.t.n}</b></div><div class="bndp">${r.t.o.map(o => `<button class="bopt${pk === o.id ? ' on' : ''}" data-act="bondpick" data-i="${r.lv}|${o.id}" ${open && !S.p ? '' : 'disabled'}>${ic(o)}<b>${o.n}</b><small>${o.d}</small></button>`).join('')}</div></div>`; }).join('')}</div>`; }
 function vTalents() {
   const t = S.ttab || 'account', lv = duoLevel(DUO().xp);
-  const tabs = `<button class="dtab ${t === 'account' ? 'on' : ''}" data-act="ttab" data-i="account">Account${rdot(ACCT.some(atCan))}</button>` + Object.keys(DUOS).filter(duoOwned).map(id => `<button class="dtab ${t === 'duo' && id === META.duoSel ? 'on' : ''}" data-act="ttab" data-i="duo" data-d="${id}">${DUOS[id].n}${''}</button>`).join('');
+  const tabs = `<button class="dtab ${t === 'account' ? 'on' : ''}" data-act="ttab" data-i="account">Account${rdot(ACCT.some(atCan))}</button>` + Object.keys(DUOS).filter(duoOwned).map(id => `<button class="dtab ${t === 'duo' && id === META.duoSel ? 'on' : ''}" data-act="ttab" data-i="duo" data-d="${id}">${DUOS[id].n}${rdot(bondDue(id))}</button>`).join('');
   let body = '';
   if (t === 'account') body = `<i class="pg-split"></i>
     <div class="atl2">${ACCT.map(x => { const r = AT(x.id), c = acctCost(r), nw = tdNew(r, x.id, 'a'), mx = atMaxed(x), ok = atCan(x);
@@ -8643,7 +8674,7 @@ function vArmory() {
     <div class="glist">${SUPPLIES.map(x => { const D = POTS[x.k], sl = META.souls || 0, ok = sl >= x.cost && META.stash.length < 3, packed = META.stash.filter(k => k === x.k).length;
       return `<div class="grow eq${ok ? '' : ' poor'}"><span class="gtile r-${x.cost >= 60 ? 'epic' : x.cost >= 45 ? 'rare' : 'common'}">${sprite('item-potion_' + x.k)}<i class="ilb">×${D.ch}</i></span><span class="gtx"><b class="gn">${D.n}</b><small>${D.d}${packed ? ` · <span class="gworn">${packed} packed</span>` : ''}</small></span>
         <button class="gbtn askfirst${ok ? ' pri' : ''}" data-act="buypot" data-i="${x.k}" ${ok ? '' : 'disabled'} aria-label="Buy ${D.n} for ${x.cost} souls">${soul()}${x.cost}</button></div>`; }).join('')}</div>`;
-  return `<div class="screen armory mk curios forgehub${S.gmode === 'salv' && t !== 'sup' ? ' salving' : ''}"><div class="ahead">${hback(S.fromCheck ? 'deckcheck' : 'camp')}${sprite(Pix.get('head-curios') ? 'head-curios' : 'item-amuletc', 'arack')}<div><h2>Gear</h2><span class="agold" aria-label="${META.dust || 0} bone dust">${dust()} <b>${META.dust || 0}</b></span></div></div>
+  return `<div class="screen armory mk curios forgehub${S.gmode === 'salv' && t !== 'sup' ? ' salving' : ''}"><div class="ahead">${hback(S.fromCheck ? 'deckcheck' : 'camp')}${sprite(Pix.get('head-curios') ? 'head-curios' : 'item-amuletc', 'arack')}<div><h2>Gear</h2><span class="agold"><b>${curioN()}</b> / ${GEAR_MAX} worn</span></div></div>
     <div class="dtabs">${tabs}</div>${body}
 </div>`;
 }
@@ -8659,6 +8690,7 @@ const CONFIRMS = {
   shoppick: d => { const c0 = S.shop && S.shop.mode === 'up' && P().deck[+d.i]; if (c0) return canUp(c0) ? upAsk(c0, 'Sharpen') : null; const c = S.shop && S.shop.mode !== 'up' && P().deck[+d.i]; if (!c) return null; const f = faceOf(c.id, c.lv, S.face || 'angel').e; return {t: `Forge ${f.n}?`, art: '', d: '3 copies for the Forge.', ok: 'Buy'}; },
   buy: d => { const x = ALL_GEAR().find(y => y.id === d.i), l = GEAR_IL; if (!x || META.arm.own[d.i]) return null;
     return {t: `Buy ${x.n}?`, art: sprite(gearIcon(x)), d: fw(gT(x, l)), sub: x.s, cost: ilCost(x, l), cur: 'souls', ok: 'Buy'}; },
+  melt: d => { const x = ALL_GEAR().find(y => y.id === d.i); if (!x || !META.arm.own[d.i] || S.p) return null; return {t: `Melt ${x.n}?`, art: sprite(gearIcon(x)), d: `+${meltVal(x)} souls.`, sub: "Gone for good. It won't drop again.", ok: 'Melt'}; },
   buycomp: d => { const c = COMPANIONS[d.i]; return c && {t: `Buy ${c.n}?`, art: compFig(d.i), d: c.combo ? c.combo.n + ' · ' + c.spell.n : 'Starter', sub: c.kind + ' · yours to keep', cost: c.cost, cur: 'souls', ok: 'Buy'}; },
   buypot: d => { const x = SUPPLIES.find(y => y.k === d.i), D = POTS[d.i]; return x && {t: `Buy ${D.n}?`, art: sprite('item-potion_' + d.i), d: `${D.d} · ${D.ch} charge${D.ch > 1 ? 's' : ''}`, sub: 'Goes in your satchel for next run.', cost: x.cost, cur: 'souls', ok: 'Buy'}; },
   buyduo: d => { const x = DUO_STORE.find(y => y.id === d.i), a = Pix.get(d.i + ':duo-angel'), b = Pix.get(d.i + ':duo-demon'); return x && {t: `Unlock ${x.n}?`, art: a && b ? `<span class="cfpair"><img src="${a.url}" alt=""><img src="${b.url}" alt=""></span>` : '', d: x.d, cost: x.souls, cur: 'souls', ok: 'Unlock'}; },
@@ -8731,7 +8763,7 @@ const dayNo = () => { const n = new Date(); return Math.floor((n - n.getTimezone
 const topIL = () => Math.max(shopIL(), ...Object.values(META.arm.own).map(v => +v || 0));
 const WANDER_COMP = 600;
 function wanderStock() { const d = dayNo(), gb = Math.floor(d / 2), wk = Math.floor(d / 7), sd = Math.floor(seeded(wk * 13 + 5)() * 6), W = META.wander || (META.wander = {});
-  if (W.gb !== gb) { const l = topIL(), pool = ALL_GEAR().filter(x => gearFits(x) && !META.arm.own[x.id] && l), g = pool.length ? pool[Math.floor(seeded(gb * 17 + 9)() * pool.length)] : null;
+  if (W.gb !== gb) { const l = topIL(), pool = ALL_GEAR().filter(x => gearFits(x) && !META.arm.own[x.id] && !meltd(x.id) && l), g = pool.length ? pool[Math.floor(seeded(gb * 17 + 9)() * pool.length)] : null;
     Object.assign(W, {gb, ggot: 0, g: g ? {v: g.id, il: l, cost: Math.round(ilCost(g, l) * 1.5)} : null}); save(); }
   const here = d % 7 === sd || d % 7 === sd + 1;
   if (here && W.wk !== wk) { const pool = Object.keys(COMPANIONS).filter(id => !META.comps[id] && !COMPANIONS[id].starter && (!COMPANIONS[id].duo || COMPANIONS[id].duo === (META.duoSel || 'fallen')));
@@ -8822,6 +8854,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.144', d: '6 Dec', n: ["Gear you don't want can be melted into souls. Melted gear never drops again", "The Fallen's talents are now a bond: every few levels, pick one of two perks. Change them between runs"]},
   {v: '0.143.2', d: '5 Dec', n: ["Hit words that land together fan out in different directions, so you can read each one"]},
   {v: '0.143.1', d: '5 Dec', n: ["Fixed: after a big killing blow the hero, the chest and the scene could jitter for seconds"]},
   {v: '0.143', d: '5 Dec', n: ["Elites, gatekeepers and bosses now aim their heavy blow at one side: the side that breaks their veil takes more, so switch in, then switch out", "Fallen elite, gatekeeper and boss fights last longer and hit softer each turn, so there's room to read and switch. Fury waits two more turns in them"]},
@@ -9794,6 +9827,8 @@ const ACT = {
   getsouls: () => { if (typeof TDRAFT !== 'undefined' && TDRAFT) { tdApply(); toast('Talents kept'); } const from = S.screen === 'market' || S.p ? null : S.screen; S = {screen: 'market', mtab: 'souls', soulsFrom: from}; render(); }, // the souls page returns to wherever it was opened from
   soulsback: () => { const f = S.soulsFrom; if (f && f !== 'camp' && ACT[f] && f !== 'market') { S = {screen: 'camp'}; return ACT[f](); } if (!f && CAMP_PLACES[10].ok()) return ACT.mtab({i: 'today'}); ACT.camp(); },
   pick: d => { S.sheet = {pick: d.i}; render(); },
+  bondpick: d => { if (S.p) return; const [lv, id] = String(d.i).split('|'), B = BONDS[META.duoSel || 'fallen'] || [], t = B.find(x => x.lv === +lv); if (!t || !t.o.some(o => o.id === id) || duoLevel(DUO().xp || 0).L < t.lv) return; (DUO().bond = DUO().bond || {})[t.lv] = id; sfx('confirm'); save(); render(); },
+  melt: d => { const x = ALL_GEAR().find(y => y.id === d.i); if (!x || !META.arm.own[d.i] || S.p) return; const v = meltVal(x); Object.keys(META.arm.eq).forEach(k => { if (META.arm.eq[k] === x.id) META.arm.eq[k] = null; }); delete META.arm.own[x.id]; (META.arm.melt = META.arm.melt || {})[x.id] = 1; META.souls = (META.souls || 0) + v; S.sheet = null; sfx('coin'); toast(`${x.n} melted · +${v} souls`); save(); render(); },
   bfilt: d => { S.bfilt = d.i === 'all' ? null : d.i; render(); },
   // the legendary chest: the room darkens, the chest shakes, three chains snap in violet bursts, then it opens
   chest: () => { if (S.chest !== 'drop') return; { const wait = (S.chestAt || 0) + 720 - performance.now(); if (wait > 0 && !FAST && !REDUCED) { if (!S.chestQ) { S.chestQ = 1; const s0 = S; setTimeout(() => { if (S === s0) { S.chestQ = 0; ACT.chest(); } }, wait); } return; } } /* a tap while it is still dropping opens it once it lands, so it never jumps mid-fall */
