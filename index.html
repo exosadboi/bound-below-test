@@ -2861,7 +2861,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.144.1-test'; // bump for every build you send to testers
+const VERSION = '0.145-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -2953,6 +2953,13 @@ const BONDS = {fallen: [
   {lv: 16, n: 'The Scales', o: [{id: 'keptj', n: 'Kept Judgement', art: 'rune', f: 'angel', d: 'Judgement cools 1 a turn, not 2'}, {id: 'kepts', n: 'Kept Sin', art: 'rune', f: 'demon', d: 'Sin cools 1 a turn, not 2'}]},
   {lv: 22, n: 'The Turn', o: [{id: 'quickhand', n: 'Quick Hands', art: 'tome', f: 'angel', d: 'Your first switch each turn draws a card'}, {id: 'secondwind', n: 'Second Wind', art: 'flame', f: 'demon', d: 'Your first switch each turn gives 1 energy'}]},
   {lv: 40, n: 'Last Link', o: [{id: 'fullchain', n: 'Full Chain', art: 'chain', f: 'demon', d: 'At full Tension, switching is free'}, {id: 'twinsoul', n: 'Twin Souls', art: 'twin', f: 'angel', d: 'Your first switch each turn heals 2'}]},
+], ember: [ /* f: 'angel' = Ember's fire, 'demon' = Rime's frost */
+  {lv: 3, n: 'First Link', o: [{id: 'kindled', n: 'Kindled', art: 'chain', f: 'demon', d: 'Start each fight with 1 Tension'}, {id: 'warmstart', n: 'Warm Start', art: 'flame', f: 'angel', d: 'Start each fight with 3 Heat'}]},
+  {lv: 6, n: 'Release', o: [{id: 'sharprel', n: 'Sharp Release', art: 'rage', f: 'angel', d: 'Release adds +1 per link to hits'}, {id: 'warmrel', n: 'Warm Release', art: 'shield', f: 'demon', d: 'Release also gives 1 block per link'}]},
+  {lv: 9, n: 'Two Natures', o: [{id: 'bankcoals', n: 'Banked Coals', art: 'orb', f: 'angel', d: "Rime doesn't cool your Heat"}, {id: 'deepchill', n: 'Deep Chill', art: 'skull', f: 'demon', d: 'Thermal Cycle gives 2 Chill, not 1'}]},
+  {lv: 16, n: 'The Cycle', o: [{id: 'hotblood', n: 'Hot Blood', art: 'blood', f: 'angel', d: 'Overheat deals 4 more'}, {id: 'hoarfrost', n: 'Hoarfrost', art: 'shield', f: 'demon', d: 'Thermal Cycle gives 5 more block'}]},
+  {lv: 22, n: 'The Turn', o: [{id: 'quickhand', n: 'Quick Hands', art: 'tome', f: 'demon', d: 'Your first switch each turn draws a card'}, {id: 'secondwind', n: 'Second Wind', art: 'flame', f: 'angel', d: 'Your first switch each turn gives 1 energy'}]},
+  {lv: 40, n: 'Last Link', o: [{id: 'fullchain', n: 'Full Chain', art: 'chain', f: 'angel', d: 'At full Tension, switching is free'}, {id: 'twinsoul', n: 'Twin Souls', art: 'twin', f: 'demon', d: 'Your first switch each turn heals 2'}]},
 ]};
 const bondPick = (duo, lv) => { const D = META.duo && META.duo[duo]; return D && D.bond ? D.bond[lv] : null; };
 const bondDue = duo => { const B = BONDS[duo], D = META.duo && META.duo[duo]; if (!B || !D) return false; const L = duoLevel(D.xp || 0).L; return B.some(t => L >= t.lv && !bondPick(duo, t.lv)); };
@@ -4114,7 +4121,7 @@ const impMana = () => META.comp === 'imp' && META.comps.imp ? 3 + loyLv('imp') :
 const wellMana = () => eqd('wellstone') ? 2 + Math.floor((ilv('wellstone') - 1) / 2) : 0;
 // what a spell costs right now: Frugal Prayers takes 1 off, Thrift Beads 1 off the first spell(s) of a fight; a costed spell never drops below 1
 const spM = s => { if (!s.m) return 0; if (S.p && S.f && compOn('imp') && !S.p.spN) return 0; const p = S.p, bead = eqd('thriftbeads') && p && (p.spN || 0) < gstp('thriftbeads', 1, 5) ? 1 : 0; return Math.max(1, s.m - (boon('frugal') ? 1 : 0) - bead); };
-const swCost = () => { if (S.f && S.p && !HEATD() && bd('fullchain') && (S.p.ten || 0) >= tenMax()) return 0; const c0 = swCost0(), c = c0 + (boon('twinflame') && c0 > 0 ? 1 : 0) + (boon('lentlight') ? 1 : 0) + bX('swm'); if (boon('splitsoul')) return 0; if (boon('tollgate') && S.f && S.p) return S.p.swT ? 2 * c : 0; return c; };
+const swCost = () => { if (S.f && S.p && bd('fullchain') && (S.p.ten || 0) >= tenMax()) return 0; const c0 = swCost0(), c = c0 + (boon('twinflame') && c0 > 0 ? 1 : 0) + (boon('lentlight') ? 1 : 0) + bX('swm'); if (boon('splitsoul')) return 0; if (boon('tollgate') && S.f && S.p) return S.p.swT ? 2 * c : 0; return c; };
 const rageT = () => (hz(2) ? 3 : 4) - (mut('tide') ? 1 : 0) + (!HEATD() && S.f && S.f.kind !== 'fight' ? 2 : 0); /* v0.143: Fallen big fights run longer, so Fury waits 2 more turns */ // enemies enrage after this turn
 const swCost0 = () => boon('martyr') || mut('thin') || (S.tut && S.tut <= 6) ? 0 : Math.max(0, (mut('flow') ? 4 : SWITCH) - 0 - (boon('loosechain') ? 1 : 0)) + (pen('sever') ? 1 : 0) + (hz(15) && S.f && !(P().swF > 0) ? 2 : 0);
 const lifeCost = v => Math.max(1, Math.round(pc(v) * (1 - .1 * 0)));
@@ -4324,7 +4331,7 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
   if (S.fights) p.mana = Math.min(p.maxMana, p.mana + 2 * p.regen);
   S.fights = (S.fights || 0) + 1;
   Object.assign(p, {spN: 0, sunH: 0, shpt: 0, evb: 0, judg: 0, sin: 0, vUsed: false, shatterN: 0, seal: false, sealHp: 0, ramp: 0 ? S.rampN || 0 : 0, swBlk: 0, swDmg: 0, tenX: 0, ampHt: 0, ampV: 0, ampBu: 0, ampSm: 0, ampSh: 0, ampFz: 0, ampJ: 0, ampS: 0, ampT: 0, ampB: 0, ampP: 0, ampR: 0, swFree: 0, swTen: 0, woundP: 0, woundN: 0, tickB: 0, tickC: 0, cov: null, ten: 0, tenR: 0, lastC: null, lastPrev: null, heat: HEATD() ? 2 + Math.ceil(0 * .6) : 0, thermal: false, em:{holy:0, shadow:0}, nextFree:null, blk:0, stack:0, furyT:0, haloT:0, sil:0, burst:0, blessT:0, lostT:0, bp:false, echoes:0, compFirst:false, cds:{}, free:false, freeLeft:AT('firstbreath') + 0, lsAcc:0, edge:false, flowFree:false, wallUsed:false, kindle:compOn('imp'), bones:0, st:{}});
-  if (!HEATD()) { if (bd('kindled')) p.ten = 1; if (bd('spark')) p.judg = 1; } /* bond perks */
+  if (bd('kindled')) p.ten = 1; if (bd('spark')) p.judg = 1; /* bond perks */
   if (S.comp && COMPANIONS[S.comp] && eqd('bellcollar')) p.echoes = gstp('bellcollar', 1, 5);
   if (S.comp && boon('tr_echo')) p.echoes = Math.min(echoCap(), (p.echoes || 0) + 3);
   if (bX('bleed')) loseHp(bX('bleed'), 'your omens');
@@ -4343,6 +4350,7 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
   if (boon('vane')) { if (S.vane === 0) addSt(p, 'thorns', 3, 99); if (S.vane === 1) addSt(p, 'regen', 2, 99); }
   if (eqd('censer') && !HEATD()) { const n = 2 + Math.floor(ilv('censer') / 4); p.judg = n; p.sin = n; }
   if (boon('stoked') && HEATD()) p.heat = Math.min(heatMax() - 1, (p.heat || 0) + 3); // never starts a fight already overheating
+  if (bd('warmstart')) p.heat = Math.min(heatMax() - 1, (p.heat || 0) + 3);
   if (boon('storm')) p.ult = Math.max(p.ult, Math.floor(p.ultNeed / 2));
   if (boon('locket')) p.ult = p.ultNeed;
   p.opener = boon('opening');
@@ -4417,7 +4425,7 @@ function startTurn() {
 const HEATD = () => DUO_DEF().kind === 'heat', HEAT_MAX = 10;
 const ventAmt = e => !e || !HEATD() ? 0 : (e.vent ? (e.vent + (boon('deepvent') ? 1 : 0)) * (P().heat || 0) * (P().ampV && !e.ampV ? 2 : 1) : 0) + (e.perHeat ? (e.perHeat + (boon('deepvent') ? 1 : 0)) * (P().heat || 0) : 0); // perHeat scales with Heat and keeps it
 function addHeat(n) { const p = P(); if (!HEATD() || !n || false) return; p.heat = Math.max(0, Math.min(heatMax(), (p.heat || 0) + n)); if (p.heat >= heatMax()) overheat(); } // Unbound Rime: Heat stays at 0
-function overheat() { P().ovhT = true; charge(2); const p = P(), d = (false ? 12 : 10) + 3 * Math.min(2, (S.act || 1) - 1) + 0 + (boon('wildheat') ? 5 : 0) - (boon('kindled') ? 3 : 0) + (eqd('coalheart') ? 3 + Math.floor((ilv('coalheart') - 1) / 2) : 0), burn = 0 || p.sunH || boon('kindled') ? 0 : Math.floor(Math.max(1, 4 - Math.ceil(0 * .6)) * 1);
+function overheat() { P().ovhT = true; charge(2); const p = P(), d = (false ? 12 : 10) + 3 * Math.min(2, (S.act || 1) - 1) + 0 + (boon('wildheat') ? 5 : 0) + (bd('hotblood') ? 4 : 0) - (boon('kindled') ? 3 : 0) + (eqd('coalheart') ? 3 + Math.floor((ilv('coalheart') - 1) / 2) : 0), burn = 0 || p.sunH || boon('kindled') ? 0 : Math.floor(Math.max(1, 4 - Math.ceil(0 * .6)) * 1);
   p.heat = 0; log('OVERHEAT! Flame engulfs every enemy for ' + d + '.'); sfx('big'); S.shake = true; fxe('ovh'); fxe('ult', {form: 'angel'});
   alive().forEach(x => { const h = hit(x, d); stat('dmg', h); fxe('hit', {t: x, d, col: 'angel', dead: x.hp <= 0}); if (x.hp <= 0) { x.dying = true; sfx('kill'); } });
   const burnX = compOn('ashwing') ? Math.max(0, burn - 2) : burn; if (burnX) { loseHp(burnX, 'Overheat'); log('The heat sears you for ' + burnX + '.'); }
@@ -4725,7 +4733,7 @@ function switchForm() {
   p.mana -= cost;
   if (cost && Math.random() < .2 * 0) { p.mana = Math.min(p.maxMana, p.mana + cost); log('Clarity refunds the switch.'); }
   if (boon('stubborn')) { loseHp(3, 'the Stubborn Chain'); p.stub = 0; }
-  flipForm(); if (boon('twinwounds') && !HEATD()) { p.judg = 0; p.sin = 0; } P().swPend = true; P().swT = (P().swT || 0) + 1; if (P().swT === 1 && !HEATD()) { if (bd('quickhand')) draw(1); if (bd('secondwind')) P().ap += 1; if (bd('twinsoul')) healP(2); } compCombo('switch', P().swT); tutEvent('switch'); S.medalFx = 'sw'; charge(2); reactSwitch();
+  flipForm(); if (boon('twinwounds') && !HEATD()) { p.judg = 0; p.sin = 0; } P().swPend = true; P().swT = (P().swT || 0) + 1; if (P().swT === 1) { if (bd('quickhand')) draw(1); if (bd('secondwind')) P().ap += 1; if (bd('twinsoul')) healP(2); } compCombo('switch', P().swT); tutEvent('switch'); S.medalFx = 'sw'; charge(2); reactSwitch();
   if (boon('martyr')) { loseHp(2); log("Martyr's Turn: the change costs 2 life."); return after(); }
   if (P().swDmg) return after();
   render();
@@ -4737,7 +4745,7 @@ function flipForm() {
   if (S.f && p.swBlk) p.blk += blkOf(p.swBlk); if (S.f && p.swDmg) alive().forEach(t => pureHit(t, p.swDmg, 'Two Hearts: '));
   if (p.form === 'angel' && p.bp) { p.bp = false; p.blk += p.lostT; log('Your spilled blood hardens. +' + p.lostT + ' block.'); }
   if (S.f && true) { // One Body / Thermal Cycle: what one form stored, the other spends
-    if (HEATD()) { if (p.form === 'demon' && p.heat) { const h = p.heat; p.blk += h; alive().forEach(t => addSt(t, 'chill', 1, 2)); p.heat = Math.floor(h / 2); log('Thermal cycle: ' + h + ' Heat becomes block and Chill.'); fxe('call', {txt: 'Quench +' + h}); }
+    if (HEATD()) { if (p.form === 'demon' && p.heat) { const h = p.heat; p.blk += h + (bd('hoarfrost') ? 5 : 0); alive().forEach(t => addSt(t, 'chill', bd('deepchill') ? 2 : 1, 2)); p.heat = Math.floor(h / 2); log('Thermal cycle: ' + h + ' Heat becomes block and Chill.'); fxe('call', {txt: 'Quench +' + h}); }
       if (p.form === 'angel' && alive().some(t => stOn(t, 'chill'))) { p.shatterN = 4; log('Thermal cycle: your next Ember card shatters the Chilled for +4.'); } } }
   if (S.f) {
     if (p.form === 'angel' && eqd('dawnstone')) addSt(p, 'ward', gsr('dawnstone', 3, .5), 2);
@@ -4849,7 +4857,7 @@ async function endTurn() { const armK = S.f ? F().cArm : null; if (S.f) F().cArm
   if (!HEATD() && !boon('ledger')) { const cool = Math.max(0, (compOn('vesper') ? 1 : 2) - (eqd('judgeseal') ? 1 : 0)); if (p.judg && p.judg >= (p.j0 || 0)) p.judg = Math.max(0, p.judg - Math.max(0, cool - (bd('keptj') ? 1 : 0))); if (p.sin && p.sin >= (p.s0 || 0)) p.sin = Math.max(0, p.sin - Math.max(0, cool - (bd('kepts') ? 1 : 0))); } // an unspent meter cools by 2
   p.tenR = 0; /* an unspent release fades with the turn */
   if (!HEATD()) { p.stack = F().bound ? 1 : p.stack + 1; if (p.form === 'demon') { const bl = Math.max(0, Math.floor(p.stack * 1) - (bd('slowblood') ? 1 : 0)) * (boon('redcommunion') ? 2 : 1); if (bl && boon('redcommunion')) p.redM = (p.redM || 0) + 2; if (bl) { loseHp(bl, "the Demon's bleed"); log('The Demon feeds on you for ' + bl + '.'); } } }
-  else if (p.form === 'demon' && p.heat && true) { const cool = 0 >= 3 ? 0 : 1; p.heat = Math.max(0, p.heat - cool); }
+  else if (p.form === 'demon' && p.heat && true) { const cool = bd('bankcoals') ? 0 : 1; p.heat = Math.max(0, p.heat - cool); }
   if (p.furyT) p.furyT--;
   if (p.em) { if (p.em.holy) p.em.holy--; if (p.em.shadow) p.em.shadow--; }
   if (p.sil) p.sil--;
@@ -8589,7 +8597,7 @@ const artK = f => HEATD() ? (f === 'demon' ? 'frost' : 'fire') : f;
 const talIcon = (art, f) => sprite('art-' + art + '-' + artK(f === 'twin' ? 'angel' : f));
 function bondView(lv) { const L = lv.L, duo = META.duoSel || 'fallen', B = BONDS[duo] || [], ten = [[TEN_LV[0], 4], [TEN_LV[1], 5]];
   const rows = B.map(t => ({lv: t.lv, t})).concat(ten.map(([l, n]) => ({lv: l, n}))).sort((a, b) => a.lv - b.lv);
-  const ic = o => sprite('art-' + o.art + '-' + o.f, 'bic');
+  const ic = o => sprite('art-' + o.art + '-' + artK(o.f), 'bic');
   return `<div class="dlv tlv"><span class="dlvn">Level <b>${L}</b></span><span class="dlvb kbar"><i style="width:${Math.round(100 * lv.into / Math.max(1, lv.need))}%"></i></span><span class="dlvx">${lv.into} / ${lv.need}</span></div><i class="pg-split"></i>
     <p class="bondp">${B.length ? (S.p ? 'Locked during a run.' : 'Pick one of each pair. Change them between runs.') : 'Cards build Tension. Switching pours it into your next card.'}</p>
     <div class="bonds">${rows.map(r => { const open = L >= r.lv;
@@ -8840,6 +8848,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.145', d: '6 Dec', n: ["Ember & Rime get their own bond: pick one of two perks every few levels, from Warm Start to Hoarfrost"]},
   {v: '0.144.1', d: '6 Dec', n: ["Twin Souls only heals on your own first switch each turn, not on Swap cards"]},
   {v: '0.144', d: '6 Dec', n: ["Gear you don't want can be melted into souls. Melted gear never drops again", "The Fallen's talents are now a bond: every few levels, pick one of two perks. Change them between runs"]},
   {v: '0.143.2', d: '5 Dec', n: ["Hit words that land together fan out in different directions, so you can read each one"]},
