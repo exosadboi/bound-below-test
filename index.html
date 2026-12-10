@@ -2164,7 +2164,7 @@ x-i.pi{display:inline-block;width:1em;height:1em;vertical-align:-.12em;flex:none
 .rw.blocked{filter:grayscale(.8) brightness(.7)} .rw.blocked .rwdesc{color:#ff8a7a}
 .rwtake{min-width:72px;min-height:48px;padding:0 10px;border:4px solid transparent;border-image:var(--k-pri) 16 fill / 16px stretch;background:none;color:#2a1a0c;font:400 16px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 0 rgba(255,236,190,.5);cursor:pointer}
 .rwtake:active{transform:translateY(2px);filter:brightness(.85)} .rwtake:disabled{border-image-source:var(--k-btn);color:var(--dim)}
-.spoils2 .schest img{height:96px!important;width:auto!important} .spoils2 .schest{margin-bottom:-4px} .spoils2 h2{margin-top:0!important}
+.spoils2 .schest img{height:132px!important;width:auto!important} .spoils2 .schest{margin-bottom:-4px} .spoils2 h2{margin-top:0!important}
 .rw{min-height:84px}
 /* the rest of the run screens */
 .end2 .pg-body{justify-content:flex-start!important;padding-top:6px}
@@ -2880,7 +2880,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.156.2-test'; // bump for every build you send to testers
+const VERSION = '0.156.3-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -8844,6 +8844,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.156.3', d: '11 Dec', n: ['Bigger chests after fights and on the Spoils screen']},
   {v: '0.156.2', d: '10 Dec', n: ['Enemy trait chips easier to tap on small phones']},
   {v: '0.156.1', d: '10 Dec', n: ['Doors back to full size', 'Small phones: enemies in crowded fights no longer shrink below their true size']},
   {v: '0.156', d: '10 Dec', n: ['Art pass: every picture is drawn on whole screen pixels, never blurry or squashed', 'Doors and event pictures one size everywhere; small icons use a crisp half-size copy', 'Codex enemies share one scale', 'Loot frames: one bone frame for every rarity, a gem shows the rarity', 'Tabs, chips and small buttons use the bone frame', 'Icons flattened to fewer colours']},
@@ -9815,7 +9816,7 @@ function snapArt(root = $app) {
     let nw = im.naturalWidth, nh = im.naturalHeight, s = m * (/contain|scale-down/.test(cs.objectFit) ? Math.min(im.offsetWidth / nw, im.offsetHeight / nh) : im.offsetWidth / nw);
     if (s < .99 && nw >= 16) { try { im.src = halfArt(im); nw >>= 1; nh >>= 1; s *= 2; im.dataset.snapw = 1; } catch (e) {} } // tainted canvas: keep the original
     if (s < .99 && nw >= 16) { s = 1; } // still too small: grow to 1x rather than blur
-    const cap = im.closest('.door') ? 4 : 2; /* doors are the screen's centrepiece: fill their slot */
+    const cap = im.closest('.door,.chest2,.schest') ? 4 : 2; /* doors and chests are the screen's centrepiece: fill their slot */
     let dots = Math.max(Math.round(dpr), Math.floor(Math.min(s, cap) * dpr + .06)); if (s < cap && (dots + 1) / (s * dpr) < 1.05) dots++; // a hair over the slot beats a whole dot smaller
     if (cs.position === 'absolute' && ![...im.parentElement.children].some(x => x !== im && x.tagName === 'IMG' && getComputedStyle(x).position !== 'absolute')) { const dw = (im.offsetWidth - nw * dots / dpr / m) / 2, dh = (im.offsetHeight - nh * dots / dpr / m) / 2; im.style.setProperty('margin-left', dw + 'px', 'important'); im.style.setProperty('margin-top', dh + 'px', 'important'); } // stay centred in the slot; animation frames stay on their base frame
     im.dataset.snap = 1; im.style.setProperty('max-width', 'none', 'important'); im.style.setProperty('flex', 'none', 'important'); im.style.setProperty('object-fit', 'fill', 'important');
