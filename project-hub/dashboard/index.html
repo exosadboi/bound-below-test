@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project hub</title>
+<meta name="claude:search" content="A personal project hub drawn like an engineering drawing: graph-paper ground, a title block for each project, segmented gauges showing how many standards are met, and freshness bars. Each project is built from flexible blocks (links, service status, tools, checklists, records, updates, notes) with a computed list of what is missing. A Toolbox view maps which tools and repos connect which projects. Similar to a spec sheet, a blueprint or a Notion project board.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise and calm, a workshop record rather than an app.
+   IDEA: the engineering drawing: graph paper, a ruled title block per project, revisions as a log.
+   PICTURE: segmented standards gauges and a wiring map of which tools join which projects.
+   COLOUR and TYPE: drafting paper and drafting ink (blueprint at night), one colour per project, green/amber/red only for state; Archivo condensed + IBM Plex Sans.
+   LAYOUT: divider tabs across the top, title block full width, missing-items column beside a masonry of sheets. */
+:root{color-scheme:light dark;--paper:light-dark(#f5f4ee,#0e1723);--grid:light-dark(rgba(20,50,80,.075),rgba(130,175,220,.07));--sheet:light-dark(#fffefa,#122032);--ink:light-dark(#14202e,#dfe8f1);--mut:light-dark(#5b6675,#8fa1b4);--rule:light-dark(#cfd3d6,#2a3b50);--ok:#1f9d62;--warn:#c98500;--bad:#cf3f37}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.cond{font-family:Archivo,"Arial Narrow",sans-serif;font-stretch:72%;font-weight:700;margin:0;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--ink);background:var(--sheet);border-radius:2px;min-height:44px;padding:0 14px;font-weight:500}
+:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--ink);display:flex;align-items:flex-end;gap:4px;padding:10px max(3vw,12px) 0;overflow-x:auto}
+.top .brand{font-size:22px;margin:0 14px 10px 0;flex:none}
+.tab{flex:none;border:1.5px solid var(--ink);border-bottom:0;border-radius:6px 6px 0 0;background:var(--sheet);display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;margin-bottom:-2px;opacity:.72}
+.tab i{width:10px;height:10px;border-radius:50%;background:var(--pc,var(--ink))}
+.tab.on{opacity:1;border-bottom:2px solid var(--sheet);border-top:4px solid var(--pc,var(--ink))}
+.tab.plain{border-style:dashed}
+.wrap{padding:22px max(3vw,12px) 60px;max-width:1400px;margin:0 auto}
+.tb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--sheet);border:solid var(--ink);border-width:2px .5px .5px 2px;margin-bottom:22px}
+.tb>div{background:var(--sheet);border:solid var(--ink);border-width:0 1.5px 1.5px 0;padding:10px 14px;display:flex;flex-direction:column;gap:2px;justify-content:center}
+.tb .full{grid-column:1/-1}
+.tb .name{flex-direction:row;align-items:center;gap:16px;padding:16px 18px;background:var(--pc);color:#fff}
+.tb .name h1{font-size:clamp(34px,6vw,52px);flex:1;text-wrap:balance}
+.tb .name button{background:transparent;border-color:rgba(255,255,255,.6);color:#fff}
+.lb{font-size:13px;color:var(--mut)}
+.v{font-weight:600;font-size:17px}
+.big{font:700 clamp(30px,4vw,42px)/1 Archivo,sans-serif;font-stretch:72%}
+.fresh{height:5px;background:var(--rule);margin-top:6px}.fresh i{display:block;height:100%}
+.gcell{flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:12px}
+.gcell .v{white-space:nowrap}
+.gauge text{font:700 17px Archivo,sans-serif;font-stretch:72%;fill:var(--ink)}
+.proj{display:grid;grid-template-columns:290px minmax(0,1fr);gap:22px;align-items:start}
+.miss{background:var(--sheet);border:2px solid var(--ink);position:sticky;top:76px}
+.miss summary{list-style:none;cursor:pointer}.miss summary::-webkit-details-marker{display:none}.miss:not([open]) h2{border:0}.miss h2 small{font:500 13px 'IBM Plex Sans',sans-serif;color:var(--mut);margin-left:auto;margin-right:10px;align-self:center}
+.miss h2{font-size:22px;padding:12px 14px;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between}
+.miss ol{margin:0;padding:6px 14px 10px 34px}.miss li{padding:5px 0;border-bottom:1px dashed var(--rule)}.miss li:last-child{border:0}
+.miss p{margin:0;padding:10px 14px;font-size:14px;color:var(--mut);border-top:1.5px solid var(--ink)}
+.sheets{columns:330px 3;column-gap:18px}
+.sheet{break-inside:avoid;display:inline-block!important;background:var(--sheet);border:1.5px solid var(--ink);margin:14px 0 18px;position:relative;display:block;width:100%}
+.sheet .flag{position:absolute;top:-14px;left:-1.5px;font-size:12px;background:var(--ink);color:var(--paper);padding:1px 8px}
+.sheet header{display:flex;align-items:center;gap:4px;padding:12px 12px 6px 14px}
+.sheet h2{font-size:22px;flex:1}
+.sheet header button{min-height:36px;padding:0 8px;border-color:transparent;background:none;color:var(--mut);font-size:13px}
+.sheet header button:hover{border-color:var(--rule);color:var(--ink)}
+.sb{padding:0 14px 12px}
+.add{width:100%;border-style:dashed;min-height:90px;background:transparent;color:var(--mut);margin-top:14px}
+ul.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--rule)}.rows li:first-child{border:0}
+.t{flex:1}.rows small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.rows a{font-weight:600;text-decoration:none;border-bottom:1.5px solid var(--rule)}.rows a:hover{border-color:currentColor}
+.tag{flex:none;font-size:12px;padding:0 7px;border:1px solid var(--rule);color:var(--mut);white-space:nowrap}
+.dot{flex:none;width:11px;height:11px;border-radius:50%;margin-top:7px;background:var(--mut)}
+.s-up{background:var(--ok)}.s-degraded{background:var(--warn)}.s-down{background:var(--bad)}
+.copy{min-height:32px;padding:0 9px;font-size:13px;flex:none;border-color:var(--rule)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ok);flex:none}
+.chk.done span{color:var(--mut);text-decoration:line-through}
+.blank{color:var(--bad);font-size:13px;font-style:italic}
+.sub{color:var(--mut);font-size:13px;margin:0 0 6px}
+.empty{color:var(--mut);font-size:14px;margin:2px 0 6px}
+.notes p{margin:0 0 10px;white-space:pre-wrap}
+.qa{display:flex;gap:6px;margin-top:8px}.qa input{min-height:40px;padding:6px 10px}.qa button{min-height:40px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.card{border:2px solid var(--ink);background:var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:1.5px;cursor:pointer;text-align:left;padding:0;min-height:0;border-radius:0}
+.card>div{background:var(--sheet);padding:10px 12px}
+.card .name{grid-column:1/-1;background:var(--pc);color:#fff;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .name h2{font-size:28px}.card .name span{font-size:13px;opacity:.9}
+.card .wide{grid-column:1/-1}
+.card:hover{outline:3px solid var(--pc);outline-offset:2px}
+.arch{margin-top:26px;color:var(--mut);font-size:14px}.arch button{margin:6px 6px 0 0;min-height:36px;border-color:var(--rule)}
+.fig{position:relative;background:var(--sheet);border:2px solid var(--ink);margin-bottom:22px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:500 13px "IBM Plex Sans",sans-serif;fill:var(--ink)}.fig .sh{font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;align-items:start}
+.cols .sheet{margin:14px 0 0}
+dialog{border:2px solid var(--ink);border-radius:0;padding:0;width:min(760px,94vw);background:var(--sheet);color:var(--ink)}
+dialog::backdrop{background:rgba(10,16,24,.55)}
+dialog form{padding:20px;display:grid;gap:12px}dialog h2{font-size:28px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input,select,textarea{font-size:16px;border:1.5px solid var(--rule);border-radius:2px;padding:10px 12px;background:var(--paper);min-height:44px;width:100%}
+textarea{min-height:120px;resize:vertical}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw label{width:44px;height:44px;background:var(--c);display:grid;place-items:center;cursor:pointer}
+.sw input{appearance:none;width:16px;height:16px;min-height:0;padding:0;border:2px solid #fff;border-radius:50%;background:none}.sw input:checked{background:#fff}
+.row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr)) auto;gap:6px;align-items:center}
+.row input[type=checkbox]{width:22px;height:22px;min-height:0;justify-self:center}
+.hd{font-size:12px;color:var(--mut)}
+.foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding-top:6px}
+.foot .del{margin-right:auto;color:var(--bad);border-color:var(--bad)}
+.pri{background:var(--ink);color:var(--sheet)}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.types button{text-align:left;padding:12px;height:auto}.types small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.note{background:var(--sheet);border:2px solid var(--ink);padding:24px;max-width:620px}
+#toast{position:fixed;bottom:16px;left:50%;translate:-50% 0;background:var(--ink);color:var(--paper);padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:900px){.proj{grid-template-columns:minmax(0,1fr)}.miss{position:static}.top .brand{display:none}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr);padding:10px 0;border-top:1px solid var(--rule)}.row.hdr{display:none}.tb .name{flex-wrap:wrap}}
+</style></head><body>
+<nav class="top" id="tabs"><span class="brand cond">Project hub</span></nav>
+<main class="wrap" id="main"><div class="note"><p>Loading your projects…</p></div></main>
+<dialog id="dlg"><form id="form"></form></dialog>
+<div id="toast" role="status"></div>
+<script>{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const https=u=>/^https:\/\//i.test(String(u||''))?String(u):null;
+const host=u=>{try{return new URL(u).host}catch(e){return String(u||'')}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const COLORS=['#0d7a5f','#2f5bd3','#b4442c','#6a45b8','#a35f10','#2b3440'];
+const col=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:COLORS[5];
+const STATUSES=['Active','Planning','Paused','Done','Archived'];
+const TYPES={
+ links:{name:'Links',hint:'Repos, sites, docs, logins',cols:[['label','Label'],['url','URL'],['note','Note']]},
+ services:{name:'Service status',hint:'Up, degraded or down',cols:[['name','Service'],['state','State',['up','degraded','down','unknown']],['url','Open URL'],['note','Note']]},
+ tools:{name:'Stack & tools',hint:'Software, repos, skills, accounts',cols:[['name','Name'],['kind','Kind',['software','repo','skill','service','account','hardware']],['url','URL'],['note','What it is for']]},
+ checklist:{name:'Checklist',hint:'Tasks or standards to tick off',cols:[['text','Task'],['done','Done','bool']]},
+ facts:{name:'Records',hint:'Versions, IPs, ports. No passwords',cols:[['key','Field'],['value','Value']]},
+ log:{name:'Updates',hint:'What happened, newest first',cols:[['date','Date'],['text','Update']]},
+ notes:{name:'Notes',hint:'Free text',text:true}};
+let missOpen=false,desk=null,inst='',db=null,projects={},loaded=false,failed='',view=location.hash.slice(1),mapData=null;
+const all=()=>Object.values(projects).sort((a,b)=>(a.order??99)-(b.order??99)||String(a.name).localeCompare(String(b.name)));
+const live=()=>all().filter(p=>p.status!=='Archived');
+const rel=t=>{if(!t)return'never';const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const age=p=>p.updated?(Date.now()-p.updated)/864e5:99;
+const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const itemsOf=b=>Array.isArray(b.items)?b.items:[];
+const isStd=b=>b.type==='checklist'&&/standard/i.test(b.title||'');
+function std(p){const b=(p.blocks||[]).find(isStd);if(!b)return null;const it=itemsOf(b);return{d:it.filter(x=>x.done).length,n:it.length}}
+function gaps(p){const g=[];if(!p.next)g.push('No next step set');
+ for(const b of p.blocks||[]){const it=itemsOf(b),nm=b.title||TYPES[b.type]?.name||'Block';
+  if(isStd(b))it.filter(x=>!x.done).forEach(x=>g.push(x.text));
+  else if(b.type==='facts'){it.filter(x=>!String(x.value||'').trim()).forEach(x=>g.push('Record: '+x.key));if(!it.length)g.push(nm+' is empty')}
+  else if(b.type==='notes'){if(!b.text)g.push(nm+' is empty')}
+  else if(b.type!=='log'&&b.type!=='checklist'&&!it.length)g.push(nm+' is empty')}
+ if(age(p)>30&&!['Paused','Done','Archived'].includes(p.status))g.push('No update in 30 days');
+ return g}
+const openTasks=p=>(p.blocks||[]).filter(b=>b.type==='checklist'&&!isStd(b)).flatMap(b=>itemsOf(b).filter(x=>!x.done));
+function gauge(s,size=78){const c=size/2,r=c-8;
+ if(!s||!s.n)return`<svg class="gauge" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="No standards yet"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--rule)" stroke-width="7" stroke-dasharray="3 5"/><text x="${c}" y="${c}" dy=".35em" text-anchor="middle">–</text></svg>`;
+ const n=s.n,gap=n>1?.09:0,pt=a=>[(c+r*Math.sin(a)).toFixed(2),(c-r*Math.cos(a)).toFixed(2)];let d='';
+ for(let i=0;i<n;i++){const a0=i/n*2*Math.PI+gap/2,a1=(i+1)/n*2*Math.PI-gap/2-(n===1?.001:0),[x0,y0]=pt(a0),[x1,y1]=pt(a1);
+  d+=`<path d="M${x0} ${y0}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}" fill="none" stroke-width="7" stroke="${i<s.d?'var(--pc,var(--ok))':'var(--rule)'}"/>`}
+ return`<svg class="gauge" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${s.d} of ${n} standards met">${d}<text x="${c}" y="${c}" dy=".35em" text-anchor="middle">${s.d}/${n}</text></svg>`}
+function fresh(p){const a=age(p),w=Math.max(4,100-a/30*100),c=a<14?'var(--ok)':a<30?'var(--warn)':'var(--bad)';return`<div class="fresh" title="Freshness"><i style="width:${w}%;background:${c}"></i></div>`}
+const q={};
+function save(p){p.updated=Date.now();projects[p.id]=p;render();if(!db){toast('Not connected: change not saved');return}
+ const data=clone(p);q[p.id]=(q[p.id]||Promise.resolve()).then(()=>db.doc('projects/'+p.id).set(data)).catch(e=>toast('Save failed: '+(e&&e.message||e)))}
+function drop(id){delete projects[id];go('');db&&db.doc('projects/'+id).delete().catch(e=>toast('Delete failed: '+(e&&e.message||e)))}
+function go(v){view=v;if(location.hash.slice(1)!==v)location.hash=v;render();scrollTo(0,0)}
+addEventListener('hashchange',()=>{view=location.hash.slice(1);render()});
+
+function body(b,bi){const it=itemsOf(b),T=TYPES[b.type];
+ if(!T)return`<p class="empty">Unknown block type.</p>`;
+ if(T.text)return b.text?`<div class="notes">${String(b.text).split(/\n{2,}/).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:`<p class="empty">No notes yet.</p>`;
+ const qa=ph=>`<form class="qa" data-qa="${bi}"><input placeholder="${ph}" aria-label="${ph}"><button>Add</button></form>`;
+ if(!it.length&&b.type!=='checklist'&&b.type!=='log')return`<p class="empty">Nothing here yet. Use Edit to add ${esc(T.hint.toLowerCase())}.</p>`;
+ const link=(label,url)=>https(url)?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`:`<span>${esc(label)}</span>`;
+ const cp=v=>v&&!https(v)?`<button class="copy" data-copy="${esc(v)}">Copy</button>`:'';
+ switch(b.type){
+ case'links':return`<ul class="rows">${it.map(x=>`<li><div class="t">${link(x.label||host(x.url),x.url)}<small>${esc([https(x.url)?host(x.url):x.url,x.note].filter(Boolean).join(' · '))}</small></div>${cp(x.url)}</li>`).join('')}</ul>`;
+ case'services':{const c={};it.forEach(x=>c[x.state||'unknown']=(c[x.state||'unknown']||0)+1);
+  return`<p class="sub">${esc(Object.entries(c).map(([k,n])=>n+' '+k).join(' · '))}${b.checked?' · checked '+esc(rel(b.checked)):''}</p><ul class="rows">${it.map(x=>`<li><span class="dot s-${esc(x.state||'unknown')}"></span><div class="t">${link(x.name,x.url)}<small>${esc([x.state||'unknown',x.note].filter(Boolean).join(' · '))}</small></div>${cp(x.url)}</li>`).join('')}</ul>`}
+ case'tools':return`<ul class="rows">${it.map(x=>`<li><div class="t">${link(x.name,x.url)}<small>${esc(x.note)}</small></div><span class="tag">${esc(x.kind||'tool')}</span></li>`).join('')}</ul>`;
+ case'checklist':{const d=it.filter(x=>x.done).length;
+  return`${it.length?`<p class="sub">${d} of ${it.length} done</p>`:''}${it.map((x,i)=>`<label class="chk${x.done?' done':''}"><input type="checkbox" data-tick="${bi}:${i}"${x.done?' checked':''}><span>${esc(x.text)}</span></label>`).join('')}${qa(isStd(b)?'Add a standard':'Add a task')}`}
+ case'facts':return`<ul class="rows">${it.map(x=>`<li><div class="t"><small>${esc(x.key)}</small>${String(x.value||'').trim()?esc(x.value):'<span class="blank">missing</span>'}</div>${x.value?`<button class="copy" data-copy="${esc(x.value)}">Copy</button>`:''}</li>`).join('')}</ul>`;
+ case'log':return`<ul class="rows">${it.slice(0,8).map(x=>`<li><span class="tag">${esc(x.date)}</span><div class="t">${esc(x.text)}</div></li>`).join('')}</ul>${it.length>8?`<p class="sub">${it.length-8} older updates in Edit</p>`:''}${qa('Add an update')}`;
+ }}
+
+function tabs(){const L=live(),A=all().filter(p=>p.status==='Archived'),pv=projects[view];
+ $('#tabs').innerHTML=`<span class="brand cond">Project hub</span><button class="tab${!view?' on':''}" data-go="">Overview</button>${L.map(p=>`<button class="tab${view===p.id?' on':''}" data-go="${esc(p.id)}" style="--pc:${col(p.color)}"><i></i>${esc(p.name||'Untitled')}</button>`).join('')}${pv&&pv.status==='Archived'?`<button class="tab on" style="--pc:${col(pv.color)}"><i></i>${esc(pv.name)}</button>`:''}<button class="tab${view==='toolbox'?' on':''}" data-go="toolbox" style="--pc:var(--ok)">Toolbox</button><button class="tab plain" data-act="newp">+ New</button>${inst?`<button class="tab plain" data-act="install">${inst==='installed'?'Open app':'Install app'}</button>`:''}`;
+ const on=$('#tabs .on');on&&on.scrollIntoView({block:'nearest',inline:'nearest'})}
+
+function render(){tabs();const m=$('#main');
+ if(failed){m.innerHTML=`<div class="note"><h2>Can't reach your saved projects</h2><p>${esc(failed)}</p><p>Open this page from claude.ai while signed in. Projects are stored with this artifact, so they appear on every device signed in to your account.</p></div>`;return}
+ if(!loaded){m.innerHTML=`<div class="note"><p>Loading your projects…</p></div>`;return}
+ if(view==='toolbox')return toolbox(m);
+ const p=projects[view];if(!p)return overview(m);
+ const bl=Array.isArray(p.blocks)?p.blocks:[],g=gaps(p),s=std(p),ot=openTasks(p).length;
+ m.innerHTML=`<section class="tb" style="--pc:${col(p.color)}"><div class="full name"><h1>${esc(p.name)}</h1><button data-act="editp">Edit project</button></div>
+ <div><span class="lb">Status</span><span class="v">${esc(p.status||'Active')}</span></div><div><span class="lb">Type</span><span class="v">${esc(p.type||'General')}</span></div>
+ <div><span class="lb">Last update</span><span class="v">${esc(rel(p.updated))}</span>${fresh(p)}</div><div class="gcell">${gauge(s,64)}<span><span class="lb">Standards</span><br><span class="v">${s?Math.round(s.d/s.n*100)+'% met':'None yet'}</span></span></div>
+ <div><span class="lb">Open tasks</span><span class="v">${ot}</span></div>
+ ${p.summary?`<div class="full"><span class="lb">Goal</span><span>${esc(p.summary)}</span></div>`:''}<div class="full"><span class="lb">Next up</span><span class="v">${p.next?esc(p.next):'<span class="blank">missing</span>'}</span></div></section>
+ <div class="proj" style="--pc:${col(p.color)}"><details class="miss"${innerWidth>900||missOpen?' open':''}><summary><h2>What's missing<small>${innerWidth>900?'':'Show'}</small><span>${g.length}</span></h2></summary>${g.length?`<ol>${g.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<p style="border:0">Nothing missing. Every standard is met and every record filled.</p>`}<p>Ask Claude "what's missing on ${esc(p.name)}?" for a full audit with fixes.</p></details>
+ <div><div class="sheets">${bl.map((b,i)=>`<article class="sheet" data-b="${i}"><span class="flag">${esc(TYPES[b.type]?.name||b.type)}</span><header><h2>${esc(b.title||TYPES[b.type]?.name||'Block')}</h2>${i>0?`<button data-act="up" aria-label="Move up">Up</button>`:''}${i<bl.length-1?`<button data-act="down" aria-label="Move down">Down</button>`:''}<button data-act="editb">Edit</button></header><div class="sb">${body(b,i)}</div></article>`).join('')}</div><button class="add" data-act="addb">+ Add a block</button></div></div>`}
+
+function overview(m){const L=live(),A=all().filter(p=>p.status==='Archived');
+ if(!all().length){m.innerHTML=`<div class="note"><h2>No projects yet</h2><p>Each project gets a title block, standards to meet and blocks you choose: links, service status, tools, checklists, records, updates and notes.</p><button class="pri" data-act="newp">Create your first project</button></div>`;return}
+ const G=L.reduce((n,p)=>n+gaps(p).length,0),O=L.reduce((n,p)=>n+openTasks(p).length,0),S=L.filter(p=>age(p)>30&&!['Paused','Done'].includes(p.status)).length;
+ m.innerHTML=`<section class="tb" style="--pc:var(--ink)"><div class="full name" style="background:var(--ink);color:var(--paper)"><h1>Everything at a glance</h1></div>
+ <div><span class="lb">Projects</span><span class="big">${L.length}</span></div><div><span class="lb">Missing items</span><span class="big">${G}</span></div><div><span class="lb">Open tasks</span><span class="big">${O}</span></div><div><span class="lb">Stale, 30+ days</span><span class="big">${S}</span></div></section>
+ <div class="cards">${L.map(p=>{const s=std(p),g=gaps(p);return`<button class="card" data-go="${esc(p.id)}" style="--pc:${col(p.color)}"><div class="name"><h2>${esc(p.name)}</h2><span>${esc(p.status||'Active')}</span></div>
+ <div style="display:flex;gap:10px;align-items:center">${gauge(s,64)}<span><span class="lb">Standards</span><br><span class="v">${s?s.d+' of '+s.n:'None'}</span></span></div><div><span class="lb">Updated</span><br><span class="v">${esc(rel(p.updated))}</span>${fresh(p)}</div>
+ <div><span class="lb">Missing</span><br><span class="v">${g.length}</span></div><div><span class="lb">Open tasks</span><br><span class="v">${openTasks(p).length}</span></div>
+ <div class="wide"><span class="lb">Next up</span><br>${p.next?esc(p.next):'<span class="blank">missing</span>'}</div></button>`}).join('')}</div>
+ ${A.length?`<div class="arch">Archived: ${A.map(p=>`<button data-go="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`:''}`}
+
+function toolbox(m){const L=live(),tools={},open=[],alerts=[];
+ L.forEach((p,pi)=>{for(const b of p.blocks||[]){const it=itemsOf(b);
+  if(b.type==='tools')for(const x of it){const k=String(x.name||'').trim().toLowerCase();if(!k)continue;const t=tools[k]||(tools[k]={...x,pi:[]});if(!t.url&&x.url)t.url=x.url;if(!t.pi.includes(pi))t.pi.push(pi)}
+  if(b.type==='checklist'&&!isStd(b))for(const x of it)if(!x.done)open.push({p,text:x.text});
+  if(b.type==='services')for(const x of it)if(x.state==='down'||x.state==='degraded')alerts.push({p,x})}});
+ const T=Object.values(tools).sort((a,b)=>String(a.kind).localeCompare(String(b.kind))||b.pi.length-a.pi.length),kinds={};T.forEach(t=>(kinds[t.kind||'tool']=kinds[t.kind||'tool']||[]).push(t));
+ const shared=T.filter(t=>t.pi.length>1).length;
+ mapData={P:L,T};
+ const ln=(n,u)=>https(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`:esc(n);
+ m.innerHTML=`<section class="tb"><div class="full name" style="background:var(--ok)"><h1>Toolbox</h1></div><div><span class="lb">Tools and repos</span><span class="big">${T.length}</span></div><div><span class="lb">Shared by 2+ projects</span><span class="big">${shared}</span></div><div><span class="lb">Open tasks</span><span class="big">${open.length}</span></div><div><span class="lb">Services need attention</span><span class="big">${alerts.length}</span></div></section>
+ ${T.length?`<h2 style="font-size:26px;margin:0 0 10px">How it links up</h2><div class="fig" id="mapfig"><svg id="map" role="img" aria-label="Map of which tools each project uses"></svg></div>`:''}
+ <div class="cols"><article class="sheet"><span class="flag">Alerts</span><header><h2>Needs attention</h2></header><div class="sb">${alerts.length?`<ul class="rows">${alerts.map(a=>`<li><span class="dot s-${esc(a.x.state)}"></span><div class="t">${ln(a.x.name,a.x.url)}<small>${esc(a.p.name)} · ${esc(a.x.state)}${a.x.note?' · '+esc(a.x.note):''}</small></div></li>`).join('')}</ul>`:`<p class="empty">No services marked down or degraded.</p>`}</div></article>
+ <article class="sheet"><span class="flag">Tasks</span><header><h2>Open tasks</h2></header><div class="sb">${open.length?`<ul class="rows">${open.slice(0,25).map(o=>`<li><span class="dot" style="background:${col(o.p.color)}"></span><div class="t">${esc(o.text)}<small>${esc(o.p.name)}</small></div></li>`).join('')}</ul>`:`<p class="empty">No open tasks. Standards gaps are listed on each project.</p>`}</div></article>
+ ${Object.entries(kinds).map(([k,a])=>`<article class="sheet"><span class="flag">${a.length}</span><header><h2>${esc(k[0].toUpperCase()+k.slice(1))}</h2></header><div class="sb"><ul class="rows">${a.map(t=>`<li><div class="t">${ln(t.name,t.url)}<small>${esc([t.note,'Used in '+t.pi.map(i=>L[i].name).join(', ')].filter(Boolean).join(' · '))}</small></div></li>`).join('')}</ul></div></article>`).join('')||`<article class="sheet"><div class="sb"><p class="empty">Add a Stack & tools block to a project and its items gather here.</p></div></article>`}</div>`;
+ const f=$('#mapfig');if(f)mapRO.observe(f)}
+function drawMap(){const s=$('#map');if(!s||!mapData)return;const{P,T}=mapData,W=s.clientWidth;if(!W)return;
+ const narrow=W<560,rowH=narrow?30:32,H=Math.max(P.length*56,T.length*rowH)+28;s.parentElement.style.height=H+'px';
+ const x1=Math.round(W*(narrow?.33:.22)),x2=Math.round(W*(narrow?.62:.68)),cut=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
+ const py=i=>14+(i+.5)*(H-28)/P.length,ty=i=>14+(i+.5)*(H-28)/T.length;
+ let out='';T.forEach((t,j)=>t.pi.forEach(i=>{const a=py(i),b=ty(j),m=(x1+x2)/2;out+=`<path d="M${x1} ${a}C${m} ${a} ${m} ${b} ${x2} ${b}" fill="none" stroke="${col(P[i].color)}" stroke-width="${t.pi.length>1?3:1.6}" opacity=".8"/>`}));
+ P.forEach((p,i)=>{out+=`<circle cx="${x1}" cy="${py(i)}" r="7" fill="${col(p.color)}"/><text x="${x1-14}" y="${py(i)}" dy=".35em" text-anchor="end" class="sh">${esc(cut(p.name,narrow?12:28))}</text>`});
+ T.forEach((t,j)=>{out+=`<circle cx="${x2}" cy="${ty(j)}" r="${t.pi.length>1?6:4}" fill="var(--ink)"/><text x="${x2+12}" y="${ty(j)}" dy=".35em"${t.pi.length>1?' class="sh"':''}>${esc(cut(t.name,narrow?13:30))}${narrow?'':` <tspan fill="var(--mut)">${esc(t.kind||'')}</tspan>`}</text>`});
+ s.innerHTML=out}
+const mapRO=new ResizeObserver(drawMap);
+
+const dlg=$('#dlg'),form=$('#form');let onSave=null,onDel=null;
+function open(html,sv,del){form.innerHTML=html+`<div class="foot">${del?'<button type="button" class="del" data-f="del">Delete</button>':''}<button type="button" data-f="cancel">Cancel</button><button class="pri">Save</button></div>`;onSave=sv;onDel=del;dlg.showModal();const f=form.querySelector('input,textarea');f&&f.focus()}
+form.addEventListener('submit',e=>{e.preventDefault();onSave&&onSave();dlg.close()});
+form.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(!f)return;const a=f.dataset.f;
+ if(a==='cancel')dlg.close();
+ if(a==='del'){if(f.dataset.sure){onDel();dlg.close()}else{f.dataset.sure=1;f.textContent='Tap again to delete'}}
+ if(a==='rm')f.closest('.row').remove();
+ if(a==='addrow')form.querySelector('.rowsed').insertAdjacentHTML('beforeend',rowHtml(TYPES[form.dataset.type],{}))});
+function editProject(p){const n=!p;p=p?clone(p):{id:'',name:'',status:'Planning',type:'',color:COLORS[Object.keys(projects).length%COLORS.length],summary:'',next:'',order:Object.keys(projects).length,
+  blocks:[{id:uid(),type:'checklist',title:'Standards',items:[]},{id:uid(),type:'checklist',title:'Next steps',items:[]},{id:uid(),type:'links',title:'Links',items:[]},{id:uid(),type:'tools',title:'Stack & tools',items:[]},{id:uid(),type:'log',title:'Updates',items:[{date:today(),text:'Project created'}]}]};
+ open(`<h2>${n?'New project':'Edit project'}</h2>${n?'<p class="sub">Tip: tell Claude "start a new project: …" to get intake questions, standards and a stack filled in for you.</p>':''}<label class="f">Name<input id="pn" required value="${esc(p.name)}"></label>
+ <label class="f">Status<select id="ps">${STATUSES.map(s=>`<option${s===p.status?' selected':''}>${s}</option>`).join('')}</select></label>
+ <label class="f">Type<input id="pt" list="ptl" value="${esc(p.type)}" placeholder="website, web app, game, home-server, automation, general"><datalist id="ptl">${['website','web app','game','home-server','automation','general'].map(t=>`<option value="${t}">`).join('')}</datalist></label>
+ <div class="f">Colour<div class="sw">${COLORS.map(c=>`<label style="--c:${c}"><input type="radio" name="pc" value="${c}"${c===col(p.color)?' checked':''} aria-label="Colour ${c}"></label>`).join('')}</div></div>
+ <label class="f">Goal<textarea id="pd" style="min-height:80px">${esc(p.summary)}</textarea></label><label class="f">Next up<input id="px" value="${esc(p.next)}"></label>`,
+ ()=>{p.name=$('#pn').value.trim()||'Untitled';p.status=$('#ps').value;p.type=$('#pt').value.trim();p.color=(form.querySelector('[name=pc]:checked')||{}).value||p.color;p.summary=$('#pd').value.trim();p.next=$('#px').value.trim();
+  if(n){let id=p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'project';if(projects[id]||id==='toolbox')id+='-'+uid();p.id=id}
+  save(p);if(n)go(p.id)},n?null:()=>drop(p.id))}
+function rowHtml(T,x){return`<div class="row" style="--n:${T.cols.length}">${T.cols.map(([k,l,o])=>o==='bool'?`<input type="checkbox" data-k="${k}"${x[k]?' checked':''} aria-label="${l}">`:Array.isArray(o)?`<select data-k="${k}" aria-label="${l}">${o.map(v=>`<option${v===x[k]?' selected':''}>${v}</option>`).join('')}</select>`:`<input data-k="${k}" placeholder="${l}" value="${esc(x[k])}">`).join('')}<button type="button" data-f="rm" aria-label="Remove row">Remove</button></div>`}
+function editBlock(p,bi,type){const isNew=bi==null,b=isNew?{id:uid(),type,title:TYPES[type].name,items:[]}:clone(p.blocks[bi]),T=TYPES[b.type];form.dataset.type=b.type;const it=itemsOf(b);
+ open(`<h2>${isNew?'Add':'Edit'} ${esc(T.name.toLowerCase())}</h2><label class="f">Block title${b.type==='checklist'?' (name it "Standards" to track it as standards)':''}<input id="bt" value="${esc(b.title)}"></label>${T.text?`<label class="f">Text<textarea id="bx" style="min-height:220px">${esc(b.text)}</textarea></label>`:`<p class="sub">${esc(T.hint)}${b.type==='facts'?'. Keep passwords and keys in a password manager, not here. Leave a value empty to flag it as missing.':''}</p><div class="row hdr hd" style="--n:${T.cols.length}">${T.cols.map(c=>`<span>${c[1]}</span>`).join('')}<span></span></div><div class="rowsed">${(it.length?it:[{}]).map(x=>rowHtml(T,x)).join('')}</div><div><button type="button" data-f="addrow">+ Add row</button></div>`}`,
+ ()=>{b.title=$('#bt').value.trim()||T.name;
+  if(T.text)b.text=$('#bx').value;else{b.items=[...form.querySelectorAll('.rowsed .row')].map(r=>{const o={};r.querySelectorAll('[data-k]').forEach(e=>o[e.dataset.k]=e.type==='checkbox'?e.checked:e.value.trim());return o}).filter(o=>Object.entries(o).some(([k,v])=>typeof v==='string'&&v&&k!=='state'&&k!=='kind'));if(b.type==='services')b.checked=Date.now()}
+  const c=clone(projects[p.id]);c.blocks=c.blocks||[];if(isNew)c.blocks.push(b);else c.blocks[bi]=b;save(c)},
+ isNew?null:()=>{const c=clone(projects[p.id]);c.blocks.splice(bi,1);save(c)})}
+function pickType(p){open(`<h2>Add a block</h2><div class="types">${Object.entries(TYPES).map(([k,t])=>`<button type="button" data-ty="${k}"><b>${t.name}</b><small>${t.hint}</small></button>`).join('')}</div>`,null,null);form.querySelector('.pri').remove();
+ form.querySelectorAll('[data-ty]').forEach(e=>e.onclick=()=>{dlg.close();editBlock(p,null,e.dataset.ty)})}
+
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);
+ const c=e.target.closest('[data-copy]');if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>toast('Copied'),()=>toast('Copy blocked here: select the text instead'));return}
+ const a=e.target.closest('[data-act]');if(!a||a.closest('dialog'))return;const p=projects[view],act=a.dataset.act;
+ if(act==='newp')return editProject(null);
+ if(act==='install'){desk&&(inst==='installed'?desk.install.open?.():desk.install.request());return}
+ if(!p)return;if(act==='editp')editProject(p);if(act==='addb')pickType(p);
+ const card=a.closest('[data-b]');if(!card)return;const bi=+card.dataset.b;
+ if(act==='editb')editBlock(p,bi);
+ const sw=act==='up'?bi-1:act==='down'?bi+1:-1;if(sw>=0&&sw<(p.blocks||[]).length){const c=clone(p);[c.blocks[sw],c.blocks[bi]]=[c.blocks[bi],c.blocks[sw]];save(c)}});
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('miss')&&innerWidth<=900)missOpen=e.target.open},true);
+document.addEventListener('change',e=>{const t=e.target.dataset?.tick;if(!t)return;const[bi,i]=t.split(':').map(Number);const c=clone(projects[view]);c.blocks[bi].items[i].done=e.target.checked;save(c)});
+document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset||f.dataset.qa==null)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;
+ const c=clone(projects[view]),b=c.blocks[+f.dataset.qa];b.items=itemsOf(b);if(b.type==='log')b.items.unshift({date:today(),text:v});else b.items.push({text:v,done:false});save(c);toast('Added')});
+
+render();
+(window.claude?.use?window.claude.use('desktop'):Promise.resolve(null)).then(async d=>{if(!d||d.fs||!d.install)return;desk=d;const st=await d.install.state();if(st==='available'||st==='installed'){inst=st;render()}}).catch(()=>{});
+const timer=setTimeout(()=>{if(!loaded){failed='Storage did not answer within 10 seconds.';render()}},10000);
+(window.claude?.use?window.claude.use('db'):Promise.resolve(null)).then(d=>{db=d;if(!d){clearTimeout(timer);failed='Storage is not available in this view.';return render()}
+ d.collection('projects').onSnapshot(s=>{clearTimeout(timer);failed='';loaded=true;const n={};for(const x of s.docs){const p=clone(x.data());p.id=p.id||x.id;n[p.id]=p}projects=n;render()},
+  err=>{clearTimeout(timer);if(!loaded){failed='Could not load: '+(err&&err.message||err);render()}})}).catch(err=>{clearTimeout(timer);failed=String(err&&err.message||err);render()});
+}</script></body></html>
