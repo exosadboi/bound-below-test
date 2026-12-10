@@ -2877,7 +2877,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.153-test'; // bump for every build you send to testers
+const VERSION = '0.153.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4268,7 +4268,7 @@ function newRun(heat, daily, S0len, pens) {
   if (!RUNKIT && META.prov && (META.prov.purse || META.prov.oil)) { if (META.prov.purse) S.gold += 40; if (META.prov.oil) { S.p.maxHp += 10; S.p.hp += 10; } META.prov = {}; save(); }
   if (hz(9)) S.p.pots.pop();
   S.boons = []; if (!daily) Math.random = window.__simRnd || NATIVE_RANDOM; S.runLen = daily || S.tut ? 1 : (runLens().includes(+(S0len || 0)) ? +S0len : defLen()); S.acts = pickActs(S.runLen); startAct(1); rollDoors();
-  if (S.tut && !daily) render(); else if (!daily && (META.runs || 0) >= 3) { S.fatePick = shuffle(Object.keys(FATES)).slice(0, 3); S.screen = 'fate'; render(); } else offerBoon('Choose an omen', 'doors');
+  if (S.tut && !daily) render(); else if (!daily && (META.runs || 0) >= 3) { S.fatePick = shuffle(Object.keys(FATES).filter(k => boonFits(FATES[k]))).slice(0, 3); S.screen = 'fate'; render(); } else offerBoon('Choose an omen', 'doors');
 }
 function rollDoors() {
   S.doorIds = null;
@@ -4308,13 +4308,13 @@ const TRAITS = {
   shielding: {n:'Shielding', ic:'shield', v:D => 3 + Math.floor(D / 2), d:v => `Gives its allies ${v} block each turn`},
   leeching: {n:'Leeching', ic:'heart', v:() => 1, d:() => 'Heals by the damage it deals'},
   mighty: {n:'Mighty', ic:'st-might', v:() => 1, d:() => 'Hits 25% harder'}};
-/* Fates: a run rule picked at the start. Each has a gift (g) and a catch (c); the catch is not always pure loss */
+/* Fates: a run rule picked at the start. Each has a gift (g) and a catch (c); the catch is not always pure loss. duo: only offered to that duo (sim: Glass and Short Fuse cost Ember 11-15 points, its damage is mostly Burn and it pays for held cards) */
 const FATES = {
   lean: {n:'The Lean Road', g:'Start with 2 fewer cards', c:'Card rewards offer one fewer choice', go: p => { for (let i = 0; i < 2 && p.deck.length > 6; i++) p.deck.splice(rnd(p.deck.length), 1); }},
-  glass: {n:'Glass Fate', g:'You deal 20% more damage', c:'20% less max life', go: p => { p.maxHp = Math.round(p.maxHp * .8); p.hp = Math.min(p.hp, p.maxHp); }},
+  glass: {duo:'fallen', n:'Glass Fate', g:'You deal 20% more damage', c:'20% less max life', go: p => { p.maxHp = Math.round(p.maxHp * .8); p.hp = Math.min(p.hp, p.maxHp); }},
   hoard: {n:'The Hoard', g:'Start with 120 gold', c:'The Merchant charges 30% more', go: () => { S.gold += 120; }},
   marked: {n:'Marked for Death', g:'Elites offer 4 trophies', c:'Every boss is hunted'},
-  fuse: {n:'Short Fuse', g:'Draw 1 more card each turn', c:'Enemies have 10% more life'},
+  fuse: {duo:'fallen', n:'Short Fuse', g:'Draw 1 more card each turn', c:'Enemies have 10% more life'},
   bare: {n:'Dry Flasks', g:'Big chests offer one more reward', c:'No potions', go: p => { p.pots = []; }},
   twominds: {n:'Two Minds', g:'Switching costs no mana', c:'Every 3rd turn you switch by yourself'},
   longnight: {n:'The Long Night', g:'+1 energy each turn', c:'Draw 1 fewer card each turn'},
@@ -4526,7 +4526,7 @@ function nineLives() { const p = P(); if (p.hp <= 0 && compOn('cat') && !S.nineU
   if (p.hp <= 0 && boon('phoenix') && !S.phoenixUsed) { S.phoenixUsed = true; p.hp = Math.ceil(p.maxHp * .2); log('The Phoenix Feather burns. You rise again.'); } }
 function woundCap(n) { const p = P(); if (!p.woundP && !p.undy) return n; n = Math.min(n, Math.max(0, p.hp - 1)); p.woundN += n; return n; } // Sacred Wound: never below 1, and every point is banked
 function loseHp(n, why) { const p = P(); if (boon('lash') && S.f && !S.f.eTurn && n > 0) { n++; p.lash = Math.min(4, (p.lash || 0) + 1); } n = woundCap(n); if (n > 0) S.hurt = {why: why || 'a price you paid', v: n}; p.hp = Math.max(0, p.hp - n); p.lostT = (p.lostT || 0) + n * (p.bleedX || 1); p.fx = '-' + n; nineLives(); }
-function pureHit(t, d, tag) { const h = hit(t, d, true); stat('dmg', h); fxe('hit', {t, d, col: P().form, dead: t.hp <= 0}); log(tag + d + ' damage.'); sfx(d >= 15 ? 'big' : 'hit'); if (t.hp <= 0) { t.dying = true; sfx('kill'); } }
+function pureHit(t, d, tag) { if (fate('glass')) d = Math.round(d * 1.2); /* Glass Fate also covers Heat bursts, Steam and reaps */ const h = hit(t, d, true); stat('dmg', h); fxe('hit', {t, d, col: P().form, dead: t.hp <= 0}); log(tag + d + ' damage.'); sfx(d >= 15 ? 'big' : 'hit'); if (t.hp <= 0) { t.dying = true; sfx('kill'); } }
 function applyEff(e) {
   const p = P(), f = F(), tg = f.en[f.tgt];
   if (e.self) loseHp(e.self);
@@ -8832,6 +8832,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.153.1', d: '10 Dec', n: ['Glass Fate now boosts Heat bursts, Steam and other direct damage too', 'Glass Fate and Short Fuse are only offered to the Fallen: they cost Ember & Rime too much']},
   {v: '0.153', d: '10 Dec', n: ['Fates balanced with the sim', 'Iron Hide: 6 block each fight, draw 1 fewer card on turn 1 (halved healing was far too harsh)', 'The Long Night: +1 energy, but draw 1 fewer card each turn', 'Glass Fate takes 20% life, not 25%', 'Short Fuse: enemies have 10% more life instead of hitting harder']},
   {v: '0.152.1', d: '10 Dec', n: ['Iron Hide now halves potion and event healing too', 'Two Minds no longer switches you while the Coin decides your side']},
   {v: '0.152', d: '6 Dec', n: ['Fates reworked: no more souls bonus. Each fate now has a gift and a catch', 'Five new fates: Two Minds, The Long Night, Heavy Crown, Iron Hide, Deep Well', 'Old fates rebalanced: catches now fit the gift instead of more enemy life']},
