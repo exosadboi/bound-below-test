@@ -2754,8 +2754,8 @@ body.ddout.ddrop .dghost{filter:grayscale(1) brightness(.55) drop-shadow(0 10px 
 #app .coach{gap:2px;padding:6px 10px} #app .field>.log:has(.coach){width:auto!important;max-width:190px}
 #app .coach .tskip{background:none;border:0;padding:6px 8px 0;font:400 11px/1 var(--body);color:#a69cad;text-decoration:underline;cursor:pointer}
 /* v0.148: enemy rules are small tappable icons, not a text plate */
-#app .field.stg .en .erow .enc{position:relative;display:inline-flex;align-items:center;gap:1px;height:20px;min-width:20px;padding:0 3px;font-style:normal;cursor:pointer;pointer-events:auto;background:rgba(12,10,14,.88);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
-#app .field.stg .en .erow .enc::before{content:"";position:absolute;inset:-12px -6px}
+#app .field.stg .en .erow .enc{position:relative;display:inline-flex;align-items:center;gap:1px;height:20px;min-width:21px;padding:0 3px;font-style:normal;cursor:pointer;pointer-events:auto;background:rgba(12,10,14,.88);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+#app .field.stg .en .erow .enc::before{content:"";position:absolute;inset:-12px -1.5px} /* meets its neighbour in the 3px gap: overlapping zones stole taps */
 #app .field.stg .en .erow .enc .pi{width:14px;height:14px} #app .field.stg .en .erow .enc b{font:400 10.667px/1 var(--num);color:#f2e8d6}
 #app .field.stg .en .erow .enc.holy{box-shadow:inset 0 0 0 1px #c9a24a} #app .field.stg .en .erow .enc.shadow{box-shadow:inset 0 0 0 1px #b8402a} #app .field.stg .en .erow .enc.p2how{box-shadow:inset 0 0 0 1px #ffe9a8}
 #app .field.stg .en .erow .enc.immt b{color:#ff6a5a}
@@ -2880,7 +2880,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.156.1-test'; // bump for every build you send to testers
+const VERSION = '0.156.2-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -8844,6 +8844,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.156.2', d: '10 Dec', n: ['Enemy trait chips easier to tap on small phones']},
   {v: '0.156.1', d: '10 Dec', n: ['Doors back to full size', 'Small phones: enemies in crowded fights no longer shrink below their true size']},
   {v: '0.156', d: '10 Dec', n: ['Art pass: every picture is drawn on whole screen pixels, never blurry or squashed', 'Doors and event pictures one size everywhere; small icons use a crisp half-size copy', 'Codex enemies share one scale', 'Loot frames: one bone frame for every rarity, a gem shows the rarity', 'Tabs, chips and small buttons use the bone frame', 'Icons flattened to fewer colours']},
   {v: '0.155.2', d: '10 Dec', n: ['Boss phases, Overheat, your ultimate and signature attacks shake the screen harder', 'New in Options: Screen shake and Flashes can be turned off', 'Easier to tap the status badges on enemies']},
