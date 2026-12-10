@@ -144,7 +144,9 @@ svg.ic{width:1em;height:1em;fill:currentColor;vertical-align:-.12em;flex:none}
 @keyframes fl{0%{opacity:1;transform:translate(-50%,0) scale(1.6)}20%{transform:translate(-50%,-6px) scale(1)}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}
 .en.hit .shape{animation:enhit .35s ease-out}
 @keyframes enhit{0%{filter:brightness(3.5)}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}100%{filter:none;transform:none}}
-#app.shake{animation:appshake .24s ease-out}
+#app.shake{animation:appshake .24s ease-out} #app.shake2{animation:appshake2 .34s ease-out}
+@keyframes appshake2{15%{transform:translate(-10px,5px)}30%{transform:translate(9px,-7px)}50%{transform:translate(-7px,4px)}70%{transform:translate(4px,-2px)}85%{transform:translate(-2px,1px)}}
+/* Flashes off: white-outs vanish and sprite flashes stay soft; the shakes and pops still play */ body.noflash .formflash,body.noflash .rvflash,body.noflash .di-flash,body.noflash .fgflash{visibility:hidden!important} body.noflash .en.hit .shape,body.noflash .en.hit .shape img,body.noflash .en.dying .shape,body.noflash .hero.morph .fig,body.noflash .hero2.morph .fig,body.noflash .comp.echo .cfig{filter:brightness(1.3)!important}
 @keyframes appshake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(2px,-1px)}}
 .card.ghost{position:fixed;z-index:8;max-width:none;pointer-events:none;box-shadow:0 0 18px var(--form)}
 .burst{position:absolute;inset:0;pointer-events:none}
@@ -2213,7 +2215,7 @@ body.calm #fx{z-index:0} /* dust drifts behind the text, not over it */
 .cgate.first{animation:cfirst 1.4s ease-in-out infinite} @keyframes cfirst{50%{filter:brightness(1.25) drop-shadow(0 0 10px rgba(255,210,120,.8))}}
 #app .cnext{position:relative;z-index:2;margin:4px auto 0;padding:3px 10px;max-width:92%;text-align:center;font:400 12px/1.3 var(--body);color:#b8ac98;background:rgba(10,8,12,.72);box-shadow:inset 0 0 0 1px rgba(168,130,58,.35)} #app .cnext b{color:#e8cf86;font-weight:400} /* the one locked place that opens next */
 .bar u.pv{position:absolute;top:0;bottom:0;background:#fff3d6;opacity:.6;animation:pvb .7s ease-in-out infinite alternate;pointer-events:none} .bar u.pv.kill{background:#ff6a5a;opacity:.85} @keyframes pvb{from{opacity:.42}} .erow .pvk{position:absolute;left:calc(100% + 3px);top:50%;transform:translateY(-50%);display:inline-flex;animation:pvb .7s ease-in-out infinite alternate} .erow .pvk .pi{width:14px;height:14px} /* armed-card damage preview */
-#app .field .comp2{z-index:80} #app .field .comp2::before{content:"";position:absolute;inset:0 -8px} /* the companion stays tappable when an enemy's name plate drifts over it */
+#app .field .comp2{z-index:80} .field .sb::before{content:"";position:absolute;inset:-11px -2px} #app .field .comp2::before{content:"";position:absolute;inset:0 -8px} /* the companion stays tappable when an enemy's name plate drifts over it */
 .cstart{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;font-style:normal;padding:3px 8px;background:rgba(12,10,14,.85);box-shadow:inset 0 0 0 1px rgba(242,212,138,.6);font:400 10.667px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#f2d48a;text-shadow:0 1px 0 #000;pointer-events:none;animation:cfirst 1.4s ease-in-out infinite}
 /* thumb-sized taps: info pills, face toggles, text links and filter chips */
 #app .facebar{flex:none;justify-content:stretch;margin:6px 0 10px!important} #app .facetog{--ft:#e2c676;--ftbg:rgba(226,198,118,.26);--fi:-8deg;position:relative;isolation:isolate;overflow:hidden;flex:1;justify-content:center;gap:14px;min-height:54px;padding:0 12px;border:0;box-shadow:none;background:#17121d;clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));font:400 18px/1 var(--body);letter-spacing:.02em;text-transform:none;color:var(--dim)}
@@ -2877,7 +2879,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.155.1-test'; // bump for every build you send to testers
+const VERSION = '0.155.2-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3911,6 +3913,7 @@ if (META.v < 3) { const fc = META.duo.fallen.coll; ['eclipse','bloodmark'].forEa
   META.v = 3; try { localStorage.setItem('fallen-grace', JSON.stringify(META)); } catch (e) {} }
 if (META.heatMax == null) META.heatMax = 0;
 if (META.opt.sound == null) META.opt.sound = true;
+if (META.opt.shake == null) META.opt.shake = true; if (META.opt.flash == null) META.opt.flash = true; /* v0.155.2 comfort toggles (game-feel skill) */
 if (META.opt.music == null) META.opt.music = true;
 if (META.opt.confirm == null) META.opt.confirm = true;
 // saves from before claiming existed already received their rewards
@@ -4402,7 +4405,7 @@ function pick(e) { const d = FOES[e.id];
 function bossPhase() { if (!S.f) return; S.f.en.forEach(e => { const d = FOES[e.id]; if (!d.p2 || e.p2on || e.hp <= 0 || e.hp > e.max / 2) return;
   const q = d.p2; e.p2on = true; e.mi = 0; if (q.blk) e.blk += Math.round(q.blk * actHp()); if (q.str) e.str += q.str; if (q.st) addSt(e, q.st[0], q.st[1], q.st[2]);
   (q.summon || []).forEach(id => { if (alive().length < 3) F().en.push(spawnFoe(id, .6 * actHp() * heatHp())); });
-  if (!e.charge && !(e.next && e.next.sig)) pick(e); S.bossBan = {n: e.n, t: q.n, line: q.line, p2: 1, how: P2_HOW[e.id]}; S.shake = true; sfx('boss'); log(q.line); }); }
+  if (!e.charge && !(e.next && e.next.sig)) pick(e); S.bossBan = {n: e.n, t: q.n, line: q.line, p2: 1, how: P2_HOW[e.id]}; S.shake = 2; sfx('boss'); log(q.line); }); }
 function draw(n) { const f = F(); for (let i = 0; i < n; i++) { if (!f.draw.length) { f.draw = shuffle(f.disc); f.disc = []; } if (!f.draw.length) return; f.hand.push(f.draw.pop()); } }
 function startTurn() {
   const p = P(), f = F(); f.turn++; window.__turnAt = performance.now(); // a tap from the enemy turn must not end this one
@@ -4454,7 +4457,7 @@ const HEATD = () => DUO_DEF().kind === 'heat', HEAT_MAX = 10;
 const ventAmt = e => !e || !HEATD() ? 0 : (e.vent ? (e.vent + (boon('deepvent') ? 1 : 0)) * (P().heat || 0) * (P().ampV && !e.ampV ? 2 : 1) : 0) + (e.perHeat ? (e.perHeat + (boon('deepvent') ? 1 : 0)) * (P().heat || 0) : 0); // perHeat scales with Heat and keeps it
 function addHeat(n) { const p = P(); if (!HEATD() || !n || false) return; p.heat = Math.max(0, Math.min(heatMax(), (p.heat || 0) + n)); if (p.heat >= heatMax()) overheat(); } // Unbound Rime: Heat stays at 0
 function overheat() { P().ovhT = true; charge(2); const p = P(), d = 10 + 3 * Math.min(2, (S.act || 1) - 1) + (boon('wildheat') ? 5 : 0) + (bd('hotblood') ? 4 : 0) - (boon('kindled') ? 3 : 0) + (eqd('coalheart') ? 3 + Math.floor((ilv('coalheart') - 1) / 2) : 0), burn = p.sunH || boon('kindled') ? 0 : 4;
-  p.heat = 0; log('OVERHEAT! Flame engulfs every enemy for ' + d + '.'); sfx('big'); S.shake = true; fxe('ovh'); fxe('ult', {form: 'angel'});
+  p.heat = 0; log('OVERHEAT! Flame engulfs every enemy for ' + d + '.'); sfx('big'); S.shake = 2; fxe('ovh'); fxe('ult', {form: 'angel'});
   alive().forEach(x => { const h = hit(x, d); stat('dmg', h); fxe('hit', {t: x, d, col: 'angel', dead: x.hp <= 0}); if (x.hp <= 0) { x.dying = true; sfx('kill'); } });
   const burnX = compOn('ashwing') ? Math.max(0, burn - 2) : burn; if (burnX) { loseHp(burnX, 'Overheat'); log('The heat sears you for ' + burnX + '.'); }
   stat('overheats'); compCombo('ovh', 1); }
@@ -4744,7 +4747,7 @@ function castSpell(i) {
 }
 function castUlt() {
   const p = P(); if (p.ult < p.ultNeed) return;
-  p.ult = 0; S.heroAct = 'cast'; sfx('ult'); fxe('ult', {form: p.form}); S.shake = true; S.medalFx = 'ult'; applyEff(DUO_DEF().ult[p.form].e); log(DUO_DEF().ult[p.form].n + '!'); after();
+  p.ult = 0; S.heroAct = 'cast'; sfx('ult'); fxe('ult', {form: p.form}); S.shake = 2; S.medalFx = 'ult'; applyEff(DUO_DEF().ult[p.form].e); log(DUO_DEF().ult[p.form].n + '!'); after();
 }
 const freeSwitch = () => { const p = P(); return p.free || p.swFree || p.swTurn || p.freeLeft > 0; };
 function switchForm() {
@@ -4814,7 +4817,7 @@ function enemyAct(e, again) {
   e.brk = null;
   if (e.p2on && FOES[e.id].p2.aura) { const a = FOES[e.id].p2.aura; if (a === 'drain') { const d2 = Math.min(P().mana, 1); P().mana -= d2; log(e.n + ' drains ' + d2 + ' of your mana.'); } else { addSt(P(), a[0], a[1], a[2]); } }
   if (e.next && e.next.k === 'charge') { e.charge = {v: e.next.v, sig: e.next.sig, pierce: e.next.pierce, st: e.next.st, brkF: e.next.brkF}; e.act = 'cast'; fxe('ecast', {t: e}); sfx('ecast'); log(e.n + ' winds up ' + e.next.sig + '. Brace.'); pick(e); return; }
-  if (e.next && e.next.sig) { S.shake = true; log(e.n + ' unleashes ' + e.next.sig + '!'); }
+  if (e.next && e.next.sig) { S.shake = 2; log(e.n + ' unleashes ' + e.next.sig + '!'); }
   if (e.next && e.next.k === 'cast') sfx('ecast');
   e.act = e.next.k; if (e.next.k === 'cast' && !e.sil) fxe('ecast', {t: e});
   if (['atk', 'big', 'brk'].includes(e.next.k)) fxe('eatk', {t: e, id: e.id, big: e.next.k !== 'atk', form: e.form || e.ward});
@@ -8840,6 +8843,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.155.2', d: '10 Dec', n: ['Boss phases, Overheat, your ultimate and signature attacks shake the screen harder', 'New in Options: Screen shake and Flashes can be turned off', 'Easier to tap the status badges on enemies']},
   {v: '0.155.1', d: '10 Dec', n: ['Bigger tap areas on the deck filters, deck name, enemy notes and trait tips, and the companion in fights', 'Messages sit above the home bar on newer iPhones']},
   {v: '0.155', d: '10 Dec', n: ['Card balance pass: a 2-cost card is now worth about two 1-costs. Stronger: Smite 16, Cleave 9 to all, Aegis 15, Crush 12, Mend 6, Strike 7, Fireball 16, Kiln Wall 14, Hearthguard 7', 'Meter cards: Sentence and Sear Sin give 3; Gavel and Wages Reckon +7 per point; Contrition and Perdition deal 8 to all', 'Bleed hits by cost: Impale (1) 10, Carnage (2) 18, Slaughter (3) 30. Debt of Blood 11, Wounds 6 to all, Hunger draws 2, Grace also draws 1', 'Crossing blocks 6 on both sides, Torn Soul 12, Lance 12, Bulwark 12, Sanctuary 12, Rampart 15, Patience draws 1, Barbed Hide (1) gives Thorns 2, Venom Poison 3', 'Ember: Ice Lance and Black Ice and Deep Freeze cost 1, Bellows costs 0, Flare and Hailstorm 10 to all, Blaze and Glacial Spike 12, Magma Hide 14, Rime Mail 13, Frozen Heart 12, Phoenix Flame heals 12, Rekindle 6, Ice Pick 7, Mist draws 2, Boiling Point 12 + Overheat 8', 'No more twins: Frost Nip deals 7, Frozen Moment chills, Ice Mirror deals 6', 'Legendaries: Sacred Wound costs 2 and blocks 14, Binder\'s Chain and Equilibrium cost 1, Landslide says it hits twice', 'Enemies have more life to match']},
   {v: '0.154', d: '10 Dec', n: ['One legendary per deck', 'Legendaries no longer rank up: each is one strong, unique card. Old ranks and spare copies became souls', 'A legendary found mid-run replaces the one in your deck', 'The legendary chest stops once you own every legendary']},
@@ -8935,6 +8939,7 @@ function vOptions() {
   return `<div class="screen armory opts"><div class="ahead">${hback('camp')}<span class="ogear">${pxi('gear')}</span><div><h2>Options</h2></div></div><i class="pg-split"></i>
     <section class="psec"><p class="psec-h">Play</p>${optRow('fast', 'Fast enemy turns', '')}${optRow('confirm', 'Confirm choices', '')}</section>
     <section class="psec"><p class="psec-h">Audio</p>${optRow('sound', 'Sound effects', '')}${optRow('music', 'Music', '')}${optRow('haptics', 'Vibration', 'Where your phone supports it')}</section>
+    <section class="psec"><p class="psec-h">Comfort</p>${optRow('shake', 'Screen shake', '')}${optRow('flash', 'Flashes', 'Off: softer hit flashes')}</section>
     <section class="psec"><p class="psec-h">Help</p>
       <button class="orow" data-act="tutreplay"><span class="otxt"><b>Replay tutorial</b></span><span class="otag${META.tut ? '' : ' on'}">${META.tut ? 'Replay' : 'Queued'}</span></button>
       <button class="orow" data-act="help"><span class="otxt"><b>Rules</b><small>How forms, cards and damage work</small></span><span class="ochev">›</span></button></section>
@@ -9121,10 +9126,11 @@ function render() {
   const sk = scrollKey(), nb = $app.querySelector('.screen>.pg-body') || $app.querySelector('.screen.dk2'); $app.dataset.sk = sk;
   if (nb) { if (entering) delete SCROLL[sk]; nb.scrollTop = SCROLL[sk] || 0; }
   if (entering && !FAST) { void $app.offsetWidth; $app.classList.add('enter'); }
+  document.body.classList.toggle('noflash', !META.opt.flash);
   document.body.classList.toggle('calm', S.screen !== 'fight' && S.screen !== 'camp' && !S.reveal); // ambient dust sits behind the text outside fights
   const ts = tutStep(); if (ts && ts.scr === S.screen) $app.querySelectorAll(ts.hl).forEach(el => el.classList.add('coach-hl'));
   if (S.screen === 'fight') fitStage();
-  FX_FIN = 0; animBars(); fxAfterRender(snap); if (shk) { const go = () => { const nw = performance.now(); if (nw - SHK_AT > 400) { SHK_AT = nw; $app.classList.remove('shake'); void $app.offsetWidth; $app.classList.add('shake'); clearTimeout(SHK_T); SHK_T = setTimeout(() => $app.classList.remove('shake'), 300); } }; /* the class comes off when the shake ends, so no later restyle can replay it */ FX_FIN && !FAST ? setTimeout(go, FX_FIN * 1000) : go(); } /* the screen shakes on the finishing blow, not when the card is played */ Scene.layout(); if (FX.lowHp()) FX.start();
+  FX_FIN = 0; animBars(); fxAfterRender(snap); if (shk && META.opt.shake) { const go = () => { const nw = performance.now(); if (nw - SHK_AT > 400) { SHK_AT = nw; const cls = shk === 2 ? 'shake2' : 'shake'; $app.classList.remove('shake', 'shake2'); void $app.offsetWidth; $app.classList.add(cls); clearTimeout(SHK_T); SHK_T = setTimeout(() => $app.classList.remove('shake', 'shake2'), 400); } }; /* the class comes off when the shake ends, so no later restyle can replay it */ FX_FIN && !FAST ? setTimeout(go, FX_FIN * 1000) : go(); } /* the screen shakes on the finishing blow, not when the card is played */ Scene.layout(); if (FX.lowHp()) FX.start();
   startFire();
 }
 
@@ -9204,7 +9210,7 @@ const FX = (() => {
     }
     parts.forEach(q => { if (q.delay <= 0) draw(q); });
     x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
-    if (flash) { flash.a -= dt * flash.k; if (flash.a <= 0) flash = null; else {
+    if (flash && !META.opt.flash) flash = null; if (flash) { flash.a -= dt * flash.k; if (flash.a <= 0) flash = null; else {
       const g = x.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, Math.max(W, H) * .9);
       g.addColorStop(0, `rgba(${flash.c},${flash.a})`); g.addColorStop(1, `rgba(${flash.c},0)`); x.globalCompositeOperation = 'lighter'; x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; } }
     const low = lowHp(), beat = low ? (s => Math.max(0, Math.sin(s * Math.PI * 2)) ** 6 + .6 * Math.max(0, Math.sin((s - .18) * Math.PI * 2)) ** 6)((t / 1000) % 1.1 / 1.1 * 1) : 0;
