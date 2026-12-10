@@ -2877,7 +2877,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.152-test'; // bump for every build you send to testers
+const VERSION = '0.152.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4404,7 +4404,7 @@ function startTurn() {
   const bank = boon('tr_bank') && f.turn > 1 ? Math.min(2, Math.max(0, p.ap || 0)) : 0; p.atkT = 0; p.critT = 0; p.spT = 0; p.swT = 0; p.blkG = 0; p.affT = 0; p.healT = 0; p.comboT = 0; const blkWas = p.blk;
   p.chain = 0; p.jsFullT = 0; p.dAtk = 0; p.formT0 = p.form; p.j0 = p.judg || 0; p.s0 = p.sin || 0; p.playedT = 0; p.ap = 5 + (fate('longnight') ? 1 : 0); p.qUsed = false; p.switched = false; p.burst = 0; p.twf = 0; p.lostT = 0; p.bleedX = 0; p.swTurn = 0; p.undy = 0; p.bp = false; p.nextFree = null; p.ovhT = false;
   p.turnDrew = false;
-  if (fate('twominds') && f.turn > 1 && f.turn % 3 === 1 && !f.bound) { flipForm(); p.switched = false; fxe('call', {txt: 'Two Minds', small: 1}); }
+  if (fate('twominds') && !boon('coin') && f.turn > 1 && f.turn % 3 === 1 && !f.bound) { flipForm(); p.switched = false; fxe('call', {txt: 'Two Minds', small: 1}); }
   if (bank) { p.ap += bank; log('Banked Energy: +' + bank + '.'); }
   if (twist('city') && f.turn % 3 === 0) { addSt(p, 'burn', 2, 2); alive().forEach(e => addSt(e, 'burn', 2, 2)); log('Firestorm: everyone catches Burn.'); fxe('call', {txt: 'Firestorm', small: 1}); }
   if (twist('abbey') && f.turn % 4 === 0) { alive().forEach(e => { e.blk += 8; }); log('The frozen bells ring: enemies gain 8 block.'); fxe('call', {txt: 'The bells ring', small: 1}); }
@@ -4779,7 +4779,7 @@ function usePot(i) {
   if ((k === 'h' || k === 'xh' || k === 'xf') && p.hp >= p.maxHp) { toast('Already at full life'); buzz(30); return; }
   if ((k === 'm' || k === 'xm') && p.mana >= p.maxMana) { toast('Mana is already full'); buzz(30); return; }
   if (typeof x === 'string' || x.c <= 1) p.pots.splice(i, 1); else x.c--;
-  const hpWas = p.hp; if (k === 'h') p.hp = Math.min(p.maxHp, p.hp + (compOn('wisp') ? 19 : 15));
+  const hpWas = p.hp; if (k === 'h') p.hp = Math.min(p.maxHp, p.hp + Math.round((compOn('wisp') ? 19 : 15) * (fate('ironhide') ? .5 : 1)));
   if (k === 'm') p.mana = Math.min(p.maxMana, p.mana + 5);
   if (k === 'a') p.ap += 2;
   if (k === 'xh') healP(compOn('wisp') ? 38 : 30); if (k === 'xm') p.mana = Math.min(p.maxMana, p.mana + 8); if (k === 'xb') p.blk += 18;
@@ -5050,7 +5050,7 @@ function hoodTrade() { const p = P(), c = p.deck[S.burnPick], r = c && tradeRar(
 function hoodTake(i) { const p = P(), id = S.trade && S.trade[i]; if (!id || S.burnPick == null || !hoodPay()) return; const k = DUO().coll[id]; if (k) { k.c++; S.copies++; } else { DUO().coll[id] = newColl(id); S.newCards++; }
   p.deck.splice(S.burnPick, 1, {id, u: ++uid, lv: cLv(id)}); S.trade = null; S.burnPick = null; save(); render(); }
 /* ---------- random events (Chance doors) ---------- */
-const heal = n => { const p = P(), h = Math.min(n, p.maxHp - p.hp); p.hp += h; return h; };
+const heal = n => { const p = P(), h = Math.min(Math.round(n * (fate('ironhide') ? .5 : 1)), p.maxHp - p.hp); p.hp += h; return h; };
 const hurt = n => { const p = P(); p.hp = Math.max(1, p.hp - n); };
 const RW = {common: 1, rare: .4, epic: .15, legendary: .025};
 // pick n distinct cards, weighted by base rarity; every roll without a legendary raises the next one's odds
@@ -8832,6 +8832,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.152.1', d: '10 Dec', n: ['Iron Hide now halves potion and event healing too', 'Two Minds no longer switches you while the Coin decides your side']},
   {v: '0.152', d: '6 Dec', n: ['Fates reworked: no more souls bonus. Each fate now has a gift and a catch', 'Five new fates: Two Minds, The Long Night, Heavy Crown, Iron Hide, Deep Well', 'Old fates rebalanced: catches now fit the gift instead of more enemy life']},
   {v: '0.151', d: '6 Dec', n: ["No more act picker: a Campaign run goes as deep as you have opened. Beat the last boss to open the next act", "Dread and Penance moved onto Prepare, one less screen before a run", "Prepare shows your three gear slots, not six"]},
   {v: '0.150', d: '6 Dec', n: ["Black Market title fits on phones", "Bond perk lines on the Talents page are readable"]},
