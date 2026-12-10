@@ -2877,7 +2877,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.154-test'; // bump for every build you send to testers
+const VERSION = '0.155-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -2894,43 +2894,43 @@ const wait = ms => new Promise(r => setTimeout(r, FAST ? 0 : META.opt.fast ? ms 
 
 /* ---------- data ---------- */
 const CARDS = {
-  strike:   {a:{n:'Strike',c:1,dmg:6,ty:'phys'},  d:{n:'Strike',c:1,dmg:7,ty:'phys'}},
+  strike:   {a:{n:'Strike',c:1,dmg:7,ty:'phys'},  d:{n:'Strike',c:1,dmg:7,ty:'phys'}},
   guard:    {a:{n:'Guard',c:1,blk:7},             d:{n:'Guard',c:1,blk:5,keepBlk:1}},
-  smite:    {a:{n:'Smite',c:2,dmg:13},             d:{n:'Cleave',c:2,dmg:7,all:1}},
-  mend:     {a:{n:'Mend',c:1,heal:5},             d:{n:'Lacerate',c:1,dmg:7}},
+  smite:    {a:{n:'Smite',c:2,dmg:16},             d:{n:'Cleave',c:2,dmg:9,all:1}},
+  mend:     {a:{n:'Mend',c:1,heal:6},             d:{n:'Lacerate',c:1,dmg:7}},
   prayer:   {a:{n:'Prayer',c:1,mana:2},           d:{n:'Pact',c:0,mana:3,selfP:4}},
-  aegis:    {a:{n:'Aegis',c:2,blk:12},            d:{n:'Crush',c:2,dmg:10,bash:1}},
-  judgement:{a:{n:'Gavel',c:2,dmg:7,reck:4},      d:{n:'Wages',c:2,dmg:7,reck:4}},
+  aegis:    {a:{n:'Aegis',c:2,blk:15},            d:{n:'Crush',c:2,dmg:12,bash:1}},
+  judgement:{a:{n:'Gavel',c:2,dmg:7,reck:7},      d:{n:'Wages',c:2,dmg:7,reck:7}},
   purge:    {a:{n:'Quell',c:0,purge:1},           d:{n:'Rot',c:1,st:[['poison',6]]}},
-  sanctuary:{a:{n:'Sanctuary',c:2,blk:10,keepBlk:1}, d:{n:'Hellfire',c:3,dmg:14,all:1,mc:1}},
-  insight:  {a:{n:'Insight',c:1,draw:2},          d:{n:'Hunger',c:0,draw:1,selfP:4}},
+  sanctuary:{a:{n:'Sanctuary',c:2,blk:12,keepBlk:1}, d:{n:'Hellfire',c:3,dmg:14,all:1,mc:1}},
+  insight:  {a:{n:'Insight',c:1,draw:2},          d:{n:'Hunger',c:0,draw:2,selfP:4}},
   radiance: {a:{n:'Radiance',c:1,dmg:9,judge:2},  d:{n:'Ash',c:1,dmg:4,all:1,sinN:2}},
   whisper:  {a:{n:'Stigmata',c:0,blk:4,blkL:1},   d:{n:'Carnage',c:2,dmg:18,selfP:4}},
-  martyr:   {a:{n:'Martyrdom',c:1,heal:2,healL:1}, d:{n:'Wounds',c:1,dmg:4,all:1,selfP:3}},
+  martyr:   {a:{n:'Martyrdom',c:1,heal:2,healL:1}, d:{n:'Wounds',c:1,dmg:6,all:1,selfP:3}},
   // Judgement & Sin meters: Judge cards fill Judgement for the Demon to spend; Sin cards fill Sin for the Angel to spend
   reckon:   {a:{n:'Absolve',c:1,blk:5,reck:4},    d:{n:'Reckoning',c:1,dmg:5,reck:4}},
-  brandsin: {a:{n:'Sentence',c:1,dmg:4,judge:2},     d:{n:'Sear Sin',c:1,dmg:4,sinN:2}},
-  penance:  {a:{n:'Contrition',c:2,dmg:3,all:1,judge:2}, d:{n:'Perdition',c:2,dmg:5,all:1,sinN:2}},
+  brandsin: {a:{n:'Sentence',c:1,dmg:4,judge:3},     d:{n:'Sear Sin',c:1,dmg:4,sinN:3}},
+  penance:  {a:{n:'Contrition',c:2,dmg:8,all:1,judge:2}, d:{n:'Perdition',c:2,dmg:8,all:1,sinN:2}},
   scales:   {a:{n:'Scales',c:0,judge:3,draw:1},   d:{n:'Temptation',c:0,sinN:3,draw:1}},
   turncoat: {a:{n:'Turncoat',c:1,dmg:7,rel:5},    d:{n:'Turncoat',c:1,dmg:7,rel:5}},
-  crossing: {a:{n:'Crossing',c:1,blk:5,rel:4},    d:{n:'Crossing',c:1,dmg:5,rel:4}},
-  tornsoul: {a:{n:'Torn Soul',c:2,dmg:9,flip:1},  d:{n:'Torn Soul',c:2,dmg:9,flip:1}},
+  crossing: {a:{n:'Crossing',c:1,blk:6,rel:4},    d:{n:'Crossing',c:1,blk:6,rel:4}},
+  tornsoul: {a:{n:'Torn Soul',c:2,dmg:12,flip:1},  d:{n:'Torn Soul',c:2,dmg:12,flip:1}},
   unbind:   {a:{n:'Unbind',c:1,draw:2,flip:1},    d:{n:'Unbind',c:1,ap:2,flip:1}},
   blessing: {a:{n:'Conflagrate',c:1,dmg:4,purge:1}, d:{n:'Contagion',c:1,dmg:3,all:1,st:[['poison',3]]}},
   consecrate:{a:{n:'Consecrate',c:1,ampP:1},      d:{n:'Black Brand',c:1,st:[['poison',8]],selfP:3}},
-  lance:    {a:{n:'Lance',c:2,dmg:8,dmgL:1},      d:{n:'Impale',c:2,dmg:14,selfP:4}},
-  bulwark:  {a:{n:'Bulwark',c:2,blk:10,draw:1},    d:{n:'Spite',c:1,blkdmg:1}},
-  grace:    {a:{n:'Grace',c:0,ap:1},              d:{n:'Slaughter',c:2,dmg:22,selfP:6}},
-  pillar:   {a:{n:'Rampart',c:2,blk:8,keepBlk:1},  d:{n:'Maw',c:1,ampB:1}},
+  lance:    {a:{n:'Lance',c:2,dmg:12,dmgL:1},      d:{n:'Impale',c:1,dmg:10,selfP:3}},
+  bulwark:  {a:{n:'Bulwark',c:2,blk:12,draw:1},    d:{n:'Spite',c:1,blkdmg:1}},
+  grace:    {a:{n:'Grace',c:0,ap:1,draw:1},              d:{n:'Slaughter',c:3,dmg:30,selfP:6}},
+  pillar:   {a:{n:'Rampart',c:2,blk:12,keepBlk:1},  d:{n:'Maw',c:1,ampB:1}},
   echo:     {a:{n:'Pendulum',c:0,dmg:2,rel:6},     d:{n:'Pendulum',c:0,dmg:2,rel:6}},
   eclipse:  {a:{n:'Eclipse',c:1,dmg:5,flip:1},    d:{n:'Eclipse',c:1,dmg:5,flip:1}},
   bloodmark:{a:{n:'Sanguine Seal',c:1,dmg:5,dmgL:1}, d:{n:'Bloodmark',c:1,dmg:7}},
   haste:    {a:{n:'Halo of Blades',c:1,heal:3,rel:4}, d:{n:'Pact of Haste',c:1,dmg:4,all:1,rel:2}},
-  debt:     {a:{n:'Debt of Light',c:1,dmg:3,all:1,dmgL:1}, d:{n:'Debt of Blood',c:1,dmg:8,selfP:5}},
+  debt:     {a:{n:'Debt of Light',c:1,dmg:3,all:1,dmgL:1}, d:{n:'Debt of Blood',c:1,dmg:11,selfP:5}},
   feast:    {a:{n:'Purging Light',c:2,dmg:9,purge:1}, d:{n:'Devour',c:2,dmg:8,st:[['poison',4]]}},
   // status cards: several set up a buff for the other form (the 4th value locks it to that form)
-  venom:    {a:{n:'Holy Water',c:1,heal:5,cleanse:1}, d:{n:'Venom',c:0,st:[['poison',4]]}},
-  thorn:    {a:{n:'Thornguard',c:1,blk:6,keepBlk:1}, d:{n:'Barbed Hide',c:2,dmg:6,bash:1}},
+  venom:    {a:{n:'Holy Water',c:1,heal:5,cleanse:1}, d:{n:'Venom',c:0,st:[['poison',3]]}},
+  thorn:    {a:{n:'Thornguard',c:1,blk:6,keepBlk:1}, d:{n:'Barbed Hide',c:1,dmg:3,bash:1,thorn:2}},
   plague:   {a:{n:'Holy Rain',c:1,dmg:3,all:1,purge:1}, d:{n:'Plague',c:1,all:1,st:[['poison',5]]}},
   // build capstones
   duality:  {a:{n:'Duality',c:1,tenUp:3},         d:{n:'Duality',c:1,ampR:1}},
@@ -2943,23 +2943,23 @@ const CARDS = {
   divided:  {a:{n:'Divided Soul',c:2,blk:10,flip:1,keepBlk:1}, d:{n:'Severed Soul',c:2,dmg:8,all:1,flip:1}},
   covenant: {a:{n:'Covenant',c:0,draw:1,swTurn:1}, d:{n:'Betrayal',c:0,draw:1,swTurn:1}},
   mirror:   {a:{n:'Mirror of Souls',c:1,mirror:1}, d:{n:'Mirror of Sins',c:0,mirror:1,selfP:3}}, // v0.110: replays your last card this turn on the spot; the Demon pays in life, not energy
-  seal:     {a:{n:"The Binder's Seal",c:2,seal:1,spent:1}, d:{n:"The Binder's Chain",c:2,seal:1,sealHp:3,spent:1}},
+  seal:     {a:{n:"The Binder's Seal",c:2,seal:1,spent:1}, d:{n:"The Binder's Chain",c:1,seal:1,sealHp:3,spent:1}},
   // v0.51: a legendary for each build that had no chase card
   verdict:  {a:{n:'Last Rites',c:1,reapAll:3,spent:1}, d:{n:'Damnation',c:1,reapOne:6,spent:1}},
   twohearts:{a:{n:'Two Hearts',c:1,swFree:1,spent:1}, d:{n:'Twice Damned',c:1,swTen:3,spent:1}},
-  wound:    {a:{n:'Sacred Wound',c:3,blk:8,undy:1}, d:{n:'Black Wound',c:2,wound:128,selfP:6}},
+  wound:    {a:{n:'Sacred Wound',c:2,blk:11,undy:1}, d:{n:'Black Wound',c:2,wound:128,selfP:6}},
   // v0.84: the answer to afflictions
   unburden: {a:{n:'Unburden',c:1,blk:4,cleanse:1}, d:{n:'Backlash',c:1,dmg:4,xferAff:1}},
   tally:    {a:{n:'Tally',c:1,blk:6,judge:2},       d:{n:'Grudge',c:1,dmg:6,sinN:2}},
   // v0.89: cards for keeping, the ultimate and the Demon's frenzy
-  patience: {a:{n:'Patience',c:1,blk:5,keepBlk:1}, d:{n:'Pent Fury',c:1,dmg:4,bash:1}},
+  patience: {a:{n:'Patience',c:1,blk:4,keepBlk:1,draw:1}, d:{n:'Pent Fury',c:1,dmg:4,bash:1}},
   // v0.139: a legendary for Bulwark and for Affliction
   unbroken: {a:{n:'Unbroken',c:3,blk:18,keepBlk:1}, d:{n:'Landslide',c:3,blkdmg:1,all:1,hits:2}},
   blackdeath:{a:{n:'Last Light',c:1,purge:2,all:1,spent:1}, d:{n:'Black Death',c:1,stX:'poison',stXn:3,all:1,spent:1}},
 };
 /* v0.139 card pass: these leave the Fallen pool. They stay defined so old saves, records and a run in progress still read them */
 const RETIRED = ['halo','chorus','bloodprice','vigil','mercy','brand2','dawn','kindle','ashen','lanternv','oath','brand3','sacrament','doomsday','sanctify','meditate','twinflame','eventide','cinder','lantern','halotoss','alms','weighing','hymn','leash'];
-const FIGHT_HP = {fallen: 2.8, ember: 1.8}, FIGHT_DM = .72, BIG_FAL = {hp: 1.4, dm: .66}; /* v0.140: Fallen normal fights hit softer per turn and last longer */ /* v0.138: normal fights last about 3 turns (was 1.25 for both) */
+const FIGHT_HP = {fallen: 3.2, ember: 1.95}, FIGHT_DM = .72, BIG_FAL = {hp: 1.4, dm: .66}; /* v0.140: Fallen normal fights hit softer per turn and last longer */ /* v0.138: normal fights last about 3 turns (was 1.25 for both) */
 const SWITCH = 2; /* v0.138: Tension and Fade replace the mana tax */
 /* v0.144 the bond: every few duo levels a pair of small perks; pick one, change it between runs */
 const BONDS = {fallen: [
@@ -3639,55 +3639,55 @@ const stepN = r => r ? 1 + Math.floor((r - 1) / 4) : 0, stepP = r => r ? (r - 1)
 const stepTxt = (r, w) => stepP(r) ? ` · ${stepP(r)}% chance of ${w}` : '';
 // Ember & Rime cards: a = Ember (fire) face, d = Rime (frost) face. ht = Heat gained; vent = +N per Heat, then Heat drops to 0; freeze = enemy skips turns.
 const ER_CARDS = {
-  er_cinder: {a:{n:'Cinder Shot',c:1,dmg:8}, d:{n:'Frost Nip',c:1,dmg:5,st:[['chill',1,2]]}},
-  er_hearth: {a:{n:'Hearthguard',c:1,blk:6}, d:{n:'Rime Shell',c:1,blk:7,keepBlk:1}},
-  er_fireball: {a:{n:'Fireball',c:2,dmg:13,ht:3}, d:{n:'Ice Lance',c:2,dmg:6,vent:2}},
+  er_cinder: {a:{n:'Cinder Shot',c:1,dmg:8}, d:{n:'Frost Nip',c:1,dmg:7,st:[['chill',1,1]]}},
+  er_hearth: {a:{n:'Hearthguard',c:1,blk:7}, d:{n:'Rime Shell',c:1,blk:7,keepBlk:1}},
+  er_fireball: {a:{n:'Fireball',c:2,dmg:16,ht:3}, d:{n:'Ice Lance',c:1,dmg:4,vent:2}},
   er_sparks: {a:{n:'Sparks',c:1,dmg:3,hits:2}, d:{n:'Sleet',c:1,dmg:3,all:1,st:[['chill',1,2]]}},
   er_stoke: {a:{n:'Stoke',c:0,draw:1,ht:3}, d:{n:'Clear Head',c:0,mana:2}},
   er_brand: {a:{n:'Brand',c:1,st:[['burn',4,3]]}, d:{n:'Quench',c:1,dmg:5,detonate:'burn'}},
-  er_flare: {a:{n:'Flare',c:2,dmg:8,all:1,ht:3}, d:{n:'Hailstorm',c:2,dmg:8,all:1,st:[['chill',1,2]]}},
-  er_kiln: {a:{n:'Kiln Wall',c:2,blk:10}, d:{n:'Glacier',c:2,blk:12,keepBlk:1}},
+  er_flare: {a:{n:'Flare',c:2,dmg:10,all:1,ht:3}, d:{n:'Hailstorm',c:2,dmg:10,all:1,st:[['chill',1,2]]}},
+  er_kiln: {a:{n:'Kiln Wall',c:2,blk:14}, d:{n:'Glacier',c:2,blk:12,keepBlk:1}},
   er_warmth: {a:{n:'Warmth',c:1,heal:7}, d:{n:'Cool Down',c:1,blk:8}},
   er_flicker: {a:{n:'Flicker',c:0,dmg:3,xChill:2}, d:{n:'Shiver',c:0,st:[['chill',1,1]]}},
   er_ignite: {a:{n:'Ignition',c:1,dmg:4,ht:4}, d:{n:'Cold Bite',c:1,dmg:5,st:[['chill',1,2]]}},
   er_heatwave: {a:{n:'Heatwave',c:1,draw:1,ht:5}, d:{n:'Frost Wall',c:1,blk:2,vent:3}},
   er_backdraft: {a:{n:'Backdraft',c:1,dmg:6,flip:1}, d:{n:'Steam Burst',c:2,dmg:3,all:1,detonate:'burn'}},
   er_pyre: {a:{n:'Bonfire',c:2,dmg:20,ht:4}, d:{n:'Avalanche',c:2,dmg:11,all:1}},
-  er_smoke: {a:{n:'Smokescreen',c:1,blk:7,ht:2}, d:{n:'Deep Freeze',c:2,freeze:1}},
-  er_bellows: {a:{n:'Bellows',c:1,ap:1,ht:3}, d:{n:'Cold Focus',c:1,draw:2}},
+  er_smoke: {a:{n:'Smokescreen',c:1,blk:7,ht:2}, d:{n:'Deep Freeze',c:1,freeze:1}},
+  er_bellows: {a:{n:'Bellows',c:0,ap:1,ht:3}, d:{n:'Cold Focus',c:1,draw:2}},
   er_meteor: {a:{n:'Meteor',c:2,dmg:12,all:1,ht:4}, d:{n:'Ice Comet',c:2,dmg:14,vent:2}},
   er_cauter: {a:{n:'Cauterise',c:1,heal:6,cleanse:'all'}, d:{n:'Frost Ward',c:1,blk:8,keepBlk:1}},
-  er_ash: {a:{n:'Ash Veil',c:1,blk:5,keepBlk:1}, d:{n:'Mist',c:1,blk:3,draw:1}},
+  er_ash: {a:{n:'Ash Veil',c:1,blk:5,keepBlk:1}, d:{n:'Mist',c:1,blk:2,draw:2}},
   er_wildfire: {a:{n:'Wildfire',c:2,all:1,st:[['burn',3,3]]}, d:{n:'Rime Field',c:2,blk:6,all:1,st:[['chill',1,2]]}},
-  er_sear: {a:{n:'Sear',c:1,dmg:6,xChill:2}, d:{n:'Ice Pick',c:1,dmg:6,rel:3}},
-  er_phoenix: {a:{n:'Phoenix Flame',c:2,heal:8}, d:{n:'Snowfall',c:2,heal:4,all:1,st:[['chill',1,2]]}},
+  er_sear: {a:{n:'Sear',c:1,dmg:6,xChill:2}, d:{n:'Ice Pick',c:1,dmg:7,rel:3}},
+  er_phoenix: {a:{n:'Phoenix Flame',c:2,heal:12}, d:{n:'Snowfall',c:2,heal:4,all:1,st:[['chill',1,2]]}},
   er_combust: {a:{n:'Combust',c:2,dmg:5,hits:2,xChill:2}, d:{n:'Splinter',c:2,dmg:5,hits:3}},
   er_scorch: {a:{n:'Scorch',c:2,dmg:5,all:1,st:[['burn',2,2]]}, d:{n:'Freezing Fog',c:1,blk:3,all:1,st:[['chill',1,2]]}},
-  er_magma: {a:{n:'Magma Hide',c:2,blk:10,ht:3}, d:{n:'Rime Mail',c:2,blk:9,st:[['chill',1,2]]}},
+  er_magma: {a:{n:'Magma Hide',c:2,blk:14,ht:3}, d:{n:'Rime Mail',c:2,blk:13,st:[['chill',1,2]]}},
   er_fan: {a:{n:'Fan the Flames',c:0,draw:2,ht:4,spent:1}, d:{n:'Deep Breath',c:1,mana:3}},
-  er_blaze: {a:{n:'Blaze',c:2,dmg:9,st:[['burn',2,2]]}, d:{n:'Glacial Spike',c:2,dmg:8,st:[['chill',1,2]]}},
+  er_blaze: {a:{n:'Blaze',c:2,dmg:12,st:[['burn',2,2]]}, d:{n:'Glacial Spike',c:2,dmg:12,st:[['chill',1,2]]}},
   er_storm: {a:{n:'Cinderstorm',c:2,dmg:7,all:1,hits:2}, d:{n:'Whiteout',c:2,blk:10,all:1,st:[['chill',1,3]]}},
   er_offering: {a:{n:'Burnt Offering',c:0,selfP:3,ap:2,spent:1}, d:{n:'Cold Blood',c:0,selfP:2,mana:3,spent:1}},
   er_lantern: {a:{n:'Lantern',c:1,heal:3,draw:1}, d:{n:'Snow Globe',c:1,blk:4,draw:1}},
-  er_searing: {a:{n:'Searing Brand',c:2,dmg:8,st:[['burn',3,3]]}, d:{n:'Frozen Heart',c:2,blk:10,vent:1}},
+  er_searing: {a:{n:'Searing Brand',c:2,dmg:8,st:[['burn',3,3]]}, d:{n:'Frozen Heart',c:2,blk:12,vent:1}},
   // build cards: Overheat, Burn and Shatter payoffs
   er_meltdown: {a:{n:'Meltdown',c:2,ovh:1}, d:{n:'Cold Shock',c:1,dmg:3,all:1,vent:1}},
-  er_rekindle: {a:{n:'Rekindle',c:1,dmg:4,ifOvh:6}, d:{n:'Black Ice',c:2,dmg:6,vent:1}},
+  er_rekindle: {a:{n:'Rekindle',c:1,dmg:6,ifOvh:6}, d:{n:'Black Ice',c:1,dmg:6,vent:1}},
   er_conflag: {a:{n:'Conflagration',c:2,all:1,st:[['burn',4,3]]}, d:{n:'Steam Veil',c:1,blk:6,detonate:'burn'}},
-  er_emberrain: {a:{n:'Ember Rain',c:1,all:1,st:[['burn',2,3]]}, d:{n:'Ice Mirror',c:1,blk:6,flip:1}},
+  er_emberrain: {a:{n:'Ember Rain',c:1,all:1,st:[['burn',2,3]]}, d:{n:'Ice Mirror',c:1,dmg:6,flip:1}},
   er_fuel: {a:{n:'Fuel the Core',c:0,ht:4,selfP:3}, d:{n:'Flash Freeze',c:2,dmg:4,freeze:1}},
   // v0.53: the first rarity set for this duo
   er_tinder: {a:{n:'Tinderbox',c:0,ampBu:1}, d:{n:'Pressure Cooker',c:0,ampSm:1}},
   er_coals: {a:{n:'Banked Coals',c:0,ampHt:1}, d:{n:'Cold Storage',c:0,ampV:1}},
   er_cascade: {a:{n:'Firefall',c:0,ampSh:1}, d:{n:'Glacier Fall',c:0,ampFz:1}},
-  er_boiling: {a:{n:'Boiling Point',c:2,dmg:8,all:1,ifOvh:6}, d:{n:'Glass Armour',c:1,blk:4,vent:3}},
+  er_boiling: {a:{n:'Boiling Point',c:2,dmg:9,all:1,ifOvh:8}, d:{n:'Glass Armour',c:1,blk:4,vent:3}},
   // v0.85: a Burn payoff and a legendary per build
   er_smoulder: {a:{n:'Smoulder',c:1,burnUp:3}, d:{n:'Steam Cloud',c:1,blk:4,blkBurn:10}},
   er_sunheart: {a:{n:'Sunheart',c:1,sunheart:1,spent:1}, d:{n:'Glacial Vault',c:3,heatBurst:3}},
-  er_valve: {a:{n:'Pressure Valve',c:1,swTen:3,spent:1}, d:{n:'Equilibrium',c:0,swFree:1,spent:1}},
+  er_valve: {a:{n:'Pressure Valve',c:1,swTen:3,spent:1}, d:{n:'Equilibrium',c:1,swFree:1,spent:1}},
   er_flashmelt: {a:{n:'Flashmelt',c:3,dmg:8,all:1,xChill:3}, d:{n:'Shatterpoint',c:1,shpt:1,all:1,st:[['chill',1,2]],spent:1}},
   er_everburn: {a:{n:'Everburn',c:1,everburn:1,all:1,st:[['burn',3,2]],spent:1}, d:{n:'Boiling Sea',c:3,all:1,detonate:'burn',detX:3}},
-  er_kindled: {a:{n:'Slow Burn',c:1,dmg:5,ht:2}, d:{n:'Frozen Moment',c:1,blk:7,keepBlk:1}},
+  er_kindled: {a:{n:'Slow Burn',c:1,dmg:5,ht:2}, d:{n:'Frozen Moment',c:1,blk:5,keepBlk:1,st:[['chill',1,1]]}},
   er_smelt: {a:{n:'Smelt',c:1,dmg:3,perHeat:1}, d:{n:'Temper',c:1,blk:3,perHeat:1}},
   er_hymn: {a:{n:'Cinder Hymn',c:1,dmg:4,ifOvh:8}, d:{n:'Frost Hymn',c:1,blk:6,st:[['chill',1,2]]}},
   er_eternal: {a:{n:'Eternal Flame',c:2,tick:'burn',tickV:2}, d:{n:'Long Winter',c:2,tick:'chill',tickV:4}},
@@ -4537,6 +4537,7 @@ function applyEff(e) {
   const p = P(), f = F(), tg = f.en[f.tgt];
   if (e.self) loseHp(e.self);
   if (e.selfP) loseHp(lifeCost(e.selfP));
+  if (e.thorn) addSt(p, 'thorns', e.thorn, 2);
   const ts = e.all ? alive() : [tg], vj = !HEATD() && p.form === 'demon' && !e.ty && e.dmg != null ? p.judg || 0 : 0; p.vUsed = false;
   if (e.shatter) ts.forEach(t => { t.blk = 0; });
   if (e.sunder) ts.forEach(t => { t.blk = Math.max(0, t.blk - e.sunder); });
@@ -5340,7 +5341,7 @@ function cardWords(e, live, skip) {
   let stSkip = skip === 'st1';
   const add = (k, txt, cls) => { if (k === 'st' && stSkip) { stSkip = false; return; } if (!k || k === 'st' || k !== skip) o.push(`<span${cls ? ` class="${cls}"` : ''}>${txt}</span>`); };
   if (e.dmg != null) add('dmg', `Deal <b>${live ? calc(e, liveTgt()) : e.dmg}</b>${e.hits ? ' ×' + e.hits : ''}${e.all ? ' to all' : ''}`);
-  if (e.blkdmg) add('blkdmg', e.all ? 'Deal your block to all. You keep the block' : 'Deal your block. You keep the block');
+  if (e.blkdmg) add('blkdmg', `Deal your block${e.hits > 1 ? ' ×' + e.hits : ''}${e.all ? ' to all' : ''}. You keep the block`);
   if (e.blk) add('blk', `Block <b>${live ? blkOf(e.blk) + absPrev(e) : e.blk}</b>`);
   if (e.heal) add('heal', `Heal <b>${e.heal}</b>`, 'ok');
   if (e.bless) add('bless', `Bless <b>${e.bless}</b>${t(e.turns)}`, 'ok');
@@ -5417,6 +5418,7 @@ function cardWords(e, live, skip) {
   if (e.mc) add('', `−${e.mc} mana`, 'mn');
   if (e.self) add('', `−${e.self} life`, 'neg');
   if (e.selfP) add('', `Bleed: −${lifeCost(e.selfP)} life`, 'neg');
+  if (e.thorn) add('st', stText('thorns', {v: e.thorn, t: 2}), 'ok');
   if (e.retKill) add('', 'Kill: back to your hand', 'ok'); if (e.apKill) add('', `Kill: +${e.apKill} energy`, 'ok');
   if (e.goldKill) add('', `Kill: +${e.goldKill} gold`, 'ok'); if (e.goldFull) add('', `At full life: ${e.goldFull} gold instead`, 'ok');
   if (e.bellJ) add('', '+1 Judgement per card played this turn', 'holy'); if (e.bellS) add('', '+1 Sin per card played this turn', 'shadow');
@@ -8838,6 +8840,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.155', d: '10 Dec', n: ['Card balance pass: a 2-cost card is now worth about two 1-costs. Stronger: Smite 16, Cleave 9 to all, Aegis 15, Crush 12, Mend 6, Strike 7, Fireball 16, Kiln Wall 14, Hearthguard 7', 'Meter cards: Sentence and Sear Sin give 3; Gavel and Wages Reckon +7 per point; Contrition and Perdition deal 8 to all', 'Bleed hits by cost: Impale (1) 10, Carnage (2) 18, Slaughter (3) 30. Debt of Blood 11, Wounds 6 to all, Hunger draws 2, Grace also draws 1', 'Crossing blocks 6 on both sides, Torn Soul 12, Lance 12, Bulwark 12, Sanctuary 12, Rampart 15, Patience draws 1, Barbed Hide (1) gives Thorns 2, Venom Poison 3', 'Ember: Ice Lance and Black Ice and Deep Freeze cost 1, Bellows costs 0, Flare and Hailstorm 10 to all, Blaze and Glacial Spike 12, Magma Hide 14, Rime Mail 13, Frozen Heart 12, Phoenix Flame heals 12, Rekindle 6, Ice Pick 7, Mist draws 2, Boiling Point 12 + Overheat 8', 'No more twins: Frost Nip deals 7, Frozen Moment chills, Ice Mirror deals 6', 'Legendaries: Sacred Wound costs 2 and blocks 14, Binder\'s Chain and Equilibrium cost 1, Landslide says it hits twice', 'Enemies have more life to match']},
   {v: '0.154', d: '10 Dec', n: ['One legendary per deck', 'Legendaries no longer rank up: each is one strong, unique card. Old ranks and spare copies became souls', 'A legendary found mid-run replaces the one in your deck', 'The legendary chest stops once you own every legendary']},
   {v: '0.153.1', d: '10 Dec', n: ['Glass Fate now boosts Heat bursts, Steam and other direct damage too', 'Glass Fate and Short Fuse are only offered to the Fallen: they cost Ember & Rime too much']},
   {v: '0.153', d: '10 Dec', n: ['Fates balanced with the sim', 'Iron Hide: 6 block each fight, draw 1 fewer card on turn 1 (halved healing was far too harsh)', 'The Long Night: +1 energy, but draw 1 fewer card each turn', 'Glass Fate takes 20% life, not 25%', 'Short Fuse: enemies have 10% more life instead of hitting harder']},
