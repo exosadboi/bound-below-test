@@ -2880,7 +2880,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.156-test'; // bump for every build you send to testers
+const VERSION = '0.156.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -8844,6 +8844,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.156.1', d: '10 Dec', n: ['Doors back to full size', 'Small phones: enemies in crowded fights no longer shrink below their true size']},
   {v: '0.156', d: '10 Dec', n: ['Art pass: every picture is drawn on whole screen pixels, never blurry or squashed', 'Doors and event pictures one size everywhere; small icons use a crisp half-size copy', 'Codex enemies share one scale', 'Loot frames: one bone frame for every rarity, a gem shows the rarity', 'Tabs, chips and small buttons use the bone frame', 'Icons flattened to fewer colours']},
   {v: '0.155.2', d: '10 Dec', n: ['Boss phases, Overheat, your ultimate and signature attacks shake the screen harder', 'New in Options: Screen shake and Flashes can be turned off', 'Easier to tap the status badges on enemies']},
   {v: '0.155.1', d: '10 Dec', n: ['Bigger tap areas on the deck filters, deck name, enemy notes and trait tips, and the companion in fights', 'Messages sit above the home bar on newer iPhones']},
@@ -9769,7 +9770,7 @@ function fitStage() {
   const fl = $app.querySelector('.field'); if (!fl) return;
   // the stage scales everything from the arena: 260 art pixels across the field
   if (fl.classList.contains('stg')) { if (fl.classList.contains('ch')) return; $app.style.setProperty('--fh', fl.clientHeight + 'px'); const k = Math.max(.8, Math.min(fl.clientWidth / 260, fl.clientHeight / 300)), ks = (Math.round(k * 20) / 20).toFixed(2);
-    if ($app.style.getPropertyValue('--k') !== ks) { const dpr = window.devicePixelRatio || 1, snap = v => (Math.max(1, Math.round(v * dpr)) / dpr).toFixed(4); $app.style.setProperty('--k', ks); $app.style.setProperty('--px', snap(ks * 1.2)); $app.style.setProperty('--pxc', snap(ks * .92)); $app.style.setProperty('--hk', snap(ks * 1.35)); } return; } // sprites land on whole device pixels, so no art pixel is drawn a row wider than its neighbour
+    if ($app.style.getPropertyValue('--k') !== ks) { const dpr = window.devicePixelRatio || 1, snap = v => (Math.max(1, Math.round(v * dpr)) / dpr).toFixed(4); $app.style.setProperty('--k', ks); $app.style.setProperty('--px', snap(ks * 1.2)); $app.style.setProperty('--pxc', snap(Math.max(1, ks * .92))); $app.style.setProperty('--hk', snap(ks * 1.35)); } return; } // sprites land on whole device pixels, so no art pixel is drawn a row wider than its neighbour
   const es = Math.max(1, Math.min(1.85, fl.clientHeight / 330));
   if (Math.abs(es - (parseFloat($app.style.getPropertyValue('--es')) || 1)) > .02) $app.style.setProperty('--es', es.toFixed(3));
   // whole-number pixel scale for sprites, dropped a step if the enemies would not fit across
@@ -9813,7 +9814,8 @@ function snapArt(root = $app) {
     let nw = im.naturalWidth, nh = im.naturalHeight, s = m * (/contain|scale-down/.test(cs.objectFit) ? Math.min(im.offsetWidth / nw, im.offsetHeight / nh) : im.offsetWidth / nw);
     if (s < .99 && nw >= 16) { try { im.src = halfArt(im); nw >>= 1; nh >>= 1; s *= 2; im.dataset.snapw = 1; } catch (e) {} } // tainted canvas: keep the original
     if (s < .99 && nw >= 16) { s = 1; } // still too small: grow to 1x rather than blur
-    let dots = Math.max(Math.round(dpr), Math.floor(Math.min(s, 2) * dpr + .06)); if (s < 2 && (dots + 1) / (s * dpr) < 1.05) dots++; // a hair over the slot beats a whole dot smaller
+    const cap = im.closest('.door') ? 4 : 2; /* doors are the screen's centrepiece: fill their slot */
+    let dots = Math.max(Math.round(dpr), Math.floor(Math.min(s, cap) * dpr + .06)); if (s < cap && (dots + 1) / (s * dpr) < 1.05) dots++; // a hair over the slot beats a whole dot smaller
     if (cs.position === 'absolute' && ![...im.parentElement.children].some(x => x !== im && x.tagName === 'IMG' && getComputedStyle(x).position !== 'absolute')) { const dw = (im.offsetWidth - nw * dots / dpr / m) / 2, dh = (im.offsetHeight - nh * dots / dpr / m) / 2; im.style.setProperty('margin-left', dw + 'px', 'important'); im.style.setProperty('margin-top', dh + 'px', 'important'); } // stay centred in the slot; animation frames stay on their base frame
     im.dataset.snap = 1; im.style.setProperty('max-width', 'none', 'important'); im.style.setProperty('flex', 'none', 'important'); im.style.setProperty('object-fit', 'fill', 'important');
     const put = d => { im.style.setProperty('width', nw * d / dpr / m + 'px', 'important'); im.style.setProperty('height', nh * d / dpr / m + 'px', 'important'); }; put(dots);
