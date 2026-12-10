@@ -1473,7 +1473,7 @@ small.ktag{display:inline;margin:0 0 0 4px}
 .vers{margin:6px 0 2px;text-align:center;font:400 11px/1 var(--num);color:#5a5262}
 .fbta{width:100%;box-sizing:border-box;padding:10px;font:400 14px/1.4 var(--body);color:var(--ink);background:#0b0910;border:1px solid #3a3240;resize:vertical;-webkit-user-select:text;user-select:text;margin:4px 0 8px}
 .sheet .btn{margin-bottom:6px}
-#toast{position:fixed;left:50%;bottom:24px;z-index:60;max-width:min(90vw,400px);transform:translate(-50%,30px);opacity:0;pointer-events:none;padding:10px 14px;font:400 14px/1.35 var(--body);color:var(--ink);background:#17131c;border:1px solid var(--holy);box-shadow:0 6px 20px #000;transition:all .25s}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:60;max-width:min(90vw,400px);transform:translate(-50%,30px);opacity:0;pointer-events:none;padding:10px 14px;font:400 14px/1.35 var(--body);color:var(--ink);background:#17131c;border:1px solid var(--holy);box-shadow:0 6px 20px #000;transition:all .25s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* iPhone notch and home bar: keep the game inside the safe area when installed full screen */
@@ -2213,7 +2213,7 @@ body.calm #fx{z-index:0} /* dust drifts behind the text, not over it */
 .cgate.first{animation:cfirst 1.4s ease-in-out infinite} @keyframes cfirst{50%{filter:brightness(1.25) drop-shadow(0 0 10px rgba(255,210,120,.8))}}
 #app .cnext{position:relative;z-index:2;margin:4px auto 0;padding:3px 10px;max-width:92%;text-align:center;font:400 12px/1.3 var(--body);color:#b8ac98;background:rgba(10,8,12,.72);box-shadow:inset 0 0 0 1px rgba(168,130,58,.35)} #app .cnext b{color:#e8cf86;font-weight:400} /* the one locked place that opens next */
 .bar u.pv{position:absolute;top:0;bottom:0;background:#fff3d6;opacity:.6;animation:pvb .7s ease-in-out infinite alternate;pointer-events:none} .bar u.pv.kill{background:#ff6a5a;opacity:.85} @keyframes pvb{from{opacity:.42}} .erow .pvk{position:absolute;left:calc(100% + 3px);top:50%;transform:translateY(-50%);display:inline-flex;animation:pvb .7s ease-in-out infinite alternate} .erow .pvk .pi{width:14px;height:14px} /* armed-card damage preview */
-#app .field .comp2{z-index:80} /* the companion stays tappable when an enemy's name plate drifts over it */
+#app .field .comp2{z-index:80} #app .field .comp2::before{content:"";position:absolute;inset:0 -8px} /* the companion stays tappable when an enemy's name plate drifts over it */
 .cstart{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;font-style:normal;padding:3px 8px;background:rgba(12,10,14,.85);box-shadow:inset 0 0 0 1px rgba(242,212,138,.6);font:400 10.667px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#f2d48a;text-shadow:0 1px 0 #000;pointer-events:none;animation:cfirst 1.4s ease-in-out infinite}
 /* thumb-sized taps: info pills, face toggles, text links and filter chips */
 #app .facebar{flex:none;justify-content:stretch;margin:6px 0 10px!important} #app .facetog{--ft:#e2c676;--ftbg:rgba(226,198,118,.26);--fi:-8deg;position:relative;isolation:isolate;overflow:hidden;flex:1;justify-content:center;gap:14px;min-height:54px;padding:0 12px;border:0;box-shadow:none;background:#17121d;clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));font:400 18px/1 var(--body);letter-spacing:.02em;text-transform:none;color:var(--dim)}
@@ -2455,7 +2455,7 @@ body.calm #fx{z-index:0} /* dust drifts behind the text, not over it */
 #app .field.stg .en.dying .shape{animation:e3die .8s ease-in forwards}
 @keyframes e3die{15%{filter:brightness(3) saturate(0);transform:translate(calc(var(--k,1.3) * 6px),calc(var(--k,1.3) * -4px)) scale(1.12,.88) rotate(6deg)}40%{transform:translate(calc(var(--k,1.3) * 8px),0) rotate(10deg);filter:brightness(1.6) saturate(0)}100%{opacity:0;transform:translate(calc(var(--k,1.3) * 10px),calc(var(--k,1.3) * 8px)) rotate(14deg) scale(.9,.5);filter:brightness(.4) saturate(0) blur(1px)}}
 /* enemy chips: room above them, and a bigger tap target; Safari keeps each enemy on its own layer so a sprite never vanishes mid-animation */
-#app .field.stg .en .erow{margin-top:6px} #app .field.stg .en .etr{cursor:pointer;pointer-events:auto} #app .field.stg .en .etr::before{content:"";position:absolute;inset:-6px} #app .field.stg .en .etr{position:relative}
+#app .field.stg .en .erow{margin-top:6px} #app .field.stg .en .etr{cursor:pointer;pointer-events:auto} #app .field.stg .en .etr::before{content:"";position:absolute;inset:-11px -8px} #app .field.stg .en .etr{position:relative}
 #toast2{white-space:normal!important;text-align:center;justify-content:center;width:max-content;max-width:calc(100vw - 32px)!important;box-sizing:border-box;line-height:1.3!important}
 /* iOS Safari draws filtered cards in the wrong place inside a 3D space: the hand only gets perspective while it flips */
 #app .hand{perspective:none} #app .hand.flip{perspective:700px}
@@ -2683,7 +2683,7 @@ body:has(#app .sheet, #holdz.on, #app .forge) #cfx{display:none}
 /* KIT:end */
 /* ---------- deck builder v2 ---------- */
 #app .dk2 .dnmrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#app .dk2 .dnm{background:none;border:0;padding:4px 0;font:400 18px/1.1 var(--title);color:var(--gold);text-align:left;cursor:pointer;min-height:36px} #app .dk2 .dnm i{font-style:normal;font-size:12px;color:#8a7e6a}
+#app .dk2 .dnm{background:none;border:0;padding:4px 0;font:400 18px/1.1 var(--title);color:var(--gold);text-align:left;cursor:pointer;min-height:44px} #app .dk2 .dnm i{font-style:normal;font-size:12px;color:#8a7e6a}
 #app .dk2 .dnm small{display:block;font:400 12px/1.2 var(--body);color:#a69cad;margin-top:2px}
 #app .dchain{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:10px 9px;padding:10px 8px;background:rgba(8,6,10,.6);box-shadow:inset 0 0 0 1px rgba(168,130,58,.35)}
 #app .dchain::before,#app .dchain::after{content:'';position:absolute;left:14px;right:14px;height:9px;background:var(--k-chain) center/16px 9px repeat-x;image-rendering:pixelated;opacity:.75;pointer-events:none}
@@ -2752,7 +2752,7 @@ body.ddout.ddrop .dghost{filter:grayscale(1) brightness(.55) drop-shadow(0 10px 
 #app .coach .tskip{background:none;border:0;padding:6px 8px 0;font:400 11px/1 var(--body);color:#a69cad;text-decoration:underline;cursor:pointer}
 /* v0.148: enemy rules are small tappable icons, not a text plate */
 #app .field.stg .en .erow .enc{position:relative;display:inline-flex;align-items:center;gap:1px;height:20px;min-width:20px;padding:0 3px;font-style:normal;cursor:pointer;pointer-events:auto;background:rgba(12,10,14,.88);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
-#app .field.stg .en .erow .enc::before{content:"";position:absolute;inset:-6px}
+#app .field.stg .en .erow .enc::before{content:"";position:absolute;inset:-12px -6px}
 #app .field.stg .en .erow .enc .pi{width:14px;height:14px} #app .field.stg .en .erow .enc b{font:400 10.667px/1 var(--num);color:#f2e8d6}
 #app .field.stg .en .erow .enc.holy{box-shadow:inset 0 0 0 1px #c9a24a} #app .field.stg .en .erow .enc.shadow{box-shadow:inset 0 0 0 1px #b8402a} #app .field.stg .en .erow .enc.p2how{box-shadow:inset 0 0 0 1px #ffe9a8}
 #app .field.stg .en .erow .enc.immt b{color:#ff6a5a}
@@ -2768,7 +2768,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri) 16 / 12px stretch;box-shad
 #app .dk2 .sc.lift{outline:0;transform:translateY(-4px);filter:drop-shadow(0 0 5px rgba(242,212,138,.8))}
 #app .dk2 .sc.ww{outline:0;animation:wwg 1.2s ease-in-out infinite alternate} @keyframes wwg{from{filter:drop-shadow(0 0 1px rgba(242,212,138,.2))}to{filter:drop-shadow(0 0 6px rgba(242,212,138,.7))}}
 #app .dk2 .dflip{min-height:44px;border:4px solid transparent;border-image:var(--k-btn) 16 fill / 16px stretch;image-rendering:pixelated;background:none;box-shadow:none;color:#f2d48a;font-family:var(--display);padding:0 10px 0 2px}
-.bchip{min-height:34px;padding:4px 7px;background:none;box-shadow:none;color:#8a7e6a} .bchip i{opacity:.55} .bchip.on{background:none;box-shadow:inset 0 -2px 0 var(--bc);color:#f2e6cc} .bchip.on i{opacity:1}
+.bchip{min-height:44px;padding:4px 7px;background:none;box-shadow:none;color:#8a7e6a} .bchip i{opacity:.55} .bchip.on{background:none;box-shadow:inset 0 -2px 0 var(--bc);color:#f2e6cc} .bchip.on i{opacity:1}
 
 </style>
 
@@ -2877,7 +2877,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.155-test'; // bump for every build you send to testers
+const VERSION = '0.155.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -8840,6 +8840,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.155.1', d: '10 Dec', n: ['Bigger tap areas on the deck filters, deck name, enemy notes and trait tips, and the companion in fights', 'Messages sit above the home bar on newer iPhones']},
   {v: '0.155', d: '10 Dec', n: ['Card balance pass: a 2-cost card is now worth about two 1-costs. Stronger: Smite 16, Cleave 9 to all, Aegis 15, Crush 12, Mend 6, Strike 7, Fireball 16, Kiln Wall 14, Hearthguard 7', 'Meter cards: Sentence and Sear Sin give 3; Gavel and Wages Reckon +7 per point; Contrition and Perdition deal 8 to all', 'Bleed hits by cost: Impale (1) 10, Carnage (2) 18, Slaughter (3) 30. Debt of Blood 11, Wounds 6 to all, Hunger draws 2, Grace also draws 1', 'Crossing blocks 6 on both sides, Torn Soul 12, Lance 12, Bulwark 12, Sanctuary 12, Rampart 15, Patience draws 1, Barbed Hide (1) gives Thorns 2, Venom Poison 3', 'Ember: Ice Lance and Black Ice and Deep Freeze cost 1, Bellows costs 0, Flare and Hailstorm 10 to all, Blaze and Glacial Spike 12, Magma Hide 14, Rime Mail 13, Frozen Heart 12, Phoenix Flame heals 12, Rekindle 6, Ice Pick 7, Mist draws 2, Boiling Point 12 + Overheat 8', 'No more twins: Frost Nip deals 7, Frozen Moment chills, Ice Mirror deals 6', 'Legendaries: Sacred Wound costs 2 and blocks 14, Binder\'s Chain and Equilibrium cost 1, Landslide says it hits twice', 'Enemies have more life to match']},
   {v: '0.154', d: '10 Dec', n: ['One legendary per deck', 'Legendaries no longer rank up: each is one strong, unique card. Old ranks and spare copies became souls', 'A legendary found mid-run replaces the one in your deck', 'The legendary chest stops once you own every legendary']},
   {v: '0.153.1', d: '10 Dec', n: ['Glass Fate now boosts Heat bursts, Steam and other direct damage too', 'Glass Fate and Short Fuse are only offered to the Fallen: they cost Ember & Rime too much']},
