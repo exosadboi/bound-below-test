@@ -2877,7 +2877,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.152.1-test'; // bump for every build you send to testers
+const VERSION = '0.153-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4116,7 +4116,7 @@ const gT = (x, l) => x.tl ? x.tl(l || 1) : x.t;
 function lvCost(L) { return L <= 10 ? 40 + L : 40 + 4 * L; } /* the first 10 levels come quickly; after that each one costs a little more */
 function duoLevel(xp) { let L = 1, need = lvCost(1); while (xp >= need) { xp -= need; L++; need = lvCost(L); } return {L, into: xp, need}; }
 const earned = () => duoLevel(DUO().xp).L - 1;
-const healMult = () => (1 - bX('heal') / 100) * (hz(14) ? .75 : 1) * (pen('starve') ? .67 : 1) * (fate('ironhide') ? .5 : 1);
+const healMult = () => (1 - bX('heal') / 100) * (hz(14) ? .75 : 1) * (pen('starve') ? .67 : 1);
 function healP(n) { const p = P(), h = Math.round(n * healMult()), g = Math.max(0, Math.min(h, p.maxHp - p.hp)); p.hp += g; if (S.f && h > 0) { p.healT = (p.healT || 0) + 1; compCombo('heal', p.healT); } return h; }
 const blockMult = () => boon('woundtithe') ? .75 : 1;
 function dmgMult(e, t, ty) { const p = P();
@@ -4137,7 +4137,7 @@ const wellMana = () => eqd('wellstone') ? 2 + Math.floor((ilv('wellstone') - 1) 
 // what a spell costs right now: Frugal Prayers takes 1 off, Thrift Beads 1 off the first spell(s) of a fight; a costed spell never drops below 1
 const spM = s => { if (!s.m) return 0; if (S.p && S.f && compOn('imp') && !S.p.spN) return 0; const p = S.p, bead = eqd('thriftbeads') && p && (p.spN || 0) < gstp('thriftbeads', 1, 5) ? 1 : 0; return Math.max(1, s.m - (boon('frugal') ? 1 : 0) - bead) + (fate('deepwell') ? 1 : 0); };
 const swCost = () => { if (fate('twominds')) return 0; if (S.f && S.p && bd('fullchain') && (S.p.ten || 0) >= tenMax()) return 0; const c0 = swCost0(), c = c0 + (boon('twinflame') && c0 > 0 ? 1 : 0) + (boon('lentlight') ? 1 : 0) + bX('swm'); if (boon('splitsoul')) return 0; if (boon('tollgate') && S.f && S.p) return S.p.swT ? 2 * c : 0; return c; };
-const rageT = () => (hz(2) ? 3 : 4) - (fate('longnight') ? 1 : 0) - (mut('tide') ? 1 : 0) + (!HEATD() && S.f && S.f.kind !== 'fight' ? 2 : 0); /* v0.143: Fallen big fights run longer, so Fury waits 2 more turns */ // enemies enrage after this turn
+const rageT = () => (hz(2) ? 3 : 4) - (mut('tide') ? 1 : 0) + (!HEATD() && S.f && S.f.kind !== 'fight' ? 2 : 0); /* v0.143: Fallen big fights run longer, so Fury waits 2 more turns */ // enemies enrage after this turn
 const swCost0 = () => boon('martyr') || mut('thin') || (S.tut && S.tut <= 6) ? 0 : Math.max(0, (mut('flow') ? 4 : SWITCH) - 0 - (boon('loosechain') ? 1 : 0)) + (pen('sever') ? 1 : 0) + (hz(15) && S.f && !(P().swF > 0) ? 2 : 0);
 const lifeCost = v => Math.max(1, Math.round(pc(v)));
 const save = () => { try { localStorage.setItem('fallen-grace', JSON.stringify(META)); } catch (e) {} };
@@ -4311,15 +4311,15 @@ const TRAITS = {
 /* Fates: a run rule picked at the start. Each has a gift (g) and a catch (c); the catch is not always pure loss */
 const FATES = {
   lean: {n:'The Lean Road', g:'Start with 2 fewer cards', c:'Card rewards offer one fewer choice', go: p => { for (let i = 0; i < 2 && p.deck.length > 6; i++) p.deck.splice(rnd(p.deck.length), 1); }},
-  glass: {n:'Glass Fate', g:'You deal 20% more damage', c:'25% less max life', go: p => { p.maxHp = Math.round(p.maxHp * .75); p.hp = Math.min(p.hp, p.maxHp); }},
+  glass: {n:'Glass Fate', g:'You deal 20% more damage', c:'20% less max life', go: p => { p.maxHp = Math.round(p.maxHp * .8); p.hp = Math.min(p.hp, p.maxHp); }},
   hoard: {n:'The Hoard', g:'Start with 120 gold', c:'The Merchant charges 30% more', go: () => { S.gold += 120; }},
   marked: {n:'Marked for Death', g:'Elites offer 4 trophies', c:'Every boss is hunted'},
-  fuse: {n:'Short Fuse', g:'Draw 1 more card each turn', c:'Enemies hit 15% harder'},
+  fuse: {n:'Short Fuse', g:'Draw 1 more card each turn', c:'Enemies have 10% more life'},
   bare: {n:'Dry Flasks', g:'Big chests offer one more reward', c:'No potions', go: p => { p.pots = []; }},
   twominds: {n:'Two Minds', g:'Switching costs no mana', c:'Every 3rd turn you switch by yourself'},
-  longnight: {n:'The Long Night', g:'+1 energy each turn', c:'Enemies reach Fury a turn sooner'},
+  longnight: {n:'The Long Night', g:'+1 energy each turn', c:'Draw 1 fewer card each turn'},
   crown: {n:'Heavy Crown', g:'Choose two omens', c:'Bosses have 25% more life', go: () => { S.extraOmen = 1; }},
-  ironhide: {n:'Iron Hide', g:'Start every fight with 8 block', c:'Healing is halved'},
+  ironhide: {n:'Iron Hide', g:'Start every fight with 6 block', c:'Draw 1 fewer card on turn 1'},
   deepwell: {n:'Deep Well', g:'Start every fight with full mana', c:'Spells cost 1 more mana'}};
 const fate = id => !!S && S.fate === id;
 /* place twists: one rule for the whole act, by place */
@@ -4348,7 +4348,7 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
  if ((S.act || 1) === 1 && kind !== 'fight' && !S.endless && !S.tut && (S.heat || 0) >= 1) en.forEach(e => { e.hp = e.max = Math.round(e.max * A1_BIG.hp); e.dm = (e.dm || 1) * A1_BIG.dm; }); /* v0.146: Act I elites, gatekeepers and bosses died in 2–3 turns for no life; Dread 0 stays gentle for new players */
  if (pen('hunter') && S.step === 5 && kind === 'elite') en.forEach(e => { e.hp = e.max = Math.round(e.max * 1.25); e.dm = (e.dm || 1) * 1.25; });
   { let big = 0; en.forEach(e => { if (e.next && e.next.k === 'big') { for (let t = 0; big && t < 6 && e.next.k === 'big'; t++) pick(e); big = 1; } }); } /* one heavy opener per fight at most */
-  rollTraits(en, kind); if (fate('fuse')) en.forEach(e => { e.dm = (e.dm || 1) * 1.15; }); if (fate('crown') && kind === 'boss') en.forEach(e => { e.hp = e.max = Math.round(e.max * 1.25); });
+  rollTraits(en, kind); if (fate('fuse')) en.forEach(e => { e.hp = e.max = Math.round(e.max * 1.1); }); if (fate('crown') && kind === 'boss') en.forEach(e => { e.hp = e.max = Math.round(e.max * 1.25); });
   if (S.fights) p.mana = Math.min(p.maxMana, p.mana + 2 * p.regen);
   S.fights = (S.fights || 0) + 1;
   Object.assign(p, {spN: 0, sunH: 0, shpt: 0, evb: 0, judg: 0, sin: 0, vUsed: false, shatterN: 0, seal: false, sealHp: 0, swBlk: 0, swDmg: 0, tenX: 0, ampHt: 0, ampV: 0, ampBu: 0, ampSm: 0, ampSh: 0, ampFz: 0, ampJ: 0, ampS: 0, ampT: 0, ampB: 0, ampP: 0, ampR: 0, swFree: 0, swTen: 0, woundP: 0, woundN: 0, tickB: 0, tickC: 0, cov: null, ten: 0, tenR: 0, lastC: null, lastPrev: null, heat: HEATD() ? 2 + Math.ceil(0 * .6) : 0, thermal: false, em:{holy:0, shadow:0}, nextFree:null, blk:0, stack:0, furyT:0, haloT:0, sil:0, burst:0, blessT:0, lostT:0, bp:false, echoes:0, compFirst:false, cds:{}, free:false, freeLeft:AT('firstbreath') + 0, lsAcc:0, edge:false, kindle:compOn('imp'), bones:0, st:{}});
@@ -4366,7 +4366,7 @@ function startFight(kind, pre) { S.lastKind = arguments[0]; S.rested = false; if
   if (boon('saltline')) en.forEach(x => addSt(x, 'weak', 1, 2));
   if (boon('loadeddie')) { const r = 1 + rnd(6); if (r <= 2) { loseHp(Math.min(6, Math.max(0, p.hp - 1)), 'the Loaded Die'); log('The die shows ' + r + '. It bites for 6.'); } else { addSt(p, 'might', r, 3); log('The die shows ' + r + ': Might ' + r + '.'); } }
   if (boon('lentlight') || fate('deepwell')) p.mana = p.maxMana;
-  if (fate('ironhide')) p.blk += 8;
+  if (fate('ironhide')) p.blk += 6;
   if (boon('heavypurse')) { const d = Math.min(4, Math.floor((S.gold || 0) / 50)); if (d) { loseHp(Math.min(d, Math.max(0, p.hp - 1)), 'the Heavy Purse'); log('Your purse drags you down: ' + d + ' damage.'); } }
   if (boon('gravegoods')) { const r = rnd(4); if (r === 0) healP(15); else if (r === 1) p.mana = Math.min(p.maxMana, p.mana + 5); else if (r === 2) p.blk += 18; else p.ggAp = 2; log('Grave Goods: ' + ['a healing draught', 'a mana draught', 'a stone skin', '+2 energy'][r] + '.'); }
   if (boon('vane')) { if (S.vane === 0) addSt(p, 'thorns', 3, 99); if (S.vane === 1) addSt(p, 'regen', 2, 99); }
@@ -4438,7 +4438,7 @@ function startTurn() {
   if (f.turn === 1) p.blk += 0;
   if (f.turn > 1 && p.tickB) { alive().forEach(t => addSt(t, 'burn', p.tickB, 2)); addHeat(1); }
   if (f.turn > 1 && p.tickC) { alive().forEach(t => addSt(t, 'chill', 1, 2)); p.blk += blkOf(p.tickC); }
-  draw(Math.max(0, 5 - f.hand.length + (boon('tr_reach') ? 1 : 0) + (fate('fuse') ? 1 : 0) + (mut('tide') ? 1 : 0) + (boon('sight') ? 1 : 0) + (boon('hollow') ? 2 : 0) + (boon('stillborn') ? 2 : 0) + (boon('earlygrave') && f.turn === 1 ? 3 : 0) + (boon('vane') && S.vane === 2 ? 1 : 0) + (f.turn === 1 && AT('secondlook') ? AT('secondlook') : 0) - (f.turn === 1 ? bX('draw') : 0)));
+  draw(Math.max(0, 5 - f.hand.length + (boon('tr_reach') ? 1 : 0) + (fate('fuse') ? 1 : 0) - (fate('longnight') ? 1 : 0) - (fate('ironhide') && f.turn === 1 ? 1 : 0) + (mut('tide') ? 1 : 0) + (boon('sight') ? 1 : 0) + (boon('hollow') ? 2 : 0) + (boon('stillborn') ? 2 : 0) + (boon('earlygrave') && f.turn === 1 ? 3 : 0) + (boon('vane') && S.vane === 2 ? 1 : 0) + (f.turn === 1 && AT('secondlook') ? AT('secondlook') : 0) - (f.turn === 1 ? bX('draw') : 0)));
   f.hand.forEach(c => delete c.chained); if (hz(20) && f.hand.length > 1) f.hand[Math.floor(Math.random() * f.hand.length)].chained = true; // Dread 20: one card a turn is chained
 }
 /* ---------- heat duos (Ember & Rime): one Heat gauge instead of form stacks ----------
@@ -4779,7 +4779,7 @@ function usePot(i) {
   if ((k === 'h' || k === 'xh' || k === 'xf') && p.hp >= p.maxHp) { toast('Already at full life'); buzz(30); return; }
   if ((k === 'm' || k === 'xm') && p.mana >= p.maxMana) { toast('Mana is already full'); buzz(30); return; }
   if (typeof x === 'string' || x.c <= 1) p.pots.splice(i, 1); else x.c--;
-  const hpWas = p.hp; if (k === 'h') p.hp = Math.min(p.maxHp, p.hp + Math.round((compOn('wisp') ? 19 : 15) * (fate('ironhide') ? .5 : 1)));
+  const hpWas = p.hp; if (k === 'h') p.hp = Math.min(p.maxHp, p.hp + (compOn('wisp') ? 19 : 15));
   if (k === 'm') p.mana = Math.min(p.maxMana, p.mana + 5);
   if (k === 'a') p.ap += 2;
   if (k === 'xh') healP(compOn('wisp') ? 38 : 30); if (k === 'xm') p.mana = Math.min(p.maxMana, p.mana + 8); if (k === 'xb') p.blk += 18;
@@ -5050,7 +5050,7 @@ function hoodTrade() { const p = P(), c = p.deck[S.burnPick], r = c && tradeRar(
 function hoodTake(i) { const p = P(), id = S.trade && S.trade[i]; if (!id || S.burnPick == null || !hoodPay()) return; const k = DUO().coll[id]; if (k) { k.c++; S.copies++; } else { DUO().coll[id] = newColl(id); S.newCards++; }
   p.deck.splice(S.burnPick, 1, {id, u: ++uid, lv: cLv(id)}); S.trade = null; S.burnPick = null; save(); render(); }
 /* ---------- random events (Chance doors) ---------- */
-const heal = n => { const p = P(), h = Math.min(Math.round(n * (fate('ironhide') ? .5 : 1)), p.maxHp - p.hp); p.hp += h; return h; };
+const heal = n => { const p = P(), h = Math.min(n, p.maxHp - p.hp); p.hp += h; return h; };
 const hurt = n => { const p = P(); p.hp = Math.max(1, p.hp - n); };
 const RW = {common: 1, rare: .4, epic: .15, legendary: .025};
 // pick n distinct cards, weighted by base rarity; every roll without a legendary raises the next one's odds
@@ -6844,7 +6844,7 @@ function vHood() {
   else body = `<p class="dim hq">${S.burns ? `"Another? ${price} gold."` : '"Give me a card. I have a fire, and a ledger."'}</p>${S.burns ? '' : '<p class="small dim" style="text-align:center">Burn a card or trade it up. The first is free.</p>'}${faceBar()}<div class="cgrid q4">` + p.deck.map((c, i) => bigCard(c.id, 'pickburn', i, c.lv)).join('') + '</div>';
   return `${topBar()}<div class="screen">${vista('hood', S.burnPick != null || !done ? 'small' : '')}<h2 style="text-align:center">The Hooded Man</h2><i class="pg-split"></i>${body}${sfoot('<button class="btn pri" data-act="next">Walk on</button>')}</div>`;
 }
-const restHeal = () => { const p = P(); return Math.max(0, Math.min(Math.round((mut('feast') ? 999 : Math.round(p.maxHp * .3) + (compOn('wisp') ? cs(10) : 0) + (S.comp && eqd('strawbed') ? 10 + 2 * (ilv('strawbed') - 1) : 0) + (boon('gravecandle') ? 15 : 0) - bX('rest')) * (fate('ironhide') ? .5 : 1)), p.maxHp - p.hp)); };
+const restHeal = () => { const p = P(); return Math.max(0, Math.min(Math.round((mut('feast') ? 999 : Math.round(p.maxHp * .3) + (compOn('wisp') ? cs(10) : 0) + (S.comp && eqd('strawbed') ? 10 + 2 * (ilv('strawbed') - 1) : 0) + (boon('gravecandle') ? 15 : 0) - bX('rest'))), p.maxHp - p.hp)); };
 function vRest() { const p = P();
   if (S.restPick) return `${topBar()}<div class="screen">${vista('rest', 'small')}<h2 style="text-align:center">${S.restPick === 'up' ? 'Choose a card to sharpen' : 'Choose a card to let go'}</h2>${faceBar("this run only")}<i class="pg-split"></i><div class="cgrid q4">${p.deck.map((c, i) => bigCard(c.id, 'restpick', i, c.lv)).join('')}</div>${sfoot('<button class="btn" data-act="restback">Back</button>')}</div>`;
   const h = restHeal(), canUp2 = p.deck.some(canUp), canCut = p.deck.length > 6;
@@ -8832,6 +8832,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.153', d: '10 Dec', n: ['Fates balanced with the sim', 'Iron Hide: 6 block each fight, draw 1 fewer card on turn 1 (halved healing was far too harsh)', 'The Long Night: +1 energy, but draw 1 fewer card each turn', 'Glass Fate takes 20% life, not 25%', 'Short Fuse: enemies have 10% more life instead of hitting harder']},
   {v: '0.152.1', d: '10 Dec', n: ['Iron Hide now halves potion and event healing too', 'Two Minds no longer switches you while the Coin decides your side']},
   {v: '0.152', d: '6 Dec', n: ['Fates reworked: no more souls bonus. Each fate now has a gift and a catch', 'Five new fates: Two Minds, The Long Night, Heavy Crown, Iron Hide, Deep Well', 'Old fates rebalanced: catches now fit the gift instead of more enemy life']},
   {v: '0.151', d: '6 Dec', n: ["No more act picker: a Campaign run goes as deep as you have opened. Beat the last boss to open the next act", "Dread and Penance moved onto Prepare, one less screen before a run", "Prepare shows your three gear slots, not six"]},
