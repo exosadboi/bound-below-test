@@ -1382,8 +1382,8 @@ small.ktag{display:inline;margin:0 0 0 4px}
 .acard.ampd .acb{filter:drop-shadow(0 0 5px #ff9a3c) drop-shadow(0 0 2px #ffe0a0)}
 .acard .ac-amp{position:absolute;left:6%;top:4%;padding:0 4px;height:18px;border-radius:9px;background:rgba(8,6,12,.9);border:1px solid #ffb050;color:#ffd38a;font:700 11px/16px var(--display);pointer-events:none;animation:ampp 1.1s ease-in-out infinite alternate}@keyframes ampp{to{opacity:.65}}
 .numfx{position:fixed;z-index:95;pointer-events:none;font:700 15px/1 var(--num);text-shadow:0 1px 0 #000,0 0 6px #000;animation:numfx .9s ease-out forwards}.numfx.gain{color:#ffd76a}.numfx.up{color:#9be8a6}.numfx.down{color:#ff8a7a}@keyframes numfx{0%{transform:translate(-50%,0) scale(.7);opacity:0}20%{transform:translate(-50%,-8px) scale(1.15);opacity:1}100%{transform:translate(-50%,-30px);opacity:0}}
-.drafts .cslot.sel .acb{filter:drop-shadow(0 0 6px #f2d48a)}.drafts .cslot.sel{transform:translateY(-6px);transition:transform .15s}.drafts .dtake{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:14px;position:relative;z-index:2}.drafts .dtake .btn{min-height:44px;padding:0 4px;font-size:12px}
-.boonc.sel{box-shadow:0 0 0 2px #f2d48a,0 0 14px rgba(242,212,138,.45);transform:translateY(-2px)}
+.drafts .cslot.sel .acb{filter:drop-shadow(0 0 6px #f2d48a)}.drafts .cslot{transition:transform .15s,opacity .15s}.drafts .cslot.sel{transform:translateY(-6px)}.drafts.has-sel .cslot:not(.sel),.boons.has-sel .boonc:not(.sel){opacity:.5}.drafts .dtake,.drafts .cslot.sel .dcap{display:none}.drafts .cslot.sel .dtake{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:14px;position:relative;z-index:2}.drafts .dtake .btn{min-height:44px;padding:0 4px;font-size:12px}
+.boons .boonc{transition:transform .15s,opacity .15s,filter .15s}.boons .boonc.sel{filter:drop-shadow(0 0 7px rgba(242,212,138,.85));transform:translateY(-3px)}
 .hand .card.acard.dead .acb>*{filter:saturate(.25) brightness(.65)} /* .acb itself runs a filter animation */
 .acard .ac-why{display:none;position:absolute;left:-20%;right:-20%;top:-20px;text-align:center;font:700 11px/1.2 var(--display);color:#e8d8bc;text-shadow:0 1px 0 #000,0 0 4px #000;pointer-events:none}.acard.armd .ac-why{display:block}
 /* v0.139: Tension as chain links curved over the swap medal */.medal .mten{position:absolute;z-index:5;left:50%;top:34px;width:0;height:0;pointer-events:none;--R:44px;--st:30deg}.hudrow .medal .mten{top:46px;--R:58px;--st:24deg}.medal .mten i{position:absolute;left:-12px;top:-8px;width:24px;height:16px;transform:rotate(calc((var(--k) - (var(--n) - 1) / 2) * var(--st))) translateY(calc(-1 * var(--R)));filter:drop-shadow(1px 0 #07060a) drop-shadow(-1px 0 #07060a) drop-shadow(0 1px #07060a) drop-shadow(0 -1px #07060a)}.medal .mten i b{position:absolute;inset:0;display:block;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h6v1h2v1h1v4h-1v1h-2v1H3V7H1V6H0V2h1V1h2zM3 2v1H2v2h1v1h6V5h1V3H9V2z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h6v1h2v1h1v4h-1v1h-2v1H3V7H1V6H0V2h1V1h2zM3 2v1H2v2h1v1h6V5h1V3H9V2z'/%3E%3C/svg%3E") center/100% 100% no-repeat;background:#3a3040;opacity:.75}.medal .mten i.sd b{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M2 2h8v1h2v2h-2v1H2V5H0V3h2zM3 3.5v1h6v-1z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M2 2h8v1h2v2h-2v1H2V5H0V3h2zM3 3.5v1h6v-1z'/%3E%3C/svg%3E")}.medal .mten i.on b{opacity:1;background:linear-gradient(#fff4c0,#e8c860 40%,#a07828 75%,#5a3c14)}.medal .mten i.on{filter:drop-shadow(1px 0 #07060a) drop-shadow(-1px 0 #07060a) drop-shadow(0 1px #07060a) drop-shadow(0 -1px #07060a) drop-shadow(0 0 4px #e8c86099)}.medal .mten i.go b{opacity:1;background:linear-gradient(#fff,#fff0b0 50%,#ffc850);animation:tenp .5s ease-in-out infinite alternate}.medal .mten i.go{filter:drop-shadow(1px 0 #07060a) drop-shadow(-1px 0 #07060a) drop-shadow(0 1px #07060a) drop-shadow(0 -1px #07060a) drop-shadow(0 0 7px #ffe080)}@keyframes tenp{to{opacity:.55;transform:scale(1.12)}}.medal .mten i.nw b{animation:tenNew .65s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--d,0) * -1ms)}@keyframes tenNew{0%{transform:translateY(-14px) scale(2.2) rotate(-40deg);opacity:0;background:#fff}35%{opacity:1;background:#fff}60%{transform:translateY(1px) scale(.9) rotate(6deg)}100%{transform:none}}.medal .mten i.nw::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(#fff 0,#ffe08099 30%,transparent 65%);animation:tenSpk .5s ease-out both;animation-delay:calc(150ms - var(--d,0) * 1ms)}@keyframes tenSpk{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}.medal .mten i.nw2 b{animation:tenTug .4s ease-out .1s both}@keyframes tenTug{50%{transform:translateY(-2px)}}.medal .mten i.brk b{animation:tenBrk .7s ease-out both}@keyframes tenBrk{0%{opacity:1;background:#fff;transform:none}100%{opacity:0;background:#ffc850;transform:translate(calc(var(--dx) * 1px),-22px) rotate(calc(var(--dx) * 14deg)) scale(.5)}}.medal .mten i.go2 b{animation:tenFlare .5s ease-out both}@keyframes tenFlare{0%{transform:scale(1.8);background:#fff}100%{transform:none}}
@@ -2887,7 +2887,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.157-test'; // bump for every build you send to testers
+const VERSION = '0.157.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4682,7 +4682,7 @@ function echo(c, formAtPlay) {
 function pause(kind, then) {
   const f0 = S.f, s0 = S;
   S.banner = kind; busy = true; sfx(kind === 'win' ? 'win' : 'die'); render();
-  setTimeout(() => { if (S !== s0 || S.f !== f0) return; S.banner = null; busy = false; then(); }, kind === 'win' ? 900 : 1300);
+  setTimeout(() => { if (S !== s0 || S.f !== f0) return; S.banner = null; busy = false; then(); }, kind === 'win' ? Math.max(900, SHK_END - performance.now() + 100) : 1300); /* the chest waits for a late finishing-blow shake (multi-hits, echoes) so the two never overlap */
 }
 // the ultimate charges from what you do: +1 a card that costs energy, +2 a switch, +1 per 5 damage taken, +2 a stagger, +1 a kill, +2 an Overheat
 function charge(k = 1) { const p = P(); if (!p) return; p.ultAcc = (p.ultAcc || 0) + k * (1 + .1 * AT('momentum')) * (boon('stormheart') ? (HEATD() ? 1.5 : 2) : 1); const n = Math.floor(p.ultAcc); p.ultAcc -= n; p.ult = Math.min(p.ultNeed, p.ult + n); }
@@ -6704,7 +6704,7 @@ function vBoard() { const tab = S.lbTab || 'endless', rows = (S.lbRowsTab === ta
 function vDraft() {
   const d = S.draft || [];
   return `${topBar()}<div class="screen center"><h2>Choose a card</h2>
-    ${faceBar()}<div class="drafts${d.length === 4 ? ' d4' : ''}">${d.map((id, i) => `<div class="cslot${dSel() === i ? ' sel' : ''}">${bigCard(id, 'drft', i)}${dSel() === i ? `<span class="dtake"><button class="btn pri" data-act="drft" data-i="${i}">Add</button><button class="btn" data-act="drftforge" data-i="${i}">Forge +${forgeN(id)}</button></span>` : `<span class="dcap${DUO().coll[id] ? '' : ' new'}">${forgeTag(id)}</span>`}</div>`).join('')}</div>
+    ${faceBar()}<div class="drafts${d.length === 4 ? ' d4' : ''}${dSel() != null ? ' has-sel' : ''}">${d.map((id, i) => `<div class="cslot${dSel() === i ? ' sel' : ''}">${bigCard(id, 'drft', i)}<span class="dtake"><button class="btn pri" data-act="drft" data-i="${i}">Add</button><button class="btn" data-act="drftforge" data-i="${i}">Forge +${forgeN(id)}</button></span><span class="dcap${DUO().coll[id] ? '' : ' new'}">${forgeTag(id)}</span></div>`).join('')}</div>
     ${sfoot(`<div class="row eacts">${S.endless || S.rrAct === S.act ? '' : '<button class="btn rrb" data-act="drftreroll" aria-label="Reroll, once this act">Reroll</button>'}<button class="btn" data-act="drftskip">Pass</button></div>`)}</div>`;
 }
 function vFate() { const L = S.fatePick || [];
@@ -6712,7 +6712,7 @@ function vFate() { const L = S.fatePick || [];
 function vBoon() {
   const L = S.boonPick || [];
   return `${topBar()}<div class="screen center">${vista('statue', 'small')}<h2>${S.boonTitle || 'Choose a boon'}</h2><i class="pg-split"></i>
-    <div class="boons">${L.map(id => { const b = BOONS.find(x => x.id === id);
+    <div class="boons${bSel() != null ? ' has-sel' : ''}">${L.map(id => { const b = BOONS.find(x => x.id === id);
       return `<button class="boonc ${b.f}${b.k ? ' key' : ''}${bSel() === id ? ' sel' : ''}" data-act="bpick" data-i="${id}"><span class="bico">${sprite('art-' + b.art + '-' + b.f)}</span><span class="btxt">${b.k ? '<i class="ktag">Keystone</i>' : ''}<b>${b.n}</b><small>${fw(b.d)}</small>${b.x ? `<small class="bx">${fw(b.x)}</small>` : ''}</span></button>`; }).join('')}</div>
     ${sfoot('')}</div>`;
 }
@@ -8864,6 +8864,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.157.1', d: '11 Dec', n: ['Tapping a reward or omen now raises it in place instead of redrawing the page.', 'The screen shake no longer lands on the falling chest: the chest waits for a late finishing blow.']},
   {v: '0.157', d: '11 Dec', n: ['Setup cards now draw 1, and say what they doubled when it pays off', 'Cards they will boost glow with ×2; cards that would do nothing are dimmed and say why', 'A heal at full life gives block instead; mana at full draws a card', 'Energy and Heat gains, tripled Poison, Eternal Flame and Resisted hits all show on screen', 'Cards and boons: tap to raise, tap again to take. They fly to where they go', 'A new act opens with its title; gold, souls and life count up outside fights']},
   {v: '0.156.4', d: '11 Dec', n: ['A card that draws can no longer shuffle itself back in and draw itself again', 'Normal fights have a little more life to match']},
   {v: '0.156.3', d: '11 Dec', n: ['Bigger chests after fights and on the Spoils screen']},
@@ -9127,7 +9128,7 @@ function paginate(root) {
   kids.forEach(c => { if (c === foot) return; if (c === split) { inHead = false; c.remove(); return; } (inHead ? head : body).appendChild(c); });
   root.classList.add('page'); if (head.childNodes.length) root.insertBefore(head, foot); root.insertBefore(body, foot); if (foot) foot.classList.add('pg-foot'); else root.classList.add('nofoot');
 }
-let SHK_AT = 0, SHK_T = 0;
+let SHK_AT = 0, SHK_T = 0, SHK_END = 0;
 function render() {
   const v = {fate:vFate, act:vAct, shop:vShop, journal:vJournal, edraft:vEDraft, board:vBoard, draft:vDraft, boon:vBoon, camp:vCamp, armory:vArmory, companions:vCompanions, market:vMarket, forge:vForgeHub, options:vOptions, deckcheck:vDeckCheck, descent:vDescent, decks:vDecks, codex:vCodex, talents:vTalents, doors:vDoors, fight:vFight, reward:vReward, loot:vLoot, hood:vHood, chance:vChance, end:vEnd,
     rest: vRest}[S.screen];
@@ -9158,7 +9159,7 @@ function render() {
   const ts = tutStep(); if (ts && ts.scr === S.screen) $app.querySelectorAll(ts.hl).forEach(el => el.classList.add('coach-hl'));
   if (S.screen === 'fight') fitStage();
   snapArt();
-  FX_FIN = 0; animBars(); numFx(); fxAfterRender(snap); if (shk && META.opt.shake) { const go = () => { const nw = performance.now(); if (nw - SHK_AT > 400) { SHK_AT = nw; const cls = shk === 2 ? 'shake2' : 'shake'; $app.classList.remove('shake', 'shake2'); void $app.offsetWidth; $app.classList.add(cls); clearTimeout(SHK_T); SHK_T = setTimeout(() => $app.classList.remove('shake', 'shake2'), 400); } }; /* the class comes off when the shake ends, so no later restyle can replay it */ FX_FIN && !FAST ? setTimeout(go, FX_FIN * 1000) : go(); } /* the screen shakes on the finishing blow, not when the card is played */ Scene.layout(); if (FX.lowHp()) FX.start();
+  FX_FIN = 0; animBars(); numFx(); fxAfterRender(snap); if (shk && META.opt.shake) { const go = () => { const nw = performance.now(); if (nw - SHK_AT > 400) { SHK_AT = nw; const cls = shk === 2 ? 'shake2' : 'shake'; $app.classList.remove('shake', 'shake2'); void $app.offsetWidth; $app.classList.add(cls); clearTimeout(SHK_T); SHK_T = setTimeout(() => $app.classList.remove('shake', 'shake2'), 400); } }; /* the class comes off when the shake ends, so no later restyle can replay it */ SHK_END = performance.now() + FX_FIN * 1000 + 400; FX_FIN && !FAST ? setTimeout(() => S.chest || go(), FX_FIN * 1000) : go(); } /* the screen shakes on the finishing blow, not when the card is played */ Scene.layout(); if (FX.lowHp()) FX.start();
   startFire();
 }
 
@@ -9757,6 +9758,7 @@ function animBars() {
 // a reward you take flies to where it now lives (the deck sits behind the menu, boons in the top bar)
 // tap-to-raise on rewards: a selection only counts for the offer it was made on, and isn't saved
 const SEL = {d: null, b: null}, dSel = () => SEL.d && SEL.d.of === S.draft ? SEL.d.i : null, bSel = () => SEL.b && SEL.b.of === S.boonPick ? SEL.b.i : null;
+const markSel = (wrap, item, on) => { const w = $app.querySelector(wrap); if (!w) return render(); w.classList.add('has-sel'); w.querySelectorAll(item).forEach((el, k) => el.classList.toggle('sel', on(el, k))); };
 function rewardFx(i, to) { setTimeout(() => sfx('chime'), 120); buzz([10, 30, 20]); if (REDUCED) return;
   const src = typeof i === 'number' ? $app.querySelectorAll('.drafts .cslot')[i] : $app.querySelector(`.boonc[data-i="${i}"] .bico`), im = src && src.querySelector('img'); if (!im) return;
   const r = im.getBoundingClientRect(), g = im.cloneNode(); Object.assign(g.style, {position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 95, pointerEvents: 'none', imageRendering: 'pixelated', transition: 'transform .6s cubic-bezier(.5,-.3,.7,.5), opacity .6s ease-in', transformOrigin: '50% 50%'});
@@ -10052,7 +10054,7 @@ const ACT = {
   nextact: () => nextAct(),
   enote: d => { const [i, k] = d.i.split(':'), e = F().en[+i], x = e && foeNotes(e)[+k]; if (x) toast(x.t.replace(/<[^>]+>/g, '')); },
   etrtip: d => { const [k, v] = d.i.split(':'), n = Math.abs(+v), fm = k === 'holy' ? 'angel' : 'demon'; toast(+v > 0 ? `Weak to ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} extra damage to it.` : `Resists ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} less damage to it.`); },
-  drft: d => { const i = +d.i; if (dSel() !== i) { SEL.d = {of: S.draft, i}; return render(); } SEL.d = null; rewardFx(i, '.menubtn'); takeDraft(i); }, drftforge: d => { S.confirm = null; SEL.d = null; takeDraft(+d.i, true); }, drftskip: () => { S.draft = null; afterLoot(); }, bpick: d => { if (bSel() !== d.i) { SEL.b = {of: S.boonPick, i: d.i}; return render(); } SEL.b = null; rewardFx(d.i, '.boonbar'); takeBoon(d.i); }, boons: () => { S.sheet = 'boons'; render(); },
+  drft: d => { const i = +d.i; if (dSel() !== i) { SEL.d = {of: S.draft, i}; return markSel('.drafts', '.cslot', (el, k) => k === i); } SEL.d = null; rewardFx(i, '.menubtn'); takeDraft(i); }, drftforge: d => { S.confirm = null; SEL.d = null; takeDraft(+d.i, true); }, drftskip: () => { S.draft = null; afterLoot(); }, bpick: d => { if (bSel() !== d.i) { SEL.b = {of: S.boonPick, i: d.i}; return markSel('.boons', '.boonc', el => el.dataset.i === d.i); } SEL.b = null; rewardFx(d.i, '.boonbar'); takeBoon(d.i); }, boons: () => { S.sheet = 'boons'; render(); },
   pickburn: d => { S.burnPick = +d.i; S.trade = null; render(); }, unpick: () => { S.burnPick = null; S.trade = null; render(); }, burn: () => burn(), htrade: () => hoodTrade(), htake: d => hoodTake(+d.i), chance: chance,
   altpick: d => altarDo(d.i), altseal: altarSeal,
   scalepick: d => { const p = P(), c = p.deck[+d.i]; if (!c || !S.scale) return; const n = faceOf(c.id, c.lv, S.face || 'angel').e.n; if (S.scale === 'cut') { p.deck.splice(+d.i, 1); S.msg = `The pan rises. ${n} is gone from this run.`; if (S.cut2) { S.cut2 = 0; S.msg = `${n} is cut away. One more.`; render(); return; } } else if (S.scale[0] === 'u') { const up = S.scale === 'up2' ? 2 : 1; if (up === 2) hurt(8); runUp(c, up); S.msg = `Sparks fly. ${n} rises to level ${c.lv}.`; } else { p.deck.push({id: c.id, u: ++uid, lv: c.lv}); p.maxHp -= 6; p.hp = Math.min(p.hp, p.maxHp); S.msg = `The pan sinks. A second ${n} joins your deck. 6 max life lost.`; } S.scale = null; render(); },
