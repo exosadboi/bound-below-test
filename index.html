@@ -2880,7 +2880,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.156.3-test'; // bump for every build you send to testers
+const VERSION = '0.156.4-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -2962,7 +2962,7 @@ const CARDS = {
 };
 /* v0.139 card pass: these leave the Fallen pool. They stay defined so old saves, records and a run in progress still read them */
 const RETIRED = ['halo','chorus','bloodprice','vigil','mercy','brand2','dawn','kindle','ashen','lanternv','oath','brand3','sacrament','doomsday','sanctify','meditate','twinflame','eventide','cinder','lantern','halotoss','alms','weighing','hymn','leash'];
-const FIGHT_HP = {fallen: 3.2, ember: 1.95}, FIGHT_DM = .72, BIG_FAL = {hp: 1.4, dm: .66}; /* v0.140: Fallen normal fights hit softer per turn and last longer */ /* v0.138: normal fights last about 3 turns (was 1.25 for both) */
+const FIGHT_HP = {fallen: 3.5, ember: 2.25}, FIGHT_DM = .72, BIG_FAL = {hp: 1.4, dm: .66}; /* v0.140: Fallen normal fights hit softer per turn and last longer */ /* v0.138: normal fights last about 3 turns (was 1.25 for both) */
 const SWITCH = 2; /* v0.138: Tension and Fade replace the mana tax */
 /* v0.144 the bond: every few duo levels a pair of small perks; pick one, change it between runs */
 const BONDS = {fallen: [
@@ -4596,7 +4596,7 @@ function applyEff(e) {
   if (e.emp) p.em[e.emp] = Math.max(p.em[e.emp], e.empT);
   if (e.nextFree) p.nextFree = e.nextFree;
   // v0.40 effects
-  if (e.retKill && kills && p.lastC) { const k = f.disc.indexOf(p.lastC); if (k >= 0) { f.disc.splice(k, 1); f.hand.push(p.lastC); log(e.n + ' returns to your hand.'); } }
+  if (e.retKill && kills && p.lastC) { const k = f.disc.indexOf(p.lastC); if (k >= 0) { f.disc.splice(k, 1); f.hand.push(p.lastC); log(e.n + ' returns to your hand.'); } else if (p.cardPlay && !e.spent && !f.hand.includes(p.lastC)) { f.ret = p.lastC; log(e.n + ' returns to your hand.'); } }
   if (e.apKill && kills) { p.ap += e.apKill; log('+' + e.apKill + ' energy.'); }
   if (e.goldKill && kills) { S.gold += e.goldKill; sfx('coin'); log('+' + e.goldKill + ' gold.'); }
   if (e.bellJ || e.bellS) addJS(e.bellJ ? 'judg' : 'sin', p.playedT || 1);
@@ -4710,7 +4710,7 @@ function playCard(i) {
   { const e2 = relE(e); if (e2.rel) { if (bd('warmrel') && p.tenR) p.blk += p.tenR; p.tenBrk = Date.now(); p.tenBrkN = p.tenR; p.tenR = 0; p.ampR = 0; fxe('call', {txt: 'Release +' + e2.rel, small: 1}); } e = e2; }
   if (p.kindle) p.kindle = false; else if (p.nextFree === p.form) p.nextFree = null;
   if (boon('bloodprice') && p.form === 'demon' && side(c).c > 0) loseHp(2);
-  p.ap -= e.c; p.mana -= e.mc || 0; f.hand.splice(i, 1); (e.spent ? (f.gone = f.gone || []) : f.disc).push(c); sfx('card'); stat('cards');
+  p.ap -= e.c; p.mana -= e.mc || 0; f.hand.splice(i, 1); f.ret = null; sfx('card'); // the card is in no pile while it resolves, so its own draw can't shuffle it back in stat('cards');
   const formAtPlay = p.form; if (formAtPlay === 'demon') f.cD = (f.cD || 0) + 1; else f.cA = (f.cA || 0) + 1; if (p.swPend) { p.swPend = false; f.sw = (f.sw || 0) + 1; } // the Chain: a switch counts once a card follows it
   S.heroAct = e.dmg != null || e.blkdmg ? 'atk' : e.blk ? 'blk' : 'cast';
   if (e.c > 0) p.chain = (p.chain || 0) + 1; bounty('cards'); bounty('chain', p.chain || 0);
@@ -4725,7 +4725,7 @@ function playCard(i) {
   if (eqd('frostvalve') && HEATD() && (e.vent || e.heatBurst) && h0 > (p.heat || 0)) p.blk += (h0 - (p.heat || 0)) * (1 + Math.floor(ilv('frostvalve') / 6));
   if (p.blk > b0) { p.blkG = (p.blkG || 0) + p.blk - b0; compCombo('block', p.blkG); } if (e.dmg != null) { p.atkT = (p.atkT || 0) + 1; compCombo('atk', p.atkT); } compCombo('card', p.playedT);
   if (p.seal && !e.seal) { const o = side(c, p.form === 'angel' ? 'demon' : 'angel'); applyEff({...o, self: 0, selfP: 0}); if (p.sealHp && p.form === 'demon') loseHp(p.sealHp); }
-  p.cardPlay = false;
+  p.cardPlay = false; (f.ret === c ? f.hand : e.spent ? (f.gone = f.gone || []) : f.disc).push(c); f.ret = null;
   echo(c, formAtPlay); reactCard(e); if ((e.c || 0) > 0) charge(1); after(); return true; // 0-cost cards and spells no longer charge the ultimate
 }
 // elites and gatekeepers that answer what you do
@@ -8844,6 +8844,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.156.4', d: '11 Dec', n: ['A card that draws can no longer shuffle itself back in and draw itself again', 'Normal fights have a little more life to match']},
   {v: '0.156.3', d: '11 Dec', n: ['Bigger chests after fights and on the Spoils screen']},
   {v: '0.156.2', d: '10 Dec', n: ['Enemy trait chips easier to tap on small phones']},
   {v: '0.156.1', d: '10 Dec', n: ['Doors back to full size', 'Small phones: enemies in crowded fights no longer shrink below their true size']},
