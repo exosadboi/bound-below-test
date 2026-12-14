@@ -2924,6 +2924,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .armory .grow.eq{padding:8px 10px;border:8px solid transparent;border-image:var(--k-t-common) 10 / 8px stretch;background:#15111a!important;box-shadow:none}
 #app .armory .grow.eq.worn{border-image-source:var(--k-t-legendary);background:radial-gradient(70% 90% at 15% 50%,rgba(242,212,138,.12),transparent 70%),#1a1510!important}
 #app .armory .grow.eq.poor{filter:brightness(.8)}
+#app .alink[data-act="compinfo"]{min-height:46px!important;height:auto!important;min-width:46px!important;display:inline-flex;align-items:center;justify-content:center} /* the Market's wandering-companion Info link was 36x32 */
 /* v0.161.4: the worn row glows in its own rarity colour */
 #app .armory .grow.eq.worn{--rc:158,152,168} #app .armory .grow.eq.worn.r-rare{--rc:79,143,224} #app .armory .grow.eq.worn.r-epic{--rc:172,110,240} #app .armory .grow.eq.worn.r-legendary{--rc:255,150,40}
 #app .armory .grow.eq.worn{border-image-source:var(--k-t-common);background:radial-gradient(75% 100% at 12% 50%,rgba(var(--rc),.22),transparent 72%),#15111a!important;box-shadow:inset 3px 0 0 rgba(var(--rc),.9)}
@@ -3060,7 +3061,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.161.4-test'; // bump for every build you send to testers
+const VERSION = '0.161.5-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -9061,6 +9062,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.161.5', d: '15 Dec', n: ['Bigger Info button on the Market companion']},
   {v: '0.161.4', d: '15 Dec', n: ['Worn gear glows in its rarity colour']},
   {v: '0.161.3', d: '14 Dec', n: ['Quitting a run before winning a fight no longer pays souls or counts as a run']},
   {v: '0.161.2', d: '14 Dec', n: ['Fixed: the camp crashed after a progress reset']},
