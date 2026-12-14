@@ -2837,36 +2837,44 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 .cxrar b{font:700 12px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:rgb(var(--rgb))}
 .cxrar span{margin-left:auto;font:400 13px/1 var(--num);color:var(--dim)}
 
-/* v0.158 duo talents: a chain path. Medallions on a hanging chain, each pair as two framed cards, the pick lit gold */
-#app .bonds{position:relative;padding-left:46px;margin-top:4px}
-#app .bonds::before{content:"";position:absolute;left:19px;top:18px;bottom:18px;width:8px;background:repeating-linear-gradient(#6a5a3a 0 7px,#2a2218 7px 9px,#8a7448 9px 14px,#2a2218 14px 16px);box-shadow:0 0 0 1px #07060a;opacity:.8}
-#app .bnd{position:relative;padding:10px 0 16px;border-top:0}
-#app .bnode{position:absolute;left:-46px;top:6px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a4a2c,#1c160e 70%);box-shadow:0 0 0 2px #07060a,0 0 0 4px #8a7448,inset 0 0 6px #000;font:400 16px/1 var(--num);color:#f2d48a;z-index:1}
-#app .bnd.lock .bnode{background:#15121a;box-shadow:0 0 0 2px #07060a,0 0 0 4px #3a3242;color:#6a6274}
-#app .bnd.lock .bnode .pi{font-size:18px;opacity:.6}
-#app .bnd.due .bnode{animation:bnpulse 1.4s ease-in-out infinite alternate}
-@keyframes bnpulse{to{box-shadow:0 0 0 2px #07060a,0 0 0 4px #f2d48a,0 0 16px 2px rgba(242,212,138,.6)}}
+/* v0.158.1 duo talents: a pixel chain hangs down the left, lit gold as far as you've climbed; each level is a struck medallion;
+   each pair is two dark plates tinted by their side (Angel pale gold, Demon ember), the pick framed in gold. Sprites drawn on a pixel grid, shown at 2x */
+#app .talents{--chI:url(data:image/webp;base64,UklGRmgAAABXRUJQVlA4TFsAAAAvCUADEC9AJm2b61UZvcYUtW0Dp/orjXMjk7bN9a6CXWXzHwDSNWn2+R8YQpLsas9gLxC8R5AEwv8A0Z/mP4aI/gdUFfyOJlfo8CHgzoZrMfacBKoK8BSAfZN/AA==);--chG:url(data:image/webp;base64,UklGRmoAAABXRUJQVlA4TF4AAAAvCUADEC9AFmCa3DWWCLqCiCzANLlvCOkE0BuRtm1ueHhiLuPzHwB1ry3vJAeGkCS72jPYCwTvESSB8D9A9Kf5jyGi/wFVBb+jyRU6fAi4s+FajD0ngaoCPAVg3+Qf);--mdI:url(data:image/webp;base64,UklGRp4AAABXRUJQVlA4TJEAAAAvFUAFEDegpI0kOLpo2XcGDl1OSRtJcHTZwufuBBxapY2kwNHTHyBRhPkPAEiWxlzZX9fzfXBV23YanecgpCCrDhoDKGAg/R/07yEwoCCi/xMA6J5evd/vd5PudrTWqgPUUUspJQjcqu+TRR3bwAe5VT/Odum0VP4qTPa1uKLKTIjbyIIK+1CAOLAAaiAdugcAAA==);--mdG:url(data:image/webp;base64,UklGRpoAAABXRUJQVlA4TI4AAAAvFUAFEDdAJmCZ3SWC2ymEEMgELLP7RHDrIIAAFLWRAkd3ueGNGGQw/wEgTcekYV/fqR9c1badRuc5CCnIqoPGAAoYSP8H/XsIDCiI6P8EALqnV+/3+92kux2tteoAddRSSgkCt+r7ZFHHNvBBbtWPs106LZW/CpN9La6oMhPiNrKgwj4UIA4sgBpIh+4B);--gmG:url(data:image/webp;base64,UklGRlYAAABXRUJQVlA4TEoAAAAvBoABEC9AFmCa3DWWCLqCiCzANLlvCOkE0BuRtm1ueHhiLuPzHwB1ry3vJAcFjSS16XkHNAMEC0jAQI3of0jYIf1mrxFpFnqQAA==);--lkI:url(data:image/webp;base64,UklGRlgAAABXRUJQVlA4TEwAAAAvCIABEC9AJm2b61UZvcYUtW0Dp/orjXMjk7bN9a6CXWXzHwDSNWn2+R8UtG0j51cGC4TtEFSH4AVwEf2PBOK/O7XAWgrLUPLoVgIB);--lkG:url(data:image/webp;base64,UklGRlwAAABXRUJQVlA4TE8AAAAvCIABEC9AFmCa3DWWCLqCiCzANLlvCOkE0BuRtm1ueHhiLuPzHwB1ry3vJAcFbdvI+ZXBAmE7BNUheAFcRP8jgfjvTi2wlsIylDy6lUAAAA==)}
+#app .bonds{position:relative;padding-left:52px;margin-top:2px}
+#app .bnd{position:relative;padding:10px 0 18px;border-top:0}
+#app .bnd::before{content:"";position:absolute;left:-40px;top:30px;bottom:-14px;width:20px;background:var(--chI) 0 0/20px 28px repeat-y;image-rendering:pixelated;opacity:.75}
+#app .bnd:last-child::before{display:none}
+#app .bnd.lnext::before{background-image:var(--chG);opacity:1;filter:drop-shadow(0 0 4px rgba(232,200,96,.35))}
+#app .bnode{position:absolute;left:-52px;top:4px;width:44px;height:44px;display:grid;place-items:center;background:var(--mdI) 0 0/44px 44px;image-rendering:pixelated;border-radius:0;box-shadow:none;font:400 17px/1 var(--num);color:#8a7e70;z-index:1}
+#app .bnd.on .bnode{background-image:var(--mdG);color:#ffe7a8;text-shadow:0 1px 0 #000;filter:drop-shadow(0 0 6px rgba(232,200,96,.35))}
+#app .bnd.lock .bnode{background-color:transparent;box-shadow:none}
+#app .bnd.lock .bnode .pi{font-size:18px;opacity:.55}
+#app .bnd.due .bnode{animation:bnpulse 1.2s ease-in-out infinite alternate}
+@keyframes bnpulse{to{filter:drop-shadow(0 0 10px rgba(255,214,120,.85))}}
 #app .bnd.lock{opacity:1}
-#app .bnd.lock .bbody{opacity:.45}
-#app .bndh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:8px 0 8px}
-#app .bndh b{font:400 19px/1 var(--title);color:#e8c878}
+#app .bnd.lock .bbody{opacity:.42}
+#app .bndh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 0 8px}
+#app .bndh b{font:400 19px/1 var(--title);color:#e8c878;text-shadow:0 2px 0 #000}
+#app .bnd.lock .bndh b{color:#8a7e6a}
 #app .bndh span{font:400 12px/1 var(--num);color:var(--dim)}
-#app .bnd.due .bndh b::after{content:'';display:inline-block;width:7px;height:7px;margin-left:8px;vertical-align:middle;border-radius:50%;background:#e0573e;box-shadow:0 0 6px #e0573e}
-#app .bndp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:4px}
-#app .bor{align-self:center;font:400 12px/1 var(--title);color:#8a7e6a;font-style:normal}
-#app .bopt{gap:6px;padding:12px 6px 10px;border:8px solid transparent;border-image:var(--k-t-common) 10 fill / 8px stretch;background:none;box-shadow:none;transition:transform .12s,filter .12s}
-#app .bopt .bic{width:44px;opacity:.85;filter:none}
+#app .bnd.due .bndh b::after{content:'';display:inline-block;width:7px;height:7px;margin-left:8px;vertical-align:middle;background:#e0573e;box-shadow:0 0 6px #e0573e}
+#app .bndp{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:stretch;gap:4px}
+#app .bor{align-self:center;justify-self:center;width:14px;height:14px;background:var(--gmG) 0 0/14px 14px;image-rendering:pixelated;opacity:.7}
+#app .bopt{--fc:242,212,138;position:relative;gap:6px;padding:12px 6px 11px;border:8px solid transparent;border-image:var(--k-t-common) 10 / 8px stretch;background:radial-gradient(90% 60% at 50% 28%,rgba(var(--fc),.16),transparent 70%),#15111a;box-shadow:none;transition:transform .12s,filter .12s}
+#app .bopt.bf-demon{--fc:236,92,56}
+#app .bopt .bic{width:48px;opacity:1;filter:drop-shadow(0 0 6px rgba(var(--fc),.45))}
 #app .bopt b{font:400 15px/1.1 var(--body);color:var(--holy)}
-#app .bopt small{font:400 13px/1.25 var(--body);color:#cfc6b6}
-#app .bopt.on{border-image-source:var(--k-t-legendary);filter:drop-shadow(0 0 8px rgba(255,190,90,.45))}
+#app .bopt small{font:400 13px/1.25 var(--body);color:#b8ad9c}
+#app .bopt.on{border-image-source:var(--k-t-legendary);background:radial-gradient(90% 70% at 50% 30%,rgba(var(--fc),.32),transparent 75%),#1d1610;filter:drop-shadow(0 0 8px rgba(255,190,90,.4))}
 #app .bopt.on b{color:#ffe2a0}
-#app .bopt.off{filter:grayscale(.7) brightness(.6)}
+#app .bopt.on small{color:#e6dccb}
+#app .bopt.off{filter:grayscale(.8) brightness(.7)}
+#app .bopt.off .bic{opacity:.6}
 #app .bopt:not(:disabled):active{transform:translateY(2px)}
-#app .bten .blinks{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
-#app .bten .blinks i{width:18px;height:12px;border:3px solid #8a7448;border-radius:6px;box-shadow:0 0 0 1px #07060a}
-#app .bten.on .blinks i{border-color:#e8c860;box-shadow:0 0 0 1px #07060a,0 0 6px rgba(232,200,96,.5)}
+#app .bten .blinks{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+#app .bten .blinks i{width:18px;height:14px;border:0;border-radius:0;box-shadow:none;background:var(--lkI) 0 0/18px 14px;image-rendering:pixelated}
+#app .bten.on .blinks i{background-image:var(--lkG);filter:drop-shadow(0 0 3px rgba(232,200,96,.5))}
 #app .bten .blinks small{margin-left:8px;font-size:13px;color:#cfc6b6}
-#app .bten .bnode{background:radial-gradient(circle at 40% 35%,#6a4a20,#1c120a 70%)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2974,7 +2982,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.158-test'; // bump for every build you send to testers
+const VERSION = '0.158.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -8722,11 +8730,11 @@ function bondView(lv) { const L = lv.L, duo = META.duoSel || 'fallen', B = BONDS
   const ic = o => sprite('art-' + o.art + '-' + artK(o.f), 'bic');
   return `<div class="dlv tlv"><span class="dlvn">Level <b>${L}</b></span><span class="dlvb kbar"><i style="width:${Math.round(100 * lv.into / Math.max(1, lv.need))}%"></i></span><span class="dlvx">${lv.into} / ${lv.need}</span></div><i class="pg-split"></i>
     <p class="bondp">${B.length ? (S.p ? 'Locked during a run.' : 'Pick one of each pair.') : 'Cards build Tension. Switching pours it into your next card.'}</p>
-    <div class="bonds">${rows.map(r => { const open = L >= r.lv;
+    <div class="bonds">${rows.map((r, ri) => { const open = L >= r.lv, nx = rows[ri + 1], lit = open && nx && L >= nx.lv ? ' lnext' : '';
       const node = `<span class="bnode">${open ? r.lv : pxi('lock')}</span>`; /* v0.158: each level is a medallion on the chain */
-      if (r.n) return `<div class="bnd bten${open ? ' on' : ' lock'}">${node}<div class="bbody"><div class="bndh"><b>Tension ${r.n}</b>${open ? '' : `<span>Level ${r.lv}</span>`}</div><div class="blinks">${Array.from({length: r.n}, () => '<i></i>').join('')}<small>${open ? 'Your chain holds ' + r.n + ' links' : 'Holds ' + r.n + ' links'}</small></div></div></div>`;
+      if (r.n) return `<div class="bnd bten${open ? ' on' : ' lock'}${lit}">${node}<div class="bbody"><div class="bndh"><b>Tension ${r.n}</b>${open ? '' : `<span>Level ${r.lv}</span>`}</div><div class="blinks">${Array.from({length: r.n}, () => '<i></i>').join('')}<small>${open ? 'Your chain holds ' + r.n + ' links' : 'Holds ' + r.n + ' links'}</small></div></div></div>`;
       const pk = bondPick(duo, r.lv);
-      return `<div class="bnd${open ? ' on' : ' lock'}${open && !pk ? ' due' : ''}${pk ? ' picked' : ''}">${node}<div class="bbody"><div class="bndh"><b>${r.t.n}</b>${open ? '' : `<span>Level ${r.lv}</span>`}</div><div class="bndp">${r.t.o.map(o => `<button class="bopt${pk === o.id ? ' on' : pk ? ' off' : ''}" data-act="bondpick" data-i="${r.lv}|${o.id}" ${open && !S.p ? '' : 'disabled'}>${ic(o)}<b>${o.n}</b><small>${o.d}</small></button>`).join('<i class="bor">or</i>')}</div></div></div>`; }).join('')}</div>`; }
+      return `<div class="bnd${open ? ' on' : ' lock'}${lit}${open && !pk ? ' due' : ''}${pk ? ' picked' : ''}">${node}<div class="bbody"><div class="bndh"><b>${r.t.n}</b>${open ? '' : `<span>Level ${r.lv}</span>`}</div><div class="bndp">${r.t.o.map(o => `<button class="bopt bf-${o.f}${pk === o.id ? ' on' : pk ? ' off' : ''}" data-act="bondpick" data-i="${r.lv}|${o.id}" ${open && !S.p ? '' : 'disabled'}>${ic(o)}<b>${o.n}</b><small>${o.d}</small></button>`).join('<i class="bor" aria-label="or"></i>')}</div></div></div>`; }).join('')}</div>`; }
 function vTalents() {
   const t = S.ttab || 'account', lv = duoLevel(DUO().xp);
   const tabs = `<button class="dtab ${t === 'account' ? 'on' : ''}" data-act="ttab" data-i="account">Account${rdot(ACCT.some(atCan))}</button>` + Object.keys(DUOS).filter(duoOwned).map(id => `<button class="dtab ${t === 'duo' && id === META.duoSel ? 'on' : ''}" data-act="ttab" data-i="duo" data-d="${id}">${DUOS[id].n}${rdot(bondDue(id))}</button>`).join('');
@@ -8959,6 +8967,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.158.1', d: '14 Dec', n: ['Duo talents: a pixel chain lit gold as far as you have climbed, struck medallions, and Angel and Demon plates.']},
   {v: '0.158', d: '14 Dec', n: ['Chests now hold one item, tinted by its rarity again. Bound fights and Dry Flasks give two.', 'Prepare: the duo stands centred, and raising Dread no longer moves the page.', 'Choosing a card: Add and Forge sit in the footer, and four cards fit neatly.', 'The fire: Rest, Sharpen and Let go are big framed choices.', 'Codex cards are shelved by rarity.', 'Duo talents hang on a chain, one medallion per level.']},
   {v: '0.157.2', d: '14 Dec', n: ['New screen shake: only the scene and backdrop shake now, the menus and your hand stay still, and every shake fades out smoothly.']},
   {v: '0.157.1', d: '11 Dec', n: ['Tapping a reward or omen now raises it in place instead of redrawing the page.', 'The screen shake no longer lands on the falling chest: the chest waits for a late finishing blow.']},
