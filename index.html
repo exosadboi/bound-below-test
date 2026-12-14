@@ -3056,7 +3056,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.161.2-test'; // bump for every build you send to testers
+const VERSION = '0.161.3-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4469,7 +4469,7 @@ function newDaily(key = dayKey()) {
   if (mut('blood')) { S.p.maxHp -= 20; S.p.hp = S.p.maxHp; boonPicks().slice(0, 2).forEach(gainBoon); }
   render();
 }
-function startAct(n) { S.act = n; S.eliteSkip = 0; if (S.boons && S.boons.includes('vane')) S.vane = rnd(3); S.step = 1; const B = biome(); (META.places = META.places || {})[(S.acts || ['graves'])[n - 1] || 'graves'] = 1; const BS = bossList(B); S.bossId = BS[rnd(BS.length)]; S.guardId = B.guards[rnd(B.guards.length)]; }
+function startAct(n) { S.act = n; S.eliteSkip = 0; if (S.boons && S.boons.includes('vane')) S.vane = rnd(3); S.step = 1; const B = biome(); const BS = bossList(B); S.bossId = BS[rnd(BS.length)]; S.guardId = B.guards[rnd(B.guards.length)]; }
 function newRun(heat, daily, S0len, pens) {
   const tpl = RUNKIT ? RUNKIT.deck : runDeck(), mhp = 60 + 4 * AT('vitality') + 3 * 0 + 3 * 0 + 2 * 0 + gsr('reliquary', 6, 2);
   heat = Math.min(heat || 0, heatCap());
@@ -5144,7 +5144,7 @@ function winFight() {
   if (pen('wither')) { const p = P(); p.maxHp = Math.max(10, p.maxHp - 2); p.hp = Math.min(p.hp, p.maxHp); }
 
   if (boon('bonedice')) { const r = rnd(3), dk = P().deck.filter(canUp); if (r === 0) { S.gold = Math.max(0, S.gold - 10); toast('Bone Dice: lose 10 gold'); } else if (r === 1 || !dk.length) { S.gold += 15; toast('Bone Dice: +15 gold'); } else { const c = dk[rnd(dk.length)]; runUp(c, 1); toast('Bone Dice: ' + side(c).n + ' ' + rkLabel(c.lv - 1)); } }
-  loyGain(k); S.gold += g; S.goldRun = (S.goldRun || 0) + g; S.lastGold = g; if (S.tithe) { S.gold += S.tithe; S.goldRun += S.tithe; S.lastGold += S.tithe; log('The tithe returns: +' + S.tithe + ' gold.'); S.tithe = 0; } stat('fights'); (S.rs = S.rs || {})[k] = (S.rs[k] || 0) + 1; stat('gold', g); if (k === 'elite') stat('elites'); if (k === 'guardian') stat('guards'); if (k === 'boss') stat('bosses');
+  loyGain(k); S.gold += g; S.goldRun = (S.goldRun || 0) + g; S.lastGold = g; if (S.tithe) { S.gold += S.tithe; S.goldRun += S.tithe; S.lastGold += S.tithe; log('The tithe returns: +' + S.tithe + ' gold.'); S.tithe = 0; } stat('fights'); (META.places = META.places || {})[(S.acts || ['graves'])[(S.act || 1) - 1] || 'graves'] = 1; /* a place counts once you win a fight there */ (S.rs = S.rs || {})[k] = (S.rs[k] || 0) + 1; stat('gold', g); if (k === 'elite') stat('elites'); if (k === 'guardian') stat('guards'); if (k === 'boss') stat('bosses');
   F().en.forEach(e => { const K = STATS().kills; K[e.id] = (K[e.id] || 0) + 1; }); save();
   S.lastXp = kx;
 
@@ -5437,17 +5437,19 @@ function endRun(won) {
     if (sc > 0) { const r = LB.submit('endless', sc, {round: S.round}); S.lbRank = r.rank; S.lbMine = r.ts; } }
   const depth = S.endless ? S.endScore * 3 : ((S.act || 1) - 1) * (ACT_STEPS + 1) + S.step; S.depth = depth;
   // souls: the account currency. Earned by how far you get, not by grinding fights. A 1-act win pays ~45, a 3-act win ~130.
-  { const R = S.rs || {}; let sl = 5 + 2 * (R.fight || 0) + 4 * (R.elite || 0) + 8 * (R.guardian || 0) + 15 * (R.boss || 0) + (won ? 10 : 0);
+  /* v0.161.3: a run quit before any fight is won pays nothing and doesn't count, so start-and-quit can't farm souls or run-count unlocks */
+  const voided = S.voided = !won && !Object.values(S.rs || {}).some(x => +x > 0);
+  if (!voided) { const R = S.rs || {}; let sl = 5 + 2 * (R.fight || 0) + 4 * (R.elite || 0) + 8 * (R.guardian || 0) + 15 * (R.boss || 0) + (won ? 10 : 0);
     sl = Math.round(.6 * sl * (1 + .1 * (hRew() + penRew())) * (S.daily ? 1.5 : 1) * (1 + .03 * AT('fortune')));
     S.goldSouls = S.endless ? 0 : Math.min(15, Math.floor((S.gold || 0) / 40)); sl += S.goldSouls; // gold you didn't spend isn't lost: 40 gold makes a soul, up to 15, so gold boons can't farm souls
     S.soulsRun = sl; META.souls = (META.souls || 0) + sl; }
-  S.xp += Math.max(0, depth - 1) * 2;
+  if (voided) S.soulsRun = S.goldSouls = S.xp = 0; else S.xp += Math.max(0, depth - 1) * 2;
   S.xp = Math.round(S.xp * (1 + 0.1 * ((S.heat || 0) + penRew()) + .1 * AT('insight')));
   if (hRew() && won) META.heatBest = Math.max(META.heatBest || 0, S.heat);
   /* forge copies from play: your three most-played cards each gain one, and a win gives the most-played one more */
   if (!S.daily && !FAST) { const C = DUO().coll, top = Object.entries(S.plays || {}).filter(([id]) => C[id]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
     S.copyGain = []; void top; } /* v0.137: copies come only from forge picks and chests, not from play */
-  S.lvBefore = duoLevel(DUO().xp).L; DUO().xp += S.xp; S.lvAfter = duoLevel(DUO().xp).L; META.runs++; if (won) META.wins++; if (!S.endless) { S.prevBest = META.best || 0; META.best = Math.max(META.best || 0, depth); } save();
+  S.lvBefore = duoLevel(DUO().xp).L; DUO().xp += S.xp; S.lvAfter = duoLevel(DUO().xp).L; if (!voided) META.runs++; if (won) META.wins++; if (!S.endless) { S.prevBest = META.best || 0; META.best = Math.max(META.best || 0, depth); } save();
   if (!won && !S.daily && !S.endless && S.p) { const seen = {}; DUO().echo = S.p.deck.slice().sort((a, b) => (b.lv || 1) - (a.lv || 1)).map(c => c.id).filter(id => !seen[id] && (seen[id] = 1) && baseRar(id) !== 'legendary').slice(0, 3); }
   if (!won && S.lastFoe && !S.endless) { const D = STATS().deaths; D[S.lastFoe] = (D[S.lastFoe] || 0) + 1; }
   if (S.endless) STATS().bestRound = Math.max(STATS().bestRound || 0, S.endScore || 0);
@@ -9055,6 +9057,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.161.3', d: '14 Dec', n: ['Quitting a run before winning a fight no longer pays souls or counts as a run']},
   {v: '0.161.2', d: '14 Dec', n: ['Fixed: the camp crashed after a progress reset']},
   {v: '0.161.1', d: '14 Dec', n: ['The Pact holds one legendary on its own, or up to two other cards']},
   {v: '0.161', d: '14 Dec', n: ['10 lopsided cards: one side far stronger than usual, the other harsh', 'They replace 10 plain cards (Torn Soul, Divided Soul, Bulwark, Gavel, Pendulum, Lance, Lantern, Ash Veil, Blaze, Combust). Copies and ranks you had became souls', 'A draft offers at most one lopsided card', 'Fix: Vigil Candle now shows in your collection']},
