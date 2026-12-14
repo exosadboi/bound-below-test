@@ -2905,6 +2905,30 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
   #app .tacct .at2n{font-size:12px!important;line-height:1!important}#app .tacct .at2 .at2d{-webkit-line-clamp:2;font-size:12px!important;line-height:1.15!important}
   #app .tacct .at2r i{width:10px;height:10px;background-size:10px 10px}#app .tacct .at2r{min-height:10px}#app .tacct .at2 .abtn.buy{height:26px;min-height:26px;min-width:56px;font-size:12px}#app .tacct .at2m{line-height:26px}
   #app .tacct.drafting .at2 .at2d{display:none}}
+
+/* v0.158.3 Gear page: framed slot tiles in the gear's rarity, framed rows, worn piece in gold */
+#app .armory .cslots.big{gap:8px;padding:6px 0 0;border:0!important;background:none!important;box-shadow:none!important;border-image:none!important}
+#app .armory .cslots.big .cslot2{--rc:158,152,168;position:relative;justify-content:flex-start;gap:4px;padding:10px 4px 8px;border:8px solid transparent;border-image:var(--k-t-common) 10 / 8px stretch;background:radial-gradient(85% 55% at 50% 38%,rgba(var(--rc),.22),transparent 72%),#15111a}
+#app .armory .cslot2.r-rare{--rc:79,143,224} #app .armory .cslot2.r-epic{--rc:172,110,240} #app .armory .cslot2.r-legendary{--rc:242,180,80}
+#app .armory .cslot2.r-rare{border-image-source:var(--k-t-rare)} #app .armory .cslot2.r-epic{border-image-source:var(--k-t-epic)} #app .armory .cslot2.r-legendary{border-image-source:var(--k-t-legendary)}
+#app .armory .cslot2.on{border-image-source:var(--k-t-legendary);filter:drop-shadow(0 0 7px rgba(255,190,90,.35))}
+#app .armory .cslot2:not(.on){filter:brightness(.8)}
+#app .armory .cslots.big .cslot2 .cbox{order:2;width:64px;height:84px;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important}
+#app .armory .cslots.big .cslot2 .cbox img:not(.ghost){width:96px;margin:-6px -16px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
+#app .armory .cslots.big .cslot2 b{order:1;font-size:11px;letter-spacing:.14em;color:#8f8578} #app .armory .cslot2.on b{color:var(--gold)}
+#app .armory .cslots.big .cslot2 small{order:3;white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12.5px;line-height:1.15;color:#e8dcc4;min-height:2.3em;text-align:center}
+#app .armory .cslot2:not(.full) small{color:#6d6470}
+#app .armory .cslots.big .cslot2 .cbox{position:static} #app .armory .cslot2 .scnt{right:-2px;top:-2px} #app .armory .cslot2 .ndot{position:absolute;left:0;top:0;margin:0}
+#app .armory .gtile .gslot{display:none} #app .armory .grow.eq .gtile{overflow:hidden} #app .armory .grow.eq .gtile img{width:72px;height:72px;margin:-10px;max-width:none}
+#app .armory .glist{display:grid;gap:6px;padding-left:0}
+#app .armory .grow.eq{padding:8px 10px;border:8px solid transparent;border-image:var(--k-t-common) 10 / 8px stretch;background:#15111a!important;box-shadow:none}
+#app .armory .grow.eq.worn{border-image-source:var(--k-t-legendary);background:radial-gradient(70% 90% at 15% 50%,rgba(242,212,138,.12),transparent 70%),#1a1510!important}
+#app .armory .grow.eq.poor{filter:brightness(.8)}
+#app .armory .gnew{font-size:10px;vertical-align:middle}
+#app .armory .sslot{gap:4px;padding:10px 4px 8px;border:8px solid transparent;border-image:var(--k-t-common) 10 / 8px stretch;background:#15111a}
+#app .armory .sslot.full{border-image-source:var(--k-t-rare);background:radial-gradient(85% 55% at 50% 30%,rgba(79,143,224,.2),transparent 72%),#15111a}
+#app .armory .sslot:not(.full):not(.free){filter:brightness(.7)} #app .armory .sslot .ilb{position:absolute;right:-2px;bottom:-2px;padding:2px 3px 1px;background:#0b090e;color:#f2d48a;box-shadow:0 0 0 1px #6a5a3a;border-radius:3px;font:400 11px/1 var(--num);font-style:normal}
+#app .armory .sslot .cbox{position:relative;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3012,7 +3036,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.158.2-test'; // bump for every build you send to testers
+const VERSION = '0.158.3-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -5099,12 +5123,14 @@ function rollRarity(k, floor) {
   for (const r of order) { x -= w[r]; if (x < 0) return compOn('cat') && r !== 'legendary' && Math.random() < .25 ? order[order.indexOf(r) + 1] : r; }
   return 'legendary';
 }
+const gearKey = () => S.endless ? 'e' + Math.floor((S.round || 0) / 3) : S.act || 1;
 function makeDrop(r, taken) {
   const p = P(), fresh = d => !taken.some(t => t.t === d.t && t.v === d.v);
   const pick = list => { const l = shuffle(list.filter(fresh)); return l[0]; };
   const goldPile = n => ({r, t:'gold', v: gold(n * (1 + 0.1 * (S.heat || 0)))});
   const copies = n => { const d = pick(Object.keys(DUO().coll).map(id => ({r, t:'copies', v:id, n}))); return d; }; // Forge copies of a card you own
   if (r === 'legendary') r = 'epic'; // legendaries and companions only come from the legendary chest
+  if (r === 'epic' && (S.gearAct === gearKey() || taken.some(t => t.t === 'gear'))) r = 'rare'; /* v0.158.3: one piece of gear per act (per 3 Endless rounds), else every big chest was gear */
   if (r === 'epic') { const il = dropIL(S.f ? S.f.kind : 'fight'), big = S.f && (S.f.kind === 'boss' || S.f.kind === 'guardian'), gl = ALL_GEAR().filter(x => gearFits(x) && !META.arm.own[x.id] && !meltd(x.id) && il && fresh({t: 'gear', v: x.id}) && (big || gRar(x.id) !== 'legendary'));
     let w = Math.random() * gl.reduce((a, x) => a + GRAR_W[gRar(x.id)], 0), gx = gl.find(x => (w -= GRAR_W[gRar(x.id)]) < 0) || gl[0], g = gx && {r, t:'gear', v:gx.id, il};
     return g || goldPile(80); }
@@ -5170,6 +5196,7 @@ function takeDrop(d, stay) {
   if (d.t === 'card') { const c = DUO().coll[d.v]; if (c) { c.c++; S.copies++; } else { DUO().coll[d.v] = newColl(d.v); S.newCards++; } } // chests feed the collection, not this run's deck
   if ((d.t === 'card' || d.t === 'copies') && hardChest()) p.deck.push({id: d.v, u: ++uid, lv: cLv(d.v)}); // an elite or gatekeeper chest also arms this run
   if (d.t === 'copies') { const c = DUO().coll[d.v]; if (c) { c.c += d.n; S.copies += d.n; } }
+  if (d.t === 'gear') S.gearAct = gearKey();
   if (d.t === 'gear') { const g = ALL_GEAR().find(x => x.id === d.v), had = +META.arm.own[d.v] || 0;
     if (had) { META.souls = (META.souls || 0) + 15; S.soulsDup = (S.soulsDup || 0) + 15; } else { META.arm.own[d.v] = GEAR_IL; autoEq(g); } }
   if (d.t === 'comp') { META.comps[d.v] = 1; if (!META.comp) META.comp = d.v; S.newComp = d.v; S.compDrop = 1; }
@@ -7686,7 +7713,7 @@ const slotNew = (list, sl) => list.some(x => x.s === sl && gearNew(x));
 const compNew = () => Object.keys(META.comps || {}).some(id => !META.compSeen[id]);
 const cardsNew = () => { if (!META.cardSeen) META.cardSeen = {}; return Object.keys(DUO().coll || {}).some(id => !META.cardSeen[id]); }; /* a reset account has no cardSeen yet */
 function slotGrid(list, slots, sel, act) { return slots.map(sl => { const id = META.arm.eq[sl], it = id && list.find(x => x.id === id), n = list.filter(x => x.s === sl && META.arm.own[x.id]).length;
-  return `<button class="cslot2${it ? ' full' : ''}${sl === sel ? ' on' : ''}" data-act="${act}" data-i="${sl}" aria-label="${sl}: ${it ? it.n : 'empty'}, ${n} owned"><span class="cbox">${it ? sprite(gearIcon(it)) : slotArt(sl, 'ghost')}${n ? `<i class="scnt">${n}</i>` : ''}${rdot(slotNew(list, sl))}</span><b>${sl}</b><small>${it ? it.n : 'Empty'}</small></button>`; }).join(''); }
+  return `<button class="cslot2${it ? ' full r-' + gRar(it.id) : ''}${sl === sel ? ' on' : ''}" data-act="${act}" data-i="${sl}" aria-label="${sl}: ${it ? it.n : 'empty'}, ${n} owned"><span class="cbox">${it ? sprite(gearIcon(it)) : slotArt(sl, 'ghost')}${n ? `<i class="scnt">${n}</i>` : ''}${rdot(slotNew(list, sl))}</span><b>${sl}</b><small>${it ? it.n : 'Empty'}</small></button>`; }).join(''); }
 // one slot's gear as rows: art, name, what it does, and Equip / Take off; tap the row for the full sheet
 function equipList(list, sl, empty) { const mine = list.filter(x => x.s === sl && META.arm.own[x.id]).sort((a, b) => (META.arm.eq[sl] === b.id) - (META.arm.eq[sl] === a.id) || ilv(b.id) - ilv(a.id));
   if (!mine.length) return `<div class="aempty">${empty}</div>`;
@@ -8821,8 +8848,8 @@ function vArmory() {
     body = `<div class="cslots big">${slotGrid(ARM, CURIO_SLOTS, sl, 'aslot')}</div><div class="mksec"><span>${sl}</span></div>
       ${equipList(ARM, sl, 'Elite and boss chests drop gear.')}`; }
   if (t === 'sup') body = `<div class="sslots">${[0, 1, 2].map(i => { const k = META.stash[i], D = k && POTS[k], free = !k && i === 0 && !META.stash.length;
-      return `<div class="sslot${k ? ' full' : free ? ' free' : ''}"><span class="cbox">${k ? sprite('item-potion_' + k) : free ? sprite('item-potion_h') : ''}</span><b>${k ? D.n : free ? POTS.h.n : 'Empty'}</b>
-        <small>${k ? `${D.d} · ${D.ch} charge${D.ch > 1 ? 's' : ''}` : free ? 'Free' : ''}</small>${k ? `<button class="alink" data-act="unpack" data-i="${i}">Return ${soul()}${D.cost}</button>` : ''}</div>`; }).join('')}</div>
+      return `<div class="sslot${k ? ' full' : free ? ' free' : ''}"><span class="cbox">${k ? sprite('item-potion_' + k) + `<i class="ilb">×${D.ch}</i>` : free ? sprite('item-potion_h') : ''}</span><b>${k ? D.n : free ? POTS.h.n : 'Empty'}</b>
+        <small>${k ? D.d : free ? 'Free' : ''}</small>${k ? `<button class="alink" data-act="unpack" data-i="${i}">Return ${soul()}${D.cost}</button>` : ''}</div>`; }).join('')}</div>
     <i class="pg-split"></i><div class="mksec"><span>Elixirs</span></div>
     <div class="glist">${SUPPLIES.map(x => { const D = POTS[x.k], sl = META.souls || 0, ok = sl >= x.cost && META.stash.length < 3, packed = META.stash.filter(k => k === x.k).length;
       return `<div class="grow eq${ok ? '' : ' poor'}"><span class="gtile r-${x.cost >= 60 ? 'epic' : x.cost >= 45 ? 'rare' : 'common'}">${sprite('item-potion_' + x.k)}<i class="ilb">×${D.ch}</i></span><span class="gtx"><b class="gn">${D.n}</b><small>${D.d}${packed ? ` · <span class="gworn">${packed} packed</span>` : ''}</small></span>
@@ -8998,6 +9025,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.158.3', d: '14 Dec', n: ['Gear page: framed slots in the gear\'s rarity, bigger art, full names', 'Gear: one piece per act at most, so big chests give cards and spells again']},
   {v: '0.158.2', d: '14 Dec', n: ['Account talents fit one screen: a 3×3 shrine with rank gems, gold frames when maxed, and shorter lines.']},
   {v: '0.158.1', d: '14 Dec', n: ['Duo talents: a pixel chain lit gold as far as you have climbed, struck medallions, and Angel and Demon plates.']},
   {v: '0.158', d: '14 Dec', n: ['Chests now hold one item, tinted by its rarity again. Bound fights and Dry Flasks give two.', 'Prepare: the duo stands centred, and raising Dread no longer moves the page.', 'Choosing a card: Add and Forge sit in the footer, and four cards fit neatly.', 'The fire: Rest, Sharpen and Let go are big framed choices.', 'Codex cards are shelved by rarity.', 'Duo talents hang on a chain, one medallion per level.']},
