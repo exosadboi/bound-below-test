@@ -3056,7 +3056,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.161-test'; // bump for every build you send to testers
+const VERSION = '0.161.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -7924,8 +7924,11 @@ const ownedIds = () => DUO_DEF().cards.filter(id => DUO().coll[id]);
 const PACT_LV = 25, SHELF_MAX = 5, pactN = () => duoLevel(DUO().xp || 0).L >= PACT_LV ? 2 : 1, baseDeck = () => DUO_DEF().start;
 function curDeck() { const D = DUO(), b = baseDeck(); if (!D.pact) { const dk = (D.decks || [])[D.deckSel || 0] || []; /* old saves: the deck in use gives its best cards outside the base */
     D.pact = dk.filter(id => D.coll[id] && !b.includes(id)).sort((x, y) => isLeg(y) - isLeg(x) || cLv(y) - cLv(x)); }
-  D.pact = D.pact.filter((id, k, a) => D.coll[id] && !b.includes(id) && a.indexOf(id) === k).slice(0, pactN()); return D.pact; }
+  D.pact = D.pact.filter((id, k, a) => D.coll[id] && !b.includes(id) && a.indexOf(id) === k); const lg = D.pact.find(isLeg); D.pact = lg ? [lg] : D.pact.slice(0, pactN()); /* a legendary rides alone */ return D.pact; }
 const runDeck = () => baseDeck().concat(curDeck());
+/* the Pact takes one legendary alone, or up to pactN() other cards; a full Pact swaps its last card out */
+function pactAdd(id) { const d = curDeck(); if (isLeg(id) || d.some(isLeg)) d.length = 0; else if (d.length >= pactN()) d.pop(); d.push(id); }
+const pactFull = id => { const d = curDeck(); return d.length >= (isLeg(id) || d.some(isLeg) ? 1 : pactN()); };
 const shelfOf = () => { const D = DUO(); D.shelf = (D.shelf || []).filter(id => D.coll[id] && !curDeck().includes(id)); return D.shelf; };
 const poolIds = () => { const rd = runDeck(), sh = shelfOf(); return ownedIds().filter(id => !rd.includes(id) && !sh.includes(id)); };
 const cName = id => CARDS[id].a.n === CARDS[id].d.n ? CARDS[id].a.n : CARDS[id].a.n + ' / ' + CARDS[id].d.n;
@@ -7940,7 +7943,7 @@ function splitTile(id, o) { o = o || {}; const lv = cLv(id), A = faceOf(id, lv, 
   const marks = Object.entries(cardRoles(id)).slice(0, 2).map(([t, r]) => `<i style="--bc:${BUILDS[t].c}">${r.includes('f') ? '▲' : ''}${r.includes('s') ? '◆' : ''}</i>`).join('');
   return `<button class="sc r-${cardRar(A)}${o.cls ? ' ' + o.cls : ''}" data-act="dlift" data-i="${id}"${o.slot != null ? ` data-slot="${o.slot}"` : ''}${o.style ? ` style="${o.style}"` : ''} aria-label="${cName(id)}">${half(A, 'angel')}${half(D, 'demon')}${marks ? `<span class="scmk">${marks}</span>` : ''}${fm ? `<i class="scf ${fm > 0 ? 'hot' : 'cold'}" aria-label="${fm > 0 ? 'In form' : 'Rarely pulls its weight'}"></i>` : ''}${o.badge || ''}</button>`; }
 // a lifted card: both faces in full with their words, its builds, its record, one button
-function liftPanel(id) { const lv = cLv(id), d = curDeck(), inD = d.includes(id), base = baseDeck().includes(id), shelved = shelfOf().includes(id), full = d.length >= pactN(), r = crec(id);
+function liftPanel(id) { const lv = cLv(id), d = curDeck(), inD = d.includes(id), base = baseDeck().includes(id), shelved = shelfOf().includes(id), full = pactFull(id), r = crec(id);
   const rec = r.p >= 10 ? `Played ${r.p} · ${Math.round(r.o / r.p)} a play · won ${r.w} of ${r.r} runs` : r.p ? `Played ${r.p} · its record shows after 10 plays` : 'Not played yet';
   const face = f => { const e = faceOf(id, lv, f).e; return `<div class="dlside"><span class="zlab ${f} k-${acKey(f)}">${FN(f)}</span>${archCard(e, f, false, {cls: 'dlc'})}<small class="dlw">${cardWords(e, false).join(' · ')}</small></div>`; };
   const acts = base ? '<p class="dlbase">Base deck</p>' : `<button class="btn${inD ? '' : ' pri'}" data-act="dtog" data-i="${id}">${inD ? 'Take out of the Pact' : full ? 'Swap into the Pact' : 'Add to the Pact'}</button>${inD ? '' : `<button class="alink dlshelf" data-act="dshelf" data-i="${id}">${shelved ? 'Unshelve' : 'Shelve: keep it out of drafts'}</button>`}`;
@@ -7950,7 +7953,7 @@ function vDecks() {
   const ww = new Set(lift ? ownedIds().filter(id => id !== lift && cardTags(id).some(t => cardTags(lift).includes(t))) : []), dealing = performance.now() - (S.dealt || -1e6) < 1500;
   const face = S.face || 'angel', card = (id, cls, k) => `<div class="sc${cls}" data-drag="1" data-i="${id}"${k != null ? ` style="--k:${k}"` : ''}>${bigCard(id, 'dlift', id, 0)}</div>`;
   const mark = id => (lift === id ? ' lift' : '') + (ww.has(id) ? ' ww' : '');
-  const slots = [0, 1].map(k => k >= N ? `<span class="sc empty lock" aria-label="Opens at level ${PACT_LV}"><i>Lv ${PACT_LV}</i></span>` : d[k] ? card(d[k], ' inch' + mark(d[k]) + (dealing ? ' deal' : ''), k) : `<span class="sc empty" data-slot="${k}"><i>+</i></span>`).join('');
+  const lgd = d.some(isLeg), slots = [0, 1].map(k => k && lgd ? '<span class="sc empty lock" aria-label="A legendary rides alone"><i>—</i></span>' : k >= N ? `<span class="sc empty lock" aria-label="Opens at level ${PACT_LV}"><i>Lv ${PACT_LV}</i></span>` : d[k] ? card(d[k], ' inch' + mark(d[k]) + (dealing ? ' deal' : ''), k) : `<span class="sc empty" data-slot="${k}"><i>+</i></span>`).join('');
   const bf = S.bfilt && BUILDS[S.bfilt] ? S.bfilt : null, own = ownedIds(), tags = Object.keys(BUILDS).filter(t => own.some(id => cardTags(id).includes(t))), pool = poolIds(), sh = shelfOf();
   const shelf = (k, n, L) => L.length ? `<div class="cxrar r-${k}"><i class="cxgem"></i><b>${n}</b><span>${L.length}</span></div><div class="scgrid cgrid">${L.map(id => card(id, mark(id) + (k === 'shelved' ? ' shelved' : ''))).join('')}</div>` : '';
   const shelves = ['legendary', 'epic', 'rare', 'common'].map(r => shelf(r, r, pool.filter(id => baseRar(id) === r && (!bf || cardTags(id).includes(bf))))).join('') + shelf('shelved', `Shelved · ${sh.length}/${SHELF_MAX}`, sh);
@@ -9052,6 +9055,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.161.1', d: '14 Dec', n: ['The Pact holds one legendary on its own, or up to two other cards']},
   {v: '0.161', d: '14 Dec', n: ['10 lopsided cards: one side far stronger than usual, the other harsh', 'They replace 10 plain cards (Torn Soul, Divided Soul, Bulwark, Gavel, Pendulum, Lance, Lantern, Ash Veil, Blaze, Combust). Copies and ranks you had became souls', 'A draft offers at most one lopsided card', 'Fix: Vigil Candle now shows in your collection']},
   {v: '0.160', d: '14 Dec', n: ['New keyword, Linger: a card left in your hand at turn end does its Linger line. Angel sides help, Demon sides hurt', '4 new Fallen cards and 2 new Ember cards that Linger']},
   {v: '0.159', d: '14 Dec', n: ['One base deck per duo, plus a Pact: cards you pick to ride on top (a second slot at level 25)', 'Every other card you own feeds the drafts. One choice always fits your Pact', 'Shelve up to 5 cards to keep them out of drafts', 'Daily: the base deck plus a shared Pact']},
@@ -10178,7 +10182,7 @@ const ACT = {
   snd: () => { META.opt.sound = !META.opt.sound; save(); render(); },
   decks: () => { if (S.sheet && S.sheet.pick) S.sheet = null; S.fromCheck = S.screen === 'deckcheck'; S.screen = 'decks'; render(); },
   dtog: d => { const deck = curDeck(), k = deck.indexOf(d.i), src = document.querySelector(`.scgrid .sc[data-i="${d.i}"]`), rr = src && src.getBoundingClientRect(); let added = false;
-    if (k >= 0) deck.splice(k, 1); else if (DUO().coll[d.i] && !baseDeck().includes(d.i)) { if (deck.length >= pactN()) deck.pop(); deck.push(d.i); added = true; } else return; /* a full Pact swaps its last card out */ S.lift = null; save(); render(); if (added) deckFly(d.i, rr && rr.bottom > 0 && rr.top < innerHeight ? rr : null); else sfx('tap'); },
+    if (k >= 0) deck.splice(k, 1); else if (DUO().coll[d.i] && !baseDeck().includes(d.i)) { pactAdd(d.i); added = true; } else return; S.lift = null; save(); render(); if (added) deckFly(d.i, rr && rr.bottom > 0 && rr.top < innerHeight ? rr : null); else sfx('tap'); },
   dshelf: d => { const sh = shelfOf(), k = sh.indexOf(d.i); if (k >= 0) sh.splice(k, 1); else if (sh.length < SHELF_MAX) sh.push(d.i); else return toast('Shelf is full'); S.lift = null; save(); render(); sfx('tap'); },
   dlift: d => { S.lift = S.lift === d.i ? null : d.i; sfx('card'); render(); }, dliftx: () => { S.lift = null; render(); },
   dprove: () => { S.lift = null; startProving(); },
@@ -10539,8 +10543,8 @@ function practiceDone() { const pr = S.practice; if (!pr) return; const e = S.f 
     const ch = $app.querySelector('.dchain'), r = ch && ch.getBoundingClientRect(), over = !!r && x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 16 && y <= r.bottom + 16; dd.over = over;
     if (ch) ch.classList.toggle('dhot', over && !dd.inChain); document.body.classList.toggle('ddrop', dd.inChain ? !over : over); return true; };
   const end = () => { if (!dd) return; clearTimeout(dd.t); const d = dd; dd = null; if (d.sc) d.sc.style.overflow = ''; d.el.classList.remove('dgrab', 'dsrc'); document.body.classList.remove('ddrag', 'ddout', 'ddin', 'ddrop'); const ch = $app.querySelector('.dchain'); if (ch) ch.classList.remove('dhot'); if (!d.on) return;
-    block = performance.now() + 400; noClickUntil = block; const g = d.g, deck = curDeck(), add = !d.inChain && d.over && !deck.includes(d.id) && deck.length < pactN() && !!DUO().coll[d.id] && !baseDeck().includes(d.id), out = d.inChain && !d.over;
-    if (add) deck.push(d.id); else if (out) { const k = deck.indexOf(d.id); if (k >= 0) deck.splice(k, 1); }
+    block = performance.now() + 400; noClickUntil = block; const g = d.g, deck = curDeck(), add = !d.inChain && d.over && !deck.includes(d.id) && !!DUO().coll[d.id] && !baseDeck().includes(d.id), out = d.inChain && !d.over;
+    if (add) pactAdd(d.id); else if (out) { const k = deck.indexOf(d.id); if (k >= 0) deck.splice(k, 1); }
     if (add || out) { save(); render(); sfx(add ? 'chain' : 'tap'); buzz(15); }
     const to = add ? document.querySelector(`.dchain .sc[data-i="${d.id}"]`) : !out ? d.el : null;
     if (to && document.body.contains(to)) { const r = to.getBoundingClientRect(); g.style.transition = 'left .18s ease-out,top .18s ease-out,width .18s,height .18s'; Object.assign(g.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'}); if (add) to.style.visibility = 'hidden';
