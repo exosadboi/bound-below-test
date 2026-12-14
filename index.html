@@ -144,10 +144,8 @@ svg.ic{width:1em;height:1em;fill:currentColor;vertical-align:-.12em;flex:none}
 @keyframes fl{0%{opacity:1;transform:translate(-50%,0) scale(1.6)}20%{transform:translate(-50%,-6px) scale(1)}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}
 .en.hit .shape{animation:enhit .35s ease-out}
 @keyframes enhit{0%{filter:brightness(3.5)}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}100%{filter:none;transform:none}}
-#app.shake{animation:appshake .24s ease-out} #app.shake2{animation:appshake2 .34s ease-out}
-@keyframes appshake2{15%{transform:translate(-10px,5px)}30%{transform:translate(9px,-7px)}50%{transform:translate(-7px,4px)}70%{transform:translate(4px,-2px)}85%{transform:translate(-2px,1px)}}
+/* screen shake: a camera offset on the world (backdrop + stage), set per frame by Shake; UI never moves */ #bg,#app .field.stg{translate:var(--shk,none)}
 /* Flashes off: white-outs vanish and sprite flashes stay soft; the shakes and pops still play */ body.noflash .formflash,body.noflash .rvflash,body.noflash .di-flash,body.noflash .fgflash{visibility:hidden!important} body.noflash .en.hit .shape,body.noflash .en.hit .shape img,body.noflash .en.dying .shape,body.noflash .hero.morph .fig,body.noflash .hero2.morph .fig,body.noflash .comp.echo .cfig{filter:brightness(1.3)!important}
-@keyframes appshake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(2px,-1px)}}
 .card.ghost{position:fixed;z-index:8;max-width:none;pointer-events:none;box-shadow:0 0 18px var(--form)}
 .burst{position:absolute;inset:0;pointer-events:none}
 /* loot */
@@ -2887,7 +2885,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.157.1-test'; // bump for every build you send to testers
+const VERSION = '0.157.2-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -8864,6 +8862,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.157.2', d: '14 Dec', n: ['New screen shake: only the scene and backdrop shake now, the menus and your hand stay still, and every shake fades out smoothly.']},
   {v: '0.157.1', d: '11 Dec', n: ['Tapping a reward or omen now raises it in place instead of redrawing the page.', 'The screen shake no longer lands on the falling chest: the chest waits for a late finishing blow.']},
   {v: '0.157', d: '11 Dec', n: ['Setup cards now draw 1, and say what they doubled when it pays off', 'Cards they will boost glow with ×2; cards that would do nothing are dimmed and say why', 'A heal at full life gives block instead; mana at full draws a card', 'Energy and Heat gains, tripled Poison, Eternal Flame and Resisted hits all show on screen', 'Cards and boons: tap to raise, tap again to take. They fly to where they go', 'A new act opens with its title; gold, souls and life count up outside fights']},
   {v: '0.156.4', d: '11 Dec', n: ['A card that draws can no longer shuffle itself back in and draw itself again', 'Normal fights have a little more life to match']},
@@ -9128,7 +9127,15 @@ function paginate(root) {
   kids.forEach(c => { if (c === foot) return; if (c === split) { inHead = false; c.remove(); return; } (inHead ? head : body).appendChild(c); });
   root.classList.add('page'); if (head.childNodes.length) root.insertBefore(head, foot); root.insertBefore(body, foot); if (foot) foot.classList.add('pg-foot'); else root.classList.add('nofoot');
 }
-let SHK_AT = 0, SHK_T = 0, SHK_END = 0;
+let SHK_END = 0;
+/* Screen shake (v0.157.2): trauma that decays in real time; offset = trauma² × max, summed sines, whole pixels.
+   Written as one CSS variable read by `translate`, so a re-render can't restart it and it never fights an element's own animation.
+   The variable is removed at rest, so nothing stays offset. */
+const Shake = (() => { const DECAY = 2, MX = 18, MY = 10; let tr = 0, t = 0, last = 0, raf = 0; const root = document.documentElement.style;
+  const tick = n => { const dt = Math.min(.05, (n - last) / 1000); last = n; tr = Math.max(0, tr - DECAY * dt); t += dt * 30;
+    if (!tr) { root.removeProperty('--shk'); raf = 0; return; }
+    const k = tr * tr; root.setProperty('--shk', Math.round(MX * k * Math.sin(t * 1.7)) + 'px ' + Math.round(MY * k * Math.sin(t * 2.3 + 1)) + 'px'); raf = requestAnimationFrame(tick); };
+  return { add(a) { tr = Math.min(1, tr + a); if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }, ms: a => a / DECAY * 1000, get on() { return tr > 0; } }; })();
 function render() {
   const v = {fate:vFate, act:vAct, shop:vShop, journal:vJournal, edraft:vEDraft, board:vBoard, draft:vDraft, boon:vBoon, camp:vCamp, armory:vArmory, companions:vCompanions, market:vMarket, forge:vForgeHub, options:vOptions, deckcheck:vDeckCheck, descent:vDescent, decks:vDecks, codex:vCodex, talents:vTalents, doors:vDoors, fight:vFight, reward:vReward, loot:vLoot, hood:vHood, chance:vChance, end:vEnd,
     rest: vRest}[S.screen];
@@ -9159,7 +9166,7 @@ function render() {
   const ts = tutStep(); if (ts && ts.scr === S.screen) $app.querySelectorAll(ts.hl).forEach(el => el.classList.add('coach-hl'));
   if (S.screen === 'fight') fitStage();
   snapArt();
-  FX_FIN = 0; animBars(); numFx(); fxAfterRender(snap); if (shk && META.opt.shake) { const go = () => { const nw = performance.now(); if (nw - SHK_AT > 400) { SHK_AT = nw; const cls = shk === 2 ? 'shake2' : 'shake'; $app.classList.remove('shake', 'shake2'); void $app.offsetWidth; $app.classList.add(cls); clearTimeout(SHK_T); SHK_T = setTimeout(() => $app.classList.remove('shake', 'shake2'), 400); } }; /* the class comes off when the shake ends, so no later restyle can replay it */ SHK_END = performance.now() + FX_FIN * 1000 + 400; FX_FIN && !FAST ? setTimeout(() => S.chest || go(), FX_FIN * 1000) : go(); } /* the screen shakes on the finishing blow, not when the card is played */ Scene.layout(); if (FX.lowHp()) FX.start();
+  FX_FIN = 0; animBars(); numFx(); fxAfterRender(snap); if (shk && META.opt.shake && !REDUCED) { const tr = shk === 2 ? .85 : .6; SHK_END = performance.now() + FX_FIN * 1000 + Shake.ms(tr); FX_FIN && !FAST ? setTimeout(() => S.chest || Shake.add(tr), FX_FIN * 1000) : Shake.add(tr); } /* the screen shakes on the finishing blow, not when the card is played */ Scene.layout(); if (FX.lowHp()) FX.start();
   startFire();
 }
 
@@ -10376,7 +10383,6 @@ function practiceDone() { const pr = S.practice; if (!pr) return; const e = S.f 
       while (q.length && n < 4 && performance.now() - t0 < 10) { const [id, f, k] = q.shift(); if (!CARDS[id]) continue; const e = faceOf(id, cLv(id), f).e; const pa = Pix.get('art-' + artFor(e) + '-' + artK(f)); if (!pa || !CardFace.pre(pa.url)) { if ((k || 0) < 30) q.push([id, f, (k || 0) + 1]); n++; continue; } archCard(e, f, false, {}); n++; } /* art loads on first ask: retry it later */
       if (q.length) idle(step); } catch (x) {} };
   setTimeout(() => idle(step), 2500); }
-$app.addEventListener('animationend', ev => { if (ev.target === $app && ev.animationName === 'appshake') $app.classList.remove('shake'); });
 addEventListener('pagehide', saveRun); document.addEventListener('visibilitychange', () => { if (document.hidden) saveRun(); });
 { let r = null; try { r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); } catch (e) {}
   if (r && r.S && r.S.p) { S = r.S; delete S.chain; delete S.runType; delete S.trRun; /* runs saved before Tension drop the Chain */ if (S.p && S.p.deck) S.p.deck = S.p.deck.filter(c => CARDS[c.id]); if (S.f) ['hand', 'draw', 'disc', 'gone'].forEach(k => { if (S.f[k]) S.f[k] = S.f[k].filter(c => CARDS[c.id]); }); uid = Math.max(uid, r.uid || 0); if (r.duo && DUOS[r.duo]) META.duoSel = r.duo; busy = false; S.opening = false;
