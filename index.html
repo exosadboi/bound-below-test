@@ -2909,9 +2909,9 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 /* v0.158.3 Gear page: framed slot tiles in the gear's rarity, framed rows, worn piece in gold */
 #app .armory .cslots.big{gap:8px;padding:6px 0 0;border:0!important;background:none!important;box-shadow:none!important;border-image:none!important}
 #app .armory .cslots.big .cslot2{--rc:158,152,168;position:relative;justify-content:flex-start;gap:4px;padding:10px 4px 8px;border:8px solid transparent;border-image:var(--k-t-common) 10 / 8px stretch;background:radial-gradient(85% 55% at 50% 38%,rgba(var(--rc),.22),transparent 72%),#15111a}
-#app .armory .cslot2.r-rare{--rc:79,143,224} #app .armory .cslot2.r-epic{--rc:172,110,240} #app .armory .cslot2.r-legendary{--rc:242,180,80}
-#app .armory .cslot2.r-rare{border-image-source:var(--k-t-rare)} #app .armory .cslot2.r-epic{border-image-source:var(--k-t-epic)} #app .armory .cslot2.r-legendary{border-image-source:var(--k-t-legendary)}
-#app .armory .cslot2.on{border-image-source:var(--k-t-legendary);filter:drop-shadow(0 0 7px rgba(255,190,90,.35))}
+#app .armory .cslots.big .cslot2.r-rare{--rc:79,143,224} #app .armory .cslots.big .cslot2.r-epic{--rc:172,110,240} #app .armory .cslots.big .cslot2.r-legendary{--rc:242,180,80}
+#app .armory .cslots.big .cslot2.r-rare{border-image-source:var(--k-t-rare)} #app .armory .cslots.big .cslot2.r-epic{border-image-source:var(--k-t-epic)} #app .armory .cslots.big .cslot2.r-legendary{border-image-source:var(--k-t-legendary)}
+#app .armory .cslots.big .cslot2.on{filter:drop-shadow(0 0 7px rgba(var(--rc),.55))} /* selected keeps its rarity frame; brightness marks it */
 #app .armory .cslot2:not(.on){filter:brightness(.8)}
 #app .armory .cslots.big .cslot2 .cbox{order:2;width:64px;height:84px;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important}
 #app .armory .cslots.big .cslot2 .cbox img:not(.ghost){width:96px;margin:-6px -16px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
@@ -2924,6 +2924,10 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .armory .grow.eq{padding:8px 10px;border:8px solid transparent;border-image:var(--k-t-common) 10 / 8px stretch;background:#15111a!important;box-shadow:none}
 #app .armory .grow.eq.worn{border-image-source:var(--k-t-legendary);background:radial-gradient(70% 90% at 15% 50%,rgba(242,212,138,.12),transparent 70%),#1a1510!important}
 #app .armory .grow.eq.poor{filter:brightness(.8)}
+/* v0.161.4: the worn row glows in its own rarity colour */
+#app .armory .grow.eq.worn{--rc:158,152,168} #app .armory .grow.eq.worn.r-rare{--rc:79,143,224} #app .armory .grow.eq.worn.r-epic{--rc:172,110,240} #app .armory .grow.eq.worn.r-legendary{--rc:255,150,40}
+#app .armory .grow.eq.worn{border-image-source:var(--k-t-common);background:radial-gradient(75% 100% at 12% 50%,rgba(var(--rc),.22),transparent 72%),#15111a!important;box-shadow:inset 3px 0 0 rgba(var(--rc),.9)}
+#app .armory .grow.eq.worn.r-rare{border-image-source:var(--k-t-rare)} #app .armory .grow.eq.worn.r-epic{border-image-source:var(--k-t-epic)} #app .armory .grow.eq.worn.r-legendary{border-image-source:var(--k-t-legendary)}
 #app .armory .gnew{font-size:10px;vertical-align:middle}
 #app .armory .sslot{gap:4px;padding:10px 4px 8px;border:8px solid transparent;border-image:var(--k-t-common) 10 / 8px stretch;background:#15111a}
 #app .armory .sslot.full{border-image-source:var(--k-t-rare);background:radial-gradient(85% 55% at 50% 30%,rgba(79,143,224,.2),transparent 72%),#15111a}
@@ -3056,7 +3060,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.161.3-test'; // bump for every build you send to testers
+const VERSION = '0.161.4-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -7772,7 +7776,7 @@ function slotGrid(list, slots, sel, act) { return slots.map(sl => { const id = M
 function equipList(list, sl, empty) { const mine = list.filter(x => x.s === sl && META.arm.own[x.id]).sort((a, b) => (META.arm.eq[sl] === b.id) - (META.arm.eq[sl] === a.id) || ilv(b.id) - ilv(a.id));
   if (!mine.length) return `<div class="aempty">${empty}</div>`;
   return `<div class="glist">${mine.map(x => { const on = META.arm.eq[sl] === x.id;
-    return `<div class="grow eq${on ? ' worn' : ''}"><button class="gpick" data-act="gearsel" data-i="${x.id}">${gTile(x)}<span class="gtx"><b class="gn rn-${gRar(x.id)}">${x.n}${gearNew(x) ? ' <em class="gnew">New</em>' : ''}</b><small>${fw(gT(x, ilv(x.id)))}</small></span></button>${S.p ? '' : `<span class="gacts"><button class="gbtn${on ? ' goff' : ' pri'}" data-act="equip" data-i="${x.id}">${on ? 'Take off' : 'Equip'}</button>${on ? '' : `<button class="gmelt askfirst" data-act="melt" data-i="${x.id}" aria-label="Melt ${x.n} for ${meltVal(x)} souls">Melt ${soul()}${meltVal(x)}</button>`}</span>`}</div>`; }).join('')}</div>`; }
+    return `<div class="grow eq${on ? ' worn r-' + gRar(x.id) : ''}"><button class="gpick" data-act="gearsel" data-i="${x.id}">${gTile(x)}<span class="gtx"><b class="gn rn-${gRar(x.id)}">${x.n}${gearNew(x) ? ' <em class="gnew">New</em>' : ''}</b><small>${fw(gT(x, ilv(x.id)))}</small></span></button>${S.p ? '' : `<span class="gacts"><button class="gbtn${on ? ' goff' : ' pri'}" data-act="equip" data-i="${x.id}">${on ? 'Take off' : 'Equip'}</button>${on ? '' : `<button class="gmelt askfirst" data-act="melt" data-i="${x.id}" aria-label="Melt ${x.n} for ${meltVal(x)} souls">Melt ${soul()}${meltVal(x)}</button>`}</span>`}</div>`; }).join('')}</div>`; }
 // gear at the Forge: pick what you want to do first (Upgrade or Salvage), then the list for it; plain view shows every effect
 // the duo switcher on pages that show one duo's things (Prepare, Codex, Decks, Forge); a run in progress keeps its duo
 const duoPick = () => !S.p && Object.keys(DUOS).filter(duoOwned).length > 1 ? `<div class="wduosel"><button class="kib dcyc" data-act="duocycle" data-i="-1" aria-label="Previous duo">${pxi('back')}</button><b>${DUO_DEF().n}</b><button class="kib dcyc" data-act="duocycle" data-i="1" aria-label="Next duo">${pxi('next')}</button></div>` : '';
@@ -9057,6 +9061,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.161.4', d: '15 Dec', n: ['Worn gear glows in its rarity colour']},
   {v: '0.161.3', d: '14 Dec', n: ['Quitting a run before winning a fight no longer pays souls or counts as a run']},
   {v: '0.161.2', d: '14 Dec', n: ['Fixed: the camp crashed after a progress reset']},
   {v: '0.161.1', d: '14 Dec', n: ['The Pact holds one legendary on its own, or up to two other cards']},
