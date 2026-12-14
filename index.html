@@ -2929,6 +2929,21 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .armory .sslot.full{border-image-source:var(--k-t-rare);background:radial-gradient(85% 55% at 50% 30%,rgba(79,143,224,.2),transparent 72%),#15111a}
 #app .armory .sslot:not(.full):not(.free){filter:brightness(.7)} #app .armory .sslot .ilb{position:absolute;right:-2px;bottom:-2px;padding:2px 3px 1px;background:#0b090e;color:#f2d48a;box-shadow:0 0 0 1px #6a5a3a;border-radius:3px;font:400 11px/1 var(--num);font-style:normal}
 #app .armory .sslot .cbox{position:relative;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important}
+
+/* v0.159 Deck page: base strip, Pact slots, the pool on rarity shelves */
+#app .dk3 .dksec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 2px 6px}
+#app .dk3 .dksec b{font:700 12px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--holy)}
+#app .dk3 .dksec .alink{font-size:13px}
+#app .dk3 .dksec .dflip{min-height:48px!important;box-sizing:border-box}
+#app .dk3 .fstrip.dbase{grid-template-columns:repeat(5,minmax(0,60px));justify-content:center;gap:6px 10px} #app .dk3{overflow-x:clip} #app .dk3 .dksec .alink{min-height:48px!important;box-sizing:border-box;display:inline-flex;align-items:center}
+#app .dk3 .dpin{padding:0 0 8px}
+#app .dk3 .dchain.dpact{grid-template-columns:repeat(2,minmax(0,min(104px,26vw)));justify-content:center;gap:18px;padding:8px}
+#app .dk3 .dpact .sc.empty{display:grid;place-items:center;font:400 22px/1 var(--num);color:rgba(242,212,138,.45);font-style:normal}
+#app .dk3 .dpact .sc.empty i{font-style:normal} #app .dk3 .dpact .sc.lock{opacity:.6} #app .dk3 .dpact .sc.lock i{font-size:13px;color:var(--dim)}
+#app .dk3 .sc.shelved{opacity:.45;filter:grayscale(.6)}
+#app .dk3 .cxrar.r-shelved{--rgb:140,130,150}
+#app .dlbase,#app .dlift .dlshelf{display:block;margin:8px auto 0;text-align:center;color:var(--dim);font-size:13px}
+#app .fstrip.fpact{grid-template-columns:repeat(var(--n,10),minmax(0,1fr))} #app .fstrip.fpact>:nth-child(n+11){filter:drop-shadow(0 0 3px rgba(242,212,138,.9))}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3036,7 +3051,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.158.3-test'; // bump for every build you send to testers
+const VERSION = '0.159-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3709,8 +3724,10 @@ function takeBoon(id) { gainBoon(id);
 /* ---------- the card draft: after an elite, the Gatekeeper or a boss, add one of three cards to this run's deck (a copy if you own it) ---------- */
 const DRAFT_RAR = ['common', 'rare'], FORGE_N = {common: 3, rare: 2}; // epics and legendaries only ever come from chests
 const forgeN = id => FORGE_N[baseRar(id)] || 1;
-function draftPicks() { const DR = S.lastKind && S.lastKind !== 'fight' ? DRAFT_RAR.concat('epic') : DRAFT_RAR, owned = Object.keys(DUO().coll).filter(id => DR.includes(baseRar(id))), fresh = DUO_DEF().pool.filter(id => !DUO().coll[id] && DR.includes(baseRar(id))), out = []; /* hard fights can offer epics */
+function draftPicks() { const DR = S.lastKind && S.lastKind !== 'fight' ? DRAFT_RAR.concat('epic') : DRAFT_RAR, pool = poolIds().filter(id => DR.includes(baseRar(id))), owned = pool.length >= 3 ? pool : Object.keys(DUO().coll).filter(id => DR.includes(baseRar(id))), /* v0.159: drafts offer what's outside your base, Pact and shelf */ fresh = DUO_DEF().pool.filter(id => !DUO().coll[id] && DR.includes(baseRar(id))), out = []; /* hard fights can offer epics */
   const N = 3 + (AT('keeneye') ? 1 : 0) - (fate('lean') ? 1 : 0); for (let k = 0; k < N && out.length < N; k++) { const src = fresh.length && Math.random() < (S.lastKind === 'fight' ? .5 : .2) ? fresh : owned; const c = shuffle(src.filter(id => !out.includes(id)))[0]; if (c) out.push(c); }
+  const pt = S.daily ? [] : [...new Set(curDeck().flatMap(cardTags))], fits = id => cardTags(id).some(t => pt.includes(t)); /* one choice grows the Pact's build */
+  if (pt.length && out.length && !out.some(fits)) { const c = shuffle(owned.concat(fresh).filter(id => fits(id) && !out.includes(id)))[0]; if (c) out[out.length - 1] = c; }
   return out; }
 // the pick: a card either joins this run's deck, or goes to the Forge as copies. A card you don't own yet is unlocked either way
 function takeDraft(i, forge) { const id = S.draft && S.draft[i]; if (!id) return;
@@ -4408,8 +4425,7 @@ const KIT_IL = 3, kitLv = id => 1;
 // today's shared build: one theme of 6 cards topped up from the starter deck, a curio in every slot, a set companion. No Legendaries.
 function dailyKit(key = dayKey()) { const r = seeded(key * 11 + META.duoSel.length * 101 + 5), mix = a => a.map(x => [r(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), D = DUO_DEF();
   const pool = D.cards.filter(id => baseRar(id) !== 'legendary'), n = {}; pool.forEach(id => cardTags(id).forEach(t => { n[t] = (n[t] || 0) + 1; }));
-  const tags = Object.keys(n).filter(t => n[t] >= 6 && BUILDS[t]).sort(), tag = tags[Math.floor(r() * tags.length)], deck = mix(pool.filter(id => cardTags(id).includes(tag))).slice(0, 6);
-  mix(D.start.concat(pool)).forEach(id => { if (deck.length < DECK_SIZE && !deck.includes(id)) deck.push(id); });
+  const tags = Object.keys(n).filter(t => n[t] >= 6 && BUILDS[t]).sort(), tag = tags[Math.floor(r() * tags.length)], deck = D.start.concat(mix(pool.filter(id => cardTags(id).includes(tag) && !D.start.includes(id))).slice(0, 2)); /* v0.159: the base deck plus a shared Pact */
   return {tag, deck, comp: mix(Object.keys(COMPANIONS))[0], gear: CURIO_SLOTS.map(sl => { const a = ARM.filter(x => x.s === sl && gearFits(x)).sort((x, y) => x.id < y.id ? -1 : 1); return a[Math.floor(r() * a.length)].id; })}; }
 function newDaily(key = dayKey()) {
   if (dailyDone()) return;
@@ -4420,7 +4436,7 @@ function newDaily(key = dayKey()) {
 }
 function startAct(n) { S.act = n; S.eliteSkip = 0; if (S.boons && S.boons.includes('vane')) S.vane = rnd(3); S.step = 1; const B = biome(); (META.places = META.places || {})[(S.acts || ['graves'])[n - 1] || 'graves'] = 1; const BS = bossList(B); S.bossId = BS[rnd(BS.length)]; S.guardId = B.guards[rnd(B.guards.length)]; }
 function newRun(heat, daily, S0len, pens) {
-  const tpl = RUNKIT ? RUNKIT.deck : deckValid(DUO().decks[DUO().deckSel]) ? DUO().decks[DUO().deckSel] : DUO_DEF().start, mhp = 60 + 4 * AT('vitality') + 3 * 0 + 3 * 0 + 2 * 0 + gsr('reliquary', 6, 2);
+  const tpl = RUNKIT ? RUNKIT.deck : runDeck(), mhp = 60 + 4 * AT('vitality') + 3 * 0 + 3 * 0 + 2 * 0 + gsr('reliquary', 6, 2);
   heat = Math.min(heat || 0, heatCap());
   S = {screen:'doors', step:1, xp:0, gold:20, log:[], sheet:null, newCards:0, copies:0, heat, firstRun: !(META.runs > 0) && !daily, comp: (c => c && META.comps[META.comp] ? (c.duo && c.duo !== META.duoSel ? 'fledgling' : META.comp) : null)(COMPANIONS[META.comp]),
     p:{hp:mhp, maxHp:mhp, blk:0, mana:10 + wellMana() + impMana(), maxMana:10 + wellMana() + impMana(), regen:2, ap:5, form:'angel',
@@ -7600,7 +7616,7 @@ function vCamp() {
   CAMP_ST = {locked, alert, hide, sel: seat, tags: Object.fromEntries([10, 11, 12, 13, 14, 15, 17].map(id => [id, CAMP_PLACES[id].n]))};
   const ncomp = Object.keys(COMPANIONS).filter(id => META.comps[id]).length, lvOf = id => META.duo[id] ? duoLevel(META.duo[id].xp).L : 1;
   const sub = {10: META.souls + ' souls', 11: CURIO_SLOTS.filter(sl => META.arm.eq[sl]).length + ' of ' + GEAR_MAX + ' worn', 12: ncomp + ' / ' + Object.keys(COMPANIONS).length + ' found', 13: canTal ? 'Ready' : (META.souls || 0) + ' souls',
-    14: owned + ' / ' + total + ' cards', 15: 'Deck ' + (DUO().deckSel + 1), 17: canUp ? 'Forge ready' : 'Cards', 16: 'Begin a run', 1: 'Level ' + lvOf('fallen'), 2: 'Level ' + lvOf('ember'), 3: 'Coming soon'};
+    14: owned + ' / ' + total + ' cards', 15: runDeck().length + ' cards', 17: canUp ? 'Forge ready' : 'Cards', 16: 'Begin a run', 1: 'Level ' + lvOf('fallen'), 2: 'Level ' + lvOf('ember'), 3: 'Coming soon'};
   const nm = id => id < 10 ? (id === 3 ? 'Paladin & Necromancer' : DUOS[Camp.SEAT[id]].n) : CAMP_PLACES[id].n;
   CAMP_NAMES = {}; [1, 2, 3, 10, 11, 12, 13, 14, 15, 16, 17].forEach(id => { CAMP_NAMES[id] = unmet[id] ? `${nm(id)}<small>Tap to meet them</small>` : locked[id] ? `🔒 ${nm(id)}<small>${id === 2 ? 'Not yet yours' : 'Locked'}</small>` : `${nm(id)}<small>${sub[id]}</small>`; });
   return `<div class="screen camp-screen camp2">
@@ -7744,9 +7760,6 @@ function vDuo() {
     <div class="dstats"><div><small>Bond</small><b>${BOND[tier] || 'Hostile'}</b></div><div><small>Acts open</small><b class="dacts">${[1, 2, 3].map(n => `<i class="${n <= acts ? 'on' : ''}"></i>`).join('')}</b></div><div><small>Best</small><b>${best}</b></div><div><small>Wins</small><b>${META.wins || 0}</b></div></div>
     ${sfoot(`<button class="btn${pts ? ' pri' : ''}" data-act="dtal" aria-label="Talents${pts ? ', ' + pts + ' points to spend' : ''}">Talents${pts ? `<i class="tpb">${pts}</i>` : ''}</button><button class="btn" data-act="duoX">Close</button>`)}</div></div>`;
 }
-function dtabs(sel, act) {
-  return `<div class="dtabs">${[0, 1, 2].map(k => `<button class="dtab ${k === sel ? 'on' : ''}" data-act="${act}" data-i="${k}">Deck ${k + 1}<small>${DUO().decks[k].length}/${DECK_SIZE}${k === DUO().deckSel ? ' · in use' : ''}</small></button>`).join('')}</div>`;
-}
 /* ---------- tutorial ---------- */
 const TUT = [
   {scr:'doors', ev:'door', hl:'.door', t:'Pick a door.'},
@@ -7799,14 +7812,14 @@ function dreadRow() { const max = heatCap(); if (!max) return ''; const h = S.he
 function wSlot(sl, id, fixed) { const it = id && ARM.find(x => x.id === id), inner = `<span class="wkitb">${it ? sprite(gearIcon(it)) : '<i>+</i>'}${fixed ? '<u aria-hidden="true">×</u>' : ''}</span><small>${it ? it.n.split(' ').pop() : sl}</small>`;
   return fixed ? `<span class="wkit${it ? ' full' : ''}" title="${it ? it.n + ': ' + it.t : sl}">${inner}</span>` : `<button class="wkit${it ? ' full' : ''}" data-act="pslot" data-i="${sl}" aria-label="${sl}: ${it ? it.n : 'empty'}">${inner}</button>`; }
 function vDeckCheck() {
-  const daily = S.dailySel, K = daily ? dailyKit() : null, i = S.dsel != null ? S.dsel : DUO().deckSel, d = K ? K.deck : DUO().decks[i], ok = deckValid(d), face = S.face || 'angel';
+  const daily = S.dailySel, K = daily ? dailyKit() : null, d = K ? K.deck : runDeck(), face = S.face || 'angel';
   const cs = K ? K.comp : COMPANIONS[META.comp] && META.comps[META.comp] ? META.comp : null, ncomp = Object.keys(META.comps).length, anyc = !!K || ARM.some(x => META.arm.own[x.id]);
-  const strip = faceStrip(d, id => K ? kitLv(id) : cLv(id), DECK_SIZE, 'peek').replace('class="fstrip"', 'class="fstrip f10"');
+  const strip = faceStrip(d, id => K ? kitLv(id) : cLv(id), 0, 'peek').replace('class="fstrip"', `class="fstrip f10 fpact" style="--n:${d.length}"`);
   const sa = Pix.get(DK('duo-angel')), sd = Pix.get(DK('duo-demon')), len = S.lenSel || defLen(), builds = deckBuilds(d).filter(x => BUILDS[x[0]]);
   const mode = S.endSel ? 'Endless' : daily ? (DAILY().streak ? DAILY().streak + ' day streak' : 'Same for everyone') : `${len} act${len > 1 ? 's' : ''}${S.heatSel ? ' · Dread ' + S.heatSel : ''}`;
   const cb = cs ? (COMPANIONS[cs].combo ? COMPANIONS[cs].combo.n : 'Starter') : '', cf = cs && Pix.get('comp-' + cs) ? (idleA('cf-' + cs) ? compAnim(cs) : idleFig(compFig(cs), Pix.get('comp-' + cs).url, {cut: .5, delay: -.7})) : '', comp = cs ? (K ? `<span class="wcomp">${cf}<b>${COMPANIONS[cs].n}</b><small>${cb}</small></span>` : `<button class="wcomp" data-act="pick" data-i="comp">${cf}<b>${COMPANIONS[cs].n}</b><small>${cb}</small></button>`) : ncomp && !K ? '<button class="wcomp" data-act="pick" data-i="comp"><b>Alone</b></button>' : '';
-  const read = daily ? "Today's build" : S.endSel ? (DUO().endBest ? `Best: round ${DUO().endBest}` : 'Boss rush') : builds[0] ? BUILDS[builds[0][0]].n + ' build' : 'Your build', n = DUO().decks.length;
-  const deck = S.endSel ? endlessPanel() : `<div class="wdeck">${K ? '' : `<div class="wdh"><button class="alink" data-act="dstep" data-i="-1" aria-label="Previous deck">‹</button><b>Deck ${i + 1} of ${n}${ok ? '' : ` <small class="neg">${d.length}/${DECK_SIZE}</small>`}</b><button class="alink" data-act="dstep" data-i="1" aria-label="Next deck">›</button><button class="alink" data-act="decks">Edit</button></div>`}
+  const read = daily ? "Today's build" : S.endSel ? (DUO().endBest ? `Best: round ${DUO().endBest}` : 'Boss rush') : builds[0] ? BUILDS[builds[0][0]].n + ' build' : 'Your build';
+  const deck = S.endSel ? endlessPanel() : `<div class="wdeck">${K ? '' : `<div class="wdh"><b>Base + Pact</b><button class="alink" data-act="decks">Edit</button></div>`}
     ${strip}</div>`;
   return `<div class="screen prep mk${K ? ' wfixed' : ''}"><div class="ahead">${hback(META.runs ? 'descent' : 'camp')}<div><h2>${daily ? 'Daily' : 'Prepare'}</h2><span class="agold">${mode}</span></div></div>
     ${VENG() && !K ? `<p class="pveng">Vengeance: +25% damage to ${FOES[VENG().id].n} this run</p>` : ''}
@@ -7814,7 +7827,7 @@ function vDeckCheck() {
     <div class="wstage nokit"><div class="wmid"><p class="wread">${read}</p>${sa && sd ? `<div class="wduo">${frontFig('angel', sa.url)}${frontFig('demon', sd.url)}</div>` : ''}${comp}</div></div>${anyc ? `<div class="wgear">${CURIO_SLOTS.map((k, n) => wSlot(k, K ? K.gear[n] : META.arm.eq[k], !!K)).join('')}</div>` : ''}
     ${!K && !S.endSel ? dreadRow() : ''}
     ${K ? deck + dailyPanel() : deck}
-    ${sfoot(`<button class="btn pri descend" data-act="begin" ${S.endSel || K ? (K && dailyDone() ? 'disabled' : '') : ok ? '' : 'disabled'}>${S.endSel ? 'Begin the rush' : K ? (dailyDone() ? 'Done for today' : 'Begin the Daily') : 'Descend'}</button>`)}</div>`;
+    ${sfoot(`<button class="btn pri descend" data-act="begin" ${K && dailyDone() ? 'disabled' : ''}>${S.endSel ? 'Begin the rush' : K ? (dailyDone() ? 'Done for today' : 'Begin the Daily') : 'Descend'}</button>`)}</div>`;
 }
 // the pickers that open from Prepare your run
 function vPick(k) {
@@ -7869,12 +7882,15 @@ const cAvg = id => { const r = crec(id); return r.p >= 10 ? r.o / r.p : null; };
 function cForm(id) { const a = cAvg(id); if (a == null) return 0; const L = DUO_DEF().cards.map(cAvg).filter(x => x != null).sort((x, y) => x - y); if (L.length < 6) return 0;
   return a >= L[Math.floor(L.length * 2 / 3)] ? 1 : a < L[Math.floor(L.length / 3)] ? -1 : 0; }
 const ownedIds = () => DUO_DEF().cards.filter(id => DUO().coll[id]);
-const curDeckI = () => S.dsel != null && DUO().decks[S.dsel] ? S.dsel : DUO().deckSel;
-const curDeck = () => DUO().decks[curDeckI()] || (DUO().decks[curDeckI()] = []);
+/* v0.159: one fixed base deck per duo plus a Pact of owned cards on top (1, 2 from duo level 25). Every other owned card feeds the drafts; up to 5 can be Shelved out of them */
+const PACT_LV = 25, SHELF_MAX = 5, pactN = () => duoLevel(DUO().xp || 0).L >= PACT_LV ? 2 : 1, baseDeck = () => DUO_DEF().start;
+function curDeck() { const D = DUO(), b = baseDeck(); if (!D.pact) { const dk = (D.decks || [])[D.deckSel || 0] || []; /* old saves: the deck in use gives its best cards outside the base */
+    D.pact = dk.filter(id => D.coll[id] && !b.includes(id)).sort((x, y) => isLeg(y) - isLeg(x) || cLv(y) - cLv(x)); }
+  D.pact = D.pact.filter((id, k, a) => D.coll[id] && !b.includes(id) && a.indexOf(id) === k).slice(0, pactN()); return D.pact; }
+const runDeck = () => baseDeck().concat(curDeck());
+const shelfOf = () => { const D = DUO(); D.shelf = (D.shelf || []).filter(id => D.coll[id] && !curDeck().includes(id)); return D.shelf; };
+const poolIds = () => { const rd = runDeck(), sh = shelfOf(); return ownedIds().filter(id => !rd.includes(id) && !sh.includes(id)); };
 const cName = id => CARDS[id].a.n === CARDS[id].d.n ? CARDS[id].a.n : CARDS[id].a.n + ' / ' + CARDS[id].d.n;
-const DECK_TITLE = {verdict: 'The Verdict Engine', turncoat: 'Turncoat Waltz', blood: 'Bloodletter', bulwark: 'The Bastion', affliction: 'Plaguebearer', inferno: 'Inferno', vent: 'Steam Engine', shatter: 'Shatterglass', burn: 'The Pyre'};
-function deckName(i) { const nm = (DUO().deckNames || [])[i]; if (nm) return nm; const b = deckBuilds(DUO().decks[i] || []).filter(x => BUILDS[x[0]]); return b[0] && b[0][1] >= 3 ? DECK_TITLE[b[0][0]] || 'Deck ' + (i + 1) : 'Deck ' + (i + 1); }
-const deckRec = i => (DUO().deckRec || {})[i] || {w: 0, r: 0};
 // one half of a split tile: art, cost and the main number of that face
 function faceBits(e, fm) { const m = acMain(e, fm, false), art = Pix.get('art-' + artFor(e) + '-' + artK(fm)), km = cardMain(e, false);
   const icoK = (ARCH.COL[m.k] || ARCH.COL[m.k.replace('aoe_', '')] || [0, 0, 0, 0, 'sword'])[4];
@@ -7886,30 +7902,29 @@ function splitTile(id, o) { o = o || {}; const lv = cLv(id), A = faceOf(id, lv, 
   const marks = Object.entries(cardRoles(id)).slice(0, 2).map(([t, r]) => `<i style="--bc:${BUILDS[t].c}">${r.includes('f') ? '▲' : ''}${r.includes('s') ? '◆' : ''}</i>`).join('');
   return `<button class="sc r-${cardRar(A)}${o.cls ? ' ' + o.cls : ''}" data-act="dlift" data-i="${id}"${o.slot != null ? ` data-slot="${o.slot}"` : ''}${o.style ? ` style="${o.style}"` : ''} aria-label="${cName(id)}">${half(A, 'angel')}${half(D, 'demon')}${marks ? `<span class="scmk">${marks}</span>` : ''}${fm ? `<i class="scf ${fm > 0 ? 'hot' : 'cold'}" aria-label="${fm > 0 ? 'In form' : 'Rarely pulls its weight'}"></i>` : ''}${o.badge || ''}</button>`; }
 // a lifted card: both faces in full with their words, its builds, its record, one button
-function liftPanel(id) { const lv = cLv(id), d = curDeck(), inD = d.includes(id), full = d.length >= DECK_SIZE, r = crec(id);
+function liftPanel(id) { const lv = cLv(id), d = curDeck(), inD = d.includes(id), base = baseDeck().includes(id), shelved = shelfOf().includes(id), full = d.length >= pactN(), r = crec(id);
   const rec = r.p >= 10 ? `Played ${r.p} · ${Math.round(r.o / r.p)} a play · won ${r.w} of ${r.r} runs` : r.p ? `Played ${r.p} · its record shows after 10 plays` : 'Not played yet';
   const face = f => { const e = faceOf(id, lv, f).e; return `<div class="dlside"><span class="zlab ${f} k-${acKey(f)}">${FN(f)}</span>${archCard(e, f, false, {cls: 'dlc'})}<small class="dlw">${cardWords(e, false).join(' · ')}</small></div>`; };
-  return `<div class="dlift" role="dialog" aria-label="${cName(id)}"><button class="dlx" data-act="dliftx" aria-label="Close">✕</button><div class="dlpair">${face('angel')}${face('demon')}</div><p class="dlrec">${rec}</p>
-    <button class="btn${inD ? '' : ' pri'}" data-act="dtog" data-i="${id}" ${!inD && full ? 'disabled' : ''}>${inD ? 'Take out' : full ? 'Deck is full' : 'Add to deck'}</button></div>`; }
+  const acts = base ? '<p class="dlbase">Base deck</p>' : `<button class="btn${inD ? '' : ' pri'}" data-act="dtog" data-i="${id}">${inD ? 'Take out of the Pact' : full ? 'Swap into the Pact' : 'Add to the Pact'}</button>${inD ? '' : `<button class="alink dlshelf" data-act="dshelf" data-i="${id}">${shelved ? 'Unshelve' : 'Shelve: keep it out of drafts'}</button>`}`;
+  return `<div class="dlift" role="dialog" aria-label="${cName(id)}"><button class="dlx" data-act="dliftx" aria-label="Close">✕</button><div class="dlpair">${face('angel')}${face('demon')}</div><p class="dlrec">${rec}</p>${acts}</div>`; }
 function vDecks() {
-  const i = curDeckI(), d = curDeck(), lift = S.lift && DUO().coll[S.lift] ? S.lift : null; S.lift = lift;
+  const d = curDeck(), base = baseDeck(), N = pactN(), lift = S.lift && DUO().coll[S.lift] ? S.lift : null; S.lift = lift;
   const ww = new Set(lift ? ownedIds().filter(id => id !== lift && cardTags(id).some(t => cardTags(lift).includes(t))) : []), dealing = performance.now() - (S.dealt || -1e6) < 1500;
-  const tabs = [0, 1, 2].map(k => { const R = deckRec(k), n = DUO().decks[k].length; return `<button class="dtab${k === i ? ' on' : ''}" data-act="dedit" data-i="${k}">Deck ${k + 1}${k === DUO().deckSel ? ' ✓' : n < DECK_SIZE ? ` <small>${n}/${DECK_SIZE}</small>` : ''}</button>`; }).join(''), RC = deckRec(i);
-  const bl = deckBuilds(d).filter(x => BUILDS[x[0]]), top = bl[0] && bl[0][1] >= 3 ? bl[0][0] : null;
-  const face = S.face || 'angel', card = (id, cls, k) => `<div class="sc${cls}" data-drag="1" data-i="${id}"${k != null ? ` style="--k:${k}"` : ''}>${bigCard(id, 'dlift', id, 0, '', d.includes(id) && k == null ? '<span class="dcheck">✓</span>' : '')}</div>`;
-  const chain = Array.from({length: DECK_SIZE}, (_, k) => d[k] ? card(d[k], ' inch' + (lift === d[k] ? ' lift' : '') + (ww.has(d[k]) ? ' ww' : '') + (dealing ? ' deal' : ''), k) : `<span class="sc empty" data-slot="${k}"></span>`).join('');
-  const bf = S.bfilt && BUILDS[S.bfilt] ? S.bfilt : null, own = ownedIds(), tags = Object.keys(BUILDS).filter(t => own.some(id => cardTags(id).includes(t)));
-  const cells = own.filter(id => !bf || cardTags(id).includes(bf)).map(id => card(id, (d.includes(id) ? ' in' : '') + (lift === id ? ' lift' : '') + (ww.has(id) ? ' ww' : ''))).join('');
-  const por = Pix.get(DK('duo-' + (face === 'angel' ? 'demon' : 'angel')));
+  const face = S.face || 'angel', card = (id, cls, k) => `<div class="sc${cls}" data-drag="1" data-i="${id}"${k != null ? ` style="--k:${k}"` : ''}>${bigCard(id, 'dlift', id, 0)}</div>`;
+  const mark = id => (lift === id ? ' lift' : '') + (ww.has(id) ? ' ww' : '');
+  const slots = [0, 1].map(k => k >= N ? `<span class="sc empty lock" aria-label="Opens at level ${PACT_LV}"><i>Lv ${PACT_LV}</i></span>` : d[k] ? card(d[k], ' inch' + mark(d[k]) + (dealing ? ' deal' : ''), k) : `<span class="sc empty" data-slot="${k}"><i>+</i></span>`).join('');
+  const bf = S.bfilt && BUILDS[S.bfilt] ? S.bfilt : null, own = ownedIds(), tags = Object.keys(BUILDS).filter(t => own.some(id => cardTags(id).includes(t))), pool = poolIds(), sh = shelfOf();
+  const shelf = (k, n, L) => L.length ? `<div class="cxrar r-${k}"><i class="cxgem"></i><b>${n}</b><span>${L.length}</span></div><div class="scgrid cgrid">${L.map(id => card(id, mark(id) + (k === 'shelved' ? ' shelved' : ''))).join('')}</div>` : '';
+  const shelves = ['legendary', 'epic', 'rare', 'common'].map(r => shelf(r, r, pool.filter(id => baseRar(id) === r && (!bf || cardTags(id).includes(bf))))).join('') + shelf('shelved', `Shelved · ${sh.length}/${SHELF_MAX}`, sh);
+  const por = Pix.get(DK('duo-' + (face === 'angel' ? 'demon' : 'angel'))), best = (DUO().deckBest || {})[d.join('+') || 'base'];
   const forge = Object.values(DUO().coll).some(canForge) ? '<button class="mini up glow" data-act="forge">▲ Forge</button>' : '';
-  return `<div class="screen decks dk2 mk${lift ? ' lifted' : ''}"><div class="ahead">${hback(S.fromCheck ? 'deckcheck' : 'camp')}${sprite('gear-decks', 'arack')}<div><h2>Decks</h2><span class="agold">${DECK_SIZE} cards</span></div></div>
-    <div class="dtabs">${tabs}</div>${duoPick()}
-    <div class="dnmrow"><button class="dnm" data-act="dname">${escH(deckName(i))} <i>✎</i>${RC.r ? `<small>Won ${RC.w} of ${RC.r}</small>` : ''}</button>${i === DUO().deckSel ? '<span class="duse">In use</span>' : `<button class="abtn eq" data-act="duse" data-i="${i}" ${deckValid(d) ? '' : 'disabled'}>Use for runs</button>`}</div>
-    <div class="dtools"><button class="btn" data-act="dsug">Suggest</button><button class="btn" data-act="dprove" ${deckValid(d) ? '' : 'disabled'}>Proving Ground${(DUO().deckBest || {})[i] ? `<small>Best ${DUO().deckBest[i]}</small>` : ''}</button><button class="btn" data-act="dcode">Import</button>${S.undoDeck ? '<button class="btn" data-act="dundo">Undo</button>' : ''}</div>
-    <div class="dpin"><div class="dchain${top ? ' tb' : ''}" style="--bc:${top ? BUILDS[top].c : '#a8823a'}">${chain}</div>
-      <div class="dpinf"><span>Drag cards in or out</span><button class="dflip f-${face === 'angel' ? 'demon' : 'angel'}" data-act="faceflip" aria-label="Show the ${FN(face === 'angel' ? 'demon' : 'angel')} sides">${por ? `<img src="${por.url}" alt="">` : ''}<small>Flip</small></button></div></div>
+  return `<div class="screen decks dk2 dk3 mk${lift ? ' lifted' : ''}"><div class="ahead">${hback(S.fromCheck ? 'deckcheck' : 'camp')}${sprite('gear-decks', 'arack')}<div><h2>Deck</h2><span class="agold">${base.length + d.length} cards</span></div></div>
+    ${duoPick()}
+    <div class="dksec"><b>Base</b><button class="dflip f-${face === 'angel' ? 'demon' : 'angel'}" data-act="faceflip" aria-label="Show the ${FN(face === 'angel' ? 'demon' : 'angel')} sides">${por ? `<img src="${por.url}" alt="">` : ''}<small>Flip</small></button></div>
+    <div class="fstrip f10 dbase">${base.map(id => bigCard(id, 'dlift', id, cLv(id), lift === id ? 'lift' : '')).join('')}</div>
+    <div class="dpin"><div class="dksec"><b>Pact</b><button class="alink" data-act="dprove">Proving Ground${best ? ` · ${best}` : ''}</button></div><div class="dchain dpact">${slots}</div></div>
     <div class="bchips">${buildChip('all', null, !bf, 'bfilt')}${tags.map(t => buildChip(t, null, bf === t, 'bfilt')).join('')}${forge}</div>
-    <div class="scgrid cgrid">${cells}</div>
+    ${shelves || '<p class="dim small">Every card you own is in your deck.</p>'}
 </div>`;
 }
 // a card added to the deck flies from where it was into its link of the Chain
@@ -7918,33 +7933,6 @@ function deckFly(id, from) { if (!from) return; requestAnimationFrame(() => { co
   g.classList.add('flyc'); Object.assign(g.style, {position: 'fixed', left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', margin: 0, zIndex: 200, transition: 'left .38s cubic-bezier(.3,.7,.3,1),top .38s cubic-bezier(.3,.7,.3,1),width .38s,height .38s', pointerEvents: 'none'});
   document.body.appendChild(g); to.style.visibility = 'hidden'; void g.offsetWidth; Object.assign(g.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'});
   setTimeout(() => { g.remove(); const t2 = document.querySelector(`.dchain .sc[data-i="${id}"]`); if (t2) { t2.style.visibility = ''; t2.classList.add('clink'); } sfx('chain'); buzz(15); }, 400); }); }
-// Suggest: a whole deck for a build (fillers and spenders in a working mix, two sturdy cards, the best of the rest), or one swap for a full deck
-const isDef = id => [CARDS[id].a, CARDS[id].d].some(e => (e.blk || 0) >= 6 || (e.heal || 0) >= 4);
-const cardVal = id => cLv(id) + (cAvg(id) != null ? Math.min(3, cAvg(id) / 6) : 0) + cForm(id) + (baseRar(id) === 'legendary' ? 2 : baseRar(id) === 'epic' ? 1 : 0);
-function bestBuild(own) { let best = null, bv = -1; Object.keys(BUILDS).forEach(t => { const L = own.filter(id => cardTags(id).includes(t)); if (L.length < 4) return; const v = L.map(cardVal).sort((a, b) => b - a).slice(0, 7).reduce((a, b) => a + b, 0) + L.length * .2; if (v > bv) { bv = v; best = t; } }); return best; }
-function suggestDeck(b, seed) { const own = ownedIds(); if (!BUILDS[b]) b = bestBuild(own); const out = [], add = id => { if (id && !out.includes(id) && out.length < DECK_SIZE && !(isLeg(id) && legN(out))) out.push(id); }, by = (x, y) => cardVal(y) - cardVal(x); (seed || []).filter(id => DUO().coll[id]).forEach(add);
-  const tag = b ? own.filter(id => cardTags(id).includes(b)).sort(by) : [], spends = id => (cardRoles(id)[b] || '').includes('s');
-  const defN = DUO_DEF().start.filter(isDef).length; /* as sturdy as the starter deck: Fallen 3, Ember 4 */
-  tag.filter(spends).slice(0, 3).forEach(add); tag.filter(id => !spends(id)).slice(0, Math.max(2, DECK_SIZE - defN - 3)).forEach(add);
-  own.filter(id => isDef(id) && !out.includes(id)).sort(by).slice(0, Math.max(0, defN - out.filter(isDef).length)).forEach(add);
-  tag.forEach(add); own.slice().sort(by).forEach(add);
-  const hits = id => [CARDS[id].a, CARDS[id].d].some(e => (e.dmg || 0) * (e.hits || 1) >= 6), hitN = DUO_DEF().start.filter(hits).length - 1; /* and nearly as many real hitters as the starter deck */
-  for (let g = 0; g < 4 && out.filter(hits).length < hitN; g++) { const inn = own.filter(id => !out.includes(id) && hits(id)).sort((x, y) => (cardTags(y).includes(b) - cardTags(x).includes(b)) || by(x, y))[0], k = out.map((id, j) => [id, j]).filter(([id]) => !hits(id) && !isDef(id) && !(cardRoles(id)[b] || '').includes('s')).sort((x, y) => cardVal(x[0]) - cardVal(y[0]))[0]; if (!inn || !k) break; out[k[1]] = inn; }
-  return out; }
-function swapTip(d) { const top = (deckBuilds(d).filter(x => BUILDS[x[0]])[0] || [])[0]; if (!top) return null; const on = id => cardTags(id).includes(top), nDef = d.filter(isDef).length;
-  const out = d.filter(id => !(isDef(id) && nDef <= 2)).sort((x, y) => (on(x) - on(y)) || cardVal(x) - cardVal(y))[0], inn = ownedIds().filter(id => !d.includes(id) && on(id)).sort((x, y) => cardVal(y) - cardVal(x))[0];
-  if (!out || !inn || (on(out) && cardVal(inn) <= cardVal(out) + .5)) return null;
-  return {out, inn, why: on(out) ? 'Has done more' : 'Fits ' + BUILDS[top].n}; }
-function vSuggest() { const d = curDeck(), own = ownedIds(), bl = Object.keys(BUILDS).filter(t => own.filter(id => cardTags(id).includes(t)).length >= 4), sw = d.length >= DECK_SIZE ? swapTip(d) : null;
-  return `<h2>Suggest</h2><i class="pg-split"></i>${sw ? `<p class="psec-h">One swap</p>${shopRow({icon: '⇄', n: `${CARDS[sw.out].a.n} → ${CARDS[sw.inn].a.n}`, d: sw.why, act: `<button class="abtn eq" data-act="dswap" data-i="${sw.out}|${sw.inn}">Swap</button>`})}` : ''}
-    <p class="psec-h">Build around</p><div class="bchips">${buildChip('all', null, false, 'dsugb').replace('>All', '>Best')}${bl.map(t => buildChip(t, null, false, 'dsugb')).join('')}</div>
-    <button class="alink" data-act="dsugb" data-i="daily">Today's Daily build</button>`; }
-// deck codes: the duo's letter and two base-36 digits per card
-const deckCode = d => 'BB-' + META.duoSel.slice(0, 1).toUpperCase() + '-' + d.map(id => DUO_DEF().cards.indexOf(id).toString(36).padStart(2, '0')).join('');
-function readCode(s) { const m = String(s || '').trim().toUpperCase().match(/^BB-([A-Z])-([0-9A-Z]+)$/); if (!m || m[1] !== META.duoSel.slice(0, 1).toUpperCase() || m[2].length % 2) return null;
-  return m[2].match(/../g).map(x => DUO_DEF().cards[parseInt(x, 36)]).filter(Boolean); }
-function vCodeSheet() { const d = curDeck(); return `<h2>Import</h2><i class="pg-split"></i><div class="dcode"><input id="dcin" placeholder="Paste a deck code" autocomplete="off" autocapitalize="characters" aria-label="Paste a deck code"><button class="abtn eq" data-act="dload">Import</button></div><p class="dim small">Cards you don't own yet are left out.</p>
-  ${d.length ? `<p class="psec-h">Share this deck</p><div class="dcode"><input readonly value="${deckCode(d)}" aria-label="This deck's code"><button class="abtn eq" data-act="dcopy">Copy</button></div>` : ''}`; }
 // an icon for a glossary term, when the game has one for it
 const GLOSS_IC = {cure:'st-poison', block:'shield', breakall:'shield', lasting:'lock', toll:'heart', fester:'heart', banish:'skull', lifecost:'heart', detonate:'st-burn', spread:'st-poison', afflicted:'skull', purge:'st-judge', pour:'st-sin', undying:'heart', hourglass:'hourglass', vulnerableresists:'crit', switch:'switch', judgement:'st-judge', sin:'st-sin', heat:'heat', overheat:'heat', mark:'st-expose', lifesteal:'st-vamp', leech:'st-leech', silence:'st-silence', streak:'energy', pierce:'sword', shatter:'shield', break:'shield', mana:'mana', energy:'energy', physical:'sword'};
 const glossIc = k => { const n = k.toLowerCase().replace(/[^a-z]/g, ''), c = GLOSS_IC[n] || (PIC['st-' + n] ? 'st-' + n : PIC[n] ? n : null); return c && PIC[PIC_ALIAS[c] || c] ? pxi(c) + ' ' : ''; };
@@ -9025,6 +9013,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.159', d: '14 Dec', n: ['One base deck per duo, plus a Pact: cards you pick to ride on top (a second slot at level 25)', 'Every other card you own feeds the drafts. One choice always fits your Pact', 'Shelve up to 5 cards to keep them out of drafts', 'Daily: the base deck plus a shared Pact']},
   {v: '0.158.3', d: '14 Dec', n: ['Gear page: framed slots in the gear\'s rarity, bigger art, full names', 'Gear: one piece per act at most, so big chests give cards and spells again']},
   {v: '0.158.2', d: '14 Dec', n: ['Account talents fit one screen: a 3×3 shrine with rank gems, gold frames when maxed, and shorter lines.']},
   {v: '0.158.1', d: '14 Dec', n: ['Duo talents: a pixel chain lit gold as far as you have climbed, struck medallions, and Angel and Demon plates.']},
@@ -9231,7 +9220,7 @@ function vSheet() {
     : S.sheet.gear ? vGearSheet(S.sheet.gear)
     : S.sheet.pick ? vPick(S.sheet.pick) : S.sheet.foe ? vFoeInfo(S.sheet.foe)
     : S.sheet.comp ? vCompInfo(S.sheet.comp)
-    : S.sheet.sug ? vSuggest() : S.sheet.dcode ? vCodeSheet()
+    
     : S.sheet.offer ? vOffer(S.sheet.offer, S.sheet.pend)     : S.sheet.news ? vNews(S.sheet.news === 'all', S.sheet.list)
     : S.sheet.fb ? `<h2>Send feedback</h2><p class="dim small">What happened? Device and version are added. Nothing personal.</p><i class="pg-split"></i>
         <textarea id="fbnote" class="fbta" rows="5" placeholder="e.g. The Merchant door froze after I bought a card…">${escH(S.sheet.note || '')}</textarea>
@@ -10111,11 +10100,10 @@ const ACT = {
   descent: () => { if (!duoMet(META.duoSel || 'fallen') && DUO_INTRO[META.duoSel || 'fallen']) return playIntro(META.duoSel || 'fallen'); S.duo = false; S.dailySel = S.endSel = false; if (!META.runs) return ACT.deckcheck(); S.screen = 'descent'; render(); },
   pcamp: () => { S.dailySel = S.endSel = false; S.lenSel = defLen(); S.heatSel = Math.min((META.lastRun || {}).heat || 0, heatCap()); S.penSel = ((META.lastRun || {}).pen || []).filter(id => penIds().includes(id)); ACT.deckcheck(); },
   pdaily: () => { S.dailySel = true; S.endSel = false; S.heatSel = 0; ACT.deckcheck(); }, pend: () => { if (!endlessOpen()) return; S.endSel = true; S.dailySel = false; S.heatSel = 0; ACT.deckcheck(); },
-  dstep: d => { const n = DUO().decks.length; S.dsel = ((S.dsel != null ? S.dsel : DUO().deckSel) + +d.i + n) % n; render(); },
   pslot: d => { S.pslot = d.i; S.sheet = {pick: 'curio'}; render(); },
-  deckcheck: () => { S.duo = false; S.dsel = DUO().deckSel; S.fromCheck = false; S.screen = 'deckcheck'; render(); },
-  again: () => { const L = META.lastRun || {}; if (L.endless && endlessOpen()) return newEndless(); if (!deckValid(DUO().decks[DUO().deckSel])) return ACT.deckcheck(); newRun(Math.min(L.heat || 0, heatCap()), false, defLen(), L.pen || []); },
-  begin: () => { META.lastRun = {heat: S.heatSel || 0, len: S.lenSel || defLen(), endless: !!S.endSel, pen: (S.penSel || []).slice()}; if (S.endSel) { if (endlessOpen()) newEndless(); return; } if (S.dailySel) { if (!dailyDone()) newDaily(); return; } const i = S.dsel != null ? S.dsel : DUO().deckSel; if (!deckValid(DUO().decks[i])) return; DUO().deckSel = i; save(); newRun(S.heatSel || 0, false, S.lenSel || defLen(), S.penSel || []); },
+  deckcheck: () => { S.duo = false; S.fromCheck = false; S.screen = 'deckcheck'; render(); },
+  again: () => { const L = META.lastRun || {}; if (L.endless && endlessOpen()) return newEndless(); newRun(Math.min(L.heat || 0, heatCap()), false, defLen(), L.pen || []); },
+  begin: () => { META.lastRun = {heat: S.heatSel || 0, len: S.lenSel || defLen(), endless: !!S.endSel, pen: (S.penSel || []).slice()}; if (S.endSel) { if (endlessOpen()) newEndless(); return; } if (S.dailySel) { if (!dailyDone()) newDaily(); return; } newRun(S.heatSel || 0, false, S.lenSel || defLen(), S.penSel || []); },
   edrft: d => takeEDraft(+d.i),
   board: () => { const back = S.screen; S.screen = 'board'; S.boardBack = back === 'end' ? 'camp' : 'deckcheck'; S.lbTab = S.lbTab || 'endless'; render(); lbFetch(); },
   lbtab: d => { S.lbTab = d.i; render(); lbFetch(); },
@@ -10147,26 +10135,12 @@ const ACT = {
   compinfo: d => { if (COMPANIONS[d.i]) { S.sheet = {comp: d.i}; render(); } },
   compbring: d => { META.comp = COMPANIONS[d.i] && META.comps[d.i] ? d.i : null; save(); S.sheet = null; render(); },
   snd: () => { META.opt.sound = !META.opt.sound; save(); render(); },
-  decks: () => { if (S.sheet && S.sheet.pick) S.sheet = null; S.fromCheck = S.screen === 'deckcheck'; S.dsel = S.dsel != null ? S.dsel : DUO().deckSel; S.screen = 'decks'; render(); },
-  dedit: d => { S.dsel = +d.i; S.lift = null; S.undoDeck = null; render(); },
-  duse: d => { if (deckValid(DUO().decks[+d.i])) { DUO().deckSel = +d.i; save(); } render(); },
-  dtog: d => { if (!DUO().decks[S.dsel]) S.dsel = DUO().decks[DUO().deckSel] ? DUO().deckSel : 0; if (!DUO().decks[S.dsel]) DUO().decks[S.dsel] = []; const deck = DUO().decks[S.dsel], k = deck.indexOf(d.i);
-    const src = document.querySelector(`.scgrid .sc[data-i="${d.i}"]`), rr = src && src.getBoundingClientRect(); let added = false;
-    if (k < 0 && isLeg(d.i) && legN(deck)) { toast('One legendary per deck'); buzz(30); return; }
-    if (k >= 0) deck.splice(k, 1); else if (deck.length < DECK_SIZE && DUO().coll[d.i]) { deck.push(d.i); added = true; } else return; S.lift = null; S.undoDeck = null; save(); render(); if (added) deckFly(d.i, rr && rr.bottom > 0 && rr.top < innerHeight ? rr : null); else sfx('tap'); },
+  decks: () => { if (S.sheet && S.sheet.pick) S.sheet = null; S.fromCheck = S.screen === 'deckcheck'; S.screen = 'decks'; render(); },
+  dtog: d => { const deck = curDeck(), k = deck.indexOf(d.i), src = document.querySelector(`.scgrid .sc[data-i="${d.i}"]`), rr = src && src.getBoundingClientRect(); let added = false;
+    if (k >= 0) deck.splice(k, 1); else if (DUO().coll[d.i] && !baseDeck().includes(d.i)) { if (deck.length >= pactN()) deck.pop(); deck.push(d.i); added = true; } else return; /* a full Pact swaps its last card out */ S.lift = null; save(); render(); if (added) deckFly(d.i, rr && rr.bottom > 0 && rr.top < innerHeight ? rr : null); else sfx('tap'); },
+  dshelf: d => { const sh = shelfOf(), k = sh.indexOf(d.i); if (k >= 0) sh.splice(k, 1); else if (sh.length < SHELF_MAX) sh.push(d.i); else return toast('Shelf is full'); S.lift = null; save(); render(); sfx('tap'); },
   dlift: d => { S.lift = S.lift === d.i ? null : d.i; sfx('card'); render(); }, dliftx: () => { S.lift = null; render(); },
-  dsug: () => { S.lift = null; S.sheet = {sug: 1}; render(); },
-  dsugb: d => { const i = curDeckI(), old = DUO().decks[i].slice(), K = d.i === 'daily' ? dailyKit() : null, nd = K ? suggestDeck(K.tag, K.deck) : suggestDeck(d.i === 'all' ? null : d.i); if (!nd.length) return;
-    DUO().decks[i] = nd; S.undoDeck = {i, d: old}; S.dealt = performance.now(); S.sheet = null; save(); render(); sfx('chain'); setTimeout(() => { if (S.screen === 'decks') render(); }, 1600); },
-  dswap: d => { const [o, n] = String(d.i).split('|'), dk = curDeck(), k = dk.indexOf(o); if (k < 0 || dk.includes(n) || !DUO().coll[n]) return; if (isLeg(n) && !isLeg(o) && legN(dk)) { toast('One legendary per deck'); buzz(30); return; } S.undoDeck = {i: curDeckI(), d: dk.slice()}; dk[k] = n; S.sheet = null; save(); render(); requestAnimationFrame(() => { const t = document.querySelector(`.dchain .sc[data-i="${n}"]`); if (t) t.classList.add('clink'); }); sfx('chain'); },
-  dundo: () => { const u = S.undoDeck; if (u && DUO().decks[u.i]) { DUO().decks[u.i] = u.d; save(); } S.undoDeck = null; render(); },
   dprove: () => { S.lift = null; startProving(); },
-  dcode: () => { S.lift = null; S.sheet = {dcode: 1}; render(); },
-  dcopy: () => { const c = deckCode(curDeck()); try { navigator.clipboard.writeText(c).then(() => toast('Copied'), () => toast(c)); } catch (e) { toast(c); } },
-  dload: () => { const el = document.getElementById('dcin'), ids = readCode(el && el.value); if (!ids || !ids.length) return toast('That code is not for ' + DUO_DEF().n);
-    const own = [...new Set(ids.filter(id => DUO().coll[id]))].slice(0, DECK_SIZE), i = curDeckI(); S.undoDeck = {i, d: DUO().decks[i].slice()}; DUO().decks[i] = own; S.sheet = null; S.dealt = performance.now(); save(); render();
-    if (own.length < ids.length) toast(`${ids.length - own.length} card${ids.length - own.length > 1 ? 's' : ''} you don't own yet left out`); },
-  dname: () => { const i = curDeckI(), v = prompt('Name this deck', deckName(i)); if (v == null) return; (DUO().deckNames = DUO().deckNames || [])[i] = v.trim().slice(0, 22); save(); render(); },
   upg: d => { const c = DUO().coll[d.i]; cRank(d.i); if (!canForge(c)) return render(); const from = rarLabel(d.i), nx = rankNextHTML(d.i, cLv(d.i)); c.c -= forgeNeed(c); c.r = (c.r || 0) + 1;
     save(); sfx('win'); buzz([30, 40, 80]); if (vowDue(d.i)) S.vowPick = {id: d.i, from}; else S.forge = {id: d.i, from, to: rarLabel(d.i), next: nx}; render(); },
   fatepick: d => { const k = d.i; S.fatePick = null; if (FATES[k]) { S.fate = k; if (FATES[k].go) FATES[k].go(P()); log('Fate: ' + FATES[k].n + '.'); } offerBoon('Choose an omen', 'doors'); },
@@ -10491,17 +10465,15 @@ const FTIPS = [
     const p = P(), hp0 = p.hp, b0 = p.blk, sum = L => L.reduce((a, e) => a + Math.max(0, e.hp) + (e.blk || 0), 0), e0 = sum(f.en), out = pc.apply(this, arguments);
     try { const o = Math.max(0, e0 - sum(f.en)) + Math.max(0, p.blk - b0) + Math.max(0, p.hp - hp0), R = CREC()[c.id] || (CREC()[c.id] = {p: 0, o: 0, r: 0, w: 0}); R.p++; R.o += o; (S.mvp = S.mvp || {})[c.id] = (S.mvp[c.id] || 0) + o; (S.plays = S.plays || {})[c.id] = (S.plays[c.id] || 0) + 1; } catch (x) {}
     return out; }; }
-{ const nr = newRun; newRun = function () { const out = nr.apply(this, arguments); if (S && S.p && !S.daily && !S.endless) S.deckIdx = DUO().deckSel; return out; }; }
 { const er = endRun; endRun = function (won) { if (S && S.practice) return practiceDone();
-    try { if (S && S.p && !FAST) { [...new Set(S.p.deck.map(c => c.id))].forEach(id => { const R = CREC()[id] || (CREC()[id] = {p: 0, o: 0, r: 0, w: 0}); R.r++; if (won) R.w++; });
-      if (S.deckIdx != null) { const D = DUO().deckRec || (DUO().deckRec = {}), R = D[S.deckIdx] || (D[S.deckIdx] = {w: 0, r: 0}); R.r++; if (won) R.w++; } } } catch (x) {}
+    try { if (S && S.p && !FAST) { [...new Set(S.p.deck.map(c => c.id))].forEach(id => { const R = CREC()[id] || (CREC()[id] = {p: 0, o: 0, r: 0, w: 0}); R.r++; if (won) R.w++; }); } } catch (x) {}
     return er.apply(this, arguments); }; }
 { const qr = quitRun; quitRun = function () { if (S && S.practice) { S.sheet = null; busy = false; return practiceDone(); } return qr.apply(this, arguments); }; }
 const mvpOf = () => { const M = S.mvp || {}, id = Object.keys(M).sort((a, b) => M[b] - M[a])[0]; return id && M[id] > 0 && CARDS[id] ? {id, v: Math.round(M[id])} : null; };
 // the Proving Ground: the chosen deck against a straw dummy for three turns. Nothing is won or lost; each deck keeps its best damage.
 const PROVE_TURNS = 3;
-function startProving() { const i = curDeckI(), d = DUO().decks[i]; if (!deckValid(d)) return; const keep = DUO().deckSel; DUO().deckSel = i;
-  const T = META.tut, so = META.opt.stats; META.tut = true; META.opt.stats = false; newRun(0, false, 1, []); META.tut = T; META.opt.stats = so; /* a practice run sends no stats */ DUO().deckSel = keep;
+function startProving() { const i = curDeck().join('+') || 'base';
+  const T = META.tut, so = META.opt.stats; META.tut = true; META.opt.stats = false; newRun(0, false, 1, []); META.tut = T; META.opt.stats = so; /* a practice run sends no stats */
   S.practice = {i, t: 0, blk: 0}; S.tut = 0; S.boonPick = null; S.step = 1; S.comp = null;
   const h0 = FOES.husk.hp; FOES.husk.hp = 900; try { startFight('fight', ['husk']); } finally { FOES.husk.hp = h0; } const e = F().en[0]; e.n = 'Straw Dummy'; e.dm = (e.dm || 1) * .6; e.tr = {}; /* spawned big, so no heal number */
   S.screen = 'fight'; render(); }
@@ -10509,7 +10481,7 @@ function startProving() { const i = curDeckI(), d = DUO().decks[i]; if (!deckVal
 { const pc = playCard; playCard = function (i) { const pr = S && S.practice; if (!pr) return pc.apply(this, arguments); const b0 = P().blk, out = pc.apply(this, arguments); try { pr.blk += Math.max(0, P().blk - b0); } catch (x) {} return out; }; }
 function practiceDone() { const pr = S.practice; if (!pr) return; const e = S.f && S.f.en && S.f.en[0], dmg = e ? Math.max(0, e.max - Math.max(0, e.hp)) : 0, B = DUO().deckBest || (DUO().deckBest = {}), best = dmg > (B[pr.i] || 0);
   if (best) B[pr.i] = dmg; save(); dropRun(); Math.random = NATIVE_RANDOM; busy = false;
-  S = {screen: 'decks', dsel: pr.i, fromCheck: false, sheet: {msg: best ? 'New best!' : 'Proving Ground', body: `${dmg} damage and ${pr.blk} block in ${PROVE_TURNS} turns.${best ? '' : ` Best: ${B[pr.i] || 0}.`}`}}; render(); }
+  S = {screen: 'decks', fromCheck: false, sheet: {msg: best ? 'New best!' : 'Proving Ground', body: `${dmg} damage and ${pr.blk} block in ${PROVE_TURNS} turns.${best ? '' : ` Best: ${B[pr.i] || 0}.`}`}}; render(); }
 
 // deck builder drag: hold a card a moment, then drag it up into the Chain to add it, or out of the Chain to take it out. A quick swipe still scrolls.
 { let dd = null, block = 0;
@@ -10526,9 +10498,9 @@ function practiceDone() { const pr = S.practice; if (!pr) return; const e = S.f 
     const ch = $app.querySelector('.dchain'), r = ch && ch.getBoundingClientRect(), over = !!r && x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 16 && y <= r.bottom + 16; dd.over = over;
     if (ch) ch.classList.toggle('dhot', over && !dd.inChain); document.body.classList.toggle('ddrop', dd.inChain ? !over : over); return true; };
   const end = () => { if (!dd) return; clearTimeout(dd.t); const d = dd; dd = null; if (d.sc) d.sc.style.overflow = ''; d.el.classList.remove('dgrab', 'dsrc'); document.body.classList.remove('ddrag', 'ddout', 'ddin', 'ddrop'); const ch = $app.querySelector('.dchain'); if (ch) ch.classList.remove('dhot'); if (!d.on) return;
-    block = performance.now() + 400; noClickUntil = block; const g = d.g, deck = curDeck(), add = !d.inChain && d.over && !deck.includes(d.id) && deck.length < DECK_SIZE && !!DUO().coll[d.id], out = d.inChain && !d.over;
+    block = performance.now() + 400; noClickUntil = block; const g = d.g, deck = curDeck(), add = !d.inChain && d.over && !deck.includes(d.id) && deck.length < pactN() && !!DUO().coll[d.id] && !baseDeck().includes(d.id), out = d.inChain && !d.over;
     if (add) deck.push(d.id); else if (out) { const k = deck.indexOf(d.id); if (k >= 0) deck.splice(k, 1); }
-    if (add || out) { S.undoDeck = null; save(); render(); sfx(add ? 'chain' : 'tap'); buzz(15); }
+    if (add || out) { save(); render(); sfx(add ? 'chain' : 'tap'); buzz(15); }
     const to = add ? document.querySelector(`.dchain .sc[data-i="${d.id}"]`) : !out ? d.el : null;
     if (to && document.body.contains(to)) { const r = to.getBoundingClientRect(); g.style.transition = 'left .18s ease-out,top .18s ease-out,width .18s,height .18s'; Object.assign(g.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'}); if (add) to.style.visibility = 'hidden';
       setTimeout(() => { g.remove(); to.style.visibility = ''; if (add) to.classList.add('clink'); }, 190); return; }
@@ -10595,8 +10567,6 @@ async function loadPLArt() { for (const duo in PL_ART) for (const f in PL_ART[du
   Pix.put(duo + ':duo-' + f, fr); if (duo === 'fallen') Stage.setBack(f, bk); else if (duo === 'ember') Stage.setBack(f === 'demon' ? 'rime' : 'ember', bk); } }
 Object.keys(GEAR_PIC).forEach(k => Pix.put('gear-' + k, GEAR_PIC[k]));
 Object.keys(COMP_PIC).forEach(k => { if (k.startsWith('comp-')) Pix.put(k, COMP_PIC[k]); else Stage.setBack(k, COMP_PIC[k]); });
-{ let sx = 0, sy = 0; addEventListener('touchstart', e => { const t = e.touches[0]; sx = e.target.closest && e.target.closest('.wdeck') ? t.clientX : 0; sy = t.clientY; }, {passive: true}); // swipe the deck strip to change deck
-  addEventListener('touchend', e => { if (!sx || S.screen !== 'deckcheck' || S.dailySel) return; const t = e.changedTouches[0], dx = t.clientX - sx; sx = 0; if (Math.abs(dx) > 48 && Math.abs(t.clientY - sy) < 40) ACT.dstep({i: dx < 0 ? 1 : -1}); }, {passive: true}); }
 if (!FAST) { crispFonts(); addEventListener('resize', () => { clearTimeout(crispFonts.t); crispFonts.t = setTimeout(() => { crispFonts(); render(); }, 200); }); }
 /*FOE_PIC_START*/
 // PixelLab enemy sprites (tools/foes/pack.py). They replace the drawn foe-<id>-<form> sprites once buildSprites is done;
