@@ -3056,7 +3056,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.161.1-test'; // bump for every build you send to testers
+const VERSION = '0.161.2-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -9055,6 +9055,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.161.2', d: '14 Dec', n: ['Fixed: the camp crashed after a progress reset']},
   {v: '0.161.1', d: '14 Dec', n: ['The Pact holds one legendary on its own, or up to two other cards']},
   {v: '0.161', d: '14 Dec', n: ['10 lopsided cards: one side far stronger than usual, the other harsh', 'They replace 10 plain cards (Torn Soul, Divided Soul, Bulwark, Gavel, Pendulum, Lance, Lantern, Ash Veil, Blaze, Combust). Copies and ranks you had became souls', 'A draft offers at most one lopsided card', 'Fix: Vigil Candle now shows in your collection']},
   {v: '0.160', d: '14 Dec', n: ['New keyword, Linger: a card left in your hand at turn end does its Linger line. Angel sides help, Demon sides hurt', '4 new Fallen cards and 2 new Ember cards that Linger']},
@@ -10107,7 +10108,8 @@ const ACT = {
     const b = $app.querySelector(`[data-act="opt"][data-i="${d.i}"]`); if (b) { b.setAttribute('aria-checked', String(!!META.opt[d.i])); const sw = b.querySelector('.osw'); sw && sw.classList.toggle('on', !!META.opt[d.i]); b.blur(); } else render(); },
   tip: d => { S.tip = S.tip === d.i ? null : d.i; render(); },
   reset: () => { if (!S.resetArm) { S.resetArm = true; return render(); }
-    META = freshMeta(); save(); S = {screen:'camp'}; render(); },
+    /* reload so every load-time fill (arm.seen, cardSeen, met…) runs on the fresh save, like a first launch */
+    try { localStorage.removeItem('fallen-grace'); } catch (e) {} dropRun(); location.reload(); },
   duo: () => { S.duo = true; render(); },
   confirmx: () => { S.confirm = null; render(); },
   eqswap: d => { const [off, on] = String(d.i).split('|'), a = ALL_GEAR().find(x => x.id === off), b = ALL_GEAR().find(x => x.id === on); S.confirm = null; if (!a || !b || !META.arm.own[on] || META.arm.eq[a.s] !== off) return render(); META.arm.eq[a.s] = null; META.arm.eq[b.s] = on; save(); render(); toast(`Equipped ${b.n}`); },
