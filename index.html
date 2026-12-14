@@ -2875,6 +2875,36 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .bten .blinks i{width:18px;height:14px;border:0;border-radius:0;box-shadow:none;background:var(--lkI) 0 0/18px 14px;image-rendering:pixelated}
 #app .bten.on .blinks i{background-image:var(--lkG);filter:drop-shadow(0 0 3px rgba(232,200,96,.5))}
 #app .bten .blinks small{margin-left:8px;font-size:13px;color:#cfc6b6}
+
+/* v0.158.2 account talents: a 3×3 shrine that fits one screen; tiles share the duo page's dark plates and pixel gems */
+#app .talents{--gmI:url(data:image/webp;base64,UklGRlQAAABXRUJQVlA4TEcAAAAvBoABEC9AJm2b61UZvcYUtW0Dp/orjXMjk7bN9a6CXWXzHwDSNWn2+R8UNJLUpucd0AwQLCABAzWi/yFhh/SbvUakWehBAgA=)}
+#app .talents.tacct{overflow:hidden;display:flex;flex-direction:column}
+#app .tacct>.pg-split{display:none}
+#app .tacct .atl2{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 calc(env(safe-area-inset-bottom) + 8px)}
+#app .tacct .at2{--fc:242,212,138;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;min-height:0;padding:8px 4px 6px;border:8px solid transparent;border-image:var(--k-t-common) 10 / 8px stretch;background:radial-gradient(90% 55% at 50% 22%,rgba(var(--fc),.14),transparent 70%),#15111a;box-shadow:none;text-align:center;grid-template-columns:none}
+#app .tacct .at2.af-demon{--fc:236,92,56}
+#app .tacct .at2i{display:grid;place-items:center;width:clamp(30px,6.4vh,56px);height:clamp(30px,6.4vh,56px);flex:none;margin:0;background:none;border:0;box-shadow:none;filter:drop-shadow(0 0 6px rgba(var(--fc),.45))}
+#app .tacct .at2i img{width:100%;height:auto;image-rendering:pixelated}
+#app .tacct .at2 .at2d{margin:0;padding:0;font-size:12px!important;line-height:1.2!important;color:#b8ad9c}
+#app .tacct .at2n{font:400 14px/1.05 var(--body);color:var(--holy)}
+#app .tacct .at2d{font:400 12px/1.2 var(--body);color:#b8ad9c;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#app .tacct .at2r{display:flex;gap:3px;justify-content:center;min-height:14px}
+#app .tacct .at2r i{width:14px;height:14px;background:var(--gmI) 0 0/14px 14px;image-rendering:pixelated;opacity:.55}
+#app .tacct .at2r i.g{background-image:var(--gmG);opacity:1;filter:drop-shadow(0 0 3px rgba(232,200,96,.6))}
+#app .tacct .at2 .abtn.buy{position:static;height:30px;min-height:30px;min-width:64px;padding:0 8px!important;font-size:13px;flex:none}
+#app .tacct .at2m{font:700 11px/30px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#f2d48a}
+#app .tacct .at2.max{border-image-source:var(--k-t-legendary);background:radial-gradient(90% 60% at 50% 25%,rgba(var(--fc),.28),transparent 75%),#1d1610;filter:drop-shadow(0 0 6px rgba(255,190,90,.3))}
+#app .tacct .at2.can{cursor:pointer}
+#app .tacct .at2.can .at2i{animation:acan 1.6s ease-in-out infinite alternate}
+@keyframes acan{to{filter:drop-shadow(0 0 10px rgba(var(--fc),.85))}}
+#app .tacct .at2:not(.on):not(.can){filter:brightness(.75)}
+#app .tacct .at2 .tnew{position:absolute;top:2px;right:4px}
+#app .tacct .at2:active{transform:translateY(1px)}
+#app .tacct .at2{overflow:hidden}
+@media (max-height:780px){#app .tacct .atl2{gap:6px;margin-top:6px}#app .tacct .at2{padding:5px 3px 4px;gap:1px}#app .tacct .at2i{width:28px;height:28px}
+  #app .tacct .at2n{font-size:12px!important;line-height:1!important}#app .tacct .at2 .at2d{-webkit-line-clamp:2;font-size:12px!important;line-height:1.15!important}
+  #app .tacct .at2r i{width:10px;height:10px;background-size:10px 10px}#app .tacct .at2r{min-height:10px}#app .tacct .at2 .abtn.buy{height:26px;min-height:26px;min-width:56px;font-size:12px}#app .tacct .at2m{line-height:26px}
+  #app .tacct.drafting .at2 .at2d{display:none}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2982,7 +3012,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.158.1-test'; // bump for every build you send to testers
+const VERSION = '0.158.2-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3730,14 +3760,14 @@ function applySt(e, ts) { const p = P(), bu = p.ampBu && (e.st || []).some(x => 
 // account talents: every rank costs a little more, and there is no cap
 const ACCT = [ /* v0.137: small capped picks that help a bit; no flat damage, crit, block or lifesteal */
   {id:'vitality', n:'Vitality', art:'heart', f:'angel', max:3, d:r => `+${4 * r} max life`},
-  {id:'secondlook', n:'Second Look', art:'tome', f:'angel', max:2, d:r => `Draw ${r} extra on turn 1`},
-  {id:'firstbreath', n:'First Breath', art:'twin', f:'angel', max:2, d:r => r > 1 ? `Your first ${r} switches each fight are free` : 'Your first switch each fight is free'},
-  {id:'deepwell', n:'Deep Well', art:'orb', f:'angel', max:2, d:r => `Start each fight with +${r} mana`},
-  {id:'momentum', n:'Momentum', art:'rune', f:'angel', max:3, d:r => `Your ultimate charges ${10 * r}% faster`},
-  {id:'keeneye', n:'Keen Eye', art:'tome', f:'angel', max:1, d:r => 'Card rewards offer 4 cards'},
-  {id:'flask', n:'Spare Flask', art:'orb', f:'demon', max:1, d:r => 'Start each run with an extra Healing Potion'},
+  {id:'secondlook', n:'Second Look', art:'tome', f:'angel', max:2, d:r => `+${r} card on turn 1`},
+  {id:'firstbreath', n:'First Breath', art:'twin', f:'angel', max:2, d:r => r > 1 ? `First ${r} switches free` : 'First switch free'},
+  {id:'deepwell', n:'Deep Well', art:'orb', f:'angel', max:2, d:r => `+${r} mana each fight`},
+  {id:'momentum', n:'Momentum', art:'rune', f:'angel', max:3, d:r => `Ultimate ${10 * r}% faster`},
+  {id:'keeneye', n:'Keen Eye', art:'tome', f:'angel', max:1, d:r => '4 card choices'},
+  {id:'flask', n:'Spare Flask', art:'orb', f:'demon', max:1, d:r => '+1 Healing Potion'},
   {id:'fortune', n:'Fortune', art:'orb', f:'demon', max:3, d:r => `+${10 * r}% gold`},
-  {id:'insight', n:'Quick Study', art:'tome', f:'demon', max:3, d:r => `+${10 * r}% experience`},
+  {id:'insight', n:'Quick Study', art:'tome', f:'demon', max:3, d:r => `+${10 * r}% exp`},
 ];
 const ACCT_C = [60, 140, 260], acctCost = r => ACCT_C[Math.min(r, ACCT_C.length - 1)]; /* souls per rank */
 const atMaxed = x => AT(x.id) >= (x.max || 1), atCan = x => !atMaxed(x) && (META.souls || 0) >= acctCost(AT(x.id));
@@ -8741,12 +8771,13 @@ function vTalents() {
   let body = '';
   if (t === 'account') body = `<i class="pg-split"></i>
     <div class="atl2">${ACCT.map(x => { const r = AT(x.id), c = acctCost(r), nw = tdNew(r, x.id, 'a'), mx = atMaxed(x), ok = atCan(x);
-      return `<div class="at2${r ? ' on' : ''}${nw ? ' new' : ''}"${ok ? ` data-act="atl" data-i="${x.id}" role="button"` : ''}><span class="at2i">${talIcon(x.art, x.f)}</span><span class="at2t"><b>${x.n}${r ? ` <i class="trank">${r}/${x.max || 1}</i>` : ''}</b><small>${x.d(Math.max(r, 1))}</small></span>
-        ${mx ? '<span class="trank">Max</span>' : `<button class="abtn buy" data-act="atl" data-i="${x.id}" ${ok ? '' : 'disabled'} aria-label="Learn ${x.n} for ${c} souls">${soul()}<b>${c}</b></button>`}${nw ? `<em class="tnew">+${nw}</em>` : ''}</div>`; }).join('')}</div>`;
+      /* v0.158.2: a 3×3 shrine of tiles, no scroll: icon plate, name, effect, rank gems, cost */
+      return `<div class="at2 af-${x.f}${r ? ' on' : ''}${mx ? ' max' : ''}${ok ? ' can' : ''}${nw ? ' new' : ''}"${ok ? ` data-act="atl" data-i="${x.id}" role="button"` : ''}><span class="at2i">${talIcon(x.art, x.f)}</span><b class="at2n">${x.n}</b><small class="at2d">${x.d(Math.max(r, 1))}</small><span class="at2r">${Array.from({length: x.max || 1}, (_, k) => `<i class="${k < r ? 'g' : ''}"></i>`).join('')}</span>
+        ${mx ? '<span class="at2m">Max</span>' : `<button class="abtn buy" data-act="atl" data-i="${x.id}" ${ok ? '' : 'disabled'} aria-label="Learn ${x.n} for ${c} souls">${soul()}<b>${c}</b></button>`}${nw ? `<em class="tnew">+${nw}</em>` : ''}</div>`; }).join('')}</div>`;
   else body = bondView(lv);
   const tds = tdSummary(), tbar = tds && tds.ranks ? `<div class="tdbar${TDRAFT.fresh ? ' in' : ''}"><span><b>${tds.ranks}</b> new rank${tds.ranks > 1 ? 's' : ''}${tds.souls ? ` · ${soul()}${tds.souls}` : ''}</span><button class="btn" data-act="tdundo">Undo</button><button class="btn pri" data-act="tdapply">Confirm</button></div>` : '';
   if (TDRAFT) TDRAFT.fresh = false;
-  return `${tbar}<div class="screen armory talents mk${tbar ? ' drafting' : ''}"><div class="ahead">${hback(tbar ? 'tdleave' : 'camp')}${sprite('gear-talents', 'arack')}<div><h2>Talents</h2><span class="agold">${t === 'duo' ? `Level ${lv.L}` : `${soul()} <b>${META.souls || 0}</b> souls`}</span></div></div>
+  return `${tbar}<div class="screen armory talents mk${t === 'account' ? ' tacct' : ''}${tbar ? ' drafting' : ''}"><div class="ahead">${hback(tbar ? 'tdleave' : 'camp')}${sprite('gear-talents', 'arack')}<div><h2>Talents</h2><span class="agold">${t === 'duo' ? `Level ${lv.L}` : `${soul()} <b>${META.souls || 0}</b> souls`}</span></div></div>
     <div class="dtabs${Object.keys(DUOS).filter(duoOwned).length > 1 ? ' many' : ''}">${tabs}</div>${body}
 </div>`;
 }
@@ -8967,6 +8998,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.158.2', d: '14 Dec', n: ['Account talents fit one screen: a 3×3 shrine with rank gems, gold frames when maxed, and shorter lines.']},
   {v: '0.158.1', d: '14 Dec', n: ['Duo talents: a pixel chain lit gold as far as you have climbed, struck medallions, and Angel and Demon plates.']},
   {v: '0.158', d: '14 Dec', n: ['Chests now hold one item, tinted by its rarity again. Bound fights and Dry Flasks give two.', 'Prepare: the duo stands centred, and raising Dread no longer moves the page.', 'Choosing a card: Add and Forge sit in the footer, and four cards fit neatly.', 'The fire: Rest, Sharpen and Let go are big framed choices.', 'Codex cards are shelved by rarity.', 'Duo talents hang on a chain, one medallion per level.']},
   {v: '0.157.2', d: '14 Dec', n: ['New screen shake: only the scene and backdrop shake now, the menus and your hand stay still, and every shake fades out smoothly.']},
