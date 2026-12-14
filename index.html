@@ -2944,6 +2944,11 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .dk3 .cxrar.r-shelved{--rgb:140,130,150}
 #app .dlbase,#app .dlift .dlshelf{display:block;margin:8px auto 0;text-align:center;color:var(--dim);font-size:13px}
 #app .fstrip.fpact{grid-template-columns:repeat(var(--n,10),minmax(0,1fr))} #app .fstrip.fpact>:nth-child(n+11){filter:drop-shadow(0 0 3px rgba(242,212,138,.9))}
+
+/* v0.160 Linger */
+#app .acard .lgr{color:#b8e6a8} #app .acard .lgr.neg{color:#ff8a7a}
+#app .hand .acard.lingr{animation:lingr .42s ease-out both}
+@keyframes lingr{0%{filter:none;translate:0 0}40%{filter:brightness(1.6) drop-shadow(0 0 10px rgba(242,212,138,.9));translate:0 -14px}100%{filter:brightness(1.2);translate:0 -10px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3051,7 +3056,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.159-test'; // bump for every build you send to testers
+const VERSION = '0.160-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3130,6 +3135,11 @@ const CARDS = {
   // v0.139: a legendary for Bulwark and for Affliction
   unbroken: {a:{n:'Unbroken',c:3,blk:18,keepBlk:1}, d:{n:'Landslide',c:3,blkdmg:1,all:1,hits:2}},
   blackdeath:{a:{n:'Last Light',c:1,purge:2,all:1,spent:1}, d:{n:'Black Death',c:1,stX:'poison',stXn:3,all:1,spent:1}},
+  // v0.160 Linger: left in your hand at turn end, the Angel side helps and the Demon side hurts
+  vigil:    {a:{n:'Vigil Candle',c:1,blk:6,lg:{heal:4}}, d:{n:'Guttering Wick',c:1,dmg:8,hold:4}},
+  unspoken: {a:{n:'Unspoken Prayer',c:2,heal:8,lg:{heal:3}}, d:{n:'Bitten Tongue',c:0,draw:1,hold:5}},
+  heldbreath:{a:{n:'Held Breath',c:1,blk:8,lg:{judge:2}}, d:{n:'Bated Fury',c:1,dmg:10,lg:{sinN:2},hold:3}},
+  patientwound:{a:{n:'Patient Wound',c:1,heal:5,lg:{ten:1}}, d:{n:'Open Wound',c:2,dmg:6,all:1,hold:6}},
 };
 /* v0.139 card pass: these leave the Fallen pool. They stay defined so old saves, records and a run in progress still read them */
 const RETIRED = ['halo','chorus','bloodprice','vigil','mercy','brand2','dawn','kindle','ashen','lanternv','oath','brand3','sacrament','doomsday','sanctify','meditate','twinflame','eventide','cinder','lantern','halotoss','alms','weighing','hymn','leash'];
@@ -3229,7 +3239,7 @@ const rankNext = (id, lv) => ['a', 'd'].map(f => stepLines(lvl(CARDS[id][f], lv)
 const rankNextHTML = (id, lv) => { const [a, d] = rankNext(id, lv), fa = HEATD() ? 'fire' : 'holy', fd = HEATD() ? 'frost' : 'shadow';
   const na = lvl(CARDS[id].a, lv).n, nd = lvl(CARDS[id].d, lv).n; return `<span class="rkn"><span class="${fa}"><b>${na}:</b> ${a.join(' · ') || 'No change'}</span><span class="${fd}"><b>${nd}:</b> ${d.join(' · ') || 'No change'}</span></span>`; };
 const rkLabel = r => r ? '+' + r : 'Base';
-const POOL = ['penance','scales','judgement','tally','bell','verdict','whisper','martyr','lance','grace','debt','exsang','tithe','wound','insight','bulwark','sanctuary','patience','thorn','pillar','bastion','unbroken','purge','blessing','plague','feast','venom','unburden','consecrate','pestilence','blackdeath','crossing','haste','echo','tornsoul','unbind','divided','duality','twohearts','mirror','covenant','seal'];
+const POOL = ['vigil','unspoken','heldbreath','patientwound','penance','scales','judgement','tally','bell','verdict','whisper','martyr','lance','grace','debt','exsang','tithe','wound','insight','bulwark','sanctuary','patience','thorn','pillar','bastion','unbroken','purge','blessing','plague','feast','venom','unburden','consecrate','pestilence','blackdeath','crossing','haste','echo','tornsoul','unbind','divided','duality','twohearts','mirror','covenant','seal'];
 const SPELL_POOL = [
   {id:'ward',f:'angel',n:'Barrier',m:2,cd:2,e:{blk:10}},
   {id:'loh',f:'angel',n:'Lay on Hands',m:3,cd:3,e:{heal:10}},
@@ -3869,6 +3879,8 @@ const ER_CARDS = {
   er_hymn: {a:{n:'Cinder Hymn',c:1,dmg:4,ifOvh:8}, d:{n:'Frost Hymn',c:1,blk:6,st:[['chill',1,2]]}},
   er_eternal: {a:{n:'Eternal Flame',c:2,tick:'burn',tickV:2}, d:{n:'Long Winter',c:2,tick:'chill',tickV:4}},
   er_thermal: {a:{n:'Thermal Lance',c:1,dmg:6,rel:4}, d:{n:'Cold Snap',c:1,blk:6,flip:1}}, // v0.141
+  er_log: {a:{n:'Smouldering Log',c:1,dmg:8,lg:{ht:3}}, d:{n:'Frozen Log',c:1,blk:7,lg:{blk:4}}}, // v0.160 Linger
+  er_thinice: {a:{n:'Flash Point',c:1,dmg:5,ht:3,hold:4}, d:{n:'Thin Ice',c:1,st:[['chill',1,2]],lg:{blk:6}}},
   er_engine: {a:{n:'Steam Engine',c:1,tenUp:3}, d:{n:'Pressure Gauge',c:1,ampR:1,draw:1}}, // v0.141
 };
 const ER_RETIRED = ['er_forge']; /* v0.141 Ember card pass: defined still, for old saves */
@@ -3908,6 +3920,12 @@ Object.assign(CARDS, ER_CARDS);
 const newDuoSave = id => ({xp:0, acts:1, t:{}, p:{}, rs:0, coll:Object.fromEntries(DUOS[id].startColl.map(c => [c, {c:0, lv:1}])), decks:[DUOS[id].start.slice(), [], []], deckSel:0});
 const jcap = () => 6 + (eqd('judgeseal') && !HEATD() ? 2 + Math.floor(ilv('judgeseal') / 6) : 0); // Judgement and Sin meters hold up to 8
 // The Fallen meters: Angel Judge cards fill Judgement, the Demon's next attack spends it. Demon Sin cards fill Sin, the Angel's next block spends it
+const lingers = e => !!(e.lg || e.hold || e.holdP);
+function linger(e) { const p = P(), L = e.lg || {}, v = e.holdP ? lifeCost(e.holdP) : e.hold || 0;
+  if (L.heal) { const h = healP(L.heal); sfx('heal'); log(e.n + ' lingers: +' + h + ' life.'); } if (L.blk) { p.blk += L.blk; sfx('block'); log(e.n + ' lingers: +' + L.blk + ' block.'); }
+  if (L.judge) addJS('judg', L.judge); if (L.sinN) addJS('sin', L.sinN); if (L.ten) { p.ten = Math.min(tenMax(), (p.ten || 0) + L.ten); p.tenAt = Date.now(); } if (L.ht) addHeat(L.ht);
+  if (v) { loseHp(v, e.n + ' (Linger)'); log(e.n + ' lingers: −' + v + ' life.'); }
+  fxe('call', {txt: e.n, small: 1}); }
 function addJS(k, n) { const p = P(); if (HEATD() || !n || !p) return; const was = p[k] || 0; p[k] = Math.max(0, Math.min(jcap(), was + n)); if (n > 0 && was + n > jcap()) { log((k === 'judg' ? 'Judgement' : 'Sin') + ' is full. ' + (was + n - jcap()) + ' wasted.'); if (!p.jsFullT) { p.jsFullT = 1; fxe('call', {txt: (k === 'judg' ? 'Judgement' : 'Sin') + ' full', small: 1}); } } }
 function jsSpent(k, n) { if (false || !n) return; const o = k === 'judg' ? 'sin' : 'judg', g = Math.floor(n / 2); if (g) { P()[o] = Math.min(jcap(), (P()[o] || 0) + g); log('One Body: +' + g + (o === 'sin' ? ' Sin.' : ' Judgement.')); } }
 const heatMax = () => HEATD() && P() && P().sunH ? 7 : 10;
@@ -4349,7 +4367,7 @@ function runUp(c, n) { const k = Math.min(n || 1, RUN_UP_MAX - (c.rb || 0)); if 
 const side = (c, form) => lvl(CARDS[c.id][(form || P().form) === 'angel' ? 'a' : 'd'], c.lv);
 // rarity: a card's level is Common (lv 1) → Rare (lv 2, forged from 3 copies) → Empowered I, II… (each from 5–10 more copies), endlessly.
 // Empowered V+ wears the Epic frame. Some cards are born Rare, Epic or Legendary (CARD_RAR) and drop less often.
-const RORD2 = ['common', 'rare', 'epic', 'legendary'], CARD_RAR = {bell: 'rare', divided: 'rare', pillar: 'rare', bastion: 'rare', exsang: 'rare', tithe: 'rare', consecrate: 'rare', pestilence: 'rare', duality: 'rare', covenant: 'epic', mirror: 'epic', seal: 'legendary', verdict: 'legendary', twohearts: 'legendary', wound: 'legendary', unbroken: 'legendary', blackdeath: 'legendary', er_tinder: 'rare', er_coals: 'rare', er_cascade: 'rare', er_engine: 'rare', er_boiling: 'epic', er_eternal: 'epic', er_sunheart: 'legendary', er_valve: 'legendary', er_flashmelt: 'legendary', er_everburn: 'legendary'};
+const RORD2 = ['common', 'rare', 'epic', 'legendary'], CARD_RAR = {unspoken: 'rare', heldbreath: 'rare', patientwound: 'epic', er_thinice: 'rare', bell: 'rare', divided: 'rare', pillar: 'rare', bastion: 'rare', exsang: 'rare', tithe: 'rare', consecrate: 'rare', pestilence: 'rare', duality: 'rare', covenant: 'epic', mirror: 'epic', seal: 'legendary', verdict: 'legendary', twohearts: 'legendary', wound: 'legendary', unbroken: 'legendary', blackdeath: 'legendary', er_tinder: 'rare', er_coals: 'rare', er_cascade: 'rare', er_engine: 'rare', er_boiling: 'epic', er_eternal: 'epic', er_sunheart: 'legendary', er_valve: 'legendary', er_flashmelt: 'legendary', er_everburn: 'legendary'};
 for (const id in CARD_RAR) if (CARDS[id]) { CARDS[id].a.br = CARD_RAR[id]; CARDS[id].d.br = CARD_RAR[id]; } // every face knows its card's base rarity
 for (const id in CARDS) { CARDS[id].a.pic = id + '-a'; CARDS[id].d.pic = id + '-d'; } // and which one-off art it may have in CARD_PIC
 const baseRar = id => CARD_RAR[id] || 'common';
@@ -5057,8 +5075,10 @@ async function endTurn() { const armK = S.f ? F().cArm : null; if (S.f) F().cArm
   if (boon('patient') && !p.playedT) p.patient = 3;
   if (boon('contract') && p.ap > 0) loseHp(3, 'the Contract in Blood');
   if (boon('stubborn') && !p.switched) p.stub = Math.min(10, (p.stub || 0) + 2);
-  f.hand.forEach(c => { const e = side(c), v = e.holdP ? lifeCost(e.holdP) : e.hold; if (v) { loseHp(v, e.n + ' (held at turn end)'); log(e.n + ' burns you for ' + v + '.'); } });
   if (armK != null && f.hand[armK] && !f.hand.some(c => c.keep)) f.hand[armK].keep = true; // the card you had raised stays for next turn
+  { const L = f.hand.map((c, i) => [c, i]).filter(([c]) => !c.keep && lingers(side(c))); /* v0.160 Linger: a card left in hand does its Linger line, for the side showing. Kept cards don't */
+    if (L.length && !FAST) { L.forEach(([, i]) => { const el = $app.querySelector(`.hand [data-act="card"][data-i="${i}"]`); if (el) el.classList.add('lingr'); }); await wait(420); }
+    L.forEach(([c]) => linger(side(c))); }
   if (boon('stillborn')) { const gone = f.hand.filter(c => !c.keep); if (gone.length) { (f.gone = f.gone || []).push(...gone); f.hand = f.hand.filter(c => c.keep); log('Stillborn Hand: ' + gone.length + ' unplayed card' + (gone.length > 1 ? 's are' : ' is') + ' Banished.'); } }
   const kept = f.hand.filter(c => c.keep);
   f.hand.forEach(c => delete c.held); f.disc.push(...f.hand.filter(c => !c.keep)); kept.forEach(c => { delete c.keep; c.held = 1; }); f.hand = kept;
@@ -5492,8 +5512,7 @@ function lines(e, live) {
   if (e.flip) o.push('<span>Then switch</span>');
   if (e.self) o.push(`<span class="neg">${ic('heart')}-${e.self}</span>`);
   if (e.selfP) o.push(`<span class="neg">${ic('heart')}-${lifeCost(e.selfP)}</span>`);
-  if (e.hold) o.push(`<span class="neg">Fester ${ic('heart')}-${e.hold}</span>`);
-  if (e.holdP) o.push(`<span class="neg">Fester ${ic('heart')}-${lifeCost(e.holdP)}</span>`);
+  if (lingers(e)) o.push(`<span class="lgr${e.hold || e.holdP ? ' neg' : ''}">${ic('hourglass')}${lgWords(e)}</span>`);
   if (e.ap) o.push(`<span>${ic('bolt')}<b>+${e.ap}</b></span>`);
   if (e.cursed) o.push(`<span>+${e.cursed} if afflicted</span>`);
   if (e.cHeal) o.push(`<span>${ic('heart')}${e.cHeal} if afflicted</span>`);
@@ -5536,6 +5555,7 @@ function cardMain0(e, live) {
   return null;
 }
 // every other effect as a terse keyword phrase. "2t" means 2 turns; a glossary can explain the keywords.
+const lgWords = e => { const L = e.lg || {}, o = []; if (L.heal) o.push('heal ' + L.heal); if (L.blk) o.push('block ' + L.blk); if (L.judge) o.push('+' + L.judge + ' Judgement'); if (L.sinN) o.push('+' + L.sinN + ' Sin'); if (L.ten) o.push('+' + L.ten + ' Tension'); if (L.ht) o.push('+' + L.ht + ' Heat'); const v = e.holdP ? lifeCost(e.holdP) : e.hold; if (v) o.push('−' + v + ' life'); return o.join(', '); };
 function cardWords(e, live, skip) {
   const sw = live && P().switched, o = [], t = n => n ? ` · ${n} turn${n > 1 ? 's' : ''}` : '';
   let stSkip = skip === 'st1';
@@ -5632,8 +5652,7 @@ function cardWords(e, live, skip) {
   if (e.heatBurst) add('', `Vent: deal ${e.heatBurst} per Heat to all · Pierce`, 'vent');
   if (e.tick === 'burn') add('', `Each turn this fight: Burn ${e.tickV} on all · +1 Heat`, 'ok'); if (e.tick === 'chill') add('', `Each turn this fight: Chill on all · Block ${e.tickV}`, 'ok');
   if (e.seal) add('', 'Rest of this fight: every card plays both sides' + (e.sealHp ? `, and Demon cards cost ${e.sealHp} life` : ''), 'holy'); if (e.spent) add('', 'Banish', 'dim');
-  if (e.hold) add('', `Fester: −${e.hold} life`, 'neg');
-  if (e.holdP) add('', `Fester: −${lifeCost(e.holdP)} life`, 'neg');
+  if (lingers(e)) add('', `Linger: ${lgWords(e)}`, e.hold || e.holdP ? 'neg' : 'ok');
   return o;
 }
 // one card face. The same pieces in every style: illustration, cost, name, headline number, plain effects, other-side tab.
@@ -5754,7 +5773,7 @@ function cardSecs(e, k, mk, cap) { cap = cap || 2; const o = [], add = (i, t, po
   if (e.dmg != null && mk && !/holy|shadow|fire|frost|phys/.test(mk)) add('sword', e.dmg); // a hit that isn't this card's main number still shows
   /* v0.139 keywords first: Release, Reckon, Bash, Toll, Purge, Swap and what an amplifier doubles */
   if (e.rel) add('switch', '+' + e.rel); if (e.reck) add('', '+' + e.reck + '/', /-a$/.test(e.pic || '') ? 'st-sin' : 'st-judge'); if (e.bash && e.dmg != null) add('shield', 'BASH');
-  if (e.dmgL || e.blkL || e.healL) add('heart', 'TOLL'); if (e.purge && e.dmg != null) add('st-poison', 'PURGE'); if (e.flip) add('switch', 'SWAP');
+  if (lingers(e)) add('hourglass', 'LINGER'); if (e.dmgL || e.blkL || e.healL) add('heart', 'TOLL'); if (e.purge && e.dmg != null) add('st-poison', 'PURGE'); if (e.flip) add('switch', 'SWAP');
   if (e.ampHt) add('', 'HEAT'); if (e.ampV) add('', 'VENT'); if (e.ampBu) add('', 'BURN'); if (e.ampSm) add('', 'STEAM'); if (e.ampSh) add('', 'SHATTER'); if (e.ampFz) add('', 'FREEZE');
   if (e.detonate && (e.dmg != null || e.blk || e.detX)) add('st-burn', 'STEAM'); if ((e.xChill || e.xFrozen) && e.dmg != null) add('st-chill', 'SHATTER');
   if (e.ampT) add('', 'TOLL'); if (e.ampBl) add('', 'BLEED'); if (e.ampB) add('', 'BASH'); if (e.ampP) add('', 'PURGE'); if (e.ampR) add('', 'RELEASE');
@@ -5938,7 +5957,7 @@ function bigCard(id, act, i, lv, extra, badge) {
   return archCard(f.e, face, false, {act, i, lv, cls: 'grid ' + (extra || ''), name: 1}).replace(/<\/(button|div)>$/, (badge || '') + '</$1>');
 }
 // the Binder's riddles for undiscovered rare and better cards
-const CARD_HINT = {bell: "Doubles your next Judgement or Sin.", divided: "Block or a hit, then switch for free.", covenant: "Free switching for a turn.", mirror: "Replays your last card.", seal: "Every card plays both sides.", verdict: "Once a fight: empty both meters into the enemy.", twohearts: "Once a fight: every switch pays out.", wound: "Cheat death, at a price.", unbroken: "A huge wall, or your block hits everyone twice.", blackdeath: "Once a fight: Purge or triple the Poison.", tally: "Fills a meter fast.", patience: "Lasting block, or Bash.", unburden: "Clear your afflictions, or pass them to an enemy.", pillar: "Lasting block, or your next Bash hits twice.", bastion: "Double your block, or Bash every enemy.", exsang: "Your next Toll counts twice.", tithe: "Lasting Toll block, or double the life you lose.", consecrate: "Your next Purge hits twice.", pestilence: "Purge everything, or double the Poison.", duality: "More Tension, or a double Release.", er_tinder: 'Cheap Burn or Chill.', er_coals: 'Block that stays an extra turn.', er_cascade: 'Hits every enemy.', er_boiling: 'Spends all your Heat at once.', er_eternal: 'Burns or Chills every turn.', er_sunheart: 'Overheat sooner, safely.', er_valve: 'Double your Heat, or spend it all.', er_flashmelt: 'Double damage to Frozen enemies.', er_everburn: 'Burn that never fades.', er_smoulder: 'Feeds Burn already there.', er_kindled: 'Stronger if kept a turn.', er_smelt: 'Grows with your Heat.', er_hymn: 'Heat and ultimate charge.', er_tinder: "Doubles your next Burn or Steam.", er_coals: "Doubles your next Heat or Vent.", er_cascade: "Doubles your next Shatter or Freeze.", er_engine: "More Tension, or a double Release.", er_sunheart: "Once a fight: Overheat at 7.", er_valve: "Once a fight: every switch hits, or switching is free.", er_flashmelt: "Shatter everything, again and again.", er_everburn: "Burn that never fades, or all of it at once.", er_brand: "Burn, or turn Burn to Steam.", er_smoulder: "More Burn on the Burning.", er_eternal: "The fight keeps burning, or freezing.", er_boiling: "Overheat pays off, or Vent into block."}; // a plain one-line hint on an undiscovered card
+const CARD_HINT = {unspoken: "Kind if you keep quiet.", heldbreath: "Waiting feeds the scales.", patientwound: "Left alone, it tightens the chain.", er_thinice: "Frost that guards you while it waits.", bell: "Doubles your next Judgement or Sin.", divided: "Block or a hit, then switch for free.", covenant: "Free switching for a turn.", mirror: "Replays your last card.", seal: "Every card plays both sides.", verdict: "Once a fight: empty both meters into the enemy.", twohearts: "Once a fight: every switch pays out.", wound: "Cheat death, at a price.", unbroken: "A huge wall, or your block hits everyone twice.", blackdeath: "Once a fight: Purge or triple the Poison.", tally: "Fills a meter fast.", patience: "Lasting block, or Bash.", unburden: "Clear your afflictions, or pass them to an enemy.", pillar: "Lasting block, or your next Bash hits twice.", bastion: "Double your block, or Bash every enemy.", exsang: "Your next Toll counts twice.", tithe: "Lasting Toll block, or double the life you lose.", consecrate: "Your next Purge hits twice.", pestilence: "Purge everything, or double the Poison.", duality: "More Tension, or a double Release.", er_tinder: 'Cheap Burn or Chill.', er_coals: 'Block that stays an extra turn.', er_cascade: 'Hits every enemy.', er_boiling: 'Spends all your Heat at once.', er_eternal: 'Burns or Chills every turn.', er_sunheart: 'Overheat sooner, safely.', er_valve: 'Double your Heat, or spend it all.', er_flashmelt: 'Double damage to Frozen enemies.', er_everburn: 'Burn that never fades.', er_smoulder: 'Feeds Burn already there.', er_kindled: 'Stronger if kept a turn.', er_smelt: 'Grows with your Heat.', er_hymn: 'Heat and ultimate charge.', er_tinder: "Doubles your next Burn or Steam.", er_coals: "Doubles your next Heat or Vent.", er_cascade: "Doubles your next Shatter or Freeze.", er_engine: "More Tension, or a double Release.", er_sunheart: "Once a fight: Overheat at 7.", er_valve: "Once a fight: every switch hits, or switching is free.", er_flashmelt: "Shatter everything, again and again.", er_everburn: "Burn that never fades, or all of it at once.", er_brand: "Burn, or turn Burn to Steam.", er_smoulder: "More Burn on the Burning.", er_eternal: "The fight keeps burning, or freezing.", er_boiling: "Overheat pays off, or Vent into block."}; // a plain one-line hint on an undiscovered card
 const cardBack = id => { const r = baseRar(id); return CARD_HINT[id] ? `<button class="gcard back cback2 hinted r-${r}" data-act="cardhint" data-i="${id}" aria-label="Undiscovered ${r} card. Tap for a hint"><span class="cb-arch"><b>?</b></span></button>` : '<div class="gcard back cback2" aria-label="Unknown card"><span class="cb-arch"><b>?</b></span><span class="cb-lab">Undiscovered</span></div>'; };
 const faceBar = () => { const f = S.face || 'angel', o = f === 'angel' ? 'demon' : 'angel', por = Pix.get(DK('duo-' + o)), boom = performance.now() - (S.fflip || -1e6) < 300;
   return `<div class="facebar fmed"><span class="fside t-${acKey(f)} on">${FN(f)}</span><button class="medal sw f-${o} can fsw${boom ? ' boom' : ''}" data-act="faceflip" aria-label="Showing ${FN(f)} sides. Swap to ${FN(o)}"><span class="mring"></span><span class="mface">${por ? `<img src="${por.url}" alt="">` : ''}</span></button><span class="fside t-${acKey(o)}">${FN(o)}</span></div>`; };
@@ -6717,8 +6736,8 @@ function compEl(fm) {
   return `<div class="comp ${on ? 'on' : 'rest'}${echoed ? ' echo' : ''}" data-act="compinfo" data-i="${S.comp}">${compFig(S.comp)}<span class="epips" aria-label="${n} echoes">${pips}</span><span class="cap">${cp.n} · ${on ? cp.tag : n ? 'waiting' : 'switch to charge'}</span></div>`;
 }
 const NOTE = {spent:'Banish: leaves this fight once played.', heldX:'Kept: raise it, end your turn, get the bonus.', judge:'Judgement: the Demon\'s next attack spends it.', sinN:'Sin: the Angel\'s next block spends it.', verX:'Spends Judgement for double.', absX:'Spends Sin for double.', ty:'Physical: ignores weakness and resistance.', silence:'Silence: the enemy cannot guard or cast.',
-  vuln:'Hex: the enemy takes extra damage.', hold:'Fester: hurts if still in your hand at turn end.', twin:'Double if you switched this turn.',
-  cross:'Bonus if you switched this turn.',   selfP:'Life cost grows with max life.', holdP:'Fester: hurts if still in your hand at turn end.', mc:'Also costs mana.',
+  vuln:'Hex: the enemy takes extra damage.', hold:'Linger: does this if still in your hand when your turn ends.', twin:'Double if you switched this turn.',
+  cross:'Bonus if you switched this turn.',   selfP:'Life cost grows with max life.', holdP:'Linger: does this if still in your hand when your turn ends.', lg:'Linger: does this if still in your hand when your turn ends.', mc:'Also costs mana.',
   mark:'Mark: your next Demon hit on it deals extra.', bless:'Blessing: heals each turn. Double as the Demon.', blkdmg:'Deals damage equal to your block.', burst:'Rage: bonus damage on every hit this turn.', fury:'Rage: bonus damage on every hit.', emp:'Empower: +50% damage of that type.', exp:'Expose: takes +50% of that type.',
   leech:'Leech: hits on it heal you half.', weak:'Weak: deals 25% less damage.',
   nextFree:'Your next other-side card this turn is free.'};
@@ -7853,6 +7872,7 @@ const BUILDS = {
   burn: {n:'Burn', c:'#e8541a', d:'Burn as Ember. Steam it as Rime.'},
 };
 const CARD_TAGS = {
+  heldbreath:['verdict'], patientwound:['turncoat'], er_log:['vent'], er_thinice:['shatter'],
   brandsin:['verdict'], radiance:['verdict'], tally:['verdict'], scales:['verdict'], judgement:['verdict'], reckon:['verdict'], penance:['verdict'], bell:['verdict'], verdict:['verdict'], whisper:['blood'], martyr:['blood'], bloodmark:['blood'], lance:['blood'], grace:['blood'], debt:['blood'], exsang:['blood'], tithe:['blood'], wound:['blood'], prayer:['blood'], insight:['blood'], mend:['blood'], guard:['bulwark'], aegis:['bulwark'], bulwark:['bulwark'], sanctuary:['bulwark'], patience:['bulwark'], thorn:['bulwark'], pillar:['bulwark'], bastion:['bulwark'], unbroken:['bulwark'], purge:['affliction'], blessing:['affliction'], plague:['affliction'], feast:['affliction'], venom:['affliction'], unburden:['affliction'], consecrate:['affliction'], pestilence:['affliction'], blackdeath:['affliction'], turncoat:['turncoat'], crossing:['turncoat'], haste:['turncoat'], echo:['turncoat'], eclipse:['turncoat'], tornsoul:['turncoat'], unbind:['turncoat'], divided:['turncoat'], duality:['turncoat'], twohearts:['turncoat'], covenant:['turncoat'],
   er_fireball:['vent'], er_stoke:['vent'], er_flare:['vent', 'shatter'], er_ignite:['vent', 'shatter'], er_heatwave:['vent'], er_pyre:['vent'], er_smoke:['vent', 'shatter'], er_bellows:['vent'], er_meteor:['vent'], er_magma:['vent', 'shatter'], er_fan:['vent'], er_searing:['vent', 'burn'], er_meltdown:['vent'], er_rekindle:['vent'], er_fuel:['vent', 'shatter'], er_coals:['vent'], er_boiling:['vent'], er_sunheart:['vent'], er_kindled:['vent'], er_smelt:['vent'], er_hymn:['vent', 'shatter'], er_brand:['burn'], er_backdraft:['burn', 'turncoat'], er_wildfire:['burn', 'shatter'], er_scorch:['burn', 'shatter'], er_blaze:['burn', 'shatter'], er_conflag:['burn'], er_emberrain:['burn', 'turncoat'], er_tinder:['burn'], er_smoulder:['burn'], er_everburn:['burn'], er_eternal:['burn', 'shatter'], er_cinder:['shatter'], er_flicker:['shatter'], er_sear:['shatter', 'turncoat'], er_combust:['shatter'], er_phoenix:['shatter'], er_storm:['shatter'], er_cascade:['shatter'], er_flashmelt:['shatter'], er_sparks:['shatter'], er_cauter:['turncoat'], er_thermal:['turncoat'], er_engine:['turncoat'], er_valve:['turncoat'],
 };
@@ -7944,6 +7964,7 @@ const GLOSSARY = [
   ['Vulnerable / Resists', '▲ takes 3 more from that type. ▼ takes 3 less.'],
   ['Bleed', 'You lose that much life. The Demon bleeds more each turn she stays.'],
   ['Toll', 'Adds the life you lost this turn to the card\'s number.'],
+  ['Linger', 'Still in your hand when your turn ends? The side showing does its Linger line. Kept cards don\'t.'],
   ['Frenzy', 'Each Demon attack after your 3rd in a turn costs 2 life.'],
   ['Reckon', 'Spends the other side\'s meter: the number shown per point. The Angel Reckons Sin, the Demon Judgement.'],
   ['Bash', 'Adds your block to the hit. You keep the block.'],
@@ -9013,6 +9034,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.160', d: '14 Dec', n: ['New keyword, Linger: a card left in your hand at turn end does its Linger line. Angel sides help, Demon sides hurt', '4 new Fallen cards and 2 new Ember cards that Linger']},
   {v: '0.159', d: '14 Dec', n: ['One base deck per duo, plus a Pact: cards you pick to ride on top (a second slot at level 25)', 'Every other card you own feeds the drafts. One choice always fits your Pact', 'Shelve up to 5 cards to keep them out of drafts', 'Daily: the base deck plus a shared Pact']},
   {v: '0.158.3', d: '14 Dec', n: ['Gear page: framed slots in the gear\'s rarity, bigger art, full names', 'Gear: one piece per act at most, so big chests give cards and spells again']},
   {v: '0.158.2', d: '14 Dec', n: ['Account talents fit one screen: a 3×3 shrine with rank gems, gold frames when maxed, and shorter lines.']},
