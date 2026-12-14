@@ -2778,6 +2778,95 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .dk2 .dflip{min-height:44px;border:4px solid transparent;border-image:var(--k-btn) 16 fill / 16px stretch;image-rendering:pixelated;background:none;box-shadow:none;color:#f2d48a;font-family:var(--display);padding:0 10px 0 2px}
 .bchip{min-height:44px;padding:4px 7px;background:none;box-shadow:none;color:#8a7e6a} .bchip i{opacity:.55} .bchip.on{background:none;box-shadow:inset 0 -2px 0 var(--bc);color:#f2e6cc} .bchip.on i{opacity:1}
 
+
+/* v0.158 Prepare: the duo stands centred on a lit floor, the companion in front; the Dread block keeps its height so nothing jumps */
+#app .prep .wstage{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 auto;min-height:0;padding:0;margin:0!important;background:radial-gradient(46% 22% at 50% 64%,rgba(226,120,60,.18),transparent 80%)}
+#app .prep .wstage .wmid{gap:clamp(4px,1.4vh,14px)}
+#app .prep .wmid{width:100%;justify-content:center;gap:4px}
+#app .prep .wread{display:block;font:400 15px/1 var(--body);color:#e8c878;letter-spacing:.04em;margin-bottom:2px}
+#app .prep .wduo{position:relative;display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:end;width:min(100%,400px);margin:0 auto}
+#app .prep .wduo .ifig{width:auto!important;max-width:94%;margin:0!important} /* snapArt pins the image to whole pixels: the box shrinks to it so the column can centre it */
+#app .prep .wduo .ifig>img:not(.ib2),#app .prep .wduo>img{width:clamp(84px,min(36vw,calc((100vh - 667px) * .5 + 92px)),180px)!important;margin:0!important}
+#app .prep .wduo>img{width:94%!important}
+#app .prep .wduo::after{content:"";position:absolute;z-index:-1;left:6%;right:6%;bottom:-10px;height:26px;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent)}
+#app .prep .wcomp{margin:-6px 0 0}
+#app .prep .wcomp .cfig{height:clamp(36px,calc(100vh * .09 - 10px),84px)!important}
+#app .prep .wcomp b{font-size:14px}
+#app .prep .wgear{margin:6px 0 2px;gap:18px}
+#app .prep .pdread{min-height:90px;flex:none;justify-content:flex-start;margin-bottom:4px}
+@media (max-height:700px){#app .prep .wread{display:none}#app .prep .pdread{min-height:64px}#app .prep .pdread .hlast{display:none!important}}
+
+/* one item: a bigger row */
+.rws.one .rw{min-height:112px;grid-template-columns:84px minmax(0,1fr) auto}
+.rws.one .rwart{transform:scale(1.25)}
+.rws.one .rwname{font-size:1.15em}
+/* v0.158 spoils: the bone frame takes the item's rarity colour again (tinted, so the pixel shading stays) */
+.rw .rwtint{position:absolute;inset:-12px;z-index:0;pointer-events:none;background:rgb(var(--rgb));mix-blend-mode:color;opacity:0}
+.rw.r-rare .rwtint{opacity:.42}.rw.r-epic .rwtint{opacity:.5}.rw.r-legendary .rwtint{opacity:.45}
+.rw.r-rare .rwtint::after,.rw.r-epic .rwtint::after,.rw.r-legendary .rwtint::after{content:"";position:absolute;inset:12px;background:radial-gradient(90% 120% at 12% 50%,rgba(var(--rgb),.32),transparent 65%);mix-blend-mode:screen}
+.rw>.rwart,.rw>.rwtxt,.rw>.rwtake{position:relative;z-index:1}
+
+/* v0.158 draft: Add and Forge live in the footer, so raising a card never moves the grid; four cards get a roomier 2×2 */
+#app .screen:has(.drafts.has-sel) .eacts.dno,#app .screen:not(:has(.drafts.has-sel)) .eacts.dyes{display:none!important}
+.eacts.dyes{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:8px}
+.eacts.dyes .btn{min-height:48px;padding:0 6px}
+#app .drafts.d4{grid-template-columns:repeat(2,minmax(0,min(150px,calc((100vh - 380px) / 3.5))));justify-content:center;gap:20px 30px;margin:auto 0}
+#app .drafts.d4 .cslot{width:auto;padding-top:6px}
+#app .drafts.d4 .dcap{margin-top:16px}
+
+/* v0.158 rest: three framed choices around the fire, each tinted by what it does */
+.rtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;margin:6px 0 4px}
+.rtile{--tc:226,198,118;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:170px;padding:16px 6px 12px;border:10px solid transparent;border-image:var(--k-t-common) 10 fill / 10px stretch;background:none;color:var(--ink);cursor:pointer;text-align:center;transition:transform .12s,filter .12s}
+.rtile.rt-heal{--tc:224,80,80}.rtile.rt-up{--tc:242,200,110}.rtile.rt-cut{--tc:255,140,60}
+.rtile .rti{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--tc),.38),rgba(var(--tc),.08) 70%,transparent);filter:drop-shadow(0 0 8px rgba(var(--tc),.45))}
+.rtile .rti .pi{font-size:40px}
+.rtile b{font:400 17px/1 var(--title);color:var(--holy)}
+.rtile small{font:400 13px/1.25 var(--body);color:#cfc6b6}
+.rtile small em{font-style:normal;font-family:var(--num);color:rgb(var(--tc))}
+.rtile:not(:disabled):active{transform:translateY(2px);filter:brightness(1.2)}
+.rtile:not(:disabled){animation:rtglow 2.4s ease-in-out infinite alternate}
+@keyframes rtglow{to{filter:drop-shadow(0 0 6px rgba(var(--tc),.35))}}
+.rtile:disabled{filter:grayscale(1) brightness(.55);cursor:default}
+.rtile:disabled .rti{opacity:.5}
+
+/* v0.158 codex cards: a shelf per rarity */
+.cxrar{display:flex;align-items:center;gap:8px;margin:14px 2px 6px;padding-bottom:6px;border-bottom:1px solid rgba(var(--rgb),.35)}
+.cxrar.r-common{--rgb:200,196,210}.cxrar.r-rare{--rgb:79,143,224}.cxrar.r-epic{--rgb:172,110,240}.cxrar.r-legendary{--rgb:255,170,60}
+.cxrar .cxgem{width:11px;height:9px;background:var(--gem-common) 0 0/11px 9px;image-rendering:pixelated;filter:drop-shadow(0 0 4px rgba(var(--rgb),.7))}
+.cxrar.r-rare .cxgem{background-image:var(--gem-rare)}.cxrar.r-epic .cxgem{background-image:var(--gem-epic)}.cxrar.r-legendary .cxgem{background-image:var(--gem-legendary)}
+.cxrar b{font:700 12px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:rgb(var(--rgb))}
+.cxrar span{margin-left:auto;font:400 13px/1 var(--num);color:var(--dim)}
+
+/* v0.158 duo talents: a chain path. Medallions on a hanging chain, each pair as two framed cards, the pick lit gold */
+#app .bonds{position:relative;padding-left:46px;margin-top:4px}
+#app .bonds::before{content:"";position:absolute;left:19px;top:18px;bottom:18px;width:8px;background:repeating-linear-gradient(#6a5a3a 0 7px,#2a2218 7px 9px,#8a7448 9px 14px,#2a2218 14px 16px);box-shadow:0 0 0 1px #07060a;opacity:.8}
+#app .bnd{position:relative;padding:10px 0 16px;border-top:0}
+#app .bnode{position:absolute;left:-46px;top:6px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a4a2c,#1c160e 70%);box-shadow:0 0 0 2px #07060a,0 0 0 4px #8a7448,inset 0 0 6px #000;font:400 16px/1 var(--num);color:#f2d48a;z-index:1}
+#app .bnd.lock .bnode{background:#15121a;box-shadow:0 0 0 2px #07060a,0 0 0 4px #3a3242;color:#6a6274}
+#app .bnd.lock .bnode .pi{font-size:18px;opacity:.6}
+#app .bnd.due .bnode{animation:bnpulse 1.4s ease-in-out infinite alternate}
+@keyframes bnpulse{to{box-shadow:0 0 0 2px #07060a,0 0 0 4px #f2d48a,0 0 16px 2px rgba(242,212,138,.6)}}
+#app .bnd.lock{opacity:1}
+#app .bnd.lock .bbody{opacity:.45}
+#app .bndh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:8px 0 8px}
+#app .bndh b{font:400 19px/1 var(--title);color:#e8c878}
+#app .bndh span{font:400 12px/1 var(--num);color:var(--dim)}
+#app .bnd.due .bndh b::after{content:'';display:inline-block;width:7px;height:7px;margin-left:8px;vertical-align:middle;border-radius:50%;background:#e0573e;box-shadow:0 0 6px #e0573e}
+#app .bndp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:4px}
+#app .bor{align-self:center;font:400 12px/1 var(--title);color:#8a7e6a;font-style:normal}
+#app .bopt{gap:6px;padding:12px 6px 10px;border:8px solid transparent;border-image:var(--k-t-common) 10 fill / 8px stretch;background:none;box-shadow:none;transition:transform .12s,filter .12s}
+#app .bopt .bic{width:44px;opacity:.85;filter:none}
+#app .bopt b{font:400 15px/1.1 var(--body);color:var(--holy)}
+#app .bopt small{font:400 13px/1.25 var(--body);color:#cfc6b6}
+#app .bopt.on{border-image-source:var(--k-t-legendary);filter:drop-shadow(0 0 8px rgba(255,190,90,.45))}
+#app .bopt.on b{color:#ffe2a0}
+#app .bopt.off{filter:grayscale(.7) brightness(.6)}
+#app .bopt:not(:disabled):active{transform:translateY(2px)}
+#app .bten .blinks{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+#app .bten .blinks i{width:18px;height:12px;border:3px solid #8a7448;border-radius:6px;box-shadow:0 0 0 1px #07060a}
+#app .bten.on .blinks i{border-color:#e8c860;box-shadow:0 0 0 1px #07060a,0 0 6px rgba(232,200,96,.5)}
+#app .bten .blinks small{margin-left:8px;font-size:13px;color:#cfc6b6}
+#app .bten .bnode{background:radial-gradient(circle at 40% 35%,#6a4a20,#1c120a 70%)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2885,7 +2974,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.157.2-test'; // bump for every build you send to testers
+const VERSION = '0.158-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4333,7 +4422,7 @@ const FATES = {
   hoard: {n:'The Hoard', g:'Start with 120 gold', c:'The Merchant charges 30% more', go: () => { S.gold += 120; }},
   marked: {n:'Marked for Death', g:'Elites offer 4 trophies', c:'Every boss is hunted'},
   fuse: {duo:'fallen', n:'Short Fuse', g:'Draw 1 more card each turn', c:'Enemies have 10% more life'},
-  bare: {n:'Dry Flasks', g:'Big chests offer one more reward', c:'No potions', go: p => { p.pots = []; }},
+  bare: {n:'Dry Flasks', g:'Big chests hold two rewards', c:'No potions', go: p => { p.pots = []; }},
   twominds: {n:'Two Minds', g:'Switching costs no mana', c:'Every 3rd turn you switch by yourself'},
   longnight: {n:'The Long Night', g:'+1 energy each turn', c:'Draw 1 fewer card each turn'},
   crown: {n:'Heavy Crown', g:'Choose two omens', c:'Bosses have 25% more life', go: () => { S.extraOmen = 1; }},
@@ -4930,7 +5019,7 @@ function legRoll(k) { if (S.daily || (k !== 'boss' && k !== 'guardian')) return 
   const ch = k === 'boss' ? .05 + .02 * META.lchest : .015; if (Math.random() >= ch) { if (k === 'boss') META.lchest++; return null; } META.lchest = 0; return shuffle(pool)[0]; }
 // the Codex tally: every enemy slain in a won fight, counted once whether the chest is opened or not
 function countKills() { const f = F(); if (!f || f.counted) return; f.counted = 1; META.kills = META.kills || {}; f.en.forEach(e => { if (e.hp <= 0 && FOES[e.id]) META.kills[e.id] = (META.kills[e.id] || 0) + 1; }); }
-function winChest() { countKills(); if (FAST || S.screen !== 'fight') return winFight(); const k = F().kind, lg = legRoll(k); S.chestT = lg ? 3 : k === 'boss' ? 2 : k === 'elite' || k === 'guardian' ? 1 : 0; S.preLoot = lg ? [lg] : rollLoot(k); S.lootTakes = 1; /* v0.137: every chest is take one */ S.chest = 'drop'; S.chestAt = performance.now(); render(); }
+function winChest() { countKills(); if (FAST || S.screen !== 'fight') return winFight(); const k = F().kind, lg = legRoll(k); S.chestT = lg ? 3 : k === 'boss' ? 2 : k === 'elite' || k === 'guardian' ? 1 : 0; S.preLoot = lg ? [lg] : rollLoot(k); S.lootTakes = S.preLoot.length; /* v0.158: one item per chest, both kept with Dry Flasks */ S.chest = 'drop'; S.chestAt = performance.now(); render(); }
 function winFight() {
   countKills();
   { const k0 = F().kind; if (S.p && (deckBuilds(S.p.deck.map(c => c.id)).filter(x => BUILDS[x[0]])[0] || [0, 0])[1] >= 4) bounty('build'); if (k0 === 'elite') bounty('elite'); if (k0 === 'boss') bounty('boss'); if (!F().hurt) bounty('nohit'); }
@@ -4953,7 +5042,7 @@ function winFight() {
   S.lootBoss = finalAct; S.actBoss = k === 'boss' && !finalAct; S.elite = k === 'elite'; S.fromFight = true; S.lastKind = k; S.boonNext = S.endless ? k === 'boss' : k === 'elite'; /* v0.137: omens only at the start and from elites */ /* omens only at the start of a run, after elites, and at the start of each act */
   S.picks = null; S.spellPick = null; S.spellNew = null; S.lootSel = null;
   S.chV = null;
-  S.loot = S.preLoot || rollLoot(k); S.preLoot = null; if (S.lootTakes === 2 && S.loot.length < 3) S.loot.push(makeDrop('common', S.loot)); S.lootIntro = true; S.lootTitle = null; S.lootSel = S.loot.length === 1 ? 0 : null; save(); S.screen = 'loot'; render();
+  S.loot = S.preLoot || rollLoot(k); S.preLoot = null; S.lootTakes = S.loot.length; S.lootIntro = true; S.lootTitle = null; S.lootSel = S.loot.length === 1 ? 0 : null; save(); S.screen = 'loot'; render();
 }
 function afterLoot() { S.loot = null; S.lootBack = null; S.bountyNote = 0; if (S.lootBoss) { S.lootBoss = false; return endRun(true); }
   if (S.endless) { if (S.fromFight && !S.drafted) { S.drafted = true; S.draft = libPicks(); if (S.draft.length) { S.screen = 'draft'; return render(); } }
@@ -4999,24 +5088,29 @@ function smallChest() { /* v0.137: a normal fight's chest: gold or forge copies,
   const out = [{r: 'common', t: 'gold', v: gold((25 + rnd(16)) * (1 + 0.1 * (S.heat || 0)))}];
   if (id) out.push({r: 'rare', t: 'copies', v: id, n: 2 + (compOn('wolf') ? 1 : 0)}); else out.push({r: 'common', t: 'gold', v: gold(20)});
   const b = S.doorBon; S.doorBon = null; /* the door's promise is a third choice */
-  if (b === 'gold') out[0].v += gold(45 * (1 + .1 * (S.heat || 0)));
-  else if (b === 'pot' && P().pots.length < 3 && !fate('bare')) out.push({r: 'rare', t: 'pot', v: 'hma'[rnd(3)]});
-  else if (b === 'rare') { const d = makeDrop('rare', out); if (d) out.push(d); }
-  else if (b === 'spell' && !boon('stormheart')) { const own = [...P().spells.angel, ...P().spells.demon].filter(Boolean).map(x => x.id), sp = shuffle(DUO_DEF().spells.filter(x => !own.includes(x.id)))[0]; if (sp) out.push({r: 'rare', t: 'spell', v: sp.id}); }
+  if (b === 'gold') { out[0].v += gold(45 * (1 + .1 * (S.heat || 0))); out[0].pr = 1; }
+  else if (b === 'pot' && P().pots.length < 3 && !fate('bare')) out.push({r: 'rare', t: 'pot', v: 'hma'[rnd(3)], pr: 1});
+  else if (b === 'rare') { const d = makeDrop('rare', out); if (d) { d.pr = 1; out.push(d); } }
+  else if (b === 'spell' && !boon('stormheart')) { const own = [...P().spells.angel, ...P().spells.demon].filter(Boolean).map(x => x.id), sp = shuffle(DUO_DEF().spells.filter(x => !own.includes(x.id)))[0]; if (sp) out.push({r: 'rare', t: 'spell', v: sp.id, pr: 1}); }
   return out; }
-function rollLoot(k) {
+/* v0.158: a chest holds one thing (Dry Flasks and bound fights: two). The door's promise comes first, as that's what you walked in for;
+   a small chest is forge copies or gold, a big one its rarest roll */
+function rollLoot(k) { const small = k === 'fight' && !(F() && F().bound) && !S.endless, L = rollLoot3(k), n = (fate('bare') && !small) || (F() && F().bound) ? 2 : 1; /* a bound fight pays double: two rewards, both yours */ if (L.length <= n) return L;
+  const pr = L.filter(d => d.pr), rest = small ? (L.find(d => d.t === 'copies') && Math.random() < .6 ? L.filter(d => d.t === 'copies') : L.filter(d => d.t === 'gold')) : L;
+  return pr.concat(rest.filter(d => !pr.includes(d))).slice(0, n); }
+function rollLoot3(k) {
   if (k === 'fight' && !(F() && F().bound) && !S.endless) return smallChest();
   const n = 3 + (fate('bare') ? 1 : 0), out = [];
   for (let i = 0, tries = 0; out.length < n && tries < 30; tries++) {
     const d = makeDrop((rr => k === 'fight' && rr === 'epic' && !S.endless ? 'rare' : rr)(rollRarity(k, i === 0 ? (S.forceEpic || k === 'boss' ? 'epic' : k === 'guardian' || (F() && F().bell) ? 'rare' : null) : null)), out);
     if (d && !out.some(t => t.t === d.t && t.v === d.v)) { out.push(d); i++; } }
   S.forceEpic = 0;
-  { const b = k === 'fight' && S.doorBon; if (b === 'gold') out.push({r: 'rare', t: 'gold', v: gold(45 * (1 + .1 * (S.heat || 0)))}); else if (b === 'pot' && P().pots.length < 3 && !fate('bare')) out.push({r: 'rare', t: 'pot', v: 'hma'[rnd(3)]}); else if (b === 'rare' && out[0]) { const d = makeDrop('rare', out.slice(1)); if (d) out[0] = d; } S.doorBon = b === 'spell' ? 'spell' : null; }
+  { const b = k === 'fight' && S.doorBon; if (b === 'gold') out.push({r: 'rare', t: 'gold', v: gold(45 * (1 + .1 * (S.heat || 0))), pr: 1}); else if (b === 'pot' && P().pots.length < 3 && !fate('bare')) out.push({r: 'rare', t: 'pot', v: 'hma'[rnd(3)], pr: 1}); else if (b === 'rare' && out[0]) { const d = makeDrop('rare', out.slice(1)); if (d) { if (['epic', 'legendary'].includes(out[0].r)) out.push(d); else { d.pr = 1; out[0] = d; } } } S.doorBon = b === 'spell' ? 'spell' : null; }
   const p = P(), own = [...p.spells.angel, ...p.spells.demon].filter(Boolean).map(s => s.id), fin = k === 'boss' && !S.endless && (S.act || 1) >= (S.runLen || 1);
   if (fin) out.forEach((d, i) => { if (d.t !== 'spell' && d.t !== 'pot') return; for (let t = 0; t < 20; t++) { const x = makeDrop(d.r, out); if (x && x.t !== 'spell' && x.t !== 'pot' && !out.some(y => y.t === x.t && y.v === x.v)) { out[i] = x; return; } } }); // the last boss: nothing that only helps a run that's over
-  if (!fin && !boon('stormheart') && (own.length < 4 || S.doorBon === 'spell') && !out.some(d => d.t === 'spell')) { S.doorBon = null;
+  if (!fin && !boon('stormheart') && (own.length < 4 || S.doorBon === 'spell') && !out.some(d => d.t === 'spell')) { const promised = S.doorBon === 'spell'; S.doorBon = null;
     const sp = shuffle(DUO_DEF().spells.filter(s => !own.includes(s.id)))[0];
-    if (sp) { const d = {r:'rare', t:'spell', v:sp.id}; out[out.length - 1] = d; } }
+    if (sp) { const d = {r:'rare', t:'spell', v:sp.id}; if (promised) d.pr = 1; out[out.length - 1] = d; } }
   { const cp = COMPANIONS[S.comp], who = k === 'boss' ? S.bossId : k === 'guardian' ? S.guardId : null; if (cp && cp.boss && who === cp.boss && loyLv(S.comp) >= 5) { const d = makeDrop('epic', out); if (d && !out.some(t => t.t === d.t && t.v === d.v)) { out.push(d); log(cp.n + ' sniffs out something extra.'); } } } // loyalty 5: a companion's own boss gives more
   return out.sort((a, b) => ['legendary', 'epic', 'rare', 'common'].indexOf(a.r) - ['legendary', 'epic', 'rare', 'common'].indexOf(b.r));
 }
@@ -6702,8 +6796,8 @@ function vBoard() { const tab = S.lbTab || 'endless', rows = (S.lbRowsTab === ta
 function vDraft() {
   const d = S.draft || [];
   return `${topBar()}<div class="screen center"><h2>Choose a card</h2>
-    ${faceBar()}<div class="drafts${d.length === 4 ? ' d4' : ''}${dSel() != null ? ' has-sel' : ''}">${d.map((id, i) => `<div class="cslot${dSel() === i ? ' sel' : ''}">${bigCard(id, 'drft', i)}<span class="dtake"><button class="btn pri" data-act="drft" data-i="${i}">Add</button><button class="btn" data-act="drftforge" data-i="${i}">Forge +${forgeN(id)}</button></span><span class="dcap${DUO().coll[id] ? '' : ' new'}">${forgeTag(id)}</span></div>`).join('')}</div>
-    ${sfoot(`<div class="row eacts">${S.endless || S.rrAct === S.act ? '' : '<button class="btn rrb" data-act="drftreroll" aria-label="Reroll, once this act">Reroll</button>'}<button class="btn" data-act="drftskip">Pass</button></div>`)}</div>`;
+    ${faceBar()}<div class="drafts${d.length === 4 ? ' d4' : ''}${dSel() != null ? ' has-sel' : ''}">${d.map((id, i) => `<div class="cslot${dSel() === i ? ' sel' : ''}">${bigCard(id, 'drft', i)}<span class="dcap${DUO().coll[id] ? '' : ' new'}">${forgeTag(id)}</span></div>`).join('')}</div>
+    ${sfoot(`<div class="row eacts dno">${S.endless || S.rrAct === S.act ? '' : '<button class="btn rrb" data-act="drftreroll" aria-label="Reroll, once this act">Reroll</button>'}<button class="btn" data-act="drftskip">Pass</button></div><div class="row eacts dyes"><button class="btn dpass" data-act="drftskip">Pass</button><button class="btn dfg" data-act="drftforge" data-i="${dSel() || 0}">Forge +${forgeN(d[dSel() || 0])}</button><button class="btn pri dadd" data-act="drft" data-i="${dSel() || 0}">Add</button></div>`)}</div>`;
 }
 function vFate() { const L = S.fatePick || [];
   return `${topBar()}<div class="screen center"><h2>Choose a fate</h2><p class="dim small">One rule for this run.</p><div class="fates">${L.map(k => `<button class="btn fatec" data-act="fatepick" data-i="${k}"><b>${FATES[k].n}</b><span class="fg">${FATES[k].g}</span><span class="fc">${FATES[k].c}</span></button>`).join('')}<button class="fatenone" data-act="fatepick" data-i="">No fate</button></div></div>`; }
@@ -6720,7 +6814,7 @@ function vLoot() {
     const blocked = d.t === 'spell' && boon('stormheart');
     const art = d.t === 'card' || d.t === 'copies' ? `<span class="sstack" data-act="peek" data-i="${d.v}" role="button" aria-label="Read ${inf.n}">${archCard(lvl(CARDS[d.v].d, cLv(d.v)), 'demon', false, {cls: 'grid sback'})}${archCard(lvl(CARDS[d.v].a, cLv(d.v)), 'angel', false, {cls: 'grid sfront'})}</span>` : `<span class="sart">${dropArt(d)}</span>`;
     // one reward row: framed art (rarity glow behind it), rarity and type, a big name, one effect line, Take
-    return `<div class="rw r-${d.r}${blocked ? ' blocked' : ''}${d.t === 'card' || d.t === 'copies' ? ' iscard' : ''}" style="--i:${i}">
+    return `<div class="rw r-${d.r}${blocked ? ' blocked' : ''}${d.t === 'card' || d.t === 'copies' ? ' iscard' : ''}" style="--i:${i}"><i class="rwtint"></i>
       <span class="rwart">${d.r === 'legendary' ? '<i class="rwrays"></i>' : ''}${art}</span>
       <span class="rwtxt"><span class="rwrar">${RAR[d.r].n} · ${LTYPE[d.t]}</span><b class="rwname">${inf.n}</b><span class="rwdesc">${blocked ? 'Storm Heart: no spells' : inf.s}</span></span>
       ${blocked ? '' : `<button class="rwtake" data-act="ltake" data-i="${i}">Take</button>`}</div>`; }).join('');
@@ -6728,8 +6822,8 @@ function vLoot() {
   const head = fromChest ? `<div class="schest" style="--cc:${RRGB[top]}"><span class="crays"></span><span class="cglow"></span><img src="${ch.url}" alt=""></div>` : vista('chest', (intro ? 'pop' : '') + ' small');
   const rew = [S.lastGold ? `${coin()}<b>+${S.lastGold}</b> gold` : '', S.lastXp ? `<b>+${S.lastXp}</b> exp` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('');
   return `${topBar()}<div class="screen center spoils2${intro ? ' intro' : ''}">${head}<h2>${S.lootBoss ? 'The boss\'s hoard' : S.lootTitle || 'Spoils'}</h2>
-    <div class="srew">${rew}</div><p class="lootsub">${S.bountyNote ? '<span class="lucky">Bounty complete</span> · ' : ''}${(S.lootTakes || 1) > 1 && L.length > 1 ? `<span class="lucky">Lucky chest</span> · take two of ${L.length}` : L.length > 1 ? `Take one of ${L.length}` : 'Yours to take'}</p><i class="pg-split"></i>
-    <div class="rws">${cards}</div>
+    <div class="srew">${rew}</div><p class="lootsub">${S.bountyNote ? '<span class="lucky">Bounty complete</span> · ' : ''}${(S.lootTakes || 1) > 1 && L.length > 1 ? (S.lootTakes >= L.length ? 'Both are yours' : `Take ${S.lootTakes} of ${L.length}`) : L.length > 1 ? `Take one of ${L.length}` : 'Yours to take'}</p><i class="pg-split"></i>
+    <div class="rws${L.length === 1 ? ' one' : ''}">${cards}</div>
     ${sfoot('<button class="btn" data-act="lootleave">Pass</button>')}</div>`;
 }
 /* ---------- the merchant: spend gold mid-run to shape the deck ---------- */
@@ -6881,7 +6975,8 @@ const restHeal = () => { const p = P(); return Math.max(0, Math.min(Math.round((
 function vRest() { const p = P();
   if (S.restPick) return `${topBar()}<div class="screen">${vista('rest', 'small')}<h2 style="text-align:center">${S.restPick === 'up' ? 'Choose a card to sharpen' : 'Choose a card to let go'}</h2>${faceBar("this run only")}<i class="pg-split"></i><div class="cgrid q4">${p.deck.map((c, i) => bigCard(c.id, 'restpick', i, c.lv)).join('')}</div>${sfoot('<button class="btn" data-act="restback">Back</button>')}</div>`;
   const h = restHeal(), canUp2 = p.deck.some(canUp), canCut = p.deck.length > 6;
-  const opts = S.restDone ? `<p class="dim story">${S.msg}</p>` : `<div class="alist">${shopRow({icon: pxi('heart'), n: 'Rest', d: h ? `Heal ${h}` : 'Your wounds have closed', dim: !h, act: `<button class="abtn" data-act="rest" data-i="heal" ${h ? '' : 'disabled'}>Rest</button>`})}${shopRow({icon: pxi('plus'), n: 'Sharpen', d: '+1 level to a card in this run', dim: !canUp2, act: `<button class="abtn" data-act="rest" data-i="up" ${canUp2 ? '' : 'disabled'}>Pick</button>`})}${shopRow({icon: pxi('minus'), n: 'Let go', d: 'Remove a card from this run', dim: !canCut, act: `<button class="abtn" data-act="rest" data-i="cut" ${canCut ? '' : 'disabled'}>Pick</button>`})}</div>`;
+  const tile = (k, ic, n, d, ok) => `<button class="rtile rt-${k}" data-act="rest" data-i="${k}" ${ok ? '' : 'disabled'}><span class="rti">${pxi(ic)}</span><b>${n}</b><small>${d}</small></button>`; /* v0.158: three framed choices, not text rows */
+  const opts = S.restDone ? `<p class="dim story">${S.msg}</p>` : `<div class="rtiles">${tile('heal', 'heart', 'Rest', h ? `Heal <em>${h}</em>` : 'Wounds closed', h)}${tile('up', 'sword', 'Sharpen', '<em>+1</em> level to a card', canUp2)}${tile('cut', 'flame', 'Let go', 'Burn a card from this run', canCut)}</div>`;
   return `${topBar()}<div class="screen center">${vista('rest')}<h2>A dying fire</h2>${opts}${status()}${sfoot(`<button class="btn${S.restDone ? ' pri' : ''}" data-act="next">Walk on</button>`)}</div>`; }
 function vChance() {
   const ev = evx(S.ev), a = S.altar;
@@ -7654,7 +7749,7 @@ function vDeckCheck() {
     <div class="wstage nokit"><div class="wmid"><p class="wread">${read}</p>${sa && sd ? `<div class="wduo">${frontFig('angel', sa.url)}${frontFig('demon', sd.url)}</div>` : ''}${comp}</div></div>${anyc ? `<div class="wgear">${CURIO_SLOTS.map((k, n) => wSlot(k, K ? K.gear[n] : META.arm.eq[k], !!K)).join('')}</div>` : ''}
     ${!K && !S.endSel ? dreadRow() : ''}
     ${K ? deck + dailyPanel() : deck}
-    ${sfoot(`<button class="btn pri descend" data-act="begin" ${S.endSel || K ? (K && dailyDone() ? 'disabled' : '') : ok ? '' : 'disabled'}>${S.endSel ? 'Begin the rush' : K ? (dailyDone() ? 'Done for today' : 'Begin the Daily') : S.heatSel ? 'Descend · Dread ' + S.heatSel : 'Descend'}</button>`)}</div>`;
+    ${sfoot(`<button class="btn pri descend" data-act="begin" ${S.endSel || K ? (K && dailyDone() ? 'disabled' : '') : ok ? '' : 'disabled'}>${S.endSel ? 'Begin the rush' : K ? (dailyDone() ? 'Done for today' : 'Begin the Daily') : 'Descend'}</button>`)}</div>`;
 }
 // the pickers that open from Prepare your run
 function vPick(k) {
@@ -7966,7 +8061,8 @@ function vCodex() {
   const nS = DUO_DEF().spells.filter(x => META.seen.sp[x.id]).length, nE = liveFoes().filter(id => META.seen.en[id]).length, tE = liveFoes().length;
   const prog = (n, tot, lab) => `<div class="cprog"><span>${lab}</span><span class="cbar"><i style="width:${100 * n / tot}%"></i></span><b>${n} / ${tot}</b></div>`;
   let body;
-  if (t === 'cards') body = prog(nC, tC, 'Collected') + faceBar() + '<i class="pg-split"></i>' + `<div class="cgrid">${DUO_DEF().cards.map(id => DUO().coll[id] ? bigCard(id, 'peek', id) : cardBack(id)).join('')}</div>`;
+  if (t === 'cards') body = prog(nC, tC, 'Collected') + faceBar() + ['common', 'rare', 'epic', 'legendary'].map(r => { const ids = DUO_DEF().cards.filter(id => baseRar(id) === r); if (!ids.length) return ''; /* v0.158: one shelf per rarity, found cards first */
+    const got = ids.filter(id => DUO().coll[id]); return `<div class="cxrar r-${r}"><i class="cxgem"></i><b>${RAR[r].n}</b><span>${got.length} / ${ids.length}</span></div><div class="cgrid">${got.concat(ids.filter(id => !DUO().coll[id])).map(id => DUO().coll[id] ? bigCard(id, 'peek', id) : cardBack(id)).join('')}</div>`; }).join('');
   if (t === 'wall') body = vWall(prog);
   const spf = S.spf || 'angel';
   if (t === 'spells') body = prog(nS, DUO_DEF().spells.length, 'Found') + `<div class="dtabs sub">${['angel', 'demon'].map(f => `<button class="dtab${f === spf ? ' on' : ''}" data-act="spf" data-i="${f}">${FN(f)} spells</button>`).join('')}</div>` + '<i class="pg-split"></i><div class="cxgrid spgrid">' + DUO_DEF().spells.filter(x => x.f === spf).map(x => { const art = Pix.get('art-' + artFor(x.e) + '-' + artK(x.f)), got = META.seen.sp[x.id], img = art ? `<img class="${got ? '' : 'unseen'}" src="${art.url}" alt="">` : '';
@@ -8627,9 +8723,10 @@ function bondView(lv) { const L = lv.L, duo = META.duoSel || 'fallen', B = BONDS
   return `<div class="dlv tlv"><span class="dlvn">Level <b>${L}</b></span><span class="dlvb kbar"><i style="width:${Math.round(100 * lv.into / Math.max(1, lv.need))}%"></i></span><span class="dlvx">${lv.into} / ${lv.need}</span></div><i class="pg-split"></i>
     <p class="bondp">${B.length ? (S.p ? 'Locked during a run.' : 'Pick one of each pair.') : 'Cards build Tension. Switching pours it into your next card.'}</p>
     <div class="bonds">${rows.map(r => { const open = L >= r.lv;
-      if (r.n) return `<div class="bnd bten${open ? ' on' : ' lock'}"><div class="bndh"><span>Level ${r.lv}</span><b>Tension ${r.n}</b></div><small>${open ? 'Your chain holds ' + r.n + ' links' : 'Holds ' + r.n + ' links'}</small></div>`;
+      const node = `<span class="bnode">${open ? r.lv : pxi('lock')}</span>`; /* v0.158: each level is a medallion on the chain */
+      if (r.n) return `<div class="bnd bten${open ? ' on' : ' lock'}">${node}<div class="bbody"><div class="bndh"><b>Tension ${r.n}</b>${open ? '' : `<span>Level ${r.lv}</span>`}</div><div class="blinks">${Array.from({length: r.n}, () => '<i></i>').join('')}<small>${open ? 'Your chain holds ' + r.n + ' links' : 'Holds ' + r.n + ' links'}</small></div></div></div>`;
       const pk = bondPick(duo, r.lv);
-      return `<div class="bnd${open ? '' : ' lock'}${open && !pk ? ' due' : ''}"><div class="bndh"><span>Level ${r.lv}</span><b>${r.t.n}</b></div><div class="bndp">${r.t.o.map(o => `<button class="bopt${pk === o.id ? ' on' : ''}" data-act="bondpick" data-i="${r.lv}|${o.id}" ${open && !S.p ? '' : 'disabled'}>${ic(o)}<b>${o.n}</b><small>${o.d}</small></button>`).join('')}</div></div>`; }).join('')}</div>`; }
+      return `<div class="bnd${open ? ' on' : ' lock'}${open && !pk ? ' due' : ''}${pk ? ' picked' : ''}">${node}<div class="bbody"><div class="bndh"><b>${r.t.n}</b>${open ? '' : `<span>Level ${r.lv}</span>`}</div><div class="bndp">${r.t.o.map(o => `<button class="bopt${pk === o.id ? ' on' : pk ? ' off' : ''}" data-act="bondpick" data-i="${r.lv}|${o.id}" ${open && !S.p ? '' : 'disabled'}>${ic(o)}<b>${o.n}</b><small>${o.d}</small></button>`).join('<i class="bor">or</i>')}</div></div></div>`; }).join('')}</div>`; }
 function vTalents() {
   const t = S.ttab || 'account', lv = duoLevel(DUO().xp);
   const tabs = `<button class="dtab ${t === 'account' ? 'on' : ''}" data-act="ttab" data-i="account">Account${rdot(ACCT.some(atCan))}</button>` + Object.keys(DUOS).filter(duoOwned).map(id => `<button class="dtab ${t === 'duo' && id === META.duoSel ? 'on' : ''}" data-act="ttab" data-i="duo" data-d="${id}">${DUOS[id].n}${rdot(bondDue(id))}</button>`).join('');
@@ -8862,6 +8959,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.158', d: '14 Dec', n: ['Chests now hold one item, tinted by its rarity again. Bound fights and Dry Flasks give two.', 'Prepare: the duo stands centred, and raising Dread no longer moves the page.', 'Choosing a card: Add and Forge sit in the footer, and four cards fit neatly.', 'The fire: Rest, Sharpen and Let go are big framed choices.', 'Codex cards are shelved by rarity.', 'Duo talents hang on a chain, one medallion per level.']},
   {v: '0.157.2', d: '14 Dec', n: ['New screen shake: only the scene and backdrop shake now, the menus and your hand stay still, and every shake fades out smoothly.']},
   {v: '0.157.1', d: '11 Dec', n: ['Tapping a reward or omen now raises it in place instead of redrawing the page.', 'The screen shake no longer lands on the falling chest: the chest waits for a late finishing blow.']},
   {v: '0.157', d: '11 Dec', n: ['Setup cards now draw 1, and say what they doubled when it pays off', 'Cards they will boost glow with ×2; cards that would do nothing are dimmed and say why', 'A heal at full life gives block instead; mana at full draws a card', 'Energy and Heat gains, tripled Poison, Eternal Flame and Resisted hits all show on screen', 'Cards and boons: tap to raise, tap again to take. They fly to where they go', 'A new act opens with its title; gold, souls and life count up outside fights']},
@@ -9295,7 +9393,7 @@ const FX = (() => {
         add({type: i % 4 ? 'spark' : 'glow', x: cx + RND(-r.width * .25, r.width * .25), y: top, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900, dr: 1.5, s: RND(2, 4.5), life: RND(.7, 1.3), c: i % 5 === 0 ? cc : i % 3 ? '255,214,110' : '255,244,210', delay: RND(0, .12)}); }
       add({type: 'ring', x: cx, y: top, r0: 10, r1: r.width * 1.4, sq: .45, s: 4, c: cc, life: .6});
       add({type: 'glow', x: cx, y: top, s: r.width * 1.6, life: .5, c: '255,240,200', a: .8}); flash = {x: cx, y: top, c: '255,230,160', a: .35, k: 1.4};
-      if (S.lootTakes === 2) textAt('Lucky! Take two', cx, r.top - 40, '255,236,150', 22, {vy: -90, g: 30, vx: 0, glow: '255,180,60'});
+      if (S.lootTakes === 2) textAt('Two rewards', cx, r.top - 40, '255,236,150', 22, {vy: -90, g: 30, vx: 0, glow: '255,180,60'});
       if (!ev.quiet) textAt(({legendary: 'Legendary!', epic: 'Epic!', rare: 'Treasure!'})[ev.rar] || 'Spoils!', cx, r.top - 6, '255,240,200', 26, {vy: -110, g: 40, vx: 0, glow: cc}); }
     else if (ev.k === 'ecast' && r) { for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, d = rw * .75;
         add({type:'glow', x:cx + Math.cos(a) * d, y:cy + Math.sin(a) * d * .8, vx:-Math.cos(a) * d * 2.2, vy:-Math.sin(a) * d * 1.8, dr:2, s:RND(2, 4), life:.5, c:COL.cast}); }
@@ -10061,7 +10159,7 @@ const ACT = {
   nextact: () => nextAct(),
   enote: d => { const [i, k] = d.i.split(':'), e = F().en[+i], x = e && foeNotes(e)[+k]; if (x) toast(x.t.replace(/<[^>]+>/g, '')); },
   etrtip: d => { const [k, v] = d.i.split(':'), n = Math.abs(+v), fm = k === 'holy' ? 'angel' : 'demon'; toast(+v > 0 ? `Weak to ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} extra damage to it.` : `Resists ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} less damage to it.`); },
-  drft: d => { const i = +d.i; if (dSel() !== i) { SEL.d = {of: S.draft, i}; return markSel('.drafts', '.cslot', (el, k) => k === i); } SEL.d = null; rewardFx(i, '.menubtn'); takeDraft(i); }, drftforge: d => { S.confirm = null; SEL.d = null; takeDraft(+d.i, true); }, drftskip: () => { S.draft = null; afterLoot(); }, bpick: d => { if (bSel() !== d.i) { SEL.b = {of: S.boonPick, i: d.i}; return markSel('.boons', '.boonc', el => el.dataset.i === d.i); } SEL.b = null; rewardFx(d.i, '.boonbar'); takeBoon(d.i); }, boons: () => { S.sheet = 'boons'; render(); },
+  drft: d => { const i = +d.i; if (dSel() !== i) { SEL.d = {of: S.draft, i}; markSel('.drafts', '.cslot', (el, k) => k === i); const fy = $app.querySelector('.dyes'); if (fy) { fy.querySelectorAll('[data-i]').forEach(b => { b.dataset.i = i; }); fy.querySelector('.dfg').textContent = 'Forge +' + forgeN(S.draft[i]); } return; } /* the footer becomes Pass · Forge · Add for the raised card */ SEL.d = null; rewardFx(i, '.menubtn'); takeDraft(i); }, drftforge: d => { S.confirm = null; SEL.d = null; takeDraft(+d.i, true); }, drftskip: () => { S.draft = null; afterLoot(); }, bpick: d => { if (bSel() !== d.i) { SEL.b = {of: S.boonPick, i: d.i}; return markSel('.boons', '.boonc', el => el.dataset.i === d.i); } SEL.b = null; rewardFx(d.i, '.boonbar'); takeBoon(d.i); }, boons: () => { S.sheet = 'boons'; render(); },
   pickburn: d => { S.burnPick = +d.i; S.trade = null; render(); }, unpick: () => { S.burnPick = null; S.trade = null; render(); }, burn: () => burn(), htrade: () => hoodTrade(), htake: d => hoodTake(+d.i), chance: chance,
   altpick: d => altarDo(d.i), altseal: altarSeal,
   scalepick: d => { const p = P(), c = p.deck[+d.i]; if (!c || !S.scale) return; const n = faceOf(c.id, c.lv, S.face || 'angel').e.n; if (S.scale === 'cut') { p.deck.splice(+d.i, 1); S.msg = `The pan rises. ${n} is gone from this run.`; if (S.cut2) { S.cut2 = 0; S.msg = `${n} is cut away. One more.`; render(); return; } } else if (S.scale[0] === 'u') { const up = S.scale === 'up2' ? 2 : 1; if (up === 2) hurt(8); runUp(c, up); S.msg = `Sparks fly. ${n} rises to level ${c.lv}.`; } else { p.deck.push({id: c.id, u: ++uid, lv: c.lv}); p.maxHp -= 6; p.hp = Math.min(p.hp, p.maxHp); S.msg = `The pan sinks. A second ${n} joins your deck. 6 max life lost.`; } S.scale = null; render(); },
