@@ -3061,7 +3061,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.162-test'; // bump for every build you send to testers
+const VERSION = '0.162.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3744,8 +3744,7 @@ function takeBoon(id) { gainBoon(id);
   if (then === 'doors' && S.extraOmen) { S.extraOmen = 0; return offerBoon('Choose a second omen', 'doors'); }
   if (then === 'doors') { S.screen = 'doors'; render(); } else if (then === 'event') { S.screen = 'chance'; S.msg = BOONS.find(b => b.id === id).n + ' is yours for this run.'; render(); } else afterLoot(); }
 /* ---------- the card draft: after an elite, the Gatekeeper or a boss, add one of three cards to this run's deck (a copy if you own it) ---------- */
-const DRAFT_RAR = ['common', 'rare'], FORGE_N = {common: 3, rare: 2}; // epics and legendaries only ever come from chests
-const forgeN = id => FORGE_N[baseRar(id)] || 1;
+const DRAFT_RAR = ['common', 'rare']; // epics and legendaries only ever come from chests
 function draftPicks() { const DR = S.lastKind && S.lastKind !== 'fight' ? DRAFT_RAR.concat('epic') : DRAFT_RAR, pool = poolIds().filter(id => DR.includes(baseRar(id))), owned = pool.length >= 3 ? pool : Object.keys(DUO().coll).filter(id => DR.includes(baseRar(id))), /* v0.159: drafts offer what's outside your base, Pact and shelf */ fresh = DUO_DEF().pool.filter(id => !DUO().coll[id] && DR.includes(baseRar(id))), out = []; /* hard fights can offer epics */
   const N = 3 + (AT('keeneye') ? 1 : 0) - (fate('lean') ? 1 : 0); for (let k = 0; k < N && out.length < N; k++) { const src = fresh.length && Math.random() < (S.lastKind === 'fight' ? .5 : .2) ? fresh : owned; const c = shuffle(src.filter(id => !out.includes(id)))[0]; if (c) out.push(c); }
   const pt = S.daily ? [] : [...new Set(curDeck().flatMap(cardTags))], fits = id => cardTags(id).some(t => pt.includes(t)); /* one choice grows the Pact's build */
@@ -9064,6 +9063,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.162.1', d: '15 Dec', n: ['Tidy-up, nothing you will notice']},
   {v: '0.162', d: '15 Dec', n: ['A card offer after every won fight, or Pass', 'Card offers no longer give Forge copies: Add it, or bank a new card in the Codex', 'Forge copies come from chests: 3 in a fight chest, and 3 more in every elite, gate and boss chest']},
   {v: '0.161.5', d: '15 Dec', n: ['Bigger Info button on the Market companion']},
   {v: '0.161.4', d: '15 Dec', n: ['Worn gear glows in its rarity colour']},
@@ -10262,7 +10262,7 @@ const ACT = {
   nextact: () => nextAct(),
   enote: d => { const [i, k] = d.i.split(':'), e = F().en[+i], x = e && foeNotes(e)[+k]; if (x) toast(x.t.replace(/<[^>]+>/g, '')); },
   etrtip: d => { const [k, v] = d.i.split(':'), n = Math.abs(+v), fm = k === 'holy' ? 'angel' : 'demon'; toast(+v > 0 ? `Weak to ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} extra damage to it.` : `Resists ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} less damage to it.`); },
-  drft: d => { const i = +d.i; if (dSel() !== i) { SEL.d = {of: S.draft, i}; markSel('.drafts', '.cslot', (el, k) => k === i); const fy = $app.querySelector('.dyes'); if (fy) { fy.querySelectorAll('[data-i]').forEach(b => { b.dataset.i = i; }); fy.querySelector('.dfg').hidden = !!DUO().coll[S.draft[i]]; } return; } /* the footer becomes Pass · Forge · Add for the raised card */ SEL.d = null; rewardFx(i, '.menubtn'); takeDraft(i); }, drftforge: d => { S.confirm = null; SEL.d = null; takeDraft(+d.i, true); }, drftskip: () => { S.draft = null; afterLoot(); }, bpick: d => { if (bSel() !== d.i) { SEL.b = {of: S.boonPick, i: d.i}; return markSel('.boons', '.boonc', el => el.dataset.i === d.i); } SEL.b = null; rewardFx(d.i, '.boonbar'); takeBoon(d.i); }, boons: () => { S.sheet = 'boons'; render(); },
+  drft: d => { const i = +d.i; if (dSel() !== i) { SEL.d = {of: S.draft, i}; markSel('.drafts', '.cslot', (el, k) => k === i); const fy = $app.querySelector('.dyes'); if (fy) { fy.querySelectorAll('[data-i]').forEach(b => { b.dataset.i = i; }); fy.querySelector('.dfg').hidden = !!DUO().coll[S.draft[i]]; } return; } /* the footer becomes Pass · Codex (new cards) · Add for the raised card */ SEL.d = null; rewardFx(i, '.menubtn'); takeDraft(i); }, drftforge: d => { S.confirm = null; SEL.d = null; takeDraft(+d.i, true); }, drftskip: () => { S.draft = null; afterLoot(); }, bpick: d => { if (bSel() !== d.i) { SEL.b = {of: S.boonPick, i: d.i}; return markSel('.boons', '.boonc', el => el.dataset.i === d.i); } SEL.b = null; rewardFx(d.i, '.boonbar'); takeBoon(d.i); }, boons: () => { S.sheet = 'boons'; render(); },
   pickburn: d => { S.burnPick = +d.i; S.trade = null; render(); }, unpick: () => { S.burnPick = null; S.trade = null; render(); }, burn: () => burn(), htrade: () => hoodTrade(), htake: d => hoodTake(+d.i), chance: chance,
   altpick: d => altarDo(d.i), altseal: altarSeal,
   scalepick: d => { const p = P(), c = p.deck[+d.i]; if (!c || !S.scale) return; const n = faceOf(c.id, c.lv, S.face || 'angel').e.n; if (S.scale === 'cut') { p.deck.splice(+d.i, 1); S.msg = `The pan rises. ${n} is gone from this run.`; if (S.cut2) { S.cut2 = 0; S.msg = `${n} is cut away. One more.`; render(); return; } } else if (S.scale[0] === 'u') { const up = S.scale === 'up2' ? 2 : 1; if (up === 2) hurt(8); runUp(c, up); S.msg = `Sparks fly. ${n} rises to level ${c.lv}.`; } else { p.deck.push({id: c.id, u: ++uid, lv: c.lv}); p.maxHp -= 6; p.hp = Math.min(p.hp, p.maxHp); S.msg = `The pan sinks. A second ${n} joins your deck. 6 max life lost.`; } S.scale = null; render(); },
@@ -10447,7 +10447,7 @@ const runInfo = () => S && S.p ? {mode: S.daily ? 'daily' : S.endless ? 'endless
 { const er = endRun; endRun = function (won) { try { const f = S.f, h = S.hurt || {}; const how = won ? 'won' : S.p && S.p.hp > 0 ? 'quit' : 'died'; Stats.send('run_end', Object.assign(runInfo(), {won: won ? 1 : 0, how, killer: how === 'died' ? (h.by || S.lastFoe || '') : '', why: how === 'died' ? String(h.why || '').slice(0, 60) : '', fight: f ? f.kind : '', foes: f ? f.en.map(e => e.id).join(' ') : '', turn: f ? f.turn : '', fights: S.rs ? Object.values(S.rs).reduce((a, b) => a + (+b || 0), 0) : '', deckIds: S.p ? S.p.deck.map(c => c.id + ':' + c.lv).join(' ') : ''})); } catch (e) {} return er.apply(this, arguments); }; }
 { const wf = winFight; winFight = function () { try { const f = F(); Stats.send('fight', Object.assign(runInfo(), {kind: f.kind, foes: f.en.map(e => e.id).join(' '), turns: f.turn, hpLost: f.hp0 != null ? f.hp0 - P().hp : ''})); } catch (e) {} return wf.apply(this, arguments); }; }
 { const sf = startFight; startFight = function () { const out = sf.apply(this, arguments); try { if (S.f) S.f.hp0 = P().hp; } catch (e) {} return out; }; }
-{ const td = takeDraft; takeDraft = function (i, forge) { try { Stats.send('pick', {kind: 'card', offered: (S.draft || []).join(' '), took: (S.draft || [])[i] || '', forge: forge ? 1 : 0, act: S.act || 1, step: S.step || 0}); } catch (e) {} return td.apply(this, arguments); }; }
+{ const td = takeDraft; takeDraft = function (i, forge) { try { Stats.send('pick', {kind: 'card', offered: (S.draft || []).join(' '), took: (S.draft || [])[i] || '', codex: forge ? 1 : 0, act: S.act || 1, step: S.step || 0}); } catch (e) {} return td.apply(this, arguments); }; }
 { const ds = ACT.drftskip; if (ds) ACT.drftskip = function () { try { Stats.send('pick', {kind: 'card', offered: (S.draft || []).join(' '), took: '', act: S.act || 1, step: S.step || 0}); } catch (e) {} return ds.apply(this, arguments); }; }
 { const tb = takeBoon; takeBoon = function (id) { try { Stats.send('pick', {kind: 'boon', offered: (S.boonPick || []).join(' '), took: id, act: S.act || 1, step: S.step || 0}); } catch (e) {} return tb.apply(this, arguments); }; }
 { const tk = ACT.tutskip; ACT.tutskip = function () { try { Stats.send('tutorial', {done: 0, step: S.tut || 0}); } catch (e) {} return tk.apply(this, arguments); }; }
