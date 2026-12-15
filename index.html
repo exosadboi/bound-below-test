@@ -3077,7 +3077,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.165.1-test'; // bump for every build you send to testers
+const VERSION = '0.166-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3548,6 +3548,10 @@ const COSMETICS = [
   {id:'frame-ashen', type:'frame', frame:'ashen', n:'Ashen frames', d:'Grey, burnt-out card frames', souls:600},
   {id:'frame-gilt', type:'frame', frame:'gilt', n:'Gilt frames', d:'Old gold card frames', souls:600},
   {id:'frame-moon', type:'frame', frame:'moon', n:'Moonsilver frames', d:'Cold silver card frames', earn:{n:'Win a Weekly Trial', have:() => DAILY().wkWins || 0, need:1}},
+  {id:'frame-rust', type:'frame', frame:'rust', n:'Rust frames', d:'Old iron, eaten red', earn:{n:'Reach level 45 with any duo', have:() => maxDuoLv(), need:45}},
+  {id:'frame-ghost', type:'frame', frame:'ghost', n:'Ghost frames', d:'Pale, cold, half there', earn:{n:'Reach level 50 with any duo', have:() => maxDuoLv(), need:50}},
+  {id:'frame-royal', type:'frame', frame:'royal', n:'Royal frames', d:'Deep violet and rose', earn:{n:'Reach level 55 with any duo', have:() => maxDuoLv(), need:55}},
+  {id:'frame-sunfire', type:'frame', frame:'sunfire', n:'Sunfire frames', d:'White-hot gold', earn:{n:'Reach level 60 with any duo', have:() => maxDuoLv(), need:60}},
   {id:'frame-verdigris', type:'frame', frame:'verdigris', n:'Verdigris frames', d:'Green, weathered bronze card frames', earn:{n:'Win 25 runs', have:() => META.wins || 0, need:25}},
 ];
 // duos sold as expansions; each also has a free unlock challenge. 'soon' ones are previews until their content ships.
@@ -4354,12 +4358,13 @@ const stp = (l, a, every) => a + Math.floor(((l || 1) - 1) / every), gstp = (id,
 const gs = (id, base, per) => eqd(id) ? base + per * (ilv(id) - 1) : 0;      // e.g. gs('reliquary', 6, 2): +6 life, +2 per item level
 const gsr = (id, base, per) => Math.round(gs(id, base, per));
 const dropIL = k => Math.max(1, Math.min(40, 2 * (S.act || 1) - 1 + Math.floor(hRew() * .75) + (k === 'boss' || k === 'guardian' ? 1 : 0) + (S.endless ? Math.floor((S.round || 0) / 3) : 0)));
-const heatCap = () => DUO().heatMax || 0;
+const heatCap = () => DUO().heatMax || 0, DREAD_MILES = [5, 10, 15, 20], maxDread = () => Math.max(0, ...Object.values(META.duo || {}).map(d => (d.heatMax || 0) - 1)); // heatMax n means Dread n-1 was cleared
 const shopIL = () => Math.max(1, Math.min(30, Math.max(...Object.keys(DUOS).map(id => (META.duo[id] && META.duo[id].acts) || 1)) + Math.floor(Math.max(...Object.values(META.duo).map(d => d.heatMax || 0)) / 2)));
 const ilCost = (x, l) => Math.round(x.cost * (1 + .3 * (l - 1)));
 // gear text at a given item level: {n} placeholders are filled by x.sc(l)
 const gT = (x, l) => x.tl ? x.tl(l || 1) : x.t;
 function lvCost(L) { return L <= 10 ? 40 + L : 40 + 4 * L; } /* the first 10 levels come quickly; after that each one costs a little more */
+const maxDuoLv = () => Math.max(1, ...Object.values(META.duo || {}).map(d => duoLevel(d.xp || 0).L)), MAST_IDS = ['frame-rust', 'frame-ghost', 'frame-royal', 'frame-sunfire']; // mastery: a frame every 5 levels past 40
 function duoLevel(xp) { let L = 1, need = lvCost(1); while (xp >= need) { xp -= need; L++; need = lvCost(L); } return {L, into: xp, need}; }
 const earned = () => duoLevel(DUO().xp).L - 1;
 const healMult = () => (1 - bX('heal') / 100) * (hz(14) ? .75 : 1) * (pen('starve') ? .67 : 1);
@@ -5188,7 +5193,7 @@ function winFight() {
   if (k === 'boss' && !S.daily && !S.endless && S.act >= actsOpen() && actsOpen() < 3) { DUO().acts = actsOpen() + 1; S.actUnlocked = DUO().acts; save(); }
   if (finalAct) {
     if (!S.heat && heatCap() < 1) { DUO().heatMax = 1; S.unlocked = 1; }
-    else if (hRew() && S.heat === heatCap()) { const p0 = penOpen(); DUO().heatMax++; S.unlocked = heatCap(); if (penOpen() > p0) S.penNew = PENANCE.slice(p0, penOpen()).map(x => x.n); } }
+    else if (hRew() && S.heat === heatCap()) { const p0 = penOpen(); DUO().heatMax++; S.unlocked = heatCap(); if (DREAD_MILES.includes(S.heat)) S.dreadMile = S.heat; if (penOpen() > p0) S.penNew = PENANCE.slice(p0, penOpen()).map(x => x.n); } }
   S.lootBoss = finalAct; S.actBoss = k === 'boss' && !finalAct; S.elite = k === 'elite'; S.fromFight = true; S.lastKind = k; S.boonNext = S.endless ? k === 'boss' : k === 'elite'; /* v0.137: omens only at the start and from elites */ /* omens only at the start of a run, after elites, and at the start of each act */
   S.picks = null; S.spellPick = null; S.spellNew = null; S.lootSel = null;
   S.chV = null;
@@ -5490,7 +5495,7 @@ function endRun(won) {
   /* forge copies from play: your three most-played cards each gain one, and a win gives the most-played one more */
   if (!S.daily && !FAST) { const C = DUO().coll, top = Object.entries(S.plays || {}).filter(([id]) => C[id]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
     S.copyGain = []; void top; } /* v0.137: copies come only from forge picks and chests, not from play */
-  S.lvBefore = duoLevel(DUO().xp).L; DUO().xp += S.xp; S.lvAfter = duoLevel(DUO().xp).L; if (!voided) META.runs++; if (won) META.wins++; if (!S.endless) { S.prevBest = META.best || 0; META.best = Math.max(META.best || 0, depth); } save();
+  const mlv0 = maxDuoLv(); S.lvBefore = duoLevel(DUO().xp).L; DUO().xp += S.xp; S.lvAfter = duoLevel(DUO().xp).L; S.mastNew = COSMETICS.filter(c => MAST_IDS.includes(c.id) && mlv0 < c.earn.need && maxDuoLv() >= c.earn.need).map(c => c.n); if (!voided) META.runs++; if (won) META.wins++; if (!S.endless) { S.prevBest = META.best || 0; META.best = Math.max(META.best || 0, depth); } save();
   if (!won && !S.daily && !S.endless && S.p) { const seen = {}; DUO().echo = S.p.deck.slice().sort((a, b) => (b.lv || 1) - (a.lv || 1)).map(c => c.id).filter(id => !seen[id] && (seen[id] = 1) && baseRar(id) !== 'legendary').slice(0, 3); }
   if (!won && S.lastFoe && !S.endless) { const D = STATS().deaths; D[S.lastFoe] = (D[S.lastFoe] || 0) + 1; }
   if (S.endless) STATS().bestRound = Math.max(STATS().bestRound || 0, S.endScore || 0);
@@ -5923,7 +5928,8 @@ const CardFace = (() => {
   // a cosmetic frame recolours the painted frame by brightness (dark panels stay); a card at the top rank gets a gold edge round its outline
   const FRAME_RAMP = {obsidian: ['#07060a', '#141228', '#3a2050', '#7a4ab0', '#e0c8ff'], bone: ['#16131b', '#4e4554', '#9a8a6a', '#e4d8bc', '#fffaf0'],
     blood: ['#0e0406', '#2a0c0e', '#7a1c18', '#d4442f', '#ffaa60'], verdigris: ['#06100e', '#12302a', '#2a6a58', '#5ab090', '#c8f0d8'],
-    ashen: ['#07060a', '#2a2430', '#4e4554', '#8a8090', '#d8d4dc'], gilt: ['#0e0a06', '#3a2c18', '#8a6e34', '#e8cf86', '#fff1c8'], moon: ['#05080e', '#16202e', '#3e5a78', '#9ec4e8', '#f0f8ff']}, FCACHE = {};
+    ashen: ['#07060a', '#2a2430', '#4e4554', '#8a8090', '#d8d4dc'], gilt: ['#0e0a06', '#3a2c18', '#8a6e34', '#e8cf86', '#fff1c8'], moon: ['#05080e', '#16202e', '#3e5a78', '#9ec4e8', '#f0f8ff'],
+    rust: ['#0c0604', '#2e1608', '#6e3214', '#c06a2a', '#f4c08a'], ghost: ['#06080a', '#1c2a2e', '#4a6a6e', '#a8d4d0', '#f0fffc'], royal: ['#08040e', '#2a0a3a', '#6a1a6e', '#c84aa0', '#ffd0f0'], sunfire: ['#0e0602', '#4a1a04', '#b4520a', '#ffb02a', '#fff6c8']}, FCACHE = {};
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   function frameImg(fk, rar, fr, mx) { const im = IMG[fk + rar] || IMG[fk + 'common']; const ramp = FRAME_RAMP[fr]; if (!ramp && !mx) return im; const key = fk + rar + (ramp ? fr : '') + (mx ? '*' : ''); if (FCACHE[key]) return FCACHE[key];
     const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, w, h), p = d.data;
@@ -8179,6 +8185,10 @@ const LORE = [
   {n: "The Hollow King", ok: () => META.seen.en.hollow, hint: "A king who sealed his other half in the abbey ice. Without it, he is armour around nothing.", t: "A king who sealed his other half in the abbey ice so he could rule alone. Without it he went hollow: a crown and armour around nothing. The monks keep vigil over the half he left behind."},
   {n: "The Fallen Star", ok: () => META.seen.en.starfall, hint: "A light that tried to go down alone and fell through every gate at once. It still thinks it can climb back alone.", t: "The light that tried to descend alone and fell through every gate at once, burning out the sky above the Abyss on the way down. It still believes it can climb back without anyone."},
   {n: "Ember & Rime", ok: () => duoOwned('ember'), hint: "A wildfire and a winter. Ember wants change; Rime wants nothing to move. Together they make steam.", t: "A wildfire and a winter, bound for a crime neither will name. Ember wants everything to burn and change; Rime wants everything kept exactly as it was. Between them they make steam, and neither can make it alone."},
+  {n: "The Dark Notices", ok: () => maxDread() >= 5, hint: "Clear Dread 5.", t: "Deep enough, and the dark stops ignoring you. It starts to keep count of the pairs who come back."},
+  {n: "The Binder's Eye", ok: () => maxDread() >= 10, hint: "Clear Dread 10.", t: "The Binder watches few pairs this closely. It wants to know what keeps the two of you from cutting the chain."},
+  {n: "Old Chains", ok: () => maxDread() >= 15, hint: "Clear Dread 15.", t: "Down here lie the chains of every pair who came this far. Most were cut from the inside."},
+  {n: "Nothing Deeper", ok: () => maxDread() >= 20, hint: "Clear Dread 20.", t: "There is no deeper fear left to show you. For the first time, the dark is the one that waits to see what you will do."},
   {n: "Paladin & Necromancer", ok: () => true, t: "A knight who destroys the dead, chained to one who raises them. Somewhere further back in the dark."},
 ];
 function vLore() {
@@ -9112,6 +9122,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.166', d: '15 Dec', n: ['Dread milestones: clearing Dread 5, 10, 15 and 20 each opens a new Codex page', 'Mastery: a new card frame at levels 45, 50, 55 and 60 (Rust, Ghost, Royal, Sunfire)']},
   {v: '0.165.1', d: '15 Dec', n: ['Card offers: the back card no longer covers the rules, flipping never shifts the page, no Forge copy counts']},
   {v: '0.165', d: '15 Dec', n: ['Card offers deal in as two-sided stacks: swipe a stack, or tap the card behind, to see its other side', 'Weekly Trial: one seed all week, 3 twists, unlimited tries, its own board. Win one for Moonsilver frames', 'The daily offering forgives one missed day a week']},
   {v: '0.164', d: '15 Dec', n: ['Big hits are judged against the target; the last kill lands hardest', 'Plain gold collects itself; about 1 in 6 fight chests holds something better', 'Unused potions you found carry to your next run', 'New sounds for chests, Forge and level-ups', 'Epic chests break open their own way', 'Omens have Take and No omen buttons', 'Venture Forth opens Prepare on your last mode', 'Fixed: elite chests no longer add a second copy to your run deck']},
@@ -9265,7 +9276,7 @@ function vEnd() {
   const lv = duoLevel(DUO().xp), toNext = Math.max(0, lv.need - lv.into), el = S.endT ? (Date.now() - S.endT) / 1000 : 9, fresh = el < 3 && !FAST, up = S.lvAfter > S.lvBefore;
   const from = up ? 0 : Math.max(0, Math.round(100 * (lv.into - (S.xp || 0)) / Math.max(1, lv.need))), pct = Math.round(100 * lv.into / Math.max(1, lv.need));
   const pend = META.opened && !S.daily && (META.openRun || 0) < (META.runs || 0) ? PLACE_ORDER.find(k => !META.opened[k] && CAMP_PLACES[k].cond()) : null;
-  const opened = [pend && PLACE_OPEN[pend], S.actUnlocked && `Act ${ROMAN[S.actUnlocked]} opens. Your next run goes deeper.`, S.unlocked && (S.unlocked === 1 ? 'Dread unlocked. Turn it up on your next Campaign.' : 'Dread ' + S.unlocked + ' unlocked.'), S.penNew && 'Penance: ' + S.penNew.join(', '), S.potKept && `${S.potKept === 1 ? 'A potion' : S.potKept + ' potions'} you found wait${S.potKept === 1 ? 's' : ''} for your next run.`].filter(Boolean);
+  const opened = [pend && PLACE_OPEN[pend], S.actUnlocked && `Act ${ROMAN[S.actUnlocked]} opens. Your next run goes deeper.`, S.unlocked && (S.unlocked === 1 ? 'Dread unlocked. Turn it up on your next Campaign.' : 'Dread ' + S.unlocked + ' unlocked.'), S.penNew && 'Penance: ' + S.penNew.join(', '), S.dreadMile && `Dread ${S.dreadMile} conquered. A new page in the Codex.`, ...(S.mastNew || []).map(n => n + ' earned. Wear them from Looks.'), S.potKept && `${S.potKept === 1 ? 'A potion' : S.potKept + ' potions'} you found wait${S.potKept === 1 ? 's' : ''} for your next run.`].filter(Boolean);
   const V = VENG(), vf = V && FOES[V.id];
   const cnt = n => `<span data-cnt="${n}">${fresh ? Math.round(n * Math.min(1, Math.max(0, (el - .5) / .7))) : n}</span>`, er = (k, html) => html ? `<div class="er" style="--d:${(.15 + .3 * k).toFixed(2)}s">${html}</div>` : '';
   return `<div class="screen center endscr end2${won ? ' won' : ''}${fresh ? ' fresh' : ''}" style="--el:${el.toFixed(2)}s">${top}<h1 class="title endtitle ${won ? 'won' : 'lost'}">${won ? 'Grace <span>Kept</span>' : 'You <span>Fell</span>'}</h1>
