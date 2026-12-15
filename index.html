@@ -2808,7 +2808,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 
 /* v0.158 draft: Add and Forge live in the footer, so raising a card never moves the grid; four cards get a roomier 2×2 */
 #app .screen:has(.drafts.has-sel) .eacts.dno,#app .screen:not(:has(.drafts.has-sel)) .eacts.dyes{display:none!important}
-.eacts.dyes{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:8px}
+.eacts.dyes{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:8px} .eacts.dyes:has(.dfg[hidden]){grid-template-columns:1fr 1.6fr}
 .eacts.dyes .btn{min-height:48px;padding:0 6px}
 #app .drafts.d4{grid-template-columns:repeat(2,minmax(0,min(150px,calc((100vh - 380px) / 3.5))));justify-content:center;gap:20px 30px;margin:auto 0}
 #app .drafts.d4 .cslot{width:auto;padding-top:6px}
@@ -3061,7 +3061,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.161.5-test'; // bump for every build you send to testers
+const VERSION = '0.162-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3753,10 +3753,10 @@ function draftPicks() { const DR = S.lastKind && S.lastKind !== 'fight' ? DRAFT_
   const lop = id => LOPSIDED.includes(id); out.forEach((id, k) => { if (lop(id) && out.slice(0, k).some(lop)) { const c = shuffle(owned.filter(x => !lop(x) && !out.includes(x)))[0]; if (c) out[k] = c; } }); /* one lopsided card per offer */
   return out; }
 const LOPSIDED = ['mcrown', 'wrathub', 'blindfaith', 'pwall', 'redmoon', 'oathbrk', 'er_nova', 'er_perma', 'er_kheart', 'er_gdebt'];
-// the pick: a card either joins this run's deck, or goes to the Forge as copies. A card you don't own yet is unlocked either way
+// the pick: a card joins this run's deck, or (a card you don't own yet) unlocks in the Codex without joining. v0.162: no Forge copies from picks; copies come from chests
 function takeDraft(i, forge) { const id = S.draft && S.draft[i]; if (!id) return;
   let c = DUO().coll[id]; if (!c) { c = DUO().coll[id] = newColl(id); S.newCards++; }
-  if (forge) { const n = forgeN(id); c.c += n; S.copies += n; save(); S.draft = null; return afterLoot(); }
+  if (forge) { save(); S.draft = null; return afterLoot(); } /* Codex: unlocked above, not added */
   save(); P().deck.push({id, u: ++uid, lv: cLv(id)}); S.draft = null; afterLoot(); }
 /* ---------- statuses: buffs and debuffs on the player (p.st) and on enemies (e.st) ----------
    Each is {v: strength, t: turns left (0 = until used up), f: form lock}. They tick at the start of the holder's turn.
@@ -5168,7 +5168,7 @@ function afterLoot() { S.loot = null; S.lootBack = null; S.bountyNote = 0; if (S
   if (S.endless) { if (S.fromFight && !S.drafted) { S.drafted = true; S.draft = libPicks(); if (S.draft.length) { S.screen = 'draft'; return render(); } }
     if (S.boonNext) { S.boonNext = false; return offerBoon('A boon for the next round', 'next'); }
     return nextRound(); }
-  if (S.fromFight && !S.drafted && S.lastKind !== 'fight') { S.drafted = true; S.draft = draftPicks(); if (S.draft.length) { S.screen = 'draft'; return render(); } } /* v0.137: new cards come from elites, gatekeepers and bosses */
+  if (S.fromFight && !S.drafted) { S.drafted = true; S.draft = draftPicks(); if (S.draft.length) { S.screen = 'draft'; return render(); } } /* v0.162: a card offer after every won fight; elites, gatekeepers and bosses can offer epics */
   if (S.boonNext) { S.boonNext = false; return offerBoon(S.lastKind === 'elite' ? 'Take a trophy' : 'A new act: choose an omen', 'next'); }
   if (S.actBoss) { S.actBoss = false; S.screen = 'act'; return render(); }
   nextStep(); }
@@ -5208,7 +5208,7 @@ function makeDrop(r, taken) {
 function smallChest() { /* v0.137: a normal fight's chest: gold or forge copies, take one */
   const dk = [...new Set((P() ? P().deck : []).map(c => c.id))].filter(id => DUO().coll[id] && cRank(id) < cardMax(id)), id = dk.length ? dk[rnd(dk.length)] : null;
   const out = [{r: 'common', t: 'gold', v: gold((25 + rnd(16)) * (1 + 0.1 * (S.heat || 0)))}];
-  if (id) out.push({r: 'rare', t: 'copies', v: id, n: 2 + (compOn('wolf') ? 1 : 0)}); else out.push({r: 'common', t: 'gold', v: gold(20)});
+  if (id) out.push({r: 'rare', t: 'copies', v: id, n: 3 + (compOn('wolf') ? 1 : 0)}); /* v0.162: was 2; picks no longer give copies */ else out.push({r: 'common', t: 'gold', v: gold(20)});
   const b = S.doorBon; S.doorBon = null; /* the door's promise is a third choice */
   if (b === 'gold') { out[0].v += gold(45 * (1 + .1 * (S.heat || 0))); out[0].pr = 1; }
   else if (b === 'pot' && P().pots.length < 3 && !fate('bare')) out.push({r: 'rare', t: 'pot', v: 'hma'[rnd(3)], pr: 1});
@@ -5219,7 +5219,9 @@ function smallChest() { /* v0.137: a normal fight's chest: gold or forge copies,
    a small chest is forge copies or gold, a big one its rarest roll */
 function rollLoot(k) { const small = k === 'fight' && !(F() && F().bound) && !S.endless, L = rollLoot3(k), n = (fate('bare') && !small) || (F() && F().bound) ? 2 : 1; /* a bound fight pays double: two rewards, both yours */ if (L.length <= n) return L;
   const pr = L.filter(d => d.pr), rest = small ? (L.find(d => d.t === 'copies') && Math.random() < .6 ? L.filter(d => d.t === 'copies') : L.filter(d => d.t === 'gold')) : L;
-  return pr.concat(rest.filter(d => !pr.includes(d))).slice(0, n); }
+  return pr.concat(rest.filter(d => !pr.includes(d))).slice(0, n).concat(small || S.endless ? [] : bigCopies()); }
+/* v0.162: elite, gatekeeper and boss chests also hold 3 Forge copies of a card in your run deck (not at max rank) */
+function bigCopies() { const dk = [...new Set((P() ? P().deck : []).map(c => c.id))].filter(id => DUO().coll[id] && cRank(id) < cardMax(id)); return dk.length ? [{r: 'rare', t: 'copies', v: dk[rnd(dk.length)], n: 3 + (compOn('wolf') ? 1 : 0)}] : []; }
 function rollLoot3(k) {
   if (k === 'fight' && !(F() && F().bound) && !S.endless) return smallChest();
   const n = 3 + (fate('bare') ? 1 : 0), out = [];
@@ -6921,7 +6923,7 @@ function vDraft() {
   const d = S.draft || [];
   return `${topBar()}<div class="screen center"><h2>Choose a card</h2>
     ${faceBar()}<div class="drafts${d.length === 4 ? ' d4' : ''}${dSel() != null ? ' has-sel' : ''}">${d.map((id, i) => `<div class="cslot${dSel() === i ? ' sel' : ''}">${bigCard(id, 'drft', i)}<span class="dcap${DUO().coll[id] ? '' : ' new'}">${forgeTag(id)}</span></div>`).join('')}</div>
-    ${sfoot(`<div class="row eacts dno">${S.endless || S.rrAct === S.act ? '' : '<button class="btn rrb" data-act="drftreroll" aria-label="Reroll, once this act">Reroll</button>'}<button class="btn" data-act="drftskip">Pass</button></div><div class="row eacts dyes"><button class="btn dpass" data-act="drftskip">Pass</button><button class="btn dfg" data-act="drftforge" data-i="${dSel() || 0}">Forge +${forgeN(d[dSel() || 0])}</button><button class="btn pri dadd" data-act="drft" data-i="${dSel() || 0}">Add</button></div>`)}</div>`;
+    ${sfoot(`<div class="row eacts dno">${S.endless || S.rrAct === S.act ? '' : '<button class="btn rrb" data-act="drftreroll" aria-label="Reroll, once this act">Reroll</button>'}<button class="btn" data-act="drftskip">Pass</button></div><div class="row eacts dyes"><button class="btn dpass" data-act="drftskip">Pass</button><button class="btn dfg" data-act="drftforge" data-i="${dSel() || 0}"${DUO().coll[d[dSel() || 0]] ? ' hidden' : ''}>Codex</button><button class="btn pri dadd" data-act="drft" data-i="${dSel() || 0}">Add</button></div>`)}</div>`;
 }
 function vFate() { const L = S.fatePick || [];
   return `${topBar()}<div class="screen center"><h2>Choose a fate</h2><p class="dim small">One rule for this run.</p><div class="fates">${L.map(k => `<button class="btn fatec" data-act="fatepick" data-i="${k}"><b>${FATES[k].n}</b><span class="fg">${FATES[k].g}</span><span class="fc">${FATES[k].c}</span></button>`).join('')}<button class="fatenone" data-act="fatepick" data-i="">No fate</button></div></div>`; }
@@ -9062,6 +9064,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.162', d: '15 Dec', n: ['A card offer after every won fight, or Pass', 'Card offers no longer give Forge copies: Add it, or bank a new card in the Codex', 'Forge copies come from chests: 3 in a fight chest, and 3 more in every elite, gate and boss chest']},
   {v: '0.161.5', d: '15 Dec', n: ['Bigger Info button on the Market companion']},
   {v: '0.161.4', d: '15 Dec', n: ['Worn gear glows in its rarity colour']},
   {v: '0.161.3', d: '14 Dec', n: ['Quitting a run before winning a fight no longer pays souls or counts as a run']},
@@ -10259,7 +10262,7 @@ const ACT = {
   nextact: () => nextAct(),
   enote: d => { const [i, k] = d.i.split(':'), e = F().en[+i], x = e && foeNotes(e)[+k]; if (x) toast(x.t.replace(/<[^>]+>/g, '')); },
   etrtip: d => { const [k, v] = d.i.split(':'), n = Math.abs(+v), fm = k === 'holy' ? 'angel' : 'demon'; toast(+v > 0 ? `Weak to ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} extra damage to it.` : `Resists ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} less damage to it.`); },
-  drft: d => { const i = +d.i; if (dSel() !== i) { SEL.d = {of: S.draft, i}; markSel('.drafts', '.cslot', (el, k) => k === i); const fy = $app.querySelector('.dyes'); if (fy) { fy.querySelectorAll('[data-i]').forEach(b => { b.dataset.i = i; }); fy.querySelector('.dfg').textContent = 'Forge +' + forgeN(S.draft[i]); } return; } /* the footer becomes Pass · Forge · Add for the raised card */ SEL.d = null; rewardFx(i, '.menubtn'); takeDraft(i); }, drftforge: d => { S.confirm = null; SEL.d = null; takeDraft(+d.i, true); }, drftskip: () => { S.draft = null; afterLoot(); }, bpick: d => { if (bSel() !== d.i) { SEL.b = {of: S.boonPick, i: d.i}; return markSel('.boons', '.boonc', el => el.dataset.i === d.i); } SEL.b = null; rewardFx(d.i, '.boonbar'); takeBoon(d.i); }, boons: () => { S.sheet = 'boons'; render(); },
+  drft: d => { const i = +d.i; if (dSel() !== i) { SEL.d = {of: S.draft, i}; markSel('.drafts', '.cslot', (el, k) => k === i); const fy = $app.querySelector('.dyes'); if (fy) { fy.querySelectorAll('[data-i]').forEach(b => { b.dataset.i = i; }); fy.querySelector('.dfg').hidden = !!DUO().coll[S.draft[i]]; } return; } /* the footer becomes Pass · Forge · Add for the raised card */ SEL.d = null; rewardFx(i, '.menubtn'); takeDraft(i); }, drftforge: d => { S.confirm = null; SEL.d = null; takeDraft(+d.i, true); }, drftskip: () => { S.draft = null; afterLoot(); }, bpick: d => { if (bSel() !== d.i) { SEL.b = {of: S.boonPick, i: d.i}; return markSel('.boons', '.boonc', el => el.dataset.i === d.i); } SEL.b = null; rewardFx(d.i, '.boonbar'); takeBoon(d.i); }, boons: () => { S.sheet = 'boons'; render(); },
   pickburn: d => { S.burnPick = +d.i; S.trade = null; render(); }, unpick: () => { S.burnPick = null; S.trade = null; render(); }, burn: () => burn(), htrade: () => hoodTrade(), htake: d => hoodTake(+d.i), chance: chance,
   altpick: d => altarDo(d.i), altseal: altarSeal,
   scalepick: d => { const p = P(), c = p.deck[+d.i]; if (!c || !S.scale) return; const n = faceOf(c.id, c.lv, S.face || 'angel').e.n; if (S.scale === 'cut') { p.deck.splice(+d.i, 1); S.msg = `The pan rises. ${n} is gone from this run.`; if (S.cut2) { S.cut2 = 0; S.msg = `${n} is cut away. One more.`; render(); return; } } else if (S.scale[0] === 'u') { const up = S.scale === 'up2' ? 2 : 1; if (up === 2) hurt(8); runUp(c, up); S.msg = `Sparks fly. ${n} rises to level ${c.lv}.`; } else { p.deck.push({id: c.id, u: ++uid, lv: c.lv}); p.maxHp -= 6; p.hp = Math.min(p.hp, p.maxHp); S.msg = `The pan sinks. A second ${n} joins your deck. 6 max life lost.`; } S.scale = null; render(); },
