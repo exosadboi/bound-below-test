@@ -272,8 +272,8 @@ svg.ic{width:1em;height:1em;fill:currentColor;vertical-align:-.12em;flex:none}
 .drafts:not(.dealt) .cslot{animation:deal1 .42s cubic-bezier(.2,1.3,.4,1) calc(var(--dd,0s) - var(--el,0s)) backwards}
 .drafts .cslot:nth-child(2){--dd:.12s}.drafts .cslot:nth-child(3){--dd:.24s}.drafts .cslot:nth-child(4){--dd:.36s}
 @keyframes deal1{from{transform:translate(0,70vh) rotate(-14deg) scale(.6);opacity:0}60%{opacity:1}}
-.cstack{position:relative;align-self:stretch;padding:14px 0 0 12px;touch-action:pan-y} .drafts .cslot .cline{position:relative;z-index:2;margin-top:10px} .drafts .cslot.sel .cback .acb{filter:none}
-.cstack .cback{position:absolute!important;left:0;top:0;width:calc(100% - 12px)!important;filter:brightness(.55) saturate(.7);z-index:0;transform:rotate(-6deg);transform-origin:100% 100%}
+.cstack{position:relative;isolation:isolate;align-self:stretch;padding:14px 0 0 12px;touch-action:pan-y} .drafts .cslot .cline{position:relative;z-index:2;margin-top:10px;min-height:3.75em} .drafts .cslot.sel .cback .acb{filter:none}
+.cstack .cback{position:absolute!important;left:0;top:0;width:calc(100% - 12px)!important;filter:brightness(.55) saturate(.7);z-index:0;transform:rotate(-6deg);transform-origin:0 100%}
 .cstack .cfront{position:relative;z-index:1;width:100%!important}
 .cstack.sw .cfront{animation:dswf .26s ease-out}.cstack.sw .cback{animation:dswb .26s ease-out}
 @keyframes dswf{from{transform:translate(-12px,-14px) rotate(-6deg);filter:brightness(.55)}}
@@ -3077,7 +3077,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.165-test'; // bump for every build you send to testers
+const VERSION = '0.165.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -6965,7 +6965,7 @@ function vDraft() {
   const stack = (id, i) => { const fr = sideOf(i), bk = fr === 'angel' ? 'demon' : 'angel';
     return `<div class="cstack${swi === i ? ' sw' : ''}" data-i="${i}">${archCard(faceOf(id, 0, bk).e, bk, false, {act: 'dflip', i, cls: 'grid cback', name: 1}).replace('<button ', `<button aria-label="Show the ${FN(bk)} side" `)}${archCard(faceOf(id, 0, fr).e, fr, false, {act: 'drft', i, cls: 'grid cfront', name: 1})}</div>`; };
   return `${topBar()}<div class="screen center"><h2>Choose a card</h2>
-    ${faceBar()}<div class="drafts${d.length === 4 ? ' d4' : ''}${dSel() != null ? ' has-sel' : ''}${deal}">${d.map((id, i) => `<div class="cslot${dSel() === i ? ' sel' : ''}">${stack(id, i)}${cardLine(id, 0, sideOf(i))}${META.runs || !DUO().coll[id] ? `<span class="dcap${DUO().coll[id] ? '' : ' new'}">${forgeTag(id)}</span>` : ''}</div>`).join('')}</div>
+    ${faceBar()}<div class="drafts${d.length === 4 ? ' d4' : ''}${dSel() != null ? ' has-sel' : ''}${deal}">${d.map((id, i) => `<div class="cslot${dSel() === i ? ' sel' : ''}">${stack(id, i)}${cardLine(id, 0, sideOf(i))}${DUO().coll[id] ? '' : `<span class="dcap new">${forgeTag(id)}</span>`}</div>`).join('')}</div>
     ${sfoot(`<div class="row eacts dno">${S.endless || S.rrAct === S.act ? '' : '<button class="btn rrb" data-act="drftreroll" aria-label="Reroll, once this act">Reroll</button>'}<button class="btn" data-act="drftskip">Pass</button></div><div class="row eacts dyes"><button class="btn dpass" data-act="drftskip">Pass</button><button class="btn dfg" data-act="drftforge" data-i="${dSel() || 0}"${DUO().coll[d[dSel() || 0]] ? ' hidden' : ''}>Codex</button><button class="btn pri dadd" data-act="drft" data-i="${dSel() || 0}">Add</button></div>`)}</div>`;
 }
 function vFate() { const L = S.fatePick || [];
@@ -9112,6 +9112,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.165.1', d: '15 Dec', n: ['Card offers: the back card no longer covers the rules, flipping never shifts the page, no Forge copy counts']},
   {v: '0.165', d: '15 Dec', n: ['Card offers deal in as two-sided stacks: swipe a stack, or tap the card behind, to see its other side', 'Weekly Trial: one seed all week, 3 twists, unlimited tries, its own board. Win one for Moonsilver frames', 'The daily offering forgives one missed day a week']},
   {v: '0.164', d: '15 Dec', n: ['Big hits are judged against the target; the last kill lands hardest', 'Plain gold collects itself; about 1 in 6 fight chests holds something better', 'Unused potions you found carry to your next run', 'New sounds for chests, Forge and level-ups', 'Epic chests break open their own way', 'Omens have Take and No omen buttons', 'Venture Forth opens Prepare on your last mode', 'Fixed: elite chests no longer add a second copy to your run deck']},
   {v: '0.163', d: '15 Dec', n: ['The end screen plays in, shows what opened at camp and your next goal; details behind a tap', 'Your first runs always pay at least 15 souls, and a talent\'s first rank costs 40', 'Offered cards show their rules in one line', 'The first fight teaches enemy intent and Block first; Ult and Judgement/Sin wait until fight 3', 'Event choices never cut off their drawback']},
