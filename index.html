@@ -2531,7 +2531,7 @@ body.calm #fx{z-index:0} /* dust drifts behind the text, not over it */
 #app .gbtn.goff{font:400 12px/1 var(--head,inherit);text-transform:uppercase;letter-spacing:.5px;color:#e2c676;padding:0 6px} #app .grow.sv.locked .gbtn.goff{opacity:1}
 #app .cslots.big .cslot2 b{font-size:13px;letter-spacing:.1em} #app .cslots.big .cslot2 small{font-size:13px} #app .cslots.big .cslot2 .cbox{position:relative;width:64px;height:64px} #app .cslots.big .cslot2 .cbox img{width:48px}
 #app .cslot2 .cbox img.ghost{opacity:.45;filter:grayscale(1) brightness(1.1)} #app .cslot2 .scnt{position:absolute;right:-6px;top:-8px;min-width:20px;height:20px;padding:0 4px;display:grid;place-items:center;background:#0b090e;box-shadow:0 0 0 1px #c2a050;border-radius:10px;font:400 13px/1 var(--num);font-style:normal;color:#f2d48a}
-#app .grow.eq{gap:8px} #app .grow.eq .gpick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;color:inherit} #app .grow.eq.worn{background:rgba(226,198,118,.06)} #app .grow.eq.poor .gtx{opacity:.6}
+#app .grow.eq{gap:8px} #app .grow.eq .gpick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;color:inherit} #app .grow.eq.poor .gtx{opacity:.6}
 #app .curios .sslot b,#app .curios .sslot small{font-size:13px}
 #app .grow.eq .gbtn{font:400 12px/1 var(--head,inherit);text-transform:uppercase;letter-spacing:.5px;padding:0 8px}
 #app .spgrid .etile img{width:56%;height:auto;image-rendering:pixelated;margin:auto 0 0} #app .spgrid .etile b{font-size:12px;text-align:center;line-height:1.1} #app .spgrid .etile.sp-angel b{color:var(--holy)} #app .spgrid .etile.sp-demon b{color:#ff8f7a} #app .spgrid .spm{position:absolute;top:3px;right:3px;font:400 12px/1 var(--num);font-style:normal;color:#bcd4ff;background:#0d0b12;padding:2px 4px;border-radius:3px}
@@ -2931,13 +2931,13 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .armory .gtile .gslot{display:none} #app .armory .grow.eq .gtile{overflow:hidden} #app .armory .grow.eq .gtile img{width:72px;height:72px;margin:-10px;max-width:none}
 #app .armory .glist{display:grid;gap:6px;padding-left:0}
 #app .armory .grow.eq{padding:8px 10px;border:8px solid transparent;border-image:var(--k-t-common) 10 / 8px stretch;background:#15111a!important;box-shadow:none}
-#app .armory .grow.eq.worn{border-image-source:var(--k-t-legendary);background:radial-gradient(70% 90% at 15% 50%,rgba(242,212,138,.12),transparent 70%),#1a1510!important}
 #app .armory .grow.eq.poor{filter:brightness(.8)}
 #app .alink[data-act="compinfo"]{min-height:46px!important;height:auto!important;min-width:46px!important;display:inline-flex;align-items:center;justify-content:center} /* the Market's wandering-companion Info link was 36x32 */
 /* v0.161.4: the worn row glows in its own rarity colour */
 #app .armory .grow.eq.worn{--rc:158,152,168} #app .armory .grow.eq.worn.r-rare{--rc:79,143,224} #app .armory .grow.eq.worn.r-epic{--rc:172,110,240} #app .armory .grow.eq.worn.r-legendary{--rc:255,150,40}
 #app .armory .grow.eq.worn{border-image-source:var(--k-t-common);background:linear-gradient(rgba(var(--rc),.3),rgba(var(--rc),.16)),#15111a!important;background-clip:padding-box!important;box-shadow:none} /* whole worn box takes its rarity colour */
 #app .armory .grow.eq.worn.r-rare{border-image-source:var(--k-t-rare)} #app .armory .grow.eq.worn.r-epic{border-image-source:var(--k-t-epic)} #app .armory .grow.eq.worn.r-legendary{border-image-source:var(--k-t-legendary)}
+#app .arow[data-rar]{--rc:158,152,168} #app .arow.on[data-rar]{background:linear-gradient(rgba(var(--rc),.3),rgba(var(--rc),.16)),#15111a} #app .arow[data-rar=rare]{--rc:79,143,224} #app .arow[data-rar=epic]{--rc:172,110,240} #app .arow[data-rar=legendary]{--rc:255,150,40} /* Prepare gear picker: worn row in its rarity colour, like the Gear page */
 #app .armory .gnew{font-size:10px;vertical-align:middle}
 #app .armory .sslot{gap:4px;padding:10px 4px 8px;border:8px solid transparent;border-image:var(--k-t-common) 10 / 8px stretch;background:#15111a}
 #app .armory .sslot.full{border-image-source:var(--k-t-rare);background:radial-gradient(85% 55% at 50% 30%,rgba(79,143,224,.2),transparent 72%),#15111a}
@@ -3070,7 +3070,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.167.1-test'; // bump for every build you send to testers
+const VERSION = '0.167.2-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -8910,7 +8910,7 @@ function gearRows(list, slots, empty) {
     return `<p class="aslot-h">${s}</p>` + mine.map(x => {
       const on = META.arm.eq[s] === x.id;
       const act = `<button class="abtn ${on ? 'eqd' : 'eq'}" data-act="equip" data-i="${x.id}">${on ? '✓ Equipped' : 'Equip'}</button>`;
-      return shopRow({icon: sprite(gearIcon(x)), n: x.n, d: fw(gT(x, ilv(x.id))), on, act}); }).join(''); }).join('');
+      return shopRow({icon: sprite(gearIcon(x)), n: x.n, d: fw(gT(x, ilv(x.id))), on, act, attr: on ? ` data-rar="${gRar(x.id)}"` : ''}); }).join(''); }).join('');
   return out || `<div class="aempty">${empty}</div>`;
 }
 // market rows: everything for sale, owned things marked
@@ -9101,6 +9101,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.167.2', d: '16 Dec', n: ['The gear picker on Prepare shows worn gear in its rarity colour too']},
   {v: '0.167.1', d: '16 Dec', n: ['Worn gear boxes now fill with their rarity colour']},
   {v: '0.167', d: '16 Dec', n: ['Chests: choose one of up to 3 rewards. Tap to raise, then Take. Bound fights and Dry Flasks still give two', 'Chests give Forge copies, never new cards. Every card you are offered joins the Codex, so the Codex button is gone', 'Toll now counts all life lost since your last turn, enemy hits included', 'The Merchant sells 3 cards, never a legendary', 'Spoils tint no longer bleeds past the frame corners', 'Clearer fate wording: Marked for Death, Dry Flasks']},
   {v: '0.166.3', d: '16 Dec', n: ['Daily and Weekly Trial: the same seed now really gives everyone the same run', 'The daily offering no longer resets on the day the clocks change']},
