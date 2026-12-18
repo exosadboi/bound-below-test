@@ -3071,7 +3071,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.172-test'; // bump for every build you send to testers
+const VERSION = '0.173-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3302,7 +3302,7 @@ const FOES = {
   gravewarden: {n:'The Gravewarden',hp:232,final:1,title:'Who Buries the Faithful',moves:[{k:'atk',v:17,st:['frail',1,2]},{k:'cast',fx:'summon',sum:'husk'},{k:'charge',v:29,sig:'Last Rites',brkF:'demon'},{k:'blk',v:14,st:['ward',4,3],veil:'angel'},{k:'big',v:26,vf:{angel:34,demon:18}}],
     p2:{n:'The dead answer', line:'The earth splits. Every grave he dug empties at once.', tug:3, summon:['husk'], moves:[{k:'cast',fx:'summon',sum:'husk'},{k:'atk',v:20},{k:'charge',v:33,sig:'Mass Burial'},{k:'big',v:27}]}},
   ashchoir: {n:'The Ash Choir',hp:220,final:1,title:'Who Sing the City Down',moves:[{k:'cast',fx:'rally',st:['might',3,3]},{k:'atk',v:16,st:['burn',3,2]},{k:'charge',v:30,sig:'Hymn of Cinders',st:['burn',4,3],brkF:'angel'},{k:'cast',fx:'smother',st:['frail',1,2],veil:'demon'},{k:'big',v:25,vf:{demon:32,angel:18}}],
-    p2:{n:'The choir screams', line:'The voices rise into one note. The air itself catches fire.', aura:['burn',2,1], str:1, moves:[{k:'atk',v:19,st:['burn',3,3]},{k:'charge',v:35,sig:'Crescendo'},{k:'cast',fx:'rally',st:['might',4,3]},{k:'big',v:27}]}},
+    p2:{n:'The choir screams', line:'The voices rise into one note. The air catches fire.', aura:['burn',2,1], str:1, moves:[{k:'atk',v:19,st:['burn',3,3]},{k:'charge',v:35,sig:'Crescendo'},{k:'cast',fx:'rally',st:['might',4,3]},{k:'big',v:27}]}},
   drowned: {n:'The Drowned Bishop',hp:240,final:1,title:'Who Preaches Under the Bog',moves:[{k:'cast',fx:'blight',st:['poison',4]},{k:'atk',v:17,st:['weak',1,2]},{k:'charge',v:28,sig:'Undertow',st:['poison',6],brkF:'angel'},{k:'blk',v:16,st:['thorns',3,2],veil:'demon'},{k:'big',v:25,vf:{demon:32,angel:18}}],
     p2:{n:'The water rises', line:'Black water floods in. He walks on it. You do not.', tug:3, aura:['poison',1], moves:[{k:'atk',v:19,st:['poison',3]},{k:'charge',v:32,sig:'Drown the Faithful',st:['poison',6]},{k:'blk',v:18},{k:'big',v:26}]}},
   abbess: {n:'The Bell Abbess',hp:215,final:1,title:'Who Rings the Midnight Bell',moves:[{k:'cast',fx:'knell',st:['doom',12,2]},{k:'atk',v:16,st:['frail',1,2]},{k:'charge',v:29,sig:'Midnight Toll',brkF:'demon'},{k:'blk',v:18,veil:'angel'},{k:'big',v:25,vf:{angel:32,demon:18}}],
@@ -4388,7 +4388,7 @@ const save = () => { try { localStorage.setItem('fallen-grace', JSON.stringify(M
 if (META.souls == null) { META.souls = Math.floor((META.gold || 0) / 4); delete META.gold; } // v7: gold became per-run; account savings convert to souls
 // crash catcher: keep the last few errors for bug reports, save progress, and tell the player calmly
 function logErr(msg, where) { try { const L = META.errs || (META.errs = []); L.push({t: Date.now(), v: VERSION, m: String(msg).slice(0, 300), w: String(where || '').slice(0, 200), scr: (typeof S !== 'undefined' && S && S.screen) || '?'});
-  if (L.length > 10) L.splice(0, L.length - 10); save(); if (typeof toast === 'function') toast('Something went wrong. Your progress is saved. You can send a report from Options.'); } catch (e) {} }
+  if (L.length > 10) L.splice(0, L.length - 10); save(); if (typeof toast === 'function') toast('Something went wrong. Your progress is saved. Send a report from Options.'); } catch (e) {} }
 window.addEventListener('error', e => logErr(e.message, (e.filename || '').split('/').pop() + ':' + e.lineno));
 window.addEventListener('unhandledrejection', e => { const m = e.reason && (e.reason.message || e.reason); if (/audio device|NotAllowedError|AbortError/i.test(String(m))) return; logErr(m, 'promise'); });
 function copyText(t) { try { navigator.clipboard.writeText(t); } catch (e) {} try { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } catch (e) {} }
@@ -5381,7 +5381,7 @@ const EVENTS = {
     {l:'Rest among the shelves', d:'Heal 10', go: () => 'You doze among the pages. Healed ' + heal(10) + '.'}]},
   duel: {n:'The Challenger', t:'A knight blocks the road. "Face me, and take what I guard."', o:[
     {l:'Accept the duel', d:'Fight an elite for its chest and a trophy', go: () => { startFight('elite'); }}]},
-  pact: {n:'The Pact', pic:'confessor', t:'A voice in the dark offers you something old and terrible, for a price that never ends.', o:[
+  pact: {n:'The Pact', pic:'confessor', t:'A voice in the dark offers you something old and terrible. You will pay for it every fight.', o:[
     {l:'Sign it', d:'Choose a legendary card. Lose 3 life at the start of every fight this run', go: () => { const L = DUO_DEF().pool.filter(id => isLeg(id) && !P().deck.some(x => x.id === id)); if (!L.length) return 'The voice falls silent.'; S.boons = (S.boons || []).concat('pactdebt'); S.picks = shuffle(L).slice(0, 3); S.screen = 'reward'; }},
     {l:'Walk away', d:'Lose 6 life', go: () => { hurt(6); return 'Its voice follows you out. 6 life lost.'; }}]},
   marked: {n:'The Marked Path', pic:'watcher', t:'Fresh claw marks lead deeper. Whatever made them is waiting for you.', o:[
@@ -5393,7 +5393,7 @@ const EVENTS = {
   stray: {n:'The Stray', pic:'hood', t:'A stranger offers to trade companions for the road ahead.', need: () => !!S.comp, o:[
     {l:'Trade', d:'Swap your companion for a random one this run', go: () => { const o = Object.keys(COMPANIONS).filter(k => k !== S.comp && (!COMPANIONS[k].duo || COMPANIONS[k].duo === DUO_DEF().id)); if (!o.length) return 'No one takes the deal.'; S.comp = shuffle(o)[0]; P().echoes = 0; return COMPANIONS[S.comp].n + ' joins you for the rest of the run.'; }},
     {l:'Keep yours', d:'Pay 20 gold, or lose 6 life', go: () => { if (S.gold >= 20) { S.gold -= 20; return 'You pay the stranger to go. 20 gold.'; } hurt(6); return 'The stranger takes it out of you. 6 life lost.'; }}]},
-  bloodmoon: {off:1, n:'The blood moon', t:'The sky turns red. Your blood sings.', o:[
+  bloodmoon: {off:1, n:'The blood moon', t:'The sky turns red. Your blood runs hot.', o:[
     {l:'Bathe in it', d:'+6 max life, lose 10 life', ok: () => P().hp > 10, go: () => { P().maxHp += 6; hurt(10); return 'Your heart beats harder. +6 max life.'; }}]},
   wellspring: {off:1, n:'A mana spring', t:'Blue light pools between the stones.', o:[
     {l:'Drink deep', d:'Restore all your mana', go: () => { P().mana = P().maxMana; return 'Your mind clears. Mana restored.'; }},
@@ -5435,10 +5435,10 @@ const EVENTS = {
   frozenfont: {n:'The Frozen Font', place:'abbey', need: () => biome() === BIOMES.abbey, t:'Holy water, frozen mid-pour. Something glints under the ice.', o:[
     {l:'Break the ice', d:'Lose 6 life. Temper a card for this run', ok: () => P().hp > 6 && P().deck.some(canUp), go: () => { hurt(6); S.scale = 'up'; }},
     {l:'Pray', d:'Restore all your mana', go: () => { P().mana = P().maxMana; return 'The cold clears your head. Mana restored.'; }}]},
-  watcher: {off:1, n:'The Watcher', place:'abyss', need: () => biome() === BIOMES.abyss, t:'Red eyes open in the stone. It has been waiting for you.', o:[
+  watcher: {off:1, n:'The Watcher', place:'abyss', need: () => biome() === BIOMES.abyss, t:'Red eyes open in the stone. They follow you across the room.', o:[
     {l:'Meet its eyes', d:'Fight an elite for a rare or better', go: () => { startFight('elite'); F().bell = 1; }},
     {l:'Bow your head', d:'Lose 6 life, take 40 gold', ok: () => P().hp > 6, go: () => { hurt(6); const g = gold(40); S.gold += g; S.goldRun = (S.goldRun || 0) + g; save(); return 'The eyes close. ' + g + ' gold lies at its feet.'; }}]},
-  echo: {n:'Echo of a Lost Run', need: () => !S.daily && (DUO().echo || []).length > 0, t:'Your own bones. You died here last time, or somewhere very like it.', o:[
+  echo: {n:'Echo of a Lost Run', need: () => !S.daily && (DUO().echo || []).length > 0, t:'Your own bones. You died here last time, or somewhere just like it.', o:[
     {l:'Take what it kept', d:'Choose a card from your last lost run', go: () => { S.draft = (DUO().echo || []).slice(0, 3); S.screen = 'draft'; }},
     {l:'Bury it', d:'Heal 10', go: () => 'You cover the bones. It feels like rest. Healed ' + heal(10) + '.'}]},
 };
@@ -6968,7 +6968,7 @@ function vDraft() {
     return `<div class="cstack${swi === i ? ' sw' : ''}" data-i="${i}">${archCard(faceOf(id, 0, bk).e, bk, false, {act: 'dflip', i, cls: 'grid cback', name: 1}).replace('<button ', `<button aria-label="Show the ${FN(bk)} side" `)}${archCard(faceOf(id, 0, fr).e, fr, false, {act: 'drft', i, cls: 'grid cfront', name: 1})}</div>`; };
   return `${topBar()}<div class="screen center"><h2>Choose a card</h2>
     <div class="drafts${d.length === 4 ? ' d4' : ''}${dSel() != null ? ' has-sel' : ''}${deal}">${d.map((id, i) => `<div class="cslot${dSel() === i ? ' sel' : ''}">${stack(id, i)}${cardLine(id, 0, sideOf(i))}${DUO().coll[id] ? '' : `<span class="dcap new">${forgeTag(id)}</span>`}</div>`).join('')}</div>
-    ${sfoot(`<div class="row eacts dno">${S.endless || S.rrAct === S.act ? '' : '<button class="btn rrb" data-act="drftreroll" aria-label="Reroll, once this act">Reroll</button>'}<button class="btn" data-act="drftskip">Pass</button></div><div class="row eacts dyes"><button class="btn dpass" data-act="drftskip">Pass</button><button class="btn pri dadd" data-act="drft" data-i="${dSel() || 0}">Add</button></div>`)}</div>`;
+    ${sfoot(`<div class="row eacts dno">${S.endless || S.rrAct === S.act ? '' : '<button class="btn rrb" data-act="drftreroll" aria-label="Reroll, once this act">Reroll</button>'}<button class="btn" data-act="drftskip">Skip</button></div><div class="row eacts dyes"><button class="btn dpass" data-act="drftskip">Skip</button><button class="btn pri dadd" data-act="drft" data-i="${dSel() || 0}">Add</button></div>`)}</div>`;
 }
 function vFate() { const L = S.fatePick || [];
   return `${topBar()}<div class="screen center"><h2>Choose a fate</h2><p class="dim small">One rule for this run.</p><div class="fates">${L.map(k => `<button class="btn fatec" data-act="fatepick" data-i="${k}">${FATE_PIC[k] ? `<img class="ftar" src="${FATE_PIC[k]}" alt="">` : ''}<span class="ftx"><b>${FATES[k].n}</b><span class="fg">${FATES[k].g}</span><span class="fc">${FATES[k].c}</span></span></button>`).join('')}<button class="fatenone" data-act="fatepick" data-i="">No fate</button></div></div>`; }
@@ -6995,7 +6995,7 @@ function vLoot() {
   return `${topBar()}<div class="screen center spoils2${intro ? ' intro' : ''}">${head}<h2>${S.lootBoss ? 'The boss\'s hoard' : S.lootTitle || 'Spoils'}</h2>
     <div class="srew">${rew}</div><p class="lootsub">${S.bountyNote ? '<span class="lucky">Bounty complete</span> · ' : ''}${(S.lootTakes || 1) > 1 && L.length > 1 ? (S.lootTakes >= L.length ? 'Both are yours' : `Take ${S.lootTakes} of ${L.length}`) : L.length > 1 ? `Take one of ${L.length}` : 'Yours to take'}</p><i class="pg-split"></i>
     <div class="rws${L.length === 1 ? ' one' : ''}${chosen && (S.lootTakes || 1) === 1 ? ' has-sel' : ''}">${cards}</div>
-    ${sfoot(`<div class="row eacts lno"><button class="btn" data-act="lootleave">Pass</button></div><div class="row eacts lyes"><button class="btn" data-act="lootleave">Pass</button><button class="btn pri" data-act="ltake" data-i="${sel || 0}">Take</button></div>`)}</div>`;
+    ${sfoot(`<div class="row eacts lno"><button class="btn" data-act="lootleave">Skip</button></div><div class="row eacts lyes"><button class="btn" data-act="lootleave">Skip</button><button class="btn pri" data-act="ltake" data-i="${sel || 0}">Take</button></div>`)}</div>`;
 }
 /* ---------- the merchant: spend gold mid-run to shape the deck ---------- */
 const shopPrice = b => Math.round(b * (fate('hoard') ? 1.3 : 1) * (1 + .25 * ((S.act || 1) - 1)) * (hz(12) ? 1.25 : 1) * (S && S.comp === 'imp' ? .85 : 1));
@@ -7051,7 +7051,7 @@ const ACH = [ /* v0.137: old mark rewards fold into souls at load (1 mark = 30 s
   {id:'end10', n:'Unbroken', d:'Clear 10 Endless rounds', sl:50, mk:1, p:() => [STATS().bestRound || 0, 10]},
   {id:'end25', n:'Undying', d:'Clear 25 Endless rounds', sl:150, mk:4, p:() => [STATS().bestRound || 0, 25]},
   {id:'daily', n:'Daily Devotion', d:'Finish 7 Daily Descents', sl:40, p:() => [DAILY().runs || 0, 7]},
-  {id:'faith', n:'Faithful', d:'Claim seven daily offerings in a row', sl:40, p:() => [(META.login || {}).weeks || 0, 1]},
+  {id:'faith', n:'Faithful', d:'Claim every daily offering for a week', sl:40, p:() => [(META.login || {}).weeks || 0, 1]},
   {id:'shift', n:'Turncoat', d:'Switch form 1000 times', sl:40, p:() => [STATS().switches || 0, 1000]},
   {id:'ilvl10', n:'Armed to the Teeth', d:'Own 8 pieces of gear', sl:50, mk:1, p:() => [ARM.filter(x => META.arm.own[x.id]).length, 8]},
 ];
@@ -7101,7 +7101,7 @@ function vJournal() { const t = S.jtab || 'bty', got = META.ach || {}, n = ACH.f
     body = body.replace('<i class="pg-split"></i>', '<i class="pg-split"></i><div class="achgrid">') + '</div>'; }
   if (t === 'hist') { const H = META.hist || [];
     body = H.length ? '<div class="achgrid">' + H.map(h => `<div class="ach${h.won ? ' done' : ''}"><span class="achi">${h.won ? pxi('trophy') : pxi('skull')}</span><span class="acht"><b>${h.won ? 'Won' : 'Fell'} · ${h.mode}${h.len > 1 ? ' · ' + h.len + ' acts' : ''}</b><small>${h.won ? h.place : `Act ${ROMAN[h.act] || h.act}, ${h.place}${h.killer ? ' · ' + h.killer : ''}`}</small><em>${new Date(h.ts).toLocaleDateString()}</em></span><span class="achm"><span>+${h.xp} exp</span></span></div>`).join('') + '</div>'
-      : '<div class="aempty">No runs yet.</div>'; }
+      : '<div class="aempty">No runs yet. Finished runs land here.</div>'; }
   if (t === 'stats') { const S2 = STATS(), D = S2.deaths || {}, dk = Object.keys(D).sort((a, b) => D[b] - D[a])[0], K = S2.kills || {}, kk = Object.keys(K).sort((a, b) => K[b] - K[a])[0];
     const tile = (v, l) => `<div class="stile"><b>${v}</b><small>${l}</small></div>`;
     body = `<div class="sgrid">${tile(META.runs || 0, 'Runs')}${tile(META.wins || 0, 'Wins')}${tile(META.runs ? Math.round(100 * (META.wins || 0) / META.runs) + '%' : '—', 'Win rate')}
@@ -7674,12 +7674,12 @@ const PROP_ART = {
 };
 // places in the camp: what opens them for a new player
 const CAMP_PLACES = {
-  11: {n:'Gear', ok:() => META.runs >= 1, hint:'Finish a run to open it.'},
-  13: {n:'Talents', ok:() => META.runs >= 1, hint:'Finish a run to wake it.'},
-  10: {n:'Black Market', ok:() => META.runs >= 4 || Object.values(META.duo).some(d => (d.acts || 1) >= 2), hint:'Beat an act boss or finish 4 runs.'},
+  11: {n:'Gear', ok:() => META.runs >= 1, hint:'Play another run to open it.'},
+  13: {n:'Talents', ok:() => META.runs >= 1, hint:'Play another run to wake it.'},
+  10: {n:'Black Market', ok:() => META.runs >= 4 || Object.values(META.duo).some(d => (d.acts || 1) >= 2), hint:'Beat an act boss or play 4 runs.'},
   12: {n:'The Den', ok:() => Object.keys(META.comps || {}).length > 0, hint:'Find a companion first.'},
   14: {n:'Codex', ok:() => true}, 15: {n:'Decks', ok:() => true}, 16: {n:'The Descent', ok:() => true},
-  17: {n:'Forge', ok:() => META.runs >= 1, hint:'Finish a run to light it.'}};
+  17: {n:'Forge', ok:() => META.runs >= 1, hint:'Play another run to light it.'}};
 // one new place opens per run, with a short reveal, so the first win doesn't light up the whole camp at once
 const PLACE_ORDER = [13, 17, 11, 12, 10], PLACE_OPEN = {13: 'The altar wakes. Spend souls on talents.', 17: 'The forge is lit. Spare copies make cards stronger.', 11: 'The gear tent opens. Curios for you, gear for your companion.', 12: 'The Den opens. Your companions rest here.', 10: 'The town opens its gates. The Black Market trades in souls.'};
 PLACE_ORDER.forEach(id => { const P0 = CAMP_PLACES[id], c = P0.ok; P0.cond = c; P0.ok = () => c() && !!(META.opened || {})[id]; });
@@ -7920,7 +7920,7 @@ function vPick(k) {
     return `<h2>Penance ${penLv(L)}</h2><i class="pg-split"></i>${PENANCE.map((x, i) => i < n ? shopRow({icon: pxi(x.ic), n: x.n, d: x.d, on: L.includes(x.id), attr: ` data-act="pentog" data-i="${x.id}"`, act: `<span class="penw">+${x.w * 10}%</span>`})
       : shopRow({icon: pxi('lock'), n: '???', d: 'Clear Dread ' + penNeed(i), dim: true, act: ''})).join('')}`; }
   if (k === 'comp') { const owned = Object.keys(COMPANIONS).filter(id => META.comps[id]), cs = COMPANIONS[META.comp] && META.comps[META.comp] ? META.comp : 'none';
-    if (!owned.length) return '<h2>Companion</h2><i class="pg-split"></i><p class="ahint">No companions yet.</p>';
+    if (!owned.length) return '<h2>Companion</h2><i class="pg-split"></i><p class="ahint">No companions yet. Find one on a run.</p>';
     return `<h2>Companion</h2><i class="pg-split"></i>${[['none', null]].concat(owned.map(id => [id, COMPANIONS[id]])).map(([id, c]) => shopRow({icon: c ? compFig(id) : '<span class="qmark">—</span>', n: c ? c.n : 'Alone', d: c ? (c.combo ? c.combo.n + ' · ' + c.spell.n : 'Starter') : 'Fight on your own', on: id === cs,
       act: `${id === cs ? '<span class="aown">With you</span>' : `<button class="abtn eq" data-act="comp" data-i="${id}">Take</button>`}${c ? `<button class="alink" data-act="compinfo" data-i="${id}">Info</button>` : ''}`})).join('')}`; }
   if (k === 'curio') { const sl = S.pslot; return `<h2>${sl}</h2><i class="pg-split"></i>${gearRows(ARM, [sl], `No ${sl.toLowerCase()} found yet. They drop in fights, or the Black Market may have one.`).replace(/<p class="aslot-h">[^<]*<\/p>/, '')}<button class="btn" data-act="armory">All curios</button>`; }
@@ -8032,7 +8032,7 @@ const GLOSSARY = [
   ['Shadow', 'Demon damage.'],
   ['Physical', 'Ignores weakness and resistance.'],
   ['Vulnerable / Resists', '▲ takes 3 more from that type. ▼ takes 3 less.'],
-  ['Bleed', 'You lose that much life. The Demon bleeds more each turn she stays.'],
+  ['Bleed', 'You lose that much life. It grows each turn you stay the Demon.'],
   ['Toll', 'Adds the life you lost since your last turn to the card\'s number. Enemy hits count.'],
   ['Linger', 'Still in your hand when your turn ends? The side showing does its Linger line. Kept cards don\'t.'],
   ['Frenzy', 'Each Demon attack after your 3rd in a turn costs 2 life.'],
@@ -8074,7 +8074,7 @@ const GLOSSARY = [
   ['Judgement', 'Angel cards fill it. The Demon\'s next attack spends it: +2 damage a point. Cools 2 a turn.'],
   ['Sin', 'Demon cards fill it. The Angel\'s next block spends it: +2 block a point. Cools 2 a turn.'],
   ['Tension', 'Every card adds 1. Switching pours it into your next attack, block or heal.'],
-  ['Fade', 'From her 3rd turn in a row, the Angel loses 1 block and heal a turn.'],
+  ['Fade', 'Each turn you stay, the Angel loses 1 damage. From the 3rd turn, 1 block and healing too.'],
   ['Purge', 'The target\'s Poison hits all at once, then clears.'],
   ['Heat', 'Ember & Rime meter. Heat cards fill it. +1 Ember damage per 2.'],
   ['Overheat', 'At full Heat, your next card hits every enemy for 10 and you for 4.'],
@@ -8126,7 +8126,7 @@ const TALK = {
       3: [[["b", "Your warmth isn't... unbearable."], ["a", "Was that a compliment?"], ["b", "Don't make me take it back."]]],
       4: [[["a", "Why ice?"], ["b", "Ice keeps things exactly as they were."], ["a", "Fire changes them."], ["b", "...Maybe I needed changing."]]],
       5: [[["b", "Steam. When we fight together."], ["a", "What about it?"], ["b", "Neither of us makes it alone."]]],
-      6: [[["a", "The cold doesn't hurt anymore."], ["b", "Your fire doesn't frighten me."], ["a", "Back down, then?"], ["b", "Lead on. I'll follow the warmth."]]]},
+      6: [[["a", "The cold doesn't hurt anymore."], ["b", "Your fire doesn't frighten me."], ["a", "Back down, then?"], ["b", "Lead on. I'll stay close."]]]},
     lost: {lo: [[["a", "You smothered my fire."], ["b", "You melted my wall."]]],
       hi: [[["b", "We came apart down there."], ["a", "Then we hold tighter next time."]]]}},
 };
@@ -8157,12 +8157,12 @@ const LORE = [
   {n: "Bound Below", ok: () => true, t: "Two souls who hated each other, chained together and thrown into the dark below the world. The only way out is down."},
   {n: "The Last Fire", ok: () => true, t: "The camp at the top of the descent. The fire never goes out, and those who fall wake beside it, still chained."},
   {n: "The Fallen", ok: () => true, t: "A soldier of heaven and a creature of the pit, sharing one body. Each blames the other."},
-  {n: "The Binder", ok: () => META.runs >= 1, hint: "No one knows who forged the chains. Whatever it is, it feeds on what the chained feel for each other.", t: "Whoever forged the chains is called the Binder by the few who will speak of it. It does not hate the condemned. It feeds on what they feel for each other, and the realm below is its larder."},
+  {n: "The Binder", ok: () => META.runs >= 1, hint: "No one knows who forged the chains. Whatever it is, it feeds on what the chained feel for each other.", t: "Whoever forged the chains is called the Binder by the few who will speak of it. It does not hate the condemned. It feeds on what they feel for each other, and everything below the fire is its larder."},
   {n: "The Unbound", ok: () => CAMP_PLACES[10].ok(), hint: "The town on the hill is full of souls who broke their chain by giving something up. They trade what is left and never go down.", t: "The souls in the town on the hill gave up on their other half and broke the chain the only way they could: by letting it take something from them. They are free now, in a way. They trade in what they have left, and they never climb down."},
-  {n: "The First Gate: Contempt", ok: () => maxActs() >= 2, hint: "The first descent tests endurance. The one you hate is the only one beside you.", t: "The first descent tests nothing but endurance. Those who reach the gate learn the first lesson: the one you despise is the only one standing beside you when the dark closes in."},
-  {n: "The Second Gate: Distrust", ok: () => maxActs() >= 3, hint: "Below the first gate, the dark tells each half lies about the other. Those who believe it die here.", t: "Below the first gate the realm begins to whisper. It tells each half what the other really thinks of them. Those who listen die here. Those who ask instead go deeper."},
-  {n: "The Third Gate: Pride", ok: () => maxActs() >= 4, hint: "Here each half is strong enough to fight alone. Few pairs reach the third gate still together.", t: "Here each half is strong enough to fight alone, and the realm makes sure they know it. Many pairs reach the third gate. Fewer reach it still at each other's side."},
-  {n: "The Fourth Gate: Envy", ok: () => maxActs() >= 5, hint: "Deep down, each half sees what the other can do that it cannot. Envy is what the Binder eats first.", t: "Deep enough, and each half sees what the other can do that it never could. Envy is the oldest poison in the Binder's larder. The only cure is to stop counting."},
+  {n: "The First Gate: Contempt", ok: () => maxActs() >= 2, hint: "The first descent tests endurance. The one you hate is the only one beside you.", t: "The first descent tests nothing but endurance. Those who reach the gate learn the first lesson: the one you despise is the only one still standing next to you."},
+  {n: "The Second Gate: Distrust", ok: () => maxActs() >= 3, hint: "Below the first gate, the dark tells each half lies about the other. Those who believe it die here.", t: "Below the first gate the dark starts talking. It tells each half what the other really thinks of them. Most believe it and die here. The ones who ask each other first go deeper."},
+  {n: "The Third Gate: Pride", ok: () => maxActs() >= 4, hint: "Here each half is strong enough to fight alone. Few pairs reach the third gate still together.", t: "Here each half is strong enough to fight alone, and the dark makes sure they know it. Plenty of pairs reach the third gate. Most arrive a few steps apart."},
+  {n: "The Fourth Gate: Envy", ok: () => maxActs() >= 5, hint: "Deep down, each half sees what the other can do that it cannot. Envy is what the Binder eats first.", t: "Deep enough, and each half sees what the other can do that it never could. The Binder eats envy first. The pairs who get past this gate are the ones who stopped keeping score."},
   {n: "The Last Gate: The Chain", ok: anyFreed, hint: "At the bottom, the chain is already broken. No one knows how long ago. They carried it anyway.", t: "At the bottom waits the thing the chain was made for. Those who reach it together find the chain already broken. No one knows how long it has been gone. They kept carrying it anyway."},
   {n: "Unchained", ok: anyFreed, hint: "The chain fell away at the bottom of the world. They stood there a long time, then went back down together.", t: "The chain fell away at the bottom of the world. The two of them stood there a long time. Then they turned around, still side by side, and went back down because they wanted to."},
   {n: "The Twin Seraph", ok: () => META.seen.en.boss, hint: "Two angels who would not share the light. The chain fused them into one body with two faces.", t: "Two angels who could not bear to share the light. They refused each other to the end, and the chain fused them into one body with two burning faces. They guard the graves because they cannot leave each other."},
@@ -8170,11 +8170,11 @@ const LORE = [
   {n: "The Plague Mother", ok: () => META.seen.en.plague, hint: "A healer who tended her other half with poison until it died. Now she can only make sickness.", t: "A healer chained to a soul she found unworthy. She tended it with poisons, gently, for years. When it died she found she could only make sickness. She nurses the fens still."},
   {n: "The Hollow King", ok: () => META.seen.en.hollow, hint: "A king who sealed his other half in the abbey ice. Without it, he is armour around nothing.", t: "A king who sealed his other half in the abbey ice so he could rule alone. Without it he went hollow: a crown and armour around nothing. The monks keep vigil over the half he left behind."},
   {n: "The Fallen Star", ok: () => META.seen.en.starfall, hint: "A light that tried to go down alone and fell through every gate at once. It still thinks it can climb back alone.", t: "The light that tried to descend alone and fell through every gate at once, burning out the sky above the Abyss on the way down. It still believes it can climb back without anyone."},
-  {n: "Ember & Rime", ok: () => duoOwned('ember'), hint: "A wildfire and a winter. Ember wants change; Rime wants nothing to move. Together they make steam.", t: "A wildfire and a winter, bound for a crime neither will name. Ember wants everything to burn and change; Rime wants everything kept exactly as it was. Between them they make steam, and neither can make it alone."},
+  {n: "Ember & Rime", ok: () => duoOwned('ember'), hint: "A wildfire and a winter. Ember wants everything to change. Rime wants nothing to move. Together they make steam.", t: "A wildfire and a winter, bound for a crime neither will name. Ember wants everything to burn and change. Rime wants everything kept exactly as it was. Put them together and you get steam, which neither of them can make alone."},
   {n: "The Dark Notices", ok: () => maxDread() >= 5, hint: "Clear Dread 5.", t: "Deep enough, and the dark stops ignoring you. It starts to keep count of the pairs who come back."},
   {n: "The Binder's Eye", ok: () => maxDread() >= 10, hint: "Clear Dread 10.", t: "The Binder watches few pairs this closely. It wants to know what keeps the two of you from cutting the chain."},
   {n: "Old Chains", ok: () => maxDread() >= 15, hint: "Clear Dread 15.", t: "Down here lie the chains of every pair who came this far. Most were cut from the inside."},
-  {n: "Nothing Deeper", ok: () => maxDread() >= 20, hint: "Clear Dread 20.", t: "There is no deeper fear left to show you. For the first time, the dark is the one that waits to see what you will do."},
+  {n: "Nothing Deeper", ok: () => maxDread() >= 20, hint: "Clear Dread 20.", t: "The dark has nothing worse to show you. It has started to wait and see what you do next."},
   {n: "Paladin & Necromancer", ok: () => true, t: "A knight who destroys the dead, chained to one who raises them. Somewhere further back in the dark."},
 ];
 function vLore() {
@@ -8888,7 +8888,7 @@ function vTalents() {
       return `<div class="at2 af-${x.f}${r ? ' on' : ''}${mx ? ' max' : ''}${ok ? ' can' : ''}${nw ? ' new' : ''}"${ok ? ` data-act="atl" data-i="${x.id}" role="button"` : ''}><span class="at2i">${talIcon(x.art, x.f)}</span><b class="at2n">${x.n}</b><small class="at2d">${x.d(Math.max(r, 1))}</small><span class="at2r">${Array.from({length: x.max || 1}, (_, k) => `<i class="${k < r ? 'g' : ''}"></i>`).join('')}</span>
         ${mx ? '<span class="at2m">Max</span>' : `<button class="abtn buy" data-act="atl" data-i="${x.id}" ${ok ? '' : 'disabled'} aria-label="Learn ${x.n} for ${c} souls">${soul()}<b>${c}</b></button>`}${nw ? `<em class="tnew">+${nw}</em>` : ''}</div>`; }).join('')}</div>`;
   else body = bondView(lv);
-  const tds = tdSummary(), tbar = tds && tds.ranks ? `<div class="tdbar${TDRAFT.fresh ? ' in' : ''}"><span><b>${tds.ranks}</b> new rank${tds.ranks > 1 ? 's' : ''}${tds.souls ? ` · ${soul()}${tds.souls}` : ''}</span><button class="btn" data-act="tdundo">Undo</button><button class="btn pri" data-act="tdapply">Confirm</button></div>` : '';
+  const tds = tdSummary(), tbar = tds && tds.ranks ? `<div class="tdbar${TDRAFT.fresh ? ' in' : ''}"><span><b>${tds.ranks}</b> new rank${tds.ranks > 1 ? 's' : ''}${tds.souls ? ` · ${soul()}${tds.souls}` : ''}</span><button class="btn" data-act="tdundo">Undo</button><button class="btn pri" data-act="tdapply">Keep changes</button></div>` : '';
   if (TDRAFT) TDRAFT.fresh = false;
   return `${tbar}<div class="screen armory talents mk${t === 'account' ? ' tacct' : ''}${tbar ? ' drafting' : ''}"><div class="ahead">${hback(tbar ? 'tdleave' : 'camp')}${sprite('gear-talents', 'arack')}<div><h2>Talents</h2><span class="agold">${t === 'duo' ? `Level ${lv.L}` : `${soul()} <b>${META.souls || 0}</b> souls`}</span></div></div>
     <div class="dtabs${Object.keys(DUOS).filter(duoOwned).length > 1 ? ' many' : ''}">${tabs}</div>${body}
@@ -9109,6 +9109,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.173', d: '18 Dec', n: ['Copy pass: plainer lore, events and camp hints', 'Fade and Bleed explained in plain words', 'Skip and Leaderboard buttons say what they do']},
   {v: '0.172', d: '18 Dec', n: ['Every fate has its own tarot card', 'Camp figures drawn at full size, each on a log facing the fire', '4 gear icons redrawn: Thorn Ring, Oilskin Coat, Spiked Harness, Twin Censer']},
   {v: '0.171', d: '18 Dec', n: ['Chests redrawn at the hero\'s pixel size, open and shut', 'Bog Spring has its own picture', 'Dread trophies appear by the camp fire at Dread 5, 10, 15 and 20']},
   {v: '0.170', d: '17 Dec', n: ['Every door redrawn at the hero\'s pixel size', 'The last door is a grand gothic gate, bigger, and its double doors swing apart', 'Fight doors come in 4 looks', '12 card faces redrawn: no letters, no trains, solid objects instead of glows']},
@@ -9287,7 +9288,7 @@ function vEnd() {
     ${er(3, opened.map(t => `<p class="heat eopen">${t}</p>`).join('') + (S.newAch || []).map(a => `<p class="achpop">${pxi('trophy')}<span><b>${a.n}</b> · ${a.sl} souls in the Journal</span></p>`).join(''))}
     ${er(4, vf ? `<p class="eveng1"><b>Vengeance</b> · +25% damage to ${vf.n} next run</p>` : S.vengPaid ? '<p class="holy">Vengeance paid in full.</p>' : '')}
     ${S.p ? er(4, '<button class="alink edet" data-act="enddet">Run details</button>') : ''}
-    ${sfoot(`<div class="row eacts">${(S.daily && S.daily.week ? '<button class="btn pri" data-act="again">Retry</button><button class="btn" data-act="camp">Camp</button>' : pend ? '<button class="btn pri" data-act="camp">Camp</button><button class="btn" data-act="again">New run</button>' : '<button class="btn pri" data-act="again">New run</button><button class="btn" data-act="camp">Camp</button>')}<button class="btn" data-act="sharerun">Share</button>${S.endless || S.daily ? '<button class="btn" data-act="board">Board</button>' : ''}</div>`)}</div>`;
+    ${sfoot(`<div class="row eacts">${(S.daily && S.daily.week ? '<button class="btn pri" data-act="again">Retry</button><button class="btn" data-act="camp">Camp</button>' : pend ? '<button class="btn pri" data-act="camp">Camp</button><button class="btn" data-act="again">New run</button>' : '<button class="btn pri" data-act="again">New run</button><button class="btn" data-act="camp">Camp</button>')}<button class="btn" data-act="sharerun">Share</button>${S.endless || S.daily ? '<button class="btn" data-act="board">Leaderboard</button>' : ''}</div>`)}</div>`;
 }
 // v0.163: the end screen plays in once: sections fade in (CSS), numbers count up, the level bar fills, a level-up chimes
 /* timed from S.endT, so a re-render mid-reveal picks up where it was instead of restarting */
@@ -9311,7 +9312,7 @@ function vFoeInfo(id) {
 }
 const HELP = `<h2>Rules</h2>
 <p><b>Forms.</b> Tap your portrait to switch: 2 mana. Your hand flips.</p>
-<p><b class="holy">Angel:</b> +2 block. Loses damage, then block, the longer she stays.<br><b class="shadow">Demon:</b> +2 damage. Bleeds more each turn she stays. After 3 attacks a turn, each costs 2 life.</p>
+<p><b class="holy">Angel:</b> +2 block. Loses damage, then block, the longer you stay.<br><b class="shadow">Demon:</b> +2 damage. Bleeds more each turn you stay. After 3 attacks a turn, each costs 2 life.</p>
 <p><b>Cards</b> cost energy, 5 a turn. Tap to raise, tap to play. Hold to read.</p>
 <p><b>Tension.</b> Every card adds 1. Switching pours it into your next card.</p>
 <p><b>Ember &amp; Rime.</b> Heat cards fill Heat. Ember hits harder with it and Overheats when full. Rime blocks and Chills.</p>
@@ -10273,7 +10274,7 @@ const ACT = {
   decks: () => { if (S.sheet && S.sheet.pick) S.sheet = null; S.fromCheck = S.screen === 'deckcheck'; S.screen = 'decks'; render(); },
   dtog: d => { const deck = curDeck(), k = deck.indexOf(d.i), src = document.querySelector(`.scgrid .sc[data-i="${d.i}"]`), rr = src && src.getBoundingClientRect(); let added = false;
     if (k >= 0) deck.splice(k, 1); else if (DUO().coll[d.i] && !baseDeck().includes(d.i)) { pactAdd(d.i); added = true; } else return; S.lift = null; save(); render(); if (added) deckFly(d.i, rr && rr.bottom > 0 && rr.top < innerHeight ? rr : null); else sfx('tap'); },
-  dshelf: d => { const sh = shelfOf(), k = sh.indexOf(d.i); if (k >= 0) sh.splice(k, 1); else if (sh.length < SHELF_MAX) sh.push(d.i); else return toast('Shelf is full'); S.lift = null; save(); render(); sfx('tap'); },
+  dshelf: d => { const sh = shelfOf(), k = sh.indexOf(d.i); if (k >= 0) sh.splice(k, 1); else if (sh.length < SHELF_MAX) sh.push(d.i); else return toast('Shelf is full. Take one off first.'); S.lift = null; save(); render(); sfx('tap'); },
   dlift: d => { S.lift = S.lift === d.i ? null : d.i; sfx('card'); render(); }, dliftx: () => { S.lift = null; render(); },
   dprove: () => { S.lift = null; startProving(); },
   upg: d => { const c = DUO().coll[d.i]; cRank(d.i); if (!canForge(c)) return render(); const from = rarLabel(d.i), nx = rankNextHTML(d.i, cLv(d.i)); c.c -= forgeNeed(c); c.r = (c.r || 0) + 1;
