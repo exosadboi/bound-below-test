@@ -839,7 +839,7 @@ img.cfig{width:auto}
 #app .cslots.pdoll{grid-template-columns:repeat(3,1fr);grid-template-areas:"f f f" "a c b";gap:6px;background:radial-gradient(46% 34% at 50% 24%,rgba(226,170,90,.16),transparent 72%)!important}
 #app .pdoll>.pdfig{grid-area:f;display:flex;justify-content:center;align-items:flex-end;height:150px;padding-bottom:52px;filter:drop-shadow(0 6px 8px #000)} #app .pdoll>.pdfig .ifig{width:38%;flex:none} #app .pdoll>.pdfig .ifig+.ifig{margin-left:-6%}
 #app .pdoll>:nth-child(2){grid-area:a} #app .pdoll>:nth-child(3){grid-area:b} #app .pdoll>:nth-child(4){grid-area:c} #app .armory .cslots.pdoll .cslot2 .cbox{height:60px!important} #app .armory .cslots.pdoll .cslot2 small{min-height:0!important}
-#app .mduo{border:10px solid transparent;border-image:var(--k-inset) 10 fill / 10px stretch;padding:4px 6px;margin-bottom:6px} #app .mduo.skin{grid-template-columns:128px 1fr} #app .mduo.skin .mduop{overflow:hidden} #app .mduo.skin .mduop img{height:84px} #app .mduo.soon .qmark{font:400 44px/1 var(--title);color:#5a5064} /* v0.179 duos and skins sit in framed rows, skins at a readable size */
+#app .mduo{border:10px solid transparent;border-image:var(--k-inset) 10 fill / 10px stretch;padding:4px 6px;margin-bottom:6px} #app .mduo.skin{grid-template-columns:128px 1fr} #app .mduo .mduop{background:url(data:image/webp;base64,UklGRlgBAABXRUJQVlA4TEwBAAAvNQAFEIegOJKk5FyxF/nHSRGI2rZt2JydXrYgaiPZoJ4/BRDqv0KRYP7DIwHwtPjKyMr9Vsua4klyLb5m8GAukbdvVKrsZJAY21bYRiLhyfCCUPpvV1hZaxu4L6L/E7Cty1Prdr+MpzZulfHgOyVPFL1d6g0n6R+7qkPjTRkGHhHaCGWV2/1DlCTHovTM7J7XOvg9maOf1yO8n5zMVjgmLitAtPQkfLYWXxeUJ9cCbCs9vK5qIhIMVcmqy6N1JZCOTLdcRY9WiQWOrGBBqkVMRDgA76hRXbH6qljgvUUYWd5RwzKyLIOsWDXCwpQNCokRhD2QYAENIACBnfdOorphfdck5bE1X2Irr92EASS0XR6B/JV1rq8fqOcxIQlLhwnovOmpE+Y5TzLmyVy6dbzT3pJlv/mK2rJjdUgC+dfVHUKuL3FJQpadlP+yAg==) 50% 100%/108px 42px no-repeat;image-rendering:pixelated;padding-bottom:23px;min-height:82px} #app .mduo .mduop img{position:relative;margin-bottom:-10px} #app .mduo.soon .mduop{background:none} /* v0.182: pairs stand on a stone plinth */ #app .mduo.skin .mduop img{height:64px} #app .mduo.skin .mduop img+img{margin-left:-24px} #app .mduo.soon .qmark{font:400 44px/1 var(--title);color:#5a5064} /* v0.179 duos and skins sit in framed rows, skins at a readable size */
 .wduo{position:relative;isolation:isolate} #app .wduo .wgate{position:absolute;z-index:-1;left:0;right:0;bottom:-58px;height:200px;display:flex;justify-content:center;align-items:flex-end;pointer-events:none} #app .wduo .wgate img{height:100%;width:auto!important;image-rendering:pixelated} #app .wmid .wcomp{position:relative;z-index:1;text-shadow:0 1px 0 #000,0 0 4px #000} /* v0.179 the pair stand on the descent dais */
 .dtab .ndot{flex-shrink:0} .bchips{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px} /* v0.178 dots stay round; the filter row shows it scrolls */
 @media (max-width:370px){#app .tacct .at2 .at2d{-webkit-line-clamp:3!important}#app .tacct .at2{padding:3px 2px 3px!important;border-width:6px}#app .tacct .at2n{letter-spacing:0}#app .tacct .at2i{width:32px!important;height:32px!important}#app .tacct .at2 .at2r{display:none!important}}
@@ -1976,7 +1976,7 @@ html,body{overscroll-behavior:none}
 /* the end of a run */
 .end2{gap:8px} .end2 .endtitle{margin:0} .enear{margin:0;color:#e6dcc8;font-size:15px} .newbest{color:#ffd27a;margin-left:6px}
 .etrack{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;margin-top:4px} .eact{display:flex;flex-direction:column;align-items:center;gap:3px}
-.eact small{font:700 9.5px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)} .eact span{display:flex;gap:2px}
+.eact small{font:700 10px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)} .eact span{display:flex;gap:2px}
 .eact i{width:9px;height:9px;transform:rotate(45deg);box-shadow:inset 0 0 0 1px #5a5262} .eact i.boss{width:11px;height:11px} .eact i.done{background:#8a7e9a} .eact i.here{background:#ff5a3a;box-shadow:0 0 8px #ff5a3a} .won .eact i.done{background:var(--gold)}
 .eact i.best{box-shadow:inset 0 0 0 2px var(--gold)}
 .egains{display:flex;justify-content:center;gap:18px;padding:4px 0} .egains div{display:flex;flex-direction:column;align-items:center;gap:3px} .egains b{display:flex;align-items:center;gap:3px;font:800 22px/1 var(--num);color:var(--holy)} .egains small{font:700 10px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
@@ -2971,7 +2971,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .dk3 .sc.shelved{opacity:.45;filter:grayscale(.6)}
 #app .dk3 .cxrar.r-shelved{--rgb:140,130,150}
 #app .dlbase,#app .dlift .dlshelf{display:block;margin:8px auto 0;text-align:center;color:var(--dim);font-size:13px}
-#app .fstrip.fpact{grid-template-columns:repeat(var(--n,10),minmax(0,1fr))} #app .fstrip.fpact>:nth-child(n+11){filter:drop-shadow(0 0 3px rgba(242,212,138,.9))}
+#app .fstrip.fpact{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding-block:3px;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)} #app .fstrip.fpact::-webkit-scrollbar{display:none} #app .fstrip.fpact>*{flex:0 0 60px} @media (max-height:700px){#app .fstrip.fpact>*{flex-basis:50px} #app .wduo .wgate{height:170px!important}} /* v0.182: swipeable row, readable faces instead of 10 squeezed ones */ #app .fstrip.fpact>:nth-child(n+11){filter:drop-shadow(0 0 3px rgba(242,212,138,.9))}
 
 /* v0.160 Linger */
 #app .acard .lgr{color:#b8e6a8} #app .acard .lgr.neg{color:#ff8a7a}
@@ -3089,7 +3089,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.181-test'; // bump for every build you send to testers
+const VERSION = '0.182-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -9139,6 +9139,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.182', d: '19 Dec', n: ['Skins and duos stand on a stone plinth in the Black Market', 'Prepare shows your deck as a row of readable cards you can swipe', 'Fight tips sit under your hero, clear of the enemies']},
   {v: '0.181', d: '19 Dec', n: ['Every duo talent has its own icon', 'Event choices are bronze plaques']},
   {v: '0.180', d: '19 Dec', n: ['Account talents are carved stone tablets, each with its own icon', 'Gear shows your pair standing over their relic, ring and charm']},
   {v: '0.179', d: '19 Dec', n: ['Events now happen in each act\'s own place, not one shared red room', 'New dying-fire picture at rest stops', 'The pair stand on the descent dais on Prepare', 'Black Market duos and skins in framed rows, skins bigger', 'Reckon cards read 4× Sin instead of +4/', 'Short phones keep the potion and Deck row on the door screen']},
@@ -10483,7 +10484,7 @@ $app.addEventListener('contextmenu', ev => ev.preventDefault());
 // swipe sideways on a menu to move between its tabs
 { let sw = null;
   $app.addEventListener('touchstart', ev => { const t = ev.touches[0]; if (ev.touches.length !== 1 || S.screen === 'fight' || S.screen === 'camp' || S.sheet || S.confirm) return sw = null;
-    if (ev.target.closest('.chips,.dstrip,.bfilt,.hand,input,textarea,.cslots,[data-drag]')) return sw = null; const st = ev.target.closest('.cstack'); sw = {x: t.clientX, y: t.clientY, t: Date.now(), st: st && st.dataset.i}; }, {passive: true});
+    if (ev.target.closest('.chips,.dstrip,.fstrip,.bfilt,.hand,input,textarea,.cslots,[data-drag]')) return sw = null; const st = ev.target.closest('.cstack'); sw = {x: t.clientX, y: t.clientY, t: Date.now(), st: st && st.dataset.i}; }, {passive: true});
   $app.addEventListener('touchend', ev => { if (!sw) return; const t = ev.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, d0 = sw; sw = null;
     if (d0.st != null && Math.abs(dx) >= 30 && Math.abs(dy) < Math.abs(dx) && Date.now() - d0.t < 600) { noClickUntil = performance.now() + 350; return ACT.dflip({i: d0.st}); }
     if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6 || Date.now() - d0.t > 600) return;
@@ -10618,7 +10619,7 @@ const FTIPS = [
     try { if (shown && S.screen !== scr) hideTip(); if (shown || FAST || S.tut || S.sheet || S.confirm || S.intro || S.title || busy || (S.f && S.f.eTurn)) return out; const seen = META.ftip = META.ftip || {};
       const t = FTIPS.find(([k, ok]) => !seen[k] && ok()); if (!t) return out;
       seen[t[0]] = 1; save(); if (!el) { el = document.createElement('div'); el.id = 'ftip'; document.body.appendChild(el); }
-      el.innerHTML = typeof t[2] === 'function' ? t[2]() : t[2]; el.classList.toggle('low', S.screen === 'camp'); el.classList.remove('on'); /* v0.163: in camp it sits low, clear of the Today pills */ void el.offsetWidth; el.classList.add('on'); shown = t[0]; scr = S.screen; tm = setTimeout(hideTip, 4500); } catch (e) {}
+      el.innerHTML = typeof t[2] === 'function' ? t[2]() : t[2]; el.classList.toggle('low', S.screen === 'camp'); el.classList.remove('on'); /* v0.163: in camp it sits low, clear of the Today pills */ const pr = S.screen === 'fight' && $app.querySelector('.perkrow'), pb = pr && pr.getBoundingClientRect(); el.style.top = pb ? Math.round(pb.top + pb.height / 2 - el.offsetHeight / 2) + 'px' : ''; /* v0.182: in fights it sits on the meter row, clear of the enemies and the hand */ void el.offsetWidth; el.classList.add('on'); shown = t[0]; scr = S.screen; tm = setTimeout(hideTip, 4500); } catch (e) {}
     return out; }; }
 // iPhone Safari can show an empty frame while it decodes a freshly created <img>, so a redraw made enemies blink out.
 // The field's pictures are kept between redraws: a new <img> with the same picture is swapped for the old, already-decoded one.
