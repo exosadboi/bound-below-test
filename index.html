@@ -3009,7 +3009,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .screen.prep .ptabs{display:flex;justify-content:center;gap:0;margin:2px auto 0;padding:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;width:auto}
 #app .screen.prep .ptabs .dtab{flex:none;font-size:0!important;width:40px;height:28px;min-width:0;min-height:0;padding:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;display:grid;place-items:center}
 #app .screen.prep .ptabs .dtab::after{content:""!important;display:block!important;position:static!important;opacity:1!important;width:7px!important;height:7px!important;transform:rotate(45deg)!important;background:#6a5c48!important;box-shadow:0 0 0 1px #07060a!important;border:0!important;inset:auto!important}
-#app .screen.prep{--swx:0px;overflow-x:clip} #app .screen.prep>.pg-body,#app .screen.prep::before{transform:translateX(var(--swx));transition:transform .2s cubic-bezier(.2,.7,.3,1)} #app .screen.prep.swdrag>.pg-body,#app .screen.prep.swdrag::before,#app .screen.prep.swdrag::after{transition:none} #app .screen.prep::after{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(rgba(7,6,10,.55),rgba(7,6,10,.3) 30%,rgba(7,6,10,.45) 60%,#07060a 88%),var(--pbg2,none) 50% 0/432px 768px no-repeat;image-rendering:pixelated;pointer-events:none;transform:translateX(calc(var(--swx) + var(--sws,1) * 100%));transition:transform .2s cubic-bezier(.2,.7,.3,1)} /* v0.189 swipe: head and Descend stay, the mode and its backdrop slide */
+#app .screen.prep{--swx:0px;overflow-x:clip} #app .screen.prep>.pg-body,#app .screen.prep::before{transform:translateX(var(--swx));transition:transform .2s cubic-bezier(.2,.7,.3,1)} #app .screen.prep.swdrag>.pg-body,#app .screen.prep.swdrag::before,#app .screen.prep.swdrag::after{transition:none} #app .screen.prep.swin>.pg-body{animation:pswin .16s ease-out} @keyframes pswin{from{opacity:0}to{opacity:1}} #app .screen.prep::after{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(rgba(7,6,10,.55),rgba(7,6,10,.3) 30%,rgba(7,6,10,.45) 60%,#07060a 88%),var(--pbg2,none) 50% 0/432px 768px no-repeat;image-rendering:pixelated;pointer-events:none;transform:translateX(calc(var(--swx) + var(--sws,1) * 100%));transition:transform .2s cubic-bezier(.2,.7,.3,1)} /* v0.189 swipe: head and Descend stay, the mode and its backdrop slide */
 #app .screen.prep .pbase{justify-content:center;gap:6px;width:100%;max-width:340px;box-sizing:border-box;margin:6px auto 4px;align-self:center;overflow:visible} #app .screen.prep .pbase>.dtab{flex:1 1 auto;min-width:0;letter-spacing:.02em!important;padding:0 6px!important}
 #app .screen.prep .ptabs .dtab.on::after{background:var(--gold)!important;box-shadow:0 0 0 1px #07060a,0 0 6px rgba(242,212,138,.6)}
 #app .screen.prep .ptabs .dtab.off::after{background:#2a2430!important} #app .screen.prep .ptabs .dtab.due:not(.on)::after{background:#e0573e!important;box-shadow:0 0 0 1px #07060a,0 0 5px #e0573e!important} #app .screen.prep .ptabs .dtab .pxi,#app .screen.prep .ptabs .dtab svg,#app .screen.prep .ptabs .dtab img{display:none}
@@ -3129,7 +3129,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.189-test'; // bump for every build you send to testers
+const VERSION = '0.189.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -9140,6 +9140,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.189.1', d: '21 Dec', n: ['Prepare swipe is one smooth slide, not two']},
   {v: '0.189', d: '21 Dec', n: ['Prepare: the mode follows your finger as you swipe; the title bar and Descend stay put', 'The three base decks are buttons, centred']},
   {v: '0.188.1', d: '21 Dec', n: ['Account talent tiles are bigger and never cut off Max or the cost']},
   {v: '0.188', d: '21 Dec', n: ['Card rewards always show 3 choices', 'Keen Eye now gives a second reroll each act', 'Account talent tiles are taller, so their text fits', 'Duo talents use the same stone tablets']},
@@ -10504,7 +10505,7 @@ $app.addEventListener('contextmenu', ev => ev.preventDefault());
   $app.addEventListener('touchend', ev => { if (!sw) return; const t = ev.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, d0 = sw; sw = null;
     if (d0.h) { const sc = pScr(); if (!sc) return; noClickUntil = performance.now() + 350; sc.classList.remove('swdrag'); const tb = pTabs(), i = tb.findIndex(b => b.classList.contains('on')), nx = tb[i + (dx < 0 ? 1 : -1)], W = sc.clientWidth;
       if (!nx || !(Math.abs(dx) > W * .22 || (Math.abs(dx) > 40 && Date.now() - d0.t < 300))) return sc.style.setProperty('--swx', '0px');
-      sc.style.setProperty('--swx', (dx < 0 ? -W : W) + 'px'); setTimeout(() => { sfx('tap'); ACT[nx.dataset.act](nx.dataset); const n = pScr(); if (!n) return; n.classList.add('swdrag'); n.style.setProperty('--swx', (dx < 0 ? W : -W) + 'px'); n.offsetWidth; n.classList.remove('swdrag'); n.style.setProperty('--swx', '0px'); }, 170); return; }
+      sc.style.setProperty('--swx', (dx < 0 ? -W : W) + 'px'); setTimeout(() => { sfx('tap'); ACT[nx.dataset.act](nx.dataset); const n = pScr(); if (n) n.classList.add('swin'); }, 220); return; } /* one motion: the next backdrop finishes sliding in, then the new mode lands on it without moving again */
     if (d0.st != null && Math.abs(dx) >= 30 && Math.abs(dy) < Math.abs(dx) && Date.now() - d0.t < 600) { noClickUntil = performance.now() + 350; return ACT.dflip({i: d0.st}); }
     if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6 || Date.now() - d0.t > 600) return;
     const tabs = [...$app.querySelectorAll('.screen > .dtabs:not(.sub) .dtab:not([disabled]), .screen .pg-head > .dtabs:not(.sub) .dtab:not([disabled]), .screen .ptabs .dtab:not([disabled])')]; const i = tabs.findIndex(b => b.classList.contains('on')); if (i < 0) return;
