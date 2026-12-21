@@ -3126,7 +3126,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.186-test'; // bump for every build you send to testers
+const VERSION = '0.187-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3918,25 +3918,25 @@ const stepTxt = (r, w) => stepP(r) ? ` · ${stepP(r)}% chance of ${w}` : '';
 const ER_CARDS = {
   er_cinder: {a:{n:'Cinder Shot',c:1,dmg:8}, d:{n:'Frost Nip',c:1,dmg:7,st:[['chill',1,1]]}},
   er_hearth: {a:{n:'Hearthguard',c:1,blk:7}, d:{n:'Rime Shell',c:1,blk:7,keepBlk:1}},
-  er_fireball: {a:{n:'Fireball',c:2,dmg:16,ht:3}, d:{n:'Ice Lance',c:1,dmg:4,vent:2}},
+  er_fireball: {a:{n:'Fireball',c:2,dmg:16,ht:3}, d:{n:'Ice Lance',c:1,dmg:4,vent:3}},
   er_sparks: {a:{n:'Sparks',c:1,dmg:3,hits:2}, d:{n:'Sleet',c:1,dmg:3,all:1,st:[['chill',1,2]]}},
   er_stoke: {a:{n:'Stoke',c:0,draw:1,ht:3}, d:{n:'Clear Head',c:0,mana:2}},
   er_brand: {a:{n:'Brand',c:1,st:[['burn',4,3]]}, d:{n:'Quench',c:1,dmg:5,detonate:'burn'}},
   er_flare: {a:{n:'Flare',c:2,dmg:10,all:1,ht:3}, d:{n:'Hailstorm',c:2,dmg:10,all:1,st:[['chill',1,2]]}},
   er_kiln: {a:{n:'Kiln Wall',c:2,blk:14}, d:{n:'Glacier',c:2,blk:12,keepBlk:1}},
   er_warmth: {a:{n:'Warmth',c:1,heal:7}, d:{n:'Cool Down',c:1,blk:8}},
-  er_flicker: {a:{n:'Flicker',c:0,dmg:3,xChill:2}, d:{n:'Shiver',c:0,st:[['chill',1,1]]}},
+  er_flicker: {a:{n:'Flicker',c:0,dmg:3,xChill:3}, d:{n:'Shiver',c:0,st:[['chill',1,1]]}},
   er_ignite: {a:{n:'Ignition',c:1,dmg:4,ht:4}, d:{n:'Cold Bite',c:1,dmg:5,st:[['chill',1,2]]}},
-  er_heatwave: {a:{n:'Heatwave',c:1,draw:1,ht:5}, d:{n:'Frost Wall',c:1,blk:2,vent:3}},
+  er_heatwave: {a:{n:'Heatwave',c:1,draw:1,ht:5}, d:{n:'Frost Wall',c:1,blk:2,vent:4}},
   er_backdraft: {a:{n:'Backdraft',c:1,dmg:6,flip:1}, d:{n:'Steam Burst',c:2,dmg:3,all:1,detonate:'burn'}},
   er_pyre: {a:{n:'Bonfire',c:2,dmg:20,ht:4}, d:{n:'Avalanche',c:2,dmg:11,all:1}},
   er_smoke: {a:{n:'Smokescreen',c:1,blk:7,ht:2}, d:{n:'Deep Freeze',c:1,freeze:1}},
   er_bellows: {a:{n:'Bellows',c:0,ap:1,ht:3}, d:{n:'Cold Focus',c:1,draw:2}},
-  er_meteor: {a:{n:'Meteor',c:2,dmg:12,all:1,ht:4}, d:{n:'Ice Comet',c:2,dmg:14,vent:2}},
+  er_meteor: {a:{n:'Meteor',c:2,dmg:12,all:1,ht:4}, d:{n:'Ice Comet',c:2,dmg:14,vent:3}},
   er_cauter: {a:{n:'Cauterise',c:1,heal:6,cleanse:'all'}, d:{n:'Frost Ward',c:1,blk:8,keepBlk:1}},
   er_ash: {a:{n:'Ash Veil',c:1,blk:5,keepBlk:1}, d:{n:'Mist',c:1,blk:2,draw:2}},
   er_wildfire: {a:{n:'Wildfire',c:2,all:1,st:[['burn',3,3]]}, d:{n:'Rime Field',c:2,blk:6,all:1,st:[['chill',1,2]]}},
-  er_sear: {a:{n:'Sear',c:1,dmg:6,xChill:2}, d:{n:'Ice Pick',c:1,dmg:7,rel:3}},
+  er_sear: {a:{n:'Sear',c:1,dmg:6,xChill:3}, d:{n:'Ice Pick',c:1,dmg:7,rel:3}},
   er_phoenix: {a:{n:'Phoenix Flame',c:2,heal:12}, d:{n:'Snowfall',c:2,heal:4,all:1,st:[['chill',1,2]]}},
   er_combust: {a:{n:'Combust',c:2,dmg:5,hits:2,xChill:2}, d:{n:'Splinter',c:2,dmg:5,hits:3}},
   er_scorch: {a:{n:'Scorch',c:2,dmg:5,all:1,st:[['burn',2,2]]}, d:{n:'Freezing Fog',c:1,blk:3,all:1,st:[['chill',1,2]]}},
@@ -3946,10 +3946,10 @@ const ER_CARDS = {
   er_storm: {a:{n:'Cinderstorm',c:2,dmg:7,all:1,hits:2}, d:{n:'Whiteout',c:2,blk:10,all:1,st:[['chill',1,3]]}},
   er_offering: {a:{n:'Burnt Offering',c:0,selfP:3,ap:2,spent:1}, d:{n:'Cold Blood',c:0,selfP:2,mana:3,spent:1}},
   er_lantern: {a:{n:'Lantern',c:1,heal:3,draw:1}, d:{n:'Snow Globe',c:1,blk:4,draw:1}},
-  er_searing: {a:{n:'Searing Brand',c:2,dmg:8,st:[['burn',3,3]]}, d:{n:'Frozen Heart',c:2,blk:12,vent:1}},
+  er_searing: {a:{n:'Searing Brand',c:2,dmg:8,st:[['burn',3,3]]}, d:{n:'Frozen Heart',c:2,blk:12,vent:2}},
   // build cards: Overheat, Burn and Shatter payoffs
-  er_meltdown: {a:{n:'Meltdown',c:2,ovh:1}, d:{n:'Cold Shock',c:1,dmg:3,all:1,vent:1}},
-  er_rekindle: {a:{n:'Rekindle',c:1,dmg:6,ifOvh:6}, d:{n:'Black Ice',c:1,dmg:6,vent:1}},
+  er_meltdown: {a:{n:'Meltdown',c:2,ovh:1}, d:{n:'Cold Shock',c:1,dmg:3,all:1,vent:2}},
+  er_rekindle: {a:{n:'Rekindle',c:1,dmg:6,ifOvh:6}, d:{n:'Black Ice',c:1,dmg:6,vent:2}},
   er_conflag: {a:{n:'Conflagration',c:2,all:1,st:[['burn',4,3]]}, d:{n:'Steam Veil',c:1,blk:6,detonate:'burn'}},
   er_emberrain: {a:{n:'Ember Rain',c:1,all:1,st:[['burn',2,3]]}, d:{n:'Ice Mirror',c:1,dmg:6,flip:1}},
   er_fuel: {a:{n:'Fuel the Core',c:0,ht:4,selfP:3}, d:{n:'Flash Freeze',c:2,dmg:4,freeze:1}},
@@ -3957,7 +3957,7 @@ const ER_CARDS = {
   er_tinder: {a:{n:'Tinderbox',c:0,ampBu:1,draw:1}, d:{n:'Pressure Cooker',c:0,ampSm:1,draw:1}},
   er_coals: {a:{n:'Banked Coals',c:0,ampHt:1,draw:1}, d:{n:'Cold Storage',c:0,ampV:1,draw:1}},
   er_cascade: {a:{n:'Firefall',c:0,ampSh:1,draw:1}, d:{n:'Glacier Fall',c:0,ampFz:1,draw:1}},
-  er_boiling: {a:{n:'Boiling Point',c:2,dmg:9,all:1,ifOvh:8}, d:{n:'Glass Armour',c:1,blk:4,vent:3}},
+  er_boiling: {a:{n:'Boiling Point',c:2,dmg:9,all:1,ifOvh:8}, d:{n:'Glass Armour',c:1,blk:4,vent:4}},
   // v0.85: a Burn payoff and a legendary per build
   er_smoulder: {a:{n:'Smoulder',c:1,burnUp:3}, d:{n:'Steam Cloud',c:1,blk:4,blkBurn:10}},
   er_sunheart: {a:{n:'Sunheart',c:1,sunheart:1,spent:1}, d:{n:'Glacial Vault',c:3,heatBurst:3}},
@@ -3973,7 +3973,7 @@ const ER_CARDS = {
   er_thinice: {a:{n:'Flash Point',c:1,dmg:5,ht:3,hold:4}, d:{n:'Thin Ice',c:1,st:[['chill',1,2]],lg:{blk:6}}},
   er_nova: {a:{n:'Supernova',c:2,dmg:14,all:1,ht:6}, d:{n:'Black Frost',c:2,blk:4,selfP:6}}, // v0.161 lopsided
   er_perma: {a:{n:'Cracked Ice',c:1,dmg:3,hold:5}, d:{n:'Permafrost',c:1,blk:18,keepBlk:1}},
-  er_kheart: {a:{n:'Kindling Heart',c:0,ap:3,hold:6}, d:{n:'Cold Ember',c:1,blk:3,vent:1}},
+  er_kheart: {a:{n:'Kindling Heart',c:0,ap:3,hold:6}, d:{n:'Cold Ember',c:1,blk:3,vent:2}},
   er_gdebt: {a:{n:'Frostbite Bargain',c:1,ht:2,selfP:8}, d:{n:'Glacial Debt',c:2,dmg:12,freeze:1}},
   er_engine: {a:{n:'Steam Engine',c:1,tenUp:3}, d:{n:'Pressure Gauge',c:1,ampR:1,draw:1}}, // v0.141
 };
@@ -3985,7 +3985,7 @@ const ER_SPELLS = [
   {id:'er_kindle',f:'angel',n:'Kindle',m:1,cd:2,e:{draw:1,ht:3}},
   {id:'er_flamewall',f:'angel',n:'Flame Wall',m:2,cd:3,e:{blk:8,all:1,st:[['burn',2,2]],ht:1}},
   {id:'er_shard',f:'demon',n:'Ice Shard',m:1,cd:1,e:{dmg:6,st:[['chill',1,2]]}},
-  {id:'er_frostarmor',f:'demon',n:'Frost Armor',m:2,cd:2,e:{blk:6,vent:2}},
+  {id:'er_frostarmor',f:'demon',n:'Frost Armor',m:2,cd:2,e:{blk:6,vent:3}},
   {id:'er_blizzard',f:'demon',n:'Blizzard',m:3,cd:3,e:{dmg:5,all:1,st:[['chill',1,2]]}},
   {id:'er_quench',f:'demon',n:'Quench',m:1,cd:2,e:{heal:5,ht:-4}},
   {id:'er_veil',f:'angel',n:'Cinder Veil',m:1,cd:1,e:{blk:5,ht:1}},
@@ -4764,7 +4764,7 @@ function startTurn() {
 const HEATD = () => DUO_DEF().kind === 'heat', HEAT_MAX = 10;
 const ventAmt = e => !e || !HEATD() ? 0 : (e.vent ? (e.vent + (boon('deepvent') ? 1 : 0)) * (P().heat || 0) * (P().ampV && !e.ampV ? 2 : 1) : 0) + (e.perHeat ? (e.perHeat + (boon('deepvent') ? 1 : 0)) * (P().heat || 0) : 0); // perHeat scales with Heat and keeps it
 function addHeat(n) { const p = P(); if (!HEATD() || !n || false) return; p.heat = Math.max(0, Math.min(heatMax(), (p.heat || 0) + n)); if (p.heat >= heatMax()) overheat(); } // Unbound Rime: Heat stays at 0
-function overheat() { P().ovhT = true; charge(2); const p = P(), d = 10 + 3 * Math.min(2, (S.act || 1) - 1) + (boon('wildheat') ? 5 : 0) + (bd('hotblood') ? 4 : 0) - (boon('kindled') ? 3 : 0) + (eqd('coalheart') ? 3 + Math.floor((ilv('coalheart') - 1) / 2) : 0), burn = p.sunH || boon('kindled') ? 0 : 4;
+function overheat() { P().ovhT = true; charge(2); const p = P(), d = 16 + 3 * Math.min(2, (S.act || 1) - 1) + (boon('wildheat') ? 5 : 0) + (bd('hotblood') ? 4 : 0) - (boon('kindled') ? 3 : 0) + (eqd('coalheart') ? 3 + Math.floor((ilv('coalheart') - 1) / 2) : 0), burn = p.sunH || boon('kindled') ? 0 : 4;
   p.heat = 0; log('OVERHEAT! Flame engulfs every enemy for ' + d + '.'); sfx('big'); S.shake = 2; fxe('ovh'); fxe('ult', {form: 'angel'});
   alive().forEach(x => { const h = hit(x, d); stat('dmg', h); fxe('hit', {t: x, d, col: 'angel', dead: x.hp <= 0}); if (x.hp <= 0) { x.dying = true; sfx('kill'); } });
   const burnX = compOn('ashwing') ? Math.max(0, burn - 2) : burn; if (burnX) { loseHp(burnX, 'Overheat'); log('The heat sears you for ' + burnX + '.'); }
@@ -8038,7 +8038,7 @@ function cForm(id) { const a = cAvg(id); if (a == null) return 0; const L = DUO_
 const ownedIds = () => DUO_DEF().cards.filter(id => DUO().coll[id]);
 /* v0.185: a run is one of three base decks (6 cards, chosen on Prepare) + 4 drafted cards + a pinnacle (2 from duo level 40, none from Dread 9). Base keys are build tags */
 const BASES = {fallen: {verdict: ['smite','aegis','guard','radiance','brandsin','reckon'], turncoat: ['smite','aegis','guard','turncoat','crossing','eclipse'], affliction: ['smite','aegis','guard','purge','venom','blessing']},
-  ember: {vent: ['er_cinder','er_cauter','er_warmth','er_fireball','er_stoke','er_ignite'], shatter: ['er_cinder','er_cauter','er_warmth','er_sparks','er_flicker','er_sear'], burn: ['er_cinder','er_cauter','er_warmth','er_brand','er_backdraft','er_emberrain']}};
+  ember: {vent: ['er_cinder','er_cauter','er_warmth','er_fireball','er_smoke','er_magma'], shatter: ['er_cinder','er_cauter','er_warmth','er_sear','er_flicker','er_smoke'], burn: ['er_cinder','er_cauter','er_warmth','er_brand','er_backdraft','er_emberrain']}};
 const PRE_N = 4, PIN_LV = 40, baseKey = () => { const B = BASES[META.duoSel] || {}; return B[DUO().base] ? DUO().base : Object.keys(B)[0]; }, baseDeck = () => (BASES[META.duoSel] || {})[baseKey()] || DUO_DEF().start;
 const pinN = () => hz(9) ? 0 : duoLevel(DUO().xp || 0).L >= PIN_LV ? 2 : 1, inRun = () => P().deck.map(c => c.id), poolIds = () => { const have = inRun(); return ownedIds().filter(id => !have.includes(id)); }, pinPool = poolIds;
 // the pre-run draft: two of each three grow the base's build, one can be anything you own; a thin collection is topped up from the duo's pool
@@ -9136,6 +9136,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.187', d: '21 Dec', n: ['Ember base decks: Heat now has Smokescreen and Magma Hide, Shatter has Smokescreen', 'Vent cards give +1 more per Heat', 'Overheat hits harder (16)', 'Flicker and Sear Shatter for ×3']},
   {v: '0.186', d: '21 Dec', n: ['Sharpen is now Temper, at the fire and the Merchant', 'The Merchant can cut a card from your run', 'Cut your deck as thin as you like', 'The Forge moved down to where the Decks stood']},
   {v: '0.185', d: '21 Dec', n: ['Runs start from one of three base decks; pick it on Prepare', 'Then draft 4 cards and choose a pinnacle from your own cards (a second from level 40)', 'Legendary cards are gone; their copies and ranks became souls', 'The Decks place is gone from camp']},
   {v: '0.184.1', d: '19 Dec', n: ['Prepare: each mode opens at its top, the Daily dot glows red while today is waiting, and the dots are easier to tap']},
