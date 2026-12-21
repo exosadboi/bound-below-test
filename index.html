@@ -2647,7 +2647,7 @@ body.calm #fx{z-index:0} /* dust drifts behind the text, not over it */
 body:has(#app>.sheet) #titlepg{visibility:hidden}
 .ndot{display:inline-block;width:8px;height:8px;margin-left:5px;vertical-align:top;background:#e0443a;box-shadow:0 0 0 1px #2a0a08,0 0 6px rgba(224,68,58,.8);border-radius:50%} .cslot2 .cbox{position:relative} .cslot2 .ndot,.ccfig>.ndot{position:absolute;top:4px;left:4px;margin:0;z-index:3} .ccfig{position:relative} .dtab{position:relative} .gnew{font:400 11px/1 var(--display);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#e0443a;margin-left:4px}
 #app .tpasrow{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 4px;padding:12px 14px;border:3px solid transparent;border-image:var(--k-inset) 10 fill / 10px stretch;background:none;color:var(--ink);text-align:left;cursor:pointer} #app .tpasrow b{font:400 16px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:#e8d9b0} #app .tpasrow small{flex:1;font:400 13px/1.2 var(--body);color:var(--dim)} #app .tpasrow.on{border-image:var(--k-pri) 10 fill / 10px stretch} #app .tpasrow.on b,#app .tpasrow.on small{color:#1a1208} #app .tpasrow .ochev{color:var(--dim)} .sheet .buyp{text-align:center;font:400 18px/1.2 var(--display);color:var(--holy);margin:4px 0} .sheet .buyd{text-align:center;margin:6px 0 12px} .sheet [data-act=buyans]{width:100%;margin-top:8px} .sheet>div:has([data-act=buyans]) .btn[data-act=close]{display:none} #app .tpasrow{justify-content:center;text-align:center;position:relative} #app .tpasrow small{flex:0 0 auto}
-#app:has(.tdbar) .pg-body,#app:has(.tacct) .pg-body{padding-bottom:110px!important} #app:has(.tacct) .pg-body{padding-bottom:66px!important} /* v0.188: just the confirm bar's height */ /* v0.183: the Account tab always keeps room for the confirm bar, so picking a rank moves nothing */
+#app:has(.tdbar) .pg-body,#app:has(.tacct) .pg-body{padding-bottom:110px!important} #app:has(.tacct) .pg-body{padding-bottom:66px!important;padding-top:2px!important} #app:has(.tfull) .pg-body{padding-bottom:4px!important} /* nothing to buy: no confirm bar can come, so the tiles take its room */ /* v0.188: just the confirm bar's height */ /* v0.183: the Account tab always keeps room for the confirm bar, so picking a rank moves nothing */
 #app .cgrid.shopc{overflow:visible!important;padding:16px 6px 0}
 #app .field .comp2 img{width:calc(var(--bw) * var(--px,1.5) * .5px)!important} #app .field.stg:has(.foes.crowd) .comp2 img{width:calc(var(--bw) * var(--pxc,1) * .5px)!important} /* half the slot, so snapArt swaps in the half-size copy: same pixel size as the hero, about the old size on screen */ #app .field .comp2.fly .cfly,#app .field .comp2[data-i=wisp] .cfly,#app .field .comp2[data-i=vesper] .cfly,#app .field .comp2[data-i=ashwing] .cfly{margin-bottom:calc(var(--k,1.3) * 9px)}
 #app .pot.pslot{box-shadow:none!important;border-image:var(--k-inset) 10 fill / 10px stretch!important;pointer-events:none;cursor:default} #app .pot.pslot img{opacity:.16;filter:grayscale(1) brightness(.7)} #app .foot .pot,#app .row .pot{min-width:42px!important}
@@ -2901,7 +2901,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .talents{--gmI:url(data:image/webp;base64,UklGRlQAAABXRUJQVlA4TEcAAAAvBoABEC9AJm2b61UZvcYUtW0Dp/orjXMjk7bN9a6CXWXzHwDSNWn2+R8UNJLUpucd0AwQLCABAzWi/yFhh/SbvUakWehBAgA=)}
 #app .talents.tacct{overflow:hidden;display:flex;flex-direction:column}
 #app .tacct>.pg-split{display:none}
-#app .tacct .atl2{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 calc(env(safe-area-inset-bottom) + 8px)}
+#app .tacct .atl2{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(min-content,1fr));gap:8px;margin:0 0 calc(env(safe-area-inset-bottom) + 8px)} /* v0.189: a tile is never shorter than what it holds; a very short phone scrolls */
 #app .tacct .at2{--fc:242,212,138;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;min-height:0;padding:8px 4px 6px;border:8px solid transparent;border-image:var(--k-t-common) 10 / 8px stretch;background:radial-gradient(90% 55% at 50% 22%,rgba(var(--fc),.14),transparent 70%),#15111a;box-shadow:none;text-align:center;grid-template-columns:none}
 #app .tacct .at2.af-demon{--fc:236,92,56}
 #app .tacct .at2i{display:grid;place-items:center;width:clamp(28px,4.6vh,48px);height:clamp(28px,4.6vh,48px);flex:none;margin:0;background:none;border:0;box-shadow:none;filter:drop-shadow(0 0 6px rgba(var(--fc),.45))}
@@ -2922,7 +2922,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .tacct .at2 .tnew{position:absolute;top:2px;right:4px}
 #app .tacct .at2:active{transform:translateY(1px)}
 #app .tacct .at2{overflow:hidden}
-@media (max-height:780px){#app .tacct .atl2{gap:6px;margin-top:4px;margin-bottom:calc(env(safe-area-inset-bottom) + 2px)}#app .tacct .at2{padding:3px 2px 3px!important;gap:1px}#app .tacct .at2i{width:28px;height:28px}#app .tacct .at2n{white-space:nowrap;letter-spacing:0}
+@media (max-height:780px){#app .tacct .atl2{gap:6px;margin-top:0;margin-bottom:calc(env(safe-area-inset-bottom) + 2px)}#app .tacct .at2{padding:3px 2px 3px!important;gap:1px}#app .tacct .at2i{width:28px;height:28px}#app .tacct .at2n{white-space:nowrap;letter-spacing:0}
   #app .tacct .at2n{font-size:12px!important;line-height:1!important}#app .tacct .at2 .at2d{-webkit-line-clamp:2;font-size:12px!important;line-height:1.15!important}
   #app .tacct .at2r i{width:10px;height:10px;background-size:10px 10px}#app .tacct .at2r{min-height:10px}#app .tacct .at2 .abtn.buy{height:24px;min-height:24px;min-width:56px;font-size:12px}#app .tacct .at2m{line-height:24px}}
 
@@ -3127,7 +3127,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.188-test'; // bump for every build you send to testers
+const VERSION = '0.188.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -8919,7 +8919,7 @@ function vTalents() {
   else body = bondView(lv);
   const tds = tdSummary(), tbar = tds && tds.ranks ? `<div class="tdbar${TDRAFT.fresh ? ' in' : ''}"><span>${soul()}<b>${tds.souls || 0}</b></span><button class="btn" data-act="tdundo">Undo</button><button class="btn pri" data-act="tdapply">Confirm</button></div>` : '';
   if (TDRAFT) TDRAFT.fresh = false;
-  return `${tbar}<div class="screen armory talents mk${t === 'account' ? ' tacct' : ''}${tbar ? ' drafting' : ''}"><div class="ahead">${hback(tbar ? 'tdleave' : 'camp')}${sprite('gear-talents', 'arack')}<div><h2>Talents</h2><span class="agold">${t === 'duo' ? `Level ${lv.L}` : `${soul()} <b>${META.souls || 0}</b> souls`}</span></div></div>
+  return `${tbar}<div class="screen armory talents mk${t === 'account' ? ' tacct' + (tbar || ACCT.some(atCan) ? '' : ' tfull') : ''}${tbar ? ' drafting' : ''}"><div class="ahead">${hback(tbar ? 'tdleave' : 'camp')}${sprite('gear-talents', 'arack')}<div><h2>Talents</h2><span class="agold">${t === 'duo' ? `Level ${lv.L}` : `${soul()} <b>${META.souls || 0}</b> souls`}</span></div></div>
     <div class="dtabs${Object.keys(DUOS).filter(duoOwned).length > 1 ? ' many' : ''}">${tabs}</div>${body}
 </div>`;
 }
@@ -9138,6 +9138,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.188.1', d: '21 Dec', n: ['Account talent tiles are bigger and never cut off Max or the cost']},
   {v: '0.188', d: '21 Dec', n: ['Card rewards always show 3 choices', 'Keen Eye now gives a second reroll each act', 'Account talent tiles are taller, so their text fits', 'Duo talents use the same stone tablets']},
   {v: '0.187', d: '21 Dec', n: ['Ember base decks: Heat now has Smokescreen and Magma Hide, Shatter has Smokescreen', 'Vent cards give +1 more per Heat', 'Overheat hits harder (16)', 'Flicker and Sear Shatter for ×3']},
   {v: '0.186', d: '21 Dec', n: ['Sharpen is now Temper, at the fire and the Merchant', 'The Merchant can cut a card from your run', 'Cut your deck as thin as you like', 'The Forge moved down to where the Decks stood']},
