@@ -3006,7 +3006,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .bnd::before{left:-38px;width:16px;background-size:16px 32px}
 #app .bnode{left:-54px;top:2px;width:48px;height:48px;background-size:48px 48px}
 /* v0.184 Prepare: the head (title + mode dots) stays put and only the mode scrolls; the mode tabs are dots (swipe or tap), the title already names the mode */
-#app .screen.prep .ptabs{display:none!important} /* v0.191: no mode dots, the title names the mode; the buttons stay for the swipe order */ #app .screen.prep .ptabs{display:flex;justify-content:center;gap:0;margin:2px auto 0;padding:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;width:auto}
+#app .screen.prep .parw{position:absolute;top:42%;z-index:3;width:40px;height:64px;padding:0;display:grid;place-items:center;border:0;background:none;box-shadow:none;color:#f2d48a;opacity:.9;filter:drop-shadow(0 0 4px #000) drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000);animation:parw 2.4s ease-in-out infinite} #app .screen.prep .parw .pi{font-size:32px} #app .screen.prep .parw.l{left:0;--nx:-3px} #app .screen.prep .parw.r{right:0;--nx:3px} #app .screen.prep .parw[hidden]{display:none} @keyframes parw{0%,70%,100%{transform:none}85%{transform:translateX(var(--nx))}} /* v0.192: an arrow on each side that has another mode; tap or swipe */ #app .screen.prep .ptabs{display:none!important} /* v0.191: no mode dots, the title names the mode; the buttons stay for the swipe order */ #app .screen.prep .ptabs{display:flex;justify-content:center;gap:0;margin:2px auto 0;padding:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;width:auto}
 #app .screen.prep .ptabs .dtab{flex:none;font-size:0!important;width:40px;height:28px;min-width:0;min-height:0;padding:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;display:grid;place-items:center}
 #app .screen.prep .ptabs .dtab::after{content:""!important;display:block!important;position:static!important;opacity:1!important;width:7px!important;height:7px!important;transform:rotate(45deg)!important;background:#6a5c48!important;box-shadow:0 0 0 1px #07060a!important;border:0!important;inset:auto!important}
 #app .screen.prep{--swx:0px;overflow-x:clip} #app .screen.prep.swdrag .pbgt,#app .screen.prep.swdrag .ptrack{transition:none}
@@ -3133,7 +3133,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.191-test'; // bump for every build you send to testers
+const VERSION = '0.192-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -7981,7 +7981,7 @@ function vDeckCheck() { const one = vPrepOne(); if (!META.runs) return one;
   const body = h => h.slice(h.indexOf(SPLIT) + SPLIT.length, h.lastIndexOf(FOOT)), i = ms.indexOf(cur), st = `--pi:${i};--pn:${ms.length}`;
   const panels = ms.map(m => { if (m === cur) return body(one); const sv = keys.map(k => S[k]); try { PMODE[m](); return body(vPrepOne()); } finally { keys.forEach((k, j) => { S[k] = sv[j]; }); } });
   return one.slice(0, one.indexOf(SPLIT)) + `<div class="pbgs"><div class="pbgt" style="${st}">${ms.map(m => `<i class="pbg pm-${PM_BG[m]}"></i>`).join('')}</div></div>` + SPLIT
-    + `<div class="ptrack" style="${st}">${panels.map((b, k) => `<div class="ppanel"${k === i ? '' : ' inert aria-hidden="true"'}>${b}</div>`).join('')}</div>` + one.slice(one.lastIndexOf(FOOT)); }
+    + [-1, 1].map(d => `<button class="parw ${d < 0 ? 'l' : 'r'}" data-act="pslide" data-d="${d}" aria-label="${d < 0 ? 'Previous' : 'Next'} mode"${ms[i + d] ? '' : ' hidden'}>${pxi(d < 0 ? 'back' : 'next')}</button>`).join('') + `<div class="ptrack" style="${st}">${panels.map((b, k) => `<div class="ppanel"${k === i ? '' : ' inert aria-hidden="true"'}>${b}</div>`).join('')}</div>` + one.slice(one.lastIndexOf(FOOT)); }
 function vPrepOne() {
   const daily = S.dailySel, week = daily === 'week', K = daily ? dailyKit(week ? trialKey() : dayKey()) : null;
   const cs = K ? K.comp : COMPANIONS[META.comp] && META.comps[META.comp] ? META.comp : null, ncomp = Object.keys(META.comps).length, anyc = !!K || ARM.some(x => META.arm.own[x.id]);
@@ -9153,6 +9153,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.192', d: '22 Dec', n: ['Prepare: arrows at the sides show which way you can swipe, and tap to move']},
   {v: '0.191', d: '22 Dec', n: ['Prepare: no mode dots; the title says where you are']},
   {v: '0.190.1', d: '21 Dec', n: ['Prepare: two quick swipes move two modes; hidden modes rest']},
   {v: '0.190', d: '21 Dec', n: ['Prepare: every mode is ready side by side, so swiping just slides']},
@@ -9505,7 +9506,7 @@ function render() {
   $app.classList.remove('enter');
   checkReveal(); $app.innerHTML = html + vDuo() + vSheet() + vConfirm() + vVow() + vForge() + vCacheOpen() + vReveal() + vIntro();
   $app.querySelectorAll('.screen, .sheet>div').forEach(paginate);
-  { const pb = $app.querySelector('.screen.prep .pbgs'); if (pb) pb.closest('.screen').prepend(pb); } // Prepare's backdrop strip spans the whole screen, behind the head too
+  { const pb = $app.querySelector('.screen.prep .pbgs'); if (pb) pb.closest('.screen').prepend(pb, ...$app.querySelectorAll('.screen.prep .parw')); } // Prepare's backdrop strip spans the whole screen, behind the head too
   $app.querySelectorAll('.screen .ahead').forEach(h => { if (!h.querySelector('.msouls,.kpill')) h.insertAdjacentHTML('beforeend', kpill()); });
   CardFX.sync();
   if (TDRAFT && S.screen !== 'talents') tdUndo();
@@ -10516,6 +10517,9 @@ $app.addEventListener('contextmenu', ev => ev.preventDefault());
   const pTabs = () => [...$app.querySelectorAll('.screen.prep .ptabs .dtab:not([disabled])')], pScr = () => $app.querySelector('.screen.prep');
   let pT = 0, pTo = null; const pGo = () => { if (sw) { pT = setTimeout(pGo, 120); return; } const a = pTo; pTo = null; if (a && S.screen === 'deckcheck') ACT[a](); }; // settle once, on the latest target, never mid-drag
   const pIdx = (sc, tb) => { const t = sc.querySelector('.ptrack'), v = t && t.style.getPropertyValue('--pi'); return v !== '' && v != null ? +v : tb.findIndex(b => b.classList.contains('on')); }; // the strip knows where it is heading; the dot only updates after the redraw
+  const pSlide = (sc, d) => { const tb = pTabs(), i = pIdx(sc, tb), nx = tb[i + d]; if (!nx) return; sc.querySelectorAll('.pbgt,.ptrack').forEach(e => e.style.setProperty('--pi', i + d)); sc.style.setProperty('--swx', '0px');
+    sc.querySelectorAll('.parw').forEach(a => { a.hidden = !tb[i + d + +a.dataset.d]; }); pTo = nx.dataset.act; clearTimeout(pT); pT = setTimeout(pGo, 250); }; // the next mode is already built: slide to it, then settle the state (the redraw lands in the same place)
+  ACT.pslide = ({d}) => { const sc = pScr(); if (sc) pSlide(sc, +d); };
   $app.addEventListener('touchmove', ev => { if (!sw || S.screen !== 'deckcheck' || !pScr()) return; const t = ev.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
     if (sw.h == null) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; sw.h = Math.abs(dx) > Math.abs(dy); if (sw.h) pScr().classList.add('swdrag'); }
     if (!sw.h) return; const sc = pScr(), tb = pTabs(), i = pIdx(sc, tb), nb = tb[i + (dx < 0 ? 1 : -1)];
@@ -10523,7 +10527,7 @@ $app.addEventListener('contextmenu', ev => ev.preventDefault());
   $app.addEventListener('touchend', ev => { if (!sw) return; const t = ev.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, d0 = sw; sw = null;
     if (d0.h) { const sc = pScr(); if (!sc) return; noClickUntil = performance.now() + 350; sc.classList.remove('swdrag'); const tb = pTabs(), i = pIdx(sc, tb), nx = tb[i + (dx < 0 ? 1 : -1)], W = sc.clientWidth;
       if (!nx || !(Math.abs(dx) > W * .22 || (Math.abs(dx) > 40 && Date.now() - d0.t < 300))) return sc.style.setProperty('--swx', '0px');
-      sc.querySelectorAll('.pbgt,.ptrack').forEach(e => e.style.setProperty('--pi', i + (dx < 0 ? 1 : -1))); sc.style.setProperty('--swx', '0px'); sfx('tap'); pTo = nx.dataset.act; clearTimeout(pT); pT = setTimeout(pGo, 250); return; } /* the next mode is already built: slide to it, then settle the state (the redraw lands in the same place) */
+      sfx('tap'); return pSlide(sc, dx < 0 ? 1 : -1); }
     if (d0.st != null && Math.abs(dx) >= 30 && Math.abs(dy) < Math.abs(dx) && Date.now() - d0.t < 600) { noClickUntil = performance.now() + 350; return ACT.dflip({i: d0.st}); }
     if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6 || Date.now() - d0.t > 600) return;
     const tabs = [...$app.querySelectorAll('.screen > .dtabs:not(.sub) .dtab:not([disabled]), .screen .pg-head > .dtabs:not(.sub) .dtab:not([disabled]), .screen .ptabs .dtab:not([disabled])')]; const i = tabs.findIndex(b => b.classList.contains('on')); if (i < 0) return;
