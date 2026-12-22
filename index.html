@@ -3006,7 +3006,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .bnd::before{left:-38px;width:16px;background-size:16px 32px}
 #app .bnode{left:-54px;top:2px;width:48px;height:48px;background-size:48px 48px}
 /* v0.184 Prepare: the head (title + mode dots) stays put and only the mode scrolls; the mode tabs are dots (swipe or tap), the title already names the mode */
-#app .screen.prep .parw{position:absolute;top:42%;z-index:3;width:40px;height:64px;padding:0;display:grid;place-items:center;border:0;background:none;box-shadow:none;color:#f2d48a;opacity:.9;filter:drop-shadow(0 0 4px #000) drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000);animation:parw 2.4s ease-in-out infinite} #app .screen.prep .parw .pi{font-size:32px} #app .screen.prep .parw.l{left:0;--nx:-3px} #app .screen.prep .parw.r{right:0;--nx:3px} #app .screen.prep .parw[hidden]{display:none} @keyframes parw{0%,70%,100%{transform:none}85%{transform:translateX(var(--nx))}} /* v0.192: an arrow on each side that has another mode; tap or swipe */ #app .screen.prep .ptabs{display:none!important} /* v0.191: no mode dots, the title names the mode; the buttons stay for the swipe order */ #app .screen.prep .ptabs{display:flex;justify-content:center;gap:0;margin:2px auto 0;padding:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;width:auto}
+#app .ptick{width:18px;height:18px;margin-left:10px;box-shadow:inset 0 0 0 2px #6a6070;display:inline-grid;place-items:center;vertical-align:middle} #app .ptick.on{box-shadow:inset 0 0 0 2px #f2d48a;background:rgba(242,212,138,.15)} #app .ptick.on::after{content:'';width:8px;height:8px;background:#f2d48a} #app .pnext{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 4px} #app .prep .nw{white-space:nowrap} #app .sheet .arow .aact .aown{min-width:72px;text-align:center;display:inline-block} #app .prep .psp{visibility:hidden} @media (max-height:700px){#app .prep .psp{display:none}} #app .arow .aact:has(.ptick){display:flex;align-items:center} #app .arow[data-act=compinfo] .aname::after{content:' ›';color:var(--dim)} #app .prep .wkit.can .wkitb{opacity:1} #app .prep .wkit.can .wkitb i{color:#f2d48a;font-size:24px;text-shadow:0 0 6px rgba(242,212,138,.6)} #app .prep .wkitb u{display:grid;place-items:center} #app .prep .wkitb u .pi{font-size:11px} #app .prep .wcomp b,#app .prep .wcomp small,#app .prep .wkit small{text-shadow:0 1px 0 #000,0 0 3px #000,0 0 6px #000,0 0 10px #000} #app .prep .wgear{position:relative;isolation:isolate} #app .prep .wgear::before{content:'';position:absolute;inset:-60px -40px -8px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(5,4,7,.88),rgba(5,4,7,.66) 55%,rgba(5,4,7,0))} #app .prep .wcomp small,#app .prep .wkit small{color:#d8ccb4!important} /* v0.193: a dark band under the companion and curio labels, so busy backdrops don't swallow them */ #app .prep .ppanel>.wstage{flex:0 0 auto!important;min-height:0!important} #app .prep .ppanel>:last-child:not(.wstage){margin-top:auto} #app .eacts.epre{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px} #app .dpile{display:flex;align-items:center;gap:6px;padding:0 6px;color:#f2d48a;font:400 22px/1 var(--display)} #app .dpile .pi{font-size:30px} /* v0.193 run-start draft: deck pile + Add */ #app .screen.prep .parw{position:absolute;top:42%;z-index:3;width:40px;height:64px;padding:0;display:grid;place-items:center;border:0;background:none;box-shadow:none;color:#f2d48a;opacity:.9;filter:drop-shadow(0 0 4px #000) drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000);animation:parw 2.4s ease-in-out infinite} #app .screen.prep .parw .pi{font-size:32px} #app .screen.prep .parw.l{left:0;--nx:-3px} #app .screen.prep .parw.r{right:0;--nx:3px} #app .screen.prep .parw[hidden]{display:none} @keyframes parw{0%,70%,100%{transform:none}85%{transform:translateX(var(--nx))}} /* v0.192: an arrow on each side that has another mode; tap or swipe */ #app .screen.prep .ptabs{display:none!important} /* v0.191: no mode dots, the title names the mode; the buttons stay for the swipe order */ #app .screen.prep .ptabs{display:flex;justify-content:center;gap:0;margin:2px auto 0;padding:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;width:auto}
 #app .screen.prep .ptabs .dtab{flex:none;font-size:0!important;width:40px;height:28px;min-width:0;min-height:0;padding:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;display:grid;place-items:center}
 #app .screen.prep .ptabs .dtab::after{content:""!important;display:block!important;position:static!important;opacity:1!important;width:7px!important;height:7px!important;transform:rotate(45deg)!important;background:#6a5c48!important;box-shadow:0 0 0 1px #07060a!important;border:0!important;inset:auto!important}
 #app .screen.prep{--swx:0px;overflow-x:clip} #app .screen.prep.swdrag .pbgt,#app .screen.prep.swdrag .ptrack{transition:none}
@@ -3133,7 +3133,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.192-test'; // bump for every build you send to testers
+const VERSION = '0.193-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4183,11 +4183,11 @@ Tex.init();
 
 /* ---------- saved progress ---------- */
 const HEAT = [null,
-  'Enemies have 10% more life and hit 1 harder', 'Enemies enrage from turn 4', 'Enemy attacks hit 2 harder', 'More elite doors',
+  'Enemies +10% life and hit 1 harder', 'Enemies enrage from turn 4', 'Enemy attacks hit 2 harder', 'More elite doors',
   'No rest doors', '1 less mana each turn', 'Enemies start each fight with 6 block', 'The final boss has 25% more life',
-  'You start runs without a potion or pinnacle', 'Enemies have 10% more life again',
-  'Elites gain 2 damage each time you switch', 'Shop prices rise 25%', 'Guardians and bosses start with 12 block', 'Healing is 25% weaker', 'Your first switch each fight costs 2 more',
-  'Enraged enemies gain 4 a turn, not 3', 'Signature attacks take 10% more to stagger', 'Enemy attacks hit 2 harder again', 'At a quarter life, the final boss enrages: +6 damage', 'Each turn, one card in your hand is chained'];
+  'No starting potion or pinnacle', 'Enemies have 10% more life again',
+  'Elites gain 2 damage per switch', 'Shop prices rise 25%', 'Guardians and bosses start with 12 block', 'Healing is 25% weaker', 'First switch each fight costs 2 more',
+  'Enraged enemies gain 4 a turn, not 3', 'Signatures take 10% more to stagger', 'Enemy attacks hit 2 harder again', 'Final boss enrages at 25% life: +6 damage', 'One card in hand is chained each turn'];
 const freshMeta = () => ({v:6, atal:{}, heatMax:0, tut:false, gold:0, marks:0, tal:[], runs:0, wins:0, best:0,
   seen:{en:{}, sp:{}}, duoSel:'fallen', duo:Object.fromEntries(Object.keys(DUOS).map(id => [id, newDuoSave(id)])), arm:{own:{}, eq:{}}, opt:{fast:false, strip:true, sound:true}, comps:{}, stash:[], comp:null});
 let META = freshMeta();
@@ -7023,12 +7023,9 @@ function vAct() {
 }
 // a deck shown as small real card faces, five to a row, with empty wells up to n
 function faceStrip(ids, lvOf, n, act) { const f = S.face || 'angel'; return `<div class="fstrip">${ids.map(id => bigCard(id, act, id, lvOf(id))).join('')}${Array.from({length: Math.max(0, (n || 0) - ids.length)}, () => '<span class="fse"></span>').join('')}</div>`; }
-function vEDraft() { const d = S.draft || [], n = S.edeck.length, pre = S.pre, N = pre ? PRE_N : edraftN(), face = S.face || 'angel';
-  const strip = faceStrip(pre ? inRun() : S.edeck, cLv, pre ? baseDeck().length + PRE_N : N).replace('class="fstrip"', 'class="fstrip f10"');
-  return `${topBar()}<div class="screen"><h2 style="text-align:center">${pre ? 'Choose a card' : 'Draft your deck'}</h2><p class="dim small" style="text-align:center">${pre ? '' : 'From your library, one of three at a time. '}Card ${n + 1} of ${N}</p>
-    ${faceBar()}<i class="pg-split"></i><div class="cgrid">${d.map((id, i) => `<div class="cslot">${bigCard(id, 'edrft', i)}<span class="cap">${pre && !cRank(id) ? '' : rkLabel(cRank(id))}</span></div>`).join('')}</div>
-    ${sfoot(strip)}</div>`;
-}
+function vEDraft() { const n = S.edeck.length, N = S.pre ? PRE_N : edraftN(), i = dSel();
+  return vDraft({act: 'edrft', h: S.pre ? 'Choose a card' : 'Draft your deck', sub: `<p class="dim small">Card ${n + 1} of ${N}</p>`,
+    foot: `<div class="row eacts epre"><span class="dpile" aria-label="Deck: ${P().deck.length} cards">${pxi('deck')}<b>${P().deck.length}</b></span><button class="btn pri dadd" data-act="edrft" data-i="${i ?? 0}"${i == null ? ' disabled' : ''}>Add</button></div>`}); } // v0.193: picks like the in-run offer; the card flies into the deck pile
 function lbFetch() { if (!LB.url) return; const t = S.lbTab; LB.top(t).then(rows => { if (S.screen === 'board' && S.lbTab === t) { S.lbRows = rows; S.lbRowsTab = t; render(); } }); }
 function vBoard() { const tab = S.lbTab || 'endless', rows = (S.lbRowsTab === tab && S.lbRows) || LB.local()[tab] || [];
   return `<div class="screen armory board"><div class="ahead">${hback(S.boardBack || 'deckcheck')}<div><h2>Leaderboard</h2><span class="agold">${rows[0] && rows[0].web ? 'Everyone' : 'This device'}</span></div></div><div class="dtabs"><button class="dtab${tab === 'endless' ? ' on' : ''}" data-act="lbtab" data-i="endless">Endless</button><button class="dtab${tab === 'daily' ? ' on' : ''}" data-act="lbtab" data-i="daily">Daily</button><button class="dtab${tab === 'weekly' ? ' on' : ''}" data-act="lbtab" data-i="weekly">Trial</button></div><p class="mintro">${tab === 'endless' ? 'Rounds cleared' : tab === 'weekly' ? 'This week' : 'Best scores'}</p><i class="pg-split"></i>
@@ -7037,15 +7034,15 @@ function vBoard() { const tab = S.lbTab || 'endless', rows = (S.lbRowsTab === ta
 </div>`;
 }
 let DEALT = null; // the offer deals in once per new draft
-function vDraft() {
+function vDraft(o = {}) { // o: the run-start draft reuses this with its own act, heading and footer
   const d = S.draft || []; if (!DEALT || DEALT.d !== d) { DEALT = {d, t: Date.now()}; S.dFl = {}; } const el = (Date.now() - DEALT.t) / 1000, deal = el < 1.2 ? `" style="--el:${el}s` : ' dealt'; // timed from first show so art-load redraws resume, not restart
   const F0 = S.face || 'angel', sideOf = i => S.dFl && S.dFl[i] ? (F0 === 'angel' ? 'demon' : 'angel') : F0, swi = S.dSw && Date.now() - S.dSw.t < 300 ? S.dSw.i : -1;
   // each offer is both sides stacked: the side shown in front, the other peeking behind; swipe or tap the back card to swap
   const stack = (id, i) => { const fr = sideOf(i), bk = fr === 'angel' ? 'demon' : 'angel';
-    return `<div class="cstack${swi === i ? ' sw' : ''}" data-i="${i}">${archCard(faceOf(id, 0, bk).e, bk, false, {act: 'dflip', i, cls: 'grid cback', name: 1}).replace('<button ', `<button aria-label="Show the ${FN(bk)} side" `)}${archCard(faceOf(id, 0, fr).e, fr, false, {act: 'drft', i, cls: 'grid cfront', name: 1})}</div>`; };
-  return `${topBar()}<div class="screen center"><h2>Choose a card</h2>
+    return `<div class="cstack${swi === i ? ' sw' : ''}" data-i="${i}">${archCard(faceOf(id, 0, bk).e, bk, false, {act: 'dflip', i, cls: 'grid cback', name: 1}).replace('<button ', `<button aria-label="Show the ${FN(bk)} side" `)}${archCard(faceOf(id, 0, fr).e, fr, false, {act: o.act || 'drft', i, cls: 'grid cfront', name: 1})}</div>`; };
+  return `${topBar()}<div class="screen center"><h2>${o.h || 'Choose a card'}</h2>${o.sub || ''}
     <div class="drafts${d.length === 4 ? ' d4' : ''}${dSel() != null ? ' has-sel' : ''}${deal}">${d.map((id, i) => `<div class="cslot${dSel() === i ? ' sel' : ''}">${stack(id, i)}${cardLine(id, 0, sideOf(i))}${DUO().coll[id] ? '' : `<span class="dcap new">${forgeTag(id)}</span>`}</div>`).join('')}</div>
-    ${sfoot(`<div class="row eacts dno">${S.endless || !rrLeft() ? '' : '<button class="btn rrb" data-act="drftreroll" aria-label="Reroll the choices">Reroll</button>'}<button class="btn" data-act="drftskip">Skip</button></div><div class="row eacts dyes"><button class="btn dpass" data-act="drftskip">Skip</button><button class="btn pri dadd" data-act="drft" data-i="${dSel() || 0}">Add</button></div>`)}</div>`;
+    ${sfoot(o.foot || `<div class="row eacts dno">${S.endless || !rrLeft() ? '' : '<button class="btn rrb" data-act="drftreroll" aria-label="Reroll the choices">Reroll</button>'}<button class="btn" data-act="drftskip">Skip</button></div><div class="row eacts dyes"><button class="btn dpass" data-act="drftskip">Skip</button><button class="btn pri dadd" data-act="drft" data-i="${dSel() || 0}">Add</button></div>`)}</div>`;
 }
 function vFate() { const L = S.fatePick || [];
   return `${topBar()}<div class="screen center">${vista('binder', 'small')}<h2>Choose a fate</h2><p class="dim small">One rule for this run.</p><div class="fates${fSel() != null ? ' has-sel' : ''}">${L.map(k => `<button class="btn fatec${fSel() === k ? ' sel' : ''}" data-act="fatepick" data-i="${k}">${FATE_PIC[k] ? `<img class="ftar" src="${FATE_PIC[k]}" alt="">` : ''}<span class="ftx"><b>${FATES[k].n}</b><span class="fg">${FATES[k].g}</span><span class="fc">${FATES[k].c}</span></span></button>`).join('')}</div>${sfoot(`<div class="row eacts fyes"><button class="btn pri" data-act="fatepick" data-i="${fSel() || ''}">Take</button></div>`)}</div>`; }
@@ -7960,7 +7957,7 @@ function endlessPanel() { const L = LB.local().endless || [];
 }
 function dailyPanel(week) { const mods = week ? dailyMods(trialKey(), 3) : dailyMods(), D = DAILY();
   if (week) { const W = TRIAL(); return `<div class="dailyp wk">${mods.map(id => { const m = MUTATORS.find(x => x.id === id); return `<div class="dmod"><b>${m.n}</b><small>${m.d}</small></div>`; }).join('')}
-    <p class="preward">Same seed all week · unlimited tries${W.best ? ` · best <b>${W.best}</b>` : ''} · <button class="alink" data-act="board" data-i="weekly">Board</button></p></div>`; }
+    <p class="preward"><span class="nw">Same seed all week</span>${W.best ? ` <span class="nw">· best <b>${W.best}</b></span>` : ''} <span class="nw">· <button class="alink" data-act="board" data-i="weekly">Board</button></span></p></div>`; }
   return `<div class="dailyp">${mods.map(id => { const m = MUTATORS.find(x => x.id === id); return `<div class="dmod"><b>${m.n}</b><small>${m.d}</small></div>`; }).join('')}
     <p class="preward">${dailyDone() ? `Today's score <b>${D.lastScore || 0}</b> · come back tomorrow` : 'One try · same build for all'}${D.best ? ` · best <b>${D.best}</b>` : ''}</p></div>`;
 }
@@ -7970,9 +7967,9 @@ const runMarks = (h, len) => len * (2 + Math.floor((len >= HEAT_LEN ? h : 0) / 2
 function dreadRow() { const max = heatCap(); if (!max) return ''; const h = S.heatSel || 0, pl = penOpen() ? penLv(S.penSel) : 0, hp = h + pl, pays = defLen() >= HEAT_LEN, last = h ? heatLines(h).slice(-1)[0] : null;
   return `<div class="pdread"><div class="heatdial"><button class="hbtn" data-act="heat" data-i="-1" ${h <= 0 ? 'disabled' : ''} aria-label="Lower Dread">−</button><span class="hflame${h ? '' : ' cold'}">${sprite(h ? 'heat-lit' : 'heat-cold', 'hfb')}</span><b class="hnum">Dread ${h}</b><button class="hbtn" data-act="heat" data-i="1" ${h >= max ? 'disabled' : ''} aria-label="Raise Dread">+</button></div>
     <p class="hlast"${last ? '' : ' style="visibility:hidden"'}>${last ? last[1] : '.'}</p><p class="preward"${hp ? '' : ' style="visibility:hidden"'}>${hp ? (pays ? `<b>+${hp * 10}%</b> souls` : `Rewards need ${HEAT_LEN} acts`) : '.'}</p>
-    ${penOpen() ? `<button class="penrow${pl ? ' on' : ''}" data-act="pensheet">${pxi('st-doom')}<b>Penance ${pl}</b><span class="pencnt"> · ${(S.penSel || []).length}/${penOpen()}</span></button>` : ''}</div>`; }
-function wSlot(sl, id, fixed) { const it = id && ARM.find(x => x.id === id), inner = `<span class="wkitb">${it ? sprite(gearIcon(it)) : '<i>+</i>'}${fixed ? '<u aria-hidden="true">×</u>' : ''}</span><small>${it ? it.n.split(' ').pop() : sl}</small>`;
-  return fixed ? `<span class="wkit${it ? ' full' : ''}" title="${it ? it.n + ': ' + it.t : sl}">${inner}</span>` : `<button class="wkit${it ? ' full' : ''}" data-act="pslot" data-i="${sl}" aria-label="${sl}: ${it ? it.n : 'empty'}">${inner}</button>`; }
+    ${penOpen() ? `<button class="penrow${pl ? ' on' : ''}" data-act="pensheet">${pxi('st-doom')}<b>${pl ? 'Penance ' + pl : 'Penance: none'}</b>${pl ? `<span class="pencnt"> · ${(S.penSel || []).length} on</span>` : ''}</button>` : ''}</div>`; }
+function wSlot(sl, id, fixed) { const it = id && ARM.find(x => x.id === id), can = !it && !fixed && ARM.some(x => x.s === sl && META.arm.own[x.id]), inner = `<span class="wkitb">${it ? sprite(gearIcon(it)) : '<i>+</i>'}${fixed ? `<u aria-hidden="true">${pxi('lock')}</u>` : ''}</span><small>${it ? it.n.split(' ').pop() : sl}</small>`;
+  return fixed ? `<span class="wkit${it ? ' full' : ''}" title="${it ? it.n + ': ' + it.t : sl}">${inner}</span>` : `<button class="wkit${it ? ' full' : ''}${can ? ' can' : ''}" data-act="pslot" data-i="${sl}" aria-label="${sl}: ${it ? it.n : 'empty'}">${inner}</button>`; }
 /* v0.190 Prepare is a carousel: every unlocked mode is built at once, side by side, so a swipe only slides. The head and foot are the current mode's. */
 const PMODE = {pcamp: () => { S.dailySel = S.endSel = false; S.lenSel = defLen(); S.heatSel = Math.min((META.lastRun || {}).heat || 0, heatCap()); S.penSel = ((META.lastRun || {}).pen || []).filter(id => penIds().includes(id)); }, pdaily: () => { S.dailySel = true; S.endSel = false; S.heatSel = 0; }, ptrial: () => { S.dailySel = 'week'; S.endSel = false; S.heatSel = 0; }, pend: () => { S.endSel = true; S.dailySel = false; S.heatSel = 0; }}; // each mode's settings; ACT.pcamp etc. call these, and the carousel uses them to draw the other modes
 const PM_BG = {pcamp: 'camp', pdaily: 'daily', ptrial: 'trial', pend: 'end'};
@@ -7982,17 +7979,18 @@ function vDeckCheck() { const one = vPrepOne(); if (!META.runs) return one;
   const panels = ms.map(m => { if (m === cur) return body(one); const sv = keys.map(k => S[k]); try { PMODE[m](); return body(vPrepOne()); } finally { keys.forEach((k, j) => { S[k] = sv[j]; }); } });
   return one.slice(0, one.indexOf(SPLIT)) + `<div class="pbgs"><div class="pbgt" style="${st}">${ms.map(m => `<i class="pbg pm-${PM_BG[m]}"></i>`).join('')}</div></div>` + SPLIT
     + [-1, 1].map(d => `<button class="parw ${d < 0 ? 'l' : 'r'}" data-act="pslide" data-d="${d}" aria-label="${d < 0 ? 'Previous' : 'Next'} mode"${ms[i + d] ? '' : ' hidden'}>${pxi(d < 0 ? 'back' : 'next')}</button>`).join('') + `<div class="ptrack" style="${st}">${panels.map((b, k) => `<div class="ppanel"${k === i ? '' : ' inert aria-hidden="true"'}>${b}</div>`).join('')}</div>` + one.slice(one.lastIndexOf(FOOT)); }
+const ghost = h => h ? h.replace(/^<div class="/, '<div aria-hidden="true" inert class="psp ') : ''; // v0.193: a mode without the duo or deck row keeps its space, so the dais stays put on a swipe
 function vPrepOne() {
   const daily = S.dailySel, week = daily === 'week', K = daily ? dailyKit(week ? trialKey() : dayKey()) : null;
   const cs = K ? K.comp : COMPANIONS[META.comp] && META.comps[META.comp] ? META.comp : null, ncomp = Object.keys(META.comps).length, anyc = !!K || ARM.some(x => META.arm.own[x.id]);
   const sa = Pix.get(DK('duo-angel')), sd = Pix.get(DK('duo-demon')), len = S.lenSel || defLen();
-  const mode = S.endSel ? 'Boss rush' : week ? `Week of ${String(weekKey()).replace(/\d{4}(\d\d)(\d\d)/, '$2/$1')}` : daily ? (DAILY().streak ? DAILY().streak + ' day streak' : 'Same for everyone') : `${len} act${len > 1 ? 's' : ''}${S.heatSel ? ' · Dread ' + S.heatSel : ''}`;
+  const mode = S.endSel ? 'Boss rush' : week ? `Week of ${String(weekKey()).replace(/\d{4}(\d\d)(\d\d)/, '$2/$1')} · unlimited tries` : daily ? (DAILY().streak ? DAILY().streak + ' day streak' : 'Same for everyone') : `${(BUILDS[baseKey()] || {}).n || len + ' acts'}${S.heatSel ? ' · Dread ' + S.heatSel : ''}`; // v0.193: the base deck, not the fixed act count
   const cb = cs ? (COMPANIONS[cs].combo ? COMPANIONS[cs].combo.n : 'Starter') : '', cf = cs && Pix.get('comp-' + cs) ? (idleA('cf-' + cs) ? compAnim(cs) : idleFig(compFig(cs), Pix.get('comp-' + cs).url, {cut: .5, delay: -.7})) : '', comp = cs ? (K ? `<span class="wcomp">${cf}<b>${COMPANIONS[cs].n}</b><small>${cb}</small></span>` : `<button class="wcomp" data-act="pick" data-i="comp">${cf}<b>${COMPANIONS[cs].n}</b><small>${cb}</small></button>`) : ncomp && !K ? '<button class="wcomp" data-act="pick" data-i="comp"><b>Companion: none ▸</b></button>' : '';
   return `<div class="screen prep mk pm-${S.endSel ? 'end' : week ? 'trial' : daily ? 'daily' : 'camp'}${K ? ' wfixed' : ''}"><div class="ahead">${hback('camp')}<div><h2>${S.endSel ? 'Endless' : week ? 'Weekly Trial' : daily ? 'Daily' : 'Campaign'}</h2><span class="agold">${mode}</span></div></div>
     ${META.runs ? `<div class="dtabs ptabs">${[['pcamp', 'Campaign', !daily && !S.endSel], ['pdaily', 'Daily' + (dailyDone() ? '' : ' •'), daily === true, false, !dailyDone()], ['ptrial', 'Trial', week], ['pend', 'Endless', S.endSel, !endlessOpen()]].map(([a, n, on, off, due]) => `<button class="dtab${on ? ' on' : ''}${off ? ' off' : ''}${due ? ' due' : ''}" data-act="${a}"${off ? ' disabled aria-disabled="true"' : ''}>${off ? pxi('lock') : ''}${n}</button>`).join('')}</div>` : ''}
     <i class="pg-split"></i>
     ${VENG() && !K ? `<p class="pveng">Vengeance: +25% damage to ${FOES[VENG().id].n} this run</p>` : ''}
-    ${K ? '' : duoPick()}${K || S.endSel ? '' : baseRow()}
+    ${K ? ghost(duoPick()) : duoPick()}${K || S.endSel ? ghost(baseRow()) : baseRow()}
     <div class="wstage nokit"><div class="wmid">${sa && sd ? `<div class="wduo"><span class="wgate"><img src="${PREP_STAGE}" alt=""></span>${frontFig('angel', sa.url)}${frontFig('demon', sd.url)}</div>` : ''}${comp}</div></div>${anyc ? `<div class="wgear">${CURIO_SLOTS.map((k, n) => wSlot(k, K ? K.gear[n] : META.arm.eq[k], !!K)).join('')}</div>` : ''}
     ${!K && !S.endSel ? dreadRow() : ''}
     ${S.endSel ? endlessPanel() : K ? dailyPanel(week) : ''}
@@ -8001,12 +7999,12 @@ function vPrepOne() {
 // the pickers that open from Prepare your run
 function vPick(k) {
   if (k === 'penance') { const L = S.penSel || [], n = penOpen();
-    return `<h2>Penance ${penLv(L)}</h2><i class="pg-split"></i>${PENANCE.map((x, i) => i < n ? shopRow({icon: pxi(x.ic), n: x.n, d: x.d, on: L.includes(x.id), attr: ` data-act="pentog" data-i="${x.id}"`, act: `<span class="penw">+${x.w * 10}%</span>`})
-      : shopRow({icon: pxi('lock'), n: '???', d: 'Clear Dread ' + penNeed(i), dim: true, act: ''})).join('')}`; }
+    return `<h2>${penLv(L) ? 'Penance ' + penLv(L) : 'Penance: none'}</h2><i class="pg-split"></i>${PENANCE.map((x, i) => i < n ? shopRow({icon: pxi(x.ic), n: x.n, d: x.d, on: L.includes(x.id), attr: ` data-act="pentog" data-i="${x.id}"`, act: `<span class="penw">+${x.w * 10}%</span><span class="ptick${L.includes(x.id) ? ' on' : ''}" aria-hidden="true"></span>`})
+      : i === n ? `<p class="ahint pnext">${pxi('lock')} Next at Dread ${penNeed(i)}</p>` : '').join('')}`; } // v0.193: a tick on each, one line for what unlocks next
   if (k === 'comp') { const owned = Object.keys(COMPANIONS).filter(id => META.comps[id]), cs = COMPANIONS[META.comp] && META.comps[META.comp] ? META.comp : 'none';
     if (!owned.length) return '<h2>Companion</h2><i class="pg-split"></i><p class="ahint">No companions yet. Find one on a run.</p>';
-    return `<h2>Companion</h2><i class="pg-split"></i>${[['none', null]].concat(owned.map(id => [id, COMPANIONS[id]])).map(([id, c]) => shopRow({icon: c ? compFig(id) : '<span class="qmark">—</span>', n: c ? c.n : 'Alone', d: c ? (c.combo ? c.combo.n + ' · ' + c.spell.n : 'Starter') : 'Fight on your own', on: id === cs,
-      act: `${id === cs ? '<span class="aown">With you</span>' : `<button class="abtn eq" data-act="comp" data-i="${id}">Take</button>`}${c ? `<button class="alink" data-act="compinfo" data-i="${id}">Info</button>` : ''}`})).join('')}`; }
+    return `<h2>Companion</h2><i class="pg-split"></i>${[['none', null]].concat(owned.map(id => [id, COMPANIONS[id]])).map(([id, c]) => shopRow({icon: c ? compFig(id) : '<span class="qmark">—</span>', n: c ? c.n : 'Alone', d: c ? (c.combo ? c.combo.n + ' · ' + c.spell.n : 'Starter') : 'Fight on your own', on: id === cs, attr: c ? ` data-act="compinfo" data-i="${id}" role="button" aria-label="${c.n}: info"` : '',
+      act: id === cs ? '<span class="aown">With you</span>' : `<button class="abtn eq" data-act="comp" data-i="${id}">Take</button>`})).join('')}`; } // v0.193: the row opens Info; Take stays in one place
   if (k === 'curio') { const sl = S.pslot; return `<h2>${sl}</h2><i class="pg-split"></i>${gearRows(ARM, [sl], `No ${sl.toLowerCase()} found yet. They drop in fights, or the Black Market may have one.`).replace(/<p class="aslot-h">[^<]*<\/p>/, '')}<button class="btn" data-act="armory">All curios</button>`; }
   return '';
 }
@@ -9153,6 +9151,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.193', d: '22 Dec', n: ['Run-start draft: the act behind it, tap a card then Add, and it flies into your deck pile', 'Pinnacle: the act behind it', 'Prepare: the heroes stay put on a swipe and match in size; labels stand out on busy scenes', 'Prepare: the subtitle names your base deck; shorter Dread lines; Penance reads plainly, with ticks', 'Curios: a bright + when you have one for that slot; fixed gear shows a lock', 'Companions: tap a row for Info']},
   {v: '0.192', d: '22 Dec', n: ['Prepare: arrows at the sides show which way you can swipe, and tap to move']},
   {v: '0.191', d: '22 Dec', n: ['Prepare: no mode dots; the title says where you are']},
   {v: '0.190.1', d: '21 Dec', n: ['Prepare: two quick swipes move two modes; hidden modes rest']},
@@ -10098,7 +10097,7 @@ const Scene = (() => {
       for (let i = 0; i < 16; i++) { x.rotate(Math.PI * 2 / 16); const rg = x.createLinearGradient(0, 0, 0, -Math.max(W, H)); rg.addColorStop(0, 'rgba(255,200,110,.14)'); rg.addColorStop(1, 'rgba(255,200,110,0)');
         x.fillStyle = rg; x.beginPath(); x.moveTo(0, 0); x.lineTo(-40, -Math.max(W, H)); x.lineTo(40, -Math.max(W, H)); x.closePath(); x.fill(); }
       x.restore(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .5; x.drawImage(glowSprite('255,190,100', spr), cx - 140, cy - 140, 280, 280); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
-    } else if (S.p && ['loot', 'draft', 'reward', 'boon'].includes(L.scr) && bgVista(ts, 'room')) { x.fillStyle = 'rgba(5,4,7,.66)'; x.fillRect(0, 0, W, H); } // spoils and picks sit in the place, dimmed, not in a black void
+    } else if (S.p && ['loot', 'draft', 'edraft', 'pinnacle', 'reward', 'boon'].includes(L.scr) && bgVista(ts, 'room')) { x.fillStyle = 'rgba(5,4,7,.66)'; x.fillRect(0, 0, W, H); } // spoils and picks sit in the place, dimmed, not in a black void
     else if (L.scr === 'camp') { /* the Camp scene covers the backdrop */ }
     else menuScene();
     // motes: golden dust for the Angel, embers for the Demon
@@ -10132,6 +10131,8 @@ function animBars() {
 // tap-to-raise on rewards: a selection only counts for the offer it was made on, and isn't saved
 const SEL = {d: null, b: null, f: null}, fSel = () => SEL.f && SEL.f.of === S.fatePick ? SEL.f.i : null, dSel = () => SEL.d && SEL.d.of === S.draft ? SEL.d.i : null, bSel = () => SEL.b && SEL.b.of === S.boonPick ? SEL.b.i : null;
 const markSel = (wrap, item, on) => { const w = $app.querySelector(wrap); if (!w) return render(); w.classList.add('has-sel'); w.querySelectorAll(item).forEach((el, k) => el.classList.toggle('sel', on(el, k))); };
+// first tap raises a card and points the footer's Add at it; tapping it again (or Add) takes it. True when taken
+const pickDraft = (i, to, take) => { if (dSel() !== i) { SEL.d = {of: S.draft, i}; markSel('.drafts', '.cslot', (el, k) => k === i); const fy = $app.querySelector('.dyes,.epre'); if (fy) fy.querySelectorAll('[data-i]').forEach(b => { b.dataset.i = i; b.disabled = false; }); return false; } SEL.d = null; rewardFx(i, to); take(i); return true; };
 function rewardFx(i, to) { setTimeout(() => sfx('chime'), 120); buzz([10, 30, 20]); if (REDUCED) return;
   const src = typeof i === 'number' ? $app.querySelectorAll('.drafts .cslot')[i] : $app.querySelector(`.boonc[data-i="${i}"] .bico`), im = src && src.querySelector('img'); if (!im) return;
   const r = im.getBoundingClientRect(), g = im.cloneNode(); Object.assign(g.style, {position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 95, pointerEvents: 'none', imageRendering: 'pixelated', transition: 'transform .6s cubic-bezier(.5,-.3,.7,.5), opacity .6s ease-in', transformOrigin: '50% 50%'});
@@ -10222,7 +10223,7 @@ function halfArt(im) {
   c.width = W; c.height = H; c.getContext('2d').putImageData(o, 0, 0); const u = c.toDataURL(); HALF.set(k, u); return u;
 }
 function snapArt(root = $app) {
-  const dpr = window.devicePixelRatio || 1, same = [], anim = new Map();
+  const dpr = window.devicePixelRatio || 1, same = [], anim = new Map(), pair = new Map();
   // cards first: the face is a 40x58 art frame (.acb in em), so the card width snaps down to whole dots per art pixel the same way, so the card width snaps down to whole dots per art pixel the same way
   root.querySelectorAll('.acard').forEach(c => { if (c.dataset.snap || !c.offsetWidth) return; let m = 1;
     for (let e = c.parentElement; e && e !== document.body; e = e.parentElement) { const t = getComputedStyle(e).transform; if (t && t !== 'none' && !e.getAnimations().length) { const v = t.match(/-?[\d.e]+/g).map(Number); m *= Math.hypot(v[0], v[1]); } }
@@ -10242,8 +10243,10 @@ function snapArt(root = $app) {
     const put = d => { im.style.setProperty('width', nw * d / dpr / m + 'px', 'important'); im.style.setProperty('height', nh * d / dpr / m + 'px', 'important'); }; put(dots);
     if (im.closest('.etile')) same.push([put, dots]);
     const an = im.closest('.ianim'); if (an) (anim.get(an) || anim.set(an, []).get(an)).push([put, dots]);
+    const pr = !im.closest('.wgate') && im.closest('.wduo'); if (pr) { Object.assign(im.dataset, {dots, nw, nh, m}); pair.set(pr, 1); } // art loads at different moments: keep the scale on the image
   });
   anim.forEach(L => { const d = Math.max(...L.map(x => x[1])); L.forEach(x => x[0](d)); }); // v0.183: every frame of an animated figure at one size, or it flickers big and small
+  pair.forEach((_, pr) => { const L = [...pr.querySelectorAll('img[data-dots]')].filter(i => !i.closest('.wgate')), d = Math.max(...L.map(i => +i.dataset.dots)); L.forEach(i => { const q = i.dataset; i.style.setProperty('width', q.nw * d / dpr / q.m + 'px', 'important'); i.style.setProperty('height', q.nh * d / dpr / q.m + 'px', 'important'); }); }); // v0.193: the two heroes on Prepare at one scale, so neither looks shrunk
   // a grid of the same kind of picture (codex enemies) shares the smallest tile's scale, so a rat is drawn as finely as a dragon
   if (same.length > 1) { const d = Math.min(...same.map(x => x[1])); same.forEach(x => x[0](d)); }
 }
@@ -10321,7 +10324,6 @@ const ACT = {
   deckcheck: () => { S.duo = false; S.fromCheck = false; S.screen = 'deckcheck'; render(); },
   again: () => { const L = META.lastRun || {}; if (L.trial) return newDaily(trialKey(), 1); if (L.endless && endlessOpen()) return newEndless(); newRun(Math.min(L.heat || 0, heatCap()), false, defLen(), L.pen || []); },
   begin: () => { META.lastRun = {heat: S.heatSel || 0, len: S.lenSel || defLen(), endless: !!S.endSel, trial: S.dailySel === 'week', pen: (S.penSel || []).slice()}; if (S.endSel) { if (endlessOpen()) newEndless(); return; } if (S.dailySel === 'week') return newDaily(trialKey(), 1); if (S.dailySel) { if (!dailyDone()) newDaily(); return; } newRun(S.heatSel || 0, false, S.lenSel || defLen(), S.penSel || []); },
-  edrft: d => takeEDraft(+d.i),
   pin: d => { const id = d.i; if (!id || !pinPool().includes(id)) return; if (S.pinSel !== id) { S.pinSel = id; sfx('card'); return render(); } S.pinSel = null; P().deck.push({id, u: ++uid, lv: cLv(id)}); sfx('chain'); if (--S.pin > 0) return render(); preDone(); },
   pinskip: () => preDone(),
   pbase: d => { if (!(BASES[META.duoSel] || {})[d.i]) return; DUO().base = d.i; save(); sfx('tap'); render(); },
@@ -10414,7 +10416,7 @@ const ACT = {
   nextact: () => nextAct(),
   enote: d => { const [i, k] = d.i.split(':'), e = F().en[+i], x = e && foeNotes(e)[+k]; if (x) toast(x.t.replace(/<[^>]+>/g, '')); },
   etrtip: d => { const [k, v] = d.i.split(':'), n = Math.abs(+v), fm = k === 'holy' ? 'angel' : 'demon'; toast(+v > 0 ? `Weak to ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} extra damage to it.` : `Resists ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} less damage to it.`); },
-  drft: d => { const i = +d.i; if (dSel() !== i) { SEL.d = {of: S.draft, i}; markSel('.drafts', '.cslot', (el, k) => k === i); const fy = $app.querySelector('.dyes'); if (fy) { fy.querySelectorAll('[data-i]').forEach(b => { b.dataset.i = i; }); } return; } /* the footer becomes Pass · Add for the raised card */ SEL.d = null; rewardFx(i, '.menubtn'); takeDraft(i); }, drftskip: () => { seeDraft(); S.draft = null; afterLoot(); }, bpick: d => { if (bSel() !== d.i) { SEL.b = {of: S.boonPick, i: d.i}; const fy = $app.querySelector('.byes [data-i]'); if (fy) fy.dataset.i = d.i; return markSel('.boons', '.boonc', el => el.dataset.i === d.i); } SEL.b = null; rewardFx(d.i, '.boonbar'); takeBoon(d.i); }, boons: () => { S.sheet = 'boons'; render(); }, dflip: d => { const i = +d.i; (S.dFl = S.dFl || {})[i] = !S.dFl[i]; S.dSw = {i, t: Date.now()}; sfx('tap'); render(); }, bskip: () => { SEL.b = null; takeBoon(null); },
+  drft: d => pickDraft(+d.i, '.menubtn', takeDraft), edrft: d => { if (pickDraft(+d.i, '.dpile', takeEDraft)) setTimeout(() => { const pl = $app.querySelector('.dpile'); if (pl && !REDUCED) pl.animate([{transform: 'scale(1.3)'}, {transform: 'none'}], {duration: 260, easing: 'ease-out'}); }, 600); }, drftskip: () => { seeDraft(); S.draft = null; afterLoot(); }, bpick: d => { if (bSel() !== d.i) { SEL.b = {of: S.boonPick, i: d.i}; const fy = $app.querySelector('.byes [data-i]'); if (fy) fy.dataset.i = d.i; return markSel('.boons', '.boonc', el => el.dataset.i === d.i); } SEL.b = null; rewardFx(d.i, '.boonbar'); takeBoon(d.i); }, boons: () => { S.sheet = 'boons'; render(); }, dflip: d => { const i = +d.i; (S.dFl = S.dFl || {})[i] = !S.dFl[i]; S.dSw = {i, t: Date.now()}; sfx('tap'); render(); }, bskip: () => { SEL.b = null; takeBoon(null); },
   pickburn: d => { S.burnPick = +d.i; S.trade = null; render(); }, unpick: () => { S.burnPick = null; S.trade = null; render(); }, burn: () => burn(), htrade: () => hoodTrade(), htake: d => hoodTake(+d.i), chance: chance,
   altpick: d => altarDo(d.i), altseal: altarSeal,
   scalepick: d => { const p = P(), c = p.deck[+d.i]; if (!c || !S.scale) return; const n = faceOf(c.id, c.lv, S.face || 'angel').e.n; if (S.scale === 'cut') { p.deck.splice(+d.i, 1); S.msg = `The pan rises. ${n} is gone from this run.`; if (S.cut2) { S.cut2 = 0; S.msg = `${n} is cut away. One more.`; render(); return; } } else if (S.scale[0] === 'u') { const up = S.scale === 'up2' ? 2 : 1; if (up === 2) hurt(8); runUp(c, up); S.msg = `Sparks fly. ${n} rises to level ${c.lv}.`; } else { p.deck.push({id: c.id, u: ++uid, lv: c.lv}); p.maxHp -= 6; p.hp = Math.min(p.hp, p.maxHp); S.msg = `The pan sinks. A second ${n} joins your deck. 6 max life lost.`; } S.scale = null; render(); },
