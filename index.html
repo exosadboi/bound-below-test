@@ -3010,6 +3010,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
  #app .prep .ptries{height:40px;margin:2px auto 0;padding:0 14px;background:none;border:0;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:#d8ccb4;text-shadow:0 1px 0 #000,0 0 6px #000}
  #app .prep .ppanel>.ptries~.wgear:last-child{margin-top:0}
  #app .prep .ptries.pb{height:36px}
+ @media (max-height:660px){#app .prep .ppanel{gap:4px}} /* v0.195: Campaign with Dread + Penance fits 360x640 without a scroll */
  .prep .ptries b{color:var(--gold,#e8c860)} #app .eacts.epre{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px} #app .dpile{display:flex;align-items:center;gap:6px;padding:0 6px;color:#f2d48a;font:400 22px/1 var(--display)} #app .dpile .pi{font-size:30px} /* v0.193 run-start draft: deck pile + Add */ #app .screen.prep .parw{position:absolute;top:42%;z-index:3;width:40px;height:64px;padding:0;display:grid;place-items:center;border:0;background:none;box-shadow:none;color:#f2d48a;opacity:.9;filter:drop-shadow(0 0 4px #000) drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000);animation:parw 2.4s ease-in-out infinite} #app .screen.prep .parw .pi{font-size:32px} #app .screen.prep .parw.l{left:0;--nx:-3px} #app .screen.prep .parw.r{right:0;--nx:3px} #app .screen.prep .parw[hidden]{display:none} @keyframes parw{0%,70%,100%{transform:none}85%{transform:translateX(var(--nx))}} /* v0.192: an arrow on each side that has another mode; tap or swipe */ #app .screen.prep .ptabs{display:none!important} /* v0.191: no mode dots, the title names the mode; the buttons stay for the swipe order */ #app .screen.prep .ptabs{display:flex;justify-content:center;gap:0;margin:2px auto 0;padding:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;width:auto}
 #app .screen.prep .ptabs .dtab{flex:none;font-size:0!important;width:40px;height:28px;min-width:0;min-height:0;padding:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;display:grid;place-items:center}
 #app .screen.prep .ptabs .dtab::after{content:""!important;display:block!important;position:static!important;opacity:1!important;width:7px!important;height:7px!important;transform:rotate(45deg)!important;background:#6a5c48!important;box-shadow:0 0 0 1px #07060a!important;border:0!important;inset:auto!important}
@@ -3137,7 +3138,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.194.3-test'; // bump for every build you send to testers
+const VERSION = '0.195-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -7045,7 +7046,7 @@ function vDraft(o = {}) { // o: the run-start draft reuses this with its own act
   const stack = (id, i) => { const fr = sideOf(i), bk = fr === 'angel' ? 'demon' : 'angel';
     return `<div class="cstack${swi === i ? ' sw' : ''}" data-i="${i}">${archCard(faceOf(id, 0, bk).e, bk, false, {act: 'dflip', i, cls: 'grid cback', name: 1}).replace('<button ', `<button aria-label="Show the ${FN(bk)} side" `)}${archCard(faceOf(id, 0, fr).e, fr, false, {act: o.act || 'drft', i, cls: 'grid cfront', name: 1})}</div>`; };
   return `${topBar()}<div class="screen center"><h2>${o.h || 'Choose a card'}</h2>${o.sub || ''}
-    <div class="drafts${d.length === 4 ? ' d4' : ''}${dSel() != null ? ' has-sel' : ''}${deal}">${d.map((id, i) => `<div class="cslot${dSel() === i ? ' sel' : ''}">${stack(id, i)}${cardLine(id, 0, sideOf(i))}${DUO().coll[id] ? '' : `<span class="dcap new">${forgeTag(id)}</span>`}</div>`).join('')}</div>
+    <div class="drafts${d.length === 4 ? ' d4' : ''}${dSel() != null ? ' has-sel' : ''}${deal}">${d.map((id, i) => `<div class="cslot${dSel() === i ? ' sel' : ''}">${stack(id, i)}${cardLine(id, 0, sideOf(i))}${DUO().coll[id] || o.act === 'edrft' ? '' : `<span class="dcap new">${forgeTag(id)}</span>`}</div>`).join('')}</div>
     ${sfoot(o.foot || `<div class="row eacts dno">${S.endless || !rrLeft() ? '' : '<button class="btn rrb" data-act="drftreroll" aria-label="Reroll the choices">Reroll</button>'}<button class="btn" data-act="drftskip">Skip</button></div><div class="row eacts dyes"><button class="btn dpass" data-act="drftskip">Skip</button><button class="btn pri dadd" data-act="drft" data-i="${dSel() || 0}">Add</button></div>`)}</div>`;
 }
 function vFate() { const L = S.fatePick || [];
@@ -8054,16 +8055,19 @@ const ownedIds = () => DUO_DEF().cards.filter(id => DUO().coll[id]);
 const BASES = {fallen: {verdict: ['smite','aegis','guard','radiance','brandsin','reckon'], turncoat: ['smite','aegis','guard','turncoat','crossing','eclipse'], affliction: ['smite','aegis','guard','purge','venom','blessing']},
   ember: {vent: ['er_cinder','er_cauter','er_warmth','er_fireball','er_smoke','er_magma'], shatter: ['er_cinder','er_cauter','er_warmth','er_sear','er_flicker','er_smoke'], burn: ['er_cinder','er_cauter','er_warmth','er_brand','er_backdraft','er_emberrain']}};
 const PRE_N = 4, PIN_LV = 40, baseKey = () => { const B = BASES[META.duoSel] || {}; return B[DUO().base] ? DUO().base : Object.keys(B)[0]; }, baseDeck = () => (BASES[META.duoSel] || {})[baseKey()] || DUO_DEF().start;
-const pinN = () => hz(9) ? 0 : duoLevel(DUO().xp || 0).L >= PIN_LV ? 2 : 1, inRun = () => P().deck.map(c => c.id), poolIds = () => { const have = inRun(); return ownedIds().filter(id => !have.includes(id)); }, pinPool = poolIds;
+const pinN = () => hz(9) ? 0 : duoLevel(DUO().xp || 0).L >= PIN_LV ? 2 : 1, inRun = () => P().deck.map(c => c.id), poolIds = () => { const have = inRun(); return ownedIds().filter(id => !have.includes(id)); }, isRare = id => baseRar(id) !== 'common', pinPool = () => (S.pinOffer || []).filter(id => !inRun().includes(id));
 // the pre-run draft: two of each three grow the base's build, one can be anything you own; a thin collection is topped up from the duo's pool
-function preDraftPicks() { const tag = baseKey(), have = inRun(), fit = id => cardTags(id).includes(tag), own = poolIds();
-  let on = shuffle(own.filter(fit)); if (on.length < 2) on = on.concat(shuffle(DUO_DEF().pool.filter(id => fit(id) && !have.includes(id) && !on.includes(id))));
+function preDraftPicks() { const tag = baseKey(), have = inRun(), fit = id => cardTags(id).includes(tag), own = poolIds().filter(id => !isRare(id)); // v0.195: commons only; rares and epics are the pinnacle's
+  let on = shuffle(own.filter(fit)); if (on.length < 2) on = on.concat(shuffle(DUO_DEF().pool.filter(id => fit(id) && !isRare(id) && !have.includes(id) && !on.includes(id))));
   const out = on.slice(0, 2), rest = shuffle(own.filter(id => !out.includes(id))); if (rest[0]) out.push(rest[0]);
-  for (const id of shuffle(DUO_DEF().pool.slice())) { if (out.length >= 3) break; if (!have.includes(id) && !out.includes(id)) out.push(id); } return out; }
-function prePin() { S.draft = null; if (!pinN() || !pinPool().length) return preDone(); S.pin = pinN(); S.pinSel = null; S.screen = 'pinnacle'; render(); }
-function preDone() { S.pre = 0; S.pin = 0; S.pinSel = null; S.edeck = null; runIntro(); }
+  for (const id of shuffle(DUO_DEF().pool.filter(id => !isRare(id)))) { if (out.length >= 3) break; if (!have.includes(id) && !out.includes(id)) out.push(id); } return out; }
+// v0.195 the pinnacle: 6 rares/epics, on-build first; owned before unowned, which only top up a thin collection
+function pinOffer() { const tag = baseKey(), have = inRun(), fit = id => cardTags(id).includes(tag), own = poolIds().filter(isRare), more = DUO_DEF().pool.filter(id => isRare(id) && !have.includes(id) && !own.includes(id)), byFit = L => { L = shuffle(L); return L.filter(fit).concat(L.filter(id => !fit(id))); };
+  return byFit(own).concat(byFit(more)).slice(0, 6); }
+function prePin() { S.draft = null; S.pinOffer = pinN() ? pinOffer() : []; if (!pinPool().length) return preDone(); S.pin = pinN(); S.pinSel = null; S.screen = 'pinnacle'; render(); }
+function preDone() { S.pre = 0; S.pin = 0; S.pinSel = null; S.pinOffer = null; S.edeck = null; runIntro(); }
 function vPinnacle() { const RO = {epic: 0, rare: 1}, L = pinPool().sort((a, b) => (RO[baseRar(a)] ?? 2) - (RO[baseRar(b)] ?? 2)), sel = L.includes(S.pinSel) ? S.pinSel : null;
-  return `${topBar()}<div class="screen pinn"><h2 style="text-align:center">Choose a pinnacle</h2><p class="dim small" style="text-align:center">Any card you own${S.pin > 1 ? ` · ${S.pin} to take` : ''}</p>
+  return `${topBar()}<div class="screen pinn"><h2 style="text-align:center">Choose a pinnacle</h2>${S.pin > 1 ? `<p class="dim small" style="text-align:center">${S.pin} to take</p>` : ''}
     ${faceBar()}<i class="pg-split"></i><div class="cgrid${sel ? ' has-sel' : ''}">${L.map(id => `<div class="cslot${sel === id ? ' sel' : ''}">${bigCard(id, 'pin', id)}<span class="cap">${cRank(id) ? rkLabel(cRank(id)) : ''}</span></div>`).join('')}</div>
     ${sfoot(`<div class="row eacts"><button class="btn" data-act="pinskip">Skip</button><button class="btn pri" data-act="pin" data-i="${sel || ''}"${sel ? '' : ' disabled'}>Take</button></div>`)}</div>`; }
 const baseRow = () => `<div class="dtabs sub pbase">${Object.keys(BASES[META.duoSel] || {}).map(t => `<button class="dtab${t === baseKey() ? ' on' : ''}" data-act="pbase" data-i="${t}">${BUILDS[t].n}</button>`).join('')}</div>`; // v0.189: the three base decks are buttons
@@ -9150,6 +9154,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.195', d: '23 Dec', n: ['Run start: the 4 draft picks are Commons; the pinnacle is a pick of 6 Rares and Epics, ones that fit your deck first', 'No New tag on the run-start draft', 'Campaign fits small phones without a scroll']},
   {v: '0.194.3', d: '22 Dec', n: ['Endless: the rules text is gone; tap Unlimited attempts to see them']},
   {v: '0.194.2', d: '22 Dec', n: ['Weekly Trial: the rules text is gone; tap Unlimited attempts to see them']},
   {v: '0.194.1', d: '22 Dec', n: ['Daily: tap Attempts left to see today\'s rules']},
