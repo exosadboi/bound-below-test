@@ -3006,7 +3006,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 #app .bnd::before{left:-38px;width:16px;background-size:16px 32px}
 #app .bnode{left:-54px;top:2px;width:48px;height:48px;background-size:48px 48px}
 /* v0.184 Prepare: the head (title + mode dots) stays put and only the mode scrolls; the mode tabs are dots (swipe or tap), the title already names the mode */
-#app .screen.prep .ptabs{display:flex;justify-content:center;gap:0;margin:2px auto 0;padding:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;width:auto}
+#app .screen.prep .ptabs{display:none!important} /* v0.191: no mode dots, the title names the mode; the buttons stay for the swipe order */ #app .screen.prep .ptabs{display:flex;justify-content:center;gap:0;margin:2px auto 0;padding:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;width:auto}
 #app .screen.prep .ptabs .dtab{flex:none;font-size:0!important;width:40px;height:28px;min-width:0;min-height:0;padding:0;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;display:grid;place-items:center}
 #app .screen.prep .ptabs .dtab::after{content:""!important;display:block!important;position:static!important;opacity:1!important;width:7px!important;height:7px!important;transform:rotate(45deg)!important;background:#6a5c48!important;box-shadow:0 0 0 1px #07060a!important;border:0!important;inset:auto!important}
 #app .screen.prep{--swx:0px;overflow-x:clip} #app .screen.prep.swdrag .pbgt,#app .screen.prep.swdrag .ptrack{transition:none}
@@ -3133,7 +3133,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.190.1-test'; // bump for every build you send to testers
+const VERSION = '0.191-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -9153,6 +9153,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.191', d: '22 Dec', n: ['Prepare: no mode dots; the title says where you are']},
   {v: '0.190.1', d: '21 Dec', n: ['Prepare: two quick swipes move two modes; hidden modes rest']},
   {v: '0.190', d: '21 Dec', n: ['Prepare: every mode is ready side by side, so swiping just slides']},
   {v: '0.189.1', d: '21 Dec', n: ['Prepare swipe is one smooth slide, not two']},
