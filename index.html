@@ -3138,7 +3138,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.195.1-test'; // bump for every build you send to testers
+const VERSION = '0.196-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3212,6 +3212,22 @@ const CARDS = {
   // v0.84: the answer to afflictions
   unburden: {a:{n:'Unburden',c:1,blk:4,cleanse:1}, d:{n:'Backlash',c:1,dmg:4,xferAff:1}},
   tally:    {a:{n:'Tally',c:1,blk:6,judge:2},       d:{n:'Grudge',c:1,dmg:6,sinN:2}},
+  /* v0.196 archetype Commons: 5 each for Verdict, Tension and Affliction */
+  gavel:    {a:{n:'Gavel',c:1,dmg:5,perJ:2},        d:{n:'Spite',c:1,dmg:5,perS:2}},
+  writ:     {a:{n:'Writ',c:0,judge:2},              d:{n:'Slander',c:0,sinN:2}},
+  brood:    {a:{n:'Vigil',c:1,blk:6,lg:{judge:2}},  d:{n:'Brood',c:1,dmg:7,lg:{sinN:2}}},
+  execution:{a:{n:'Last Rites',c:2,blk:10,absX:2},  d:{n:'Execution',c:2,dmg:12,verX:2}},
+  testimony:{a:{n:'Testimony',c:1,heal:4,judge:2},  d:{n:'Malice',c:1,dmg:8,sinN:1}},
+  parry:    {a:{n:'Parry',c:1,blk:6,rel:3},         d:{n:'Riposte',c:1,dmg:7,rel:3}},
+  feint:    {a:{n:'Feint',c:0,blk:3,flip:1},        d:{n:'Feint',c:0,dmg:3,flip:1}},
+  coil:     {a:{n:'Coil',c:1,blk:6,lg:{ten:1}},     d:{n:'Wound Spring',c:1,dmg:7,lg:{ten:1}}},
+  whiplash: {a:{n:'Mercy\'s Lash',c:2,heal:6,rel:4}, d:{n:'Whiplash',c:2,dmg:6,all:1,rel:4}},
+  splitsoul:{a:{n:'Split Soul',c:1,blk:4,draw:1,rel:3}, d:{n:'Split Soul',c:1,dmg:4,ap:1,rel:2}},
+  hlance:   {a:{n:'Holy Lance',c:1,dmg:5,purge:1},  d:{n:'Fester',c:1,dmg:3,st:[['poison',4]]}},
+  miasma:   {a:{n:'Ash Ward',c:0,blk:4,cleanse:1},  d:{n:'Miasma',c:0,all:1,st:[['poison',2]]}},
+  rotleech: {a:{n:'Mercy',c:1,heal:4},              d:{n:'Rot Leech',c:1,st:[['poison',4]]}},
+  epidemic: {a:{n:'Sanctify',c:2,blk:9,purge:1},    d:{n:'Epidemic',c:2,dmg:4,spread:'poison'}},
+  bitter:   {a:{n:'Bitter Cure',c:1,heal:3,cleanse:1,draw:1}, d:{n:'Bitter Draught',c:1,st:[['poison',3],['weak',1,1]]}},
   // v0.89: cards for keeping, the ultimate and the Demon's frenzy
   patience: {a:{n:'Patience',c:1,blk:4,keepBlk:1,draw:1}, d:{n:'Pent Fury',c:1,dmg:4,bash:1}},
   // v0.139: a legendary for Bulwark and for Affliction
@@ -3257,7 +3273,8 @@ const bd = id => { if (typeof kit === 'function' && kit()) return false; /* the 
   const key = duo + ':' + (D.xp || 0) + ':' + JSON.stringify(D.bond || {}); if (bd.k !== key) { const L = duoLevel(D.xp || 0).L; bd.k = key; bd.s = new Set(B.filter(t => L >= t.lv && D.bond && D.bond[t.lv]).map(t => D.bond[t.lv])); } return bd.s.has(id); };
 const TEN_LV = [12, 30], tenMax = () => 3 + TEN_LV.filter(l => duoLevel(DUO().xp || 0).L >= l).length + (S && S.f && S.p ? S.p.tenX || 0 : 0); /* the bond: Tension holds 3, 4 at duo level 12, 5 at 30 */
 const OWNED_START = ['aegis','guard','smite','radiance','reckon','brandsin','mend','prayer','turncoat','bloodmark'];
-const START_COLL = OWNED_START.concat(['insight','martyr','strike','crossing','eclipse']);
+const NEW196 = {fallen: ['gavel','writ','brood','execution','testimony','parry','feint','coil','whiplash','splitsoul','hlance','miasma','rotleech','epidemic','bitter'], ember: ['er_kindlec','er_ashcloud','er_flashover','er_deepbrand','er_pyreward']}; // v0.196: every player owns the new archetype Commons
+const START_COLL = OWNED_START.concat(['insight','martyr','strike','crossing','eclipse'], NEW196.fallen);
 const DECK_SIZE = 10;
 const UPK = ['dmg','blk','heal','bless','mana','mark','sunder','burst','cross','cursed','cHeal','reapS','reapJ','swBlk','swDmg','wound','heatBurst','tickV'];
 // card ranks. A card's level value is its rank + 1 (1 = not upgraded). Rarity never changes; ranks add power.
@@ -3328,7 +3345,7 @@ const rankNext = (id, lv) => ['a', 'd'].map(f => stepLines(lvl(CARDS[id][f], lv)
 const rankNextHTML = (id, lv) => { const [a, d] = rankNext(id, lv), fa = HEATD() ? 'fire' : 'holy', fd = HEATD() ? 'frost' : 'shadow';
   const na = lvl(CARDS[id].a, lv).n, nd = lvl(CARDS[id].d, lv).n; return `<span class="rkn"><span class="${fa}"><b>${na}:</b> ${a.join(' · ') || 'No change'}</span><span class="${fd}"><b>${nd}:</b> ${d.join(' · ') || 'No change'}</span></span>`; };
 const rkLabel = r => r ? '+' + r : 'Base';
-const POOL = ['mcrown','wrathub','blindfaith','pwall','redmoon','vigilc','unspoken','heldbreath','patientwound','penance','scales','tally','bell','whisper','martyr','grace','debt','exsang','tithe','insight','sanctuary','patience','thorn','pillar','bastion','purge','blessing','plague','feast','venom','unburden','consecrate','pestilence','crossing','haste','unbind','duality','mirror','covenant'];
+const POOL = ['gavel','writ','brood','execution','testimony','parry','feint','coil','whiplash','splitsoul','hlance','miasma','rotleech','epidemic','bitter','mcrown','wrathub','blindfaith','pwall','redmoon','vigilc','unspoken','heldbreath','patientwound','penance','scales','tally','bell','whisper','martyr','grace','debt','exsang','tithe','insight','sanctuary','patience','thorn','pillar','bastion','purge','blessing','plague','feast','venom','unburden','consecrate','pestilence','crossing','haste','unbind','duality','mirror','covenant'];
 const SPELL_POOL = [
   {id:'ward',f:'angel',n:'Barrier',m:2,cd:2,e:{blk:10}},
   {id:'loh',f:'angel',n:'Lay on Hands',m:3,cd:3,e:{heal:10}},
@@ -3837,8 +3854,9 @@ function takeBoon(id) { if (id) gainBoon(id);
 const DRAFT_RAR = ['common', 'rare']; // epics and legendaries only ever come from chests
 function draftPicks() { const DR = S.lastKind && S.lastKind !== 'fight' ? DRAFT_RAR.concat('epic') : DRAFT_RAR, pool = poolIds().filter(id => DR.includes(baseRar(id))), owned = pool.length >= 3 ? pool : Object.keys(DUO().coll).filter(id => DR.includes(baseRar(id))), /* drafts offer owned cards not already in this run */ fresh = DUO_DEF().pool.filter(id => !DUO().coll[id] && DR.includes(baseRar(id))), out = []; /* hard fights can offer epics */
   const N = 3 - (fate('lean') ? 1 : 0); for (let k = 0; k < N && out.length < N; k++) { const src = fresh.length && Math.random() < (S.lastKind === 'fight' ? .5 : .2) ? fresh : owned; const c = shuffle(src.filter(id => !out.includes(id)))[0]; if (c) out.push(c); }
-  const pt = S.daily ? [] : [baseKey()], fits = id => cardTags(id).some(t => pt.includes(t)); /* one choice grows the Pact's build */
-  if (pt.length && out.length && !out.some(fits)) { const c = shuffle(owned.concat(fresh).filter(id => fits(id) && !out.includes(id)))[0]; if (c) out[out.length - 1] = c; }
+  const pt = S.daily ? [] : [baseKey()], fits = id => cardTags(id).some(t => pt.includes(t)); /* the base deck's build */
+  if (pt.length) { const more = shuffle(owned.concat(fresh).filter(id => fits(id) && !out.includes(id))); /* v0.196: two of three grow the base deck's build, like the run-start draft */
+    for (let k = out.length - 1; k >= 0 && out.filter(fits).length < Math.min(2, out.length) && more.length; k--) if (!fits(out[k])) out[k] = more.shift(); }
   const lop = id => LOPSIDED.includes(id); out.forEach((id, k) => { if (lop(id) && out.slice(0, k).some(lop)) { const c = shuffle(owned.filter(x => !lop(x) && !out.includes(x)))[0]; if (c) out[k] = c; } }); /* one lopsided card per offer */
   return out; }
 const rrLeft = () => 1 + (AT('keeneye') ? 1 : 0) - (S.rrAct === S.act ? S.rrN || 1 : 0); // rerolls left this act; Keen Eye gives a second
@@ -3930,6 +3948,12 @@ const stepTxt = (r, w) => stepP(r) ? ` · ${stepP(r)}% chance of ${w}` : '';
 // Ember & Rime cards: a = Ember (fire) face, d = Rime (frost) face. ht = Heat gained; vent = +N per Heat, then Heat drops to 0; freeze = enemy skips turns.
 const ER_CARDS = {
   er_cinder: {a:{n:'Cinder Shot',c:1,dmg:8}, d:{n:'Frost Nip',c:1,dmg:7,st:[['chill',1,1]]}},
+  /* v0.196 archetype Commons: 5 more for Burn */
+  er_kindlec:  {a:{n:'Kindle',c:0,st:[['burn',2,3]]}, d:{n:'Hiss',c:1,dmg:4,detonate:'burn'}},
+  er_ashcloud: {a:{n:'Ash Cloud',c:1,dmg:3,st:[['burn',2,3]]}, d:{n:'Steam Wall',c:1,blk:5,blkBurn:6}},
+  er_flashover:{a:{n:'Flashover',c:2,dmg:3,all:1,burnUp:1}, d:{n:'Steam Lance',c:2,dmg:6,detonate:'burn',detX:3}},
+  er_deepbrand:{a:{n:'Deep Brand',c:1,st:[['burn',5,3]]}, d:{n:'Hush',c:1,snuff:10}},
+  er_pyreward: {a:{n:'Pyre Ward',c:2,blk:7,all:1,st:[['burn',2,3]]}, d:{n:'Boil Over',c:2,dmg:6,all:1,detonate:'burn'}},
   er_hearth: {a:{n:'Hearthguard',c:1,blk:7}, d:{n:'Rime Shell',c:1,blk:7,keepBlk:1}},
   er_fireball: {a:{n:'Fireball',c:2,dmg:16,ht:3}, d:{n:'Ice Lance',c:1,dmg:4,vent:5}},
   er_sparks: {a:{n:'Sparks',c:1,dmg:3,hits:2}, d:{n:'Sleet',c:1,dmg:3,all:1,st:[['chill',1,2]]}},
@@ -4020,7 +4044,7 @@ const DUOS = {
     hero:(f, part, skin) => heroSvg(f, part, skin), cards:Object.keys(CARDS).filter(id => !RETIRED.includes(id) && !id.startsWith('er_')), start:OWNED_START, startColl:START_COLL, pool:POOL, spells:SPELL_POOL, ult:ULT},
   ember: {id:'ember', kind:'heat', n:'Ember & Rime', blurb:'A wildfire and a winter, chained into one body. Between them, only steam.',
     forms:{angel:{n:'Ember', dmg:'Fire'}, demon:{n:'Rime', dmg:'Frost'}},
-    hero:(f, part) => mageSvg(f, part), cards:Object.keys(ER_CARDS).filter(id => !ER_RETIRED.includes(id)), start:ER_START, startColl:ER_START.concat(['er_heatwave','er_backdraft','er_flicker']),
+    hero:(f, part) => mageSvg(f, part), cards:Object.keys(ER_CARDS).filter(id => !ER_RETIRED.includes(id)), start:ER_START, startColl:ER_START.concat(['er_heatwave','er_backdraft','er_flicker'], NEW196.ember),
     pool:Object.keys(ER_CARDS).filter(id => !ER_RETIRED.includes(id)), spells:ER_SPELLS, ult:ER_ULT},
 };
 Object.assign(CARDS, ER_CARDS);
@@ -4257,6 +4281,7 @@ if (!META.cp139) try { /* v0.139 card pass: retired cards leave decks and collec
   if (d) { Object.keys(d.coll || {}).forEach(id => { if (!RETIRED.includes(id)) return; const c = d.coll[id] || {}; n += 10 + 4 * (c.c || 0) + 25 * Math.max(c.r || 0, (c.lv || 1) - 1); delete d.coll[id]; });
     (d.decks || []).forEach((dk, j) => { if (!Array.isArray(dk)) return; const kept = dk.filter(id => !RETIRED.includes(id)); if (kept.length === dk.length) return; const fill = OWNED_START.concat(START_COLL).filter(id => !kept.includes(id) && (d.coll || {})[id]); while (dk.length && kept.length < dk.length && fill.length) kept.push(fill.shift()); d.decks[j] = kept; }); }
   META.souls = (META.souls || 0) + n; META.cp139 = 1; META.cp139n = n; } catch (e) { META.cp139 = 1; console.error('cp139 migration', e); }
+if (!META.cp196) try { Object.keys(NEW196).forEach(d => { const c = META.duo && META.duo[d] && META.duo[d].coll; if (c) NEW196[d].forEach(id => { if (!c[id]) c[id] = {c: 0, r: 0, lv: 1, emp: 0, k: id}; }); /* newColl is defined later */ }); META.cp196 = 1; } catch (e) { META.cp196 = 1; console.error('cp196 migration', e); }
 if (!META.cp185) try { /* v0.185: legendary cards leave the game; copies and ranks become souls */
   const R = ['oathbrk','seal','verdict','twohearts','wound','unbroken','blackdeath','er_sunheart','er_valve','er_flashmelt','er_everburn']; let n = 0;
   Object.values(META.duo || {}).forEach(d => { if (!d || !d.coll) return; R.forEach(id => { const c = d.coll[id]; if (!c) return; n += 10 + 4 * (c.c || 0) + 25 * Math.max(c.r || 0, (c.lv || 1) - 1); delete d.coll[id]; }); });
@@ -4777,7 +4802,7 @@ function startTurn() {
 const HEATD = () => DUO_DEF().kind === 'heat', HEAT_MAX = 10;
 const ventAmt = e => !e || !HEATD() ? 0 : (e.vent ? (e.vent + (boon('deepvent') ? 1 : 0)) * (P().heat || 0) * (P().ampV && !e.ampV ? 2 : 1) : 0) + (e.perHeat ? (e.perHeat + (boon('deepvent') ? 1 : 0)) * (P().heat || 0) : 0); // perHeat scales with Heat and keeps it
 function addHeat(n) { const p = P(); if (!HEATD() || !n || false) return; p.heat = Math.max(0, Math.min(heatMax(), (p.heat || 0) + n)); if (p.heat >= heatMax()) overheat(); } // Unbound Rime: Heat stays at 0
-function overheat() { P().ovhT = true; charge(2); const p = P(), d = 28 + 3 * Math.min(2, (S.act || 1) - 1) + (boon('wildheat') ? 5 : 0) + (bd('hotblood') ? 4 : 0) - (boon('kindled') ? 3 : 0) + (eqd('coalheart') ? 3 + Math.floor((ilv('coalheart') - 1) / 2) : 0), burn = p.sunH || boon('kindled') ? 0 : 4;
+function overheat() { P().ovhT = true; charge(2); const p = P(), d = 20 + 3 * Math.min(2, (S.act || 1) - 1) + (boon('wildheat') ? 5 : 0) + (bd('hotblood') ? 4 : 0) - (boon('kindled') ? 3 : 0) + (eqd('coalheart') ? 3 + Math.floor((ilv('coalheart') - 1) / 2) : 0), burn = p.sunH || boon('kindled') ? 0 : 2; /* v0.196: the self-Burn was what sank Heat decks */
   p.heat = 0; log('OVERHEAT! Flame engulfs every enemy for ' + d + '.'); sfx('big'); S.shake = 2; fxe('ovh'); fxe('ult', {form: 'angel'});
   alive().forEach(x => { const h = hit(x, d); stat('dmg', h); fxe('hit', {t: x, d, col: 'angel', dead: x.hp <= 0}); if (x.hp <= 0) { x.dying = true; sfx('kill'); } });
   const burnX = compOn('ashwing') ? Math.max(0, burn - 2) : burn; if (burnX) { loseHp(burnX, 'Overheat'); log('The heat sears you for ' + burnX + '.'); }
@@ -7117,7 +7142,7 @@ const ACH = [ /* v0.137: old mark rewards fold into souls at load (1 mark = 30 s
   {id:'travel', n:'Pilgrim', d:'Visit all five places', sl:40, p:() => [Object.keys(META.places || {}).length, 5]},
   {id:'heat3', n:'Kindled', d:'Win at Dread 3', sl:50, mk:1, p:() => [META.heatBest || 0, 3]},
   {id:'heat10', n:'Unflinching', d:'Win at Dread 10', sl:150, mk:5, p:() => [META.heatBest || 0, 10]},
-  {id:'coll30', n:'Hoarder', d:'Own 30 cards with one duo', sl:50, p:() => [Math.max(...Object.keys(DUOS).map(id => META.duo[id] ? Object.keys(META.duo[id].coll || {}).length : 0)), 30]},
+  {id:'coll30', n:'Hoarder', d:'Own 45 cards with one duo', sl:50, p:() => [Math.max(...Object.keys(DUOS).map(id => META.duo[id] ? Object.keys(META.duo[id].coll || {}).length : 0)), 45]} /* v0.196: 45, since everyone now starts with 30 Fallen cards */,
   {id:'collall', n:'The Whole Library', d:'Own every card with one duo', sl:150, mk:3, t:() => allDuos((d, D) => D.cards.every(id => d.coll && d.coll[id]))},
   {id:'pets', n:'Menagerie', d:'Find every companion', sl:100, mk:2, p:() => [Object.keys(COMPANIONS).filter(id => META.comps[id]).length, Object.keys(COMPANIONS).length]},
   {id:'key', n:'Rulebreaker', d:'Take 10 keystone boons', sl:30, p:() => [STATS().keys || 0, 10]},
@@ -8025,6 +8050,7 @@ const CARD_TAGS = {
   brandsin:['verdict'], radiance:['verdict'], tally:['verdict'], scales:['verdict'], judgement:['verdict'], reckon:['verdict'], penance:['verdict'], bell:['verdict'], verdict:['verdict'], whisper:['blood'], martyr:['blood'], bloodmark:['blood'], lance:['blood'], grace:['blood'], debt:['blood'], exsang:['blood'], tithe:['blood'], wound:['blood'], prayer:['blood'], insight:['blood'], mend:['blood'], guard:['bulwark'], aegis:['bulwark'], bulwark:['bulwark'], sanctuary:['bulwark'], patience:['bulwark'], thorn:['bulwark'], pillar:['bulwark'], bastion:['bulwark'], unbroken:['bulwark'], purge:['affliction'], blessing:['affliction'], plague:['affliction'], feast:['affliction'], venom:['affliction'], unburden:['affliction'], consecrate:['affliction'], pestilence:['affliction'], blackdeath:['affliction'], turncoat:['turncoat'], crossing:['turncoat'], haste:['turncoat'], echo:['turncoat'], eclipse:['turncoat'], tornsoul:['turncoat'], unbind:['turncoat'], divided:['turncoat'], duality:['turncoat'], twohearts:['turncoat'], covenant:['turncoat'],
   er_fireball:['vent'], er_stoke:['vent'], er_flare:['vent', 'shatter'], er_ignite:['vent', 'shatter'], er_heatwave:['vent'], er_pyre:['vent'], er_smoke:['vent', 'shatter'], er_bellows:['vent'], er_meteor:['vent'], er_magma:['vent', 'shatter'], er_fan:['vent'], er_searing:['vent', 'burn'], er_meltdown:['vent'], er_rekindle:['vent'], er_fuel:['vent', 'shatter'], er_coals:['vent'], er_boiling:['vent'], er_sunheart:['vent'], er_kindled:['vent'], er_smelt:['vent'], er_hymn:['vent', 'shatter'], er_brand:['burn'], er_backdraft:['burn', 'turncoat'], er_wildfire:['burn', 'shatter'], er_scorch:['burn', 'shatter'], er_blaze:['burn', 'shatter'], er_conflag:['burn'], er_emberrain:['burn', 'turncoat'], er_tinder:['burn'], er_smoulder:['burn'], er_everburn:['burn'], er_eternal:['burn', 'shatter'], er_cinder:['shatter'], er_flicker:['shatter'], er_sear:['shatter', 'turncoat'], er_combust:['shatter'], er_phoenix:['shatter'], er_storm:['shatter'], er_cascade:['shatter'], er_flashmelt:['shatter'], er_sparks:['shatter'], er_cauter:['turncoat'], er_thermal:['turncoat'], er_engine:['turncoat'], er_valve:['turncoat'],
 };
+Object.assign(CARD_TAGS, {gavel:['verdict'], writ:['verdict'], brood:['verdict'], execution:['verdict'], testimony:['verdict'], parry:['turncoat'], feint:['turncoat'], coil:['turncoat'], whiplash:['turncoat'], splitsoul:['turncoat'], hlance:['affliction'], miasma:['affliction'], rotleech:['affliction'], epidemic:['affliction'], bitter:['affliction'], er_kindlec:['burn'], er_ashcloud:['burn'], er_flashover:['burn'], er_deepbrand:['burn'], er_pyreward:['burn']}); // v0.196
 const cardTags = id => CARD_TAGS[id] || [];
 // the builds a deck leans into, most cards first
 function deckBuilds(d) { const n = {}; d.forEach(id => cardTags(id).forEach(t => { n[t] = (n[t] || 0) + 1; })); return Object.entries(n).sort((a, b) => b[1] - a[1]); }
@@ -9154,6 +9180,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.196', d: '23 Dec', n: ['20 new Common cards: 5 each for Verdict, Tension, Affliction and Burn. You own them all', 'Card offers after fights: 2 of the 3 fit your base deck', 'Overheat: 20 damage and burns you for 2 (was 28 and 4)', 'Hoarder now needs 45 cards'],},
   {v: '0.195.1', d: '23 Dec', n: ['Ember Heat: Overheat deals 28 (was 16), Vent cards give +2 more per Heat']},
   {v: '0.195', d: '23 Dec', n: ['Run start: the 4 draft picks are Commons; the pinnacle is a pick of 6 Rares and Epics, ones that fit your deck first', 'No New tag on the run-start draft', 'Campaign fits small phones without a scroll']},
   {v: '0.194.3', d: '22 Dec', n: ['Endless: the rules text is gone; tap Unlimited attempts to see them']},
