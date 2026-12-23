@@ -1241,7 +1241,7 @@ button.dmini{border:0;padding:0;cursor:pointer}
 .prep .pback{top:4px}
 .prep .ptiles.four{gap:6px}.prep .ptiles.four .ptile{padding:6px 4px;gap:1px}.prep .ptiles.four .ptile b{font-size:13px}.prep .ptiles.four .ptile small{font-size:11px}
 .prep .psec{gap:5px;padding:7px 9px}.prep .psec-h{font-size:11.5px}
-.prep .heatdial{gap:12px}.prep .hbtn{width:34px;height:34px}.prep .hflame{width:36px;height:36px}
+.prep .heatdial{gap:12px}.prep .hbtn{width:34px;height:34px;position:relative} .prep .hbtn::after{content:'';position:absolute;inset:-6px} /* v0.198: 44px to the finger, 34px to the eye */.prep .hflame{width:36px;height:36px}
 .prep .ptiles.lens .ptile{padding:5px 4px}
 .prep .pcomps{gap:6px}.prep .phint{font-size:12px;line-height:1.3;margin:0}
 .prep .pbtn{min-height:40px}
@@ -2832,7 +2832,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 .eacts.dyes .btn{min-height:48px;padding:0 6px}
 #app .drafts.d4{grid-template-columns:repeat(2,minmax(0,min(150px,calc((100vh - 380px) / 3.5))));justify-content:center;gap:20px 30px;margin:auto 0}
 #app .drafts.d4 .cslot{width:auto;padding-top:6px}
-#app .drafts.d4 .dcap{margin-top:16px}
+#app .drafts.d4 .dcap{margin-top:16px} #app .drafts.d2{grid-template-columns:repeat(2,minmax(0,calc((100% - 15px - 20px) / 3)));justify-content:center} /* v0.198: two offers sit centred, same size as three */
 
 /* v0.158 rest: three framed choices around the fire, each tinted by what it does */
 .rtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;margin:6px 0 4px}
@@ -3138,7 +3138,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.197-test'; // bump for every build you send to testers
+const VERSION = '0.198-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3691,7 +3691,7 @@ function seeded(seed) { let a = seed >>> 0; const r = () => { a = (a + 0x6D2B79F
 // Weekly Trial: one seed from Monday to Sunday, 3 twists, unlimited tries; the *10+7 keeps it apart from Monday's Daily
 const weekKey = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dayKey(d); }, trialKey = () => weekKey() * 10 + 7;
 const TRIAL = (k = trialKey()) => { const D = DAILY(); return D.wk && D.wk.key === k ? D.wk : (D.wk = {key: k, best: 0, tries: 0}); };
-function dailyMods(key = dayKey(), n = 2) { const r = seeded(key * 7 + 3), ids = MUTATORS.map(m => m.id), out = [];
+function dailyMods(key = dayKey(), n = 2) { const r = seeded(key * 7 + 3), wk = n === 2 ? dailyMods(trialKey(), 3) : [], ids = MUTATORS.map(m => m.id).filter(id => !wk.includes(id)), out = []; /* v0.198: the Daily never repeats this week's Trial rules */
   while (out.length < n) { const id = ids[Math.floor(r() * ids.length)]; if (!out.includes(id)) out.push(id); } return out; }
 const mut = id => !!(S && S.daily && S.daily.mods.includes(id));
 const DAILY = () => META.daily || (META.daily = {});
@@ -4663,7 +4663,7 @@ const TRAITS = {
   mighty: {n:'Mighty', ic:'st-might', v:() => 1, d:() => 'Hits 25% harder'}};
 /* Fates: a run rule picked at the start. Each has a gift (g) and a catch (c); the catch is not always pure loss. duo: only offered to that duo (sim: Glass and Short Fuse cost Ember 11-15 points, its damage is mostly Burn and it pays for held cards) */
 const FATES = {
-  lean: {n:'The Lean Road', g:'Your 2 weakest cards are cut', c:'Card rewards offer one fewer choice', go: p => { const R = Object.keys(RAR); for (let i = 0; i < 2 && p.deck.length > 6; i++) { const w = p.deck.reduce((m, c, j) => { const a = p.deck[m], k = R.indexOf(baseRar(c.id)) - R.indexOf(baseRar(a.id)) || c.lv - a.lv; return k < 0 ? j : m; }, 0); p.deck.splice(w, 1); } }},
+  lean: {n:'The Lean Road', g:'Your 2 weakest cards are cut', c:'Card rewards offer one fewer choice', go: p => { const R = Object.keys(RAR), cut = []; for (let i = 0; i < 2 && p.deck.length > 6; i++) { const w = p.deck.reduce((m, c, j) => { const a = p.deck[m], k = R.indexOf(baseRar(c.id)) - R.indexOf(baseRar(a.id)) || c.lv - a.lv; return k < 0 ? j : m; }, 0); cut.push(cName(p.deck[w].id)); p.deck.splice(w, 1); } if (cut.length) setTimeout(() => toast('Cut: ' + cut.join(', ')), 400); }},
   glass: {duo:'fallen', n:'Glass Fate', g:'You deal 20% more damage', c:'20% less max life', go: p => { p.maxHp = Math.round(p.maxHp * .8); p.hp = Math.min(p.hp, p.maxHp); }},
   hoard: {n:'The Hoard', g:'Start with 120 gold', c:'The Merchant charges 30% more', go: () => { S.gold += 120; }},
   marked: {n:'Marked for Death', g:'Take 2 omens from every elite', c:'Every boss has an extra trait'},
@@ -6269,7 +6269,7 @@ function vFight() {
   const nk = f.hand.filter(c => c.keep).length;
   const foot = f.keepMode
     ? `<button class="btn grow" data-act="keepX">Back</button><button class="btn pri grow" data-act="end">Keep ${nk} · end turn</button>`
-    : `${potRow()}<button class="btn pri grow${S.endArm ? ' armed' : ''}${!f.eTurn && !freeSwitch() && p.mana < swCost() && !f.hand.some((c, i) => { const e = costed(side(c)); return !c.chained && e.c <= p.ap && p.mana >= (e.mc || 0); }) ? ' idle' : ''}" data-act="end">${S.endArm ? 'Energy left · end?' : f.cArm != null ? 'End turn' : 'End turn'}</button>`;
+    : `${potRow()}<button class="btn pri grow${S.endArm ? ' armed' : ''}${!f.eTurn && !freeSwitch() && p.mana < swCost() && !f.hand.some((c, i) => { const e = costed(side(c)); return !c.chained && e.c <= p.ap && p.mana >= (e.mc || 0); }) ? ' idle' : ''}" data-act="end">${S.endArm ? 'End anyway?' : 'End turn'}</button>`;
   const of2 = of, pct = Math.min(1, p.ult / p.ultNeed), cost = freeSwitch() ? 0 : swCost(), canSw = p.mana >= cost && !F().bound;
   const ua = Pix.get((HEATD() ? 'ult-er-' : 'ult-') + fm) || Pix.get('art-' + artFor(u.e) + '-' + artK(fm)), por = Pix.get(DK('duo-' + of2));
   const mfx = S.medalFx; S.medalFx = null;
@@ -7071,7 +7071,7 @@ function vDraft(o = {}) { // o: the run-start draft reuses this with its own act
   const stack = (id, i) => { const fr = sideOf(i), bk = fr === 'angel' ? 'demon' : 'angel';
     return `<div class="cstack${swi === i ? ' sw' : ''}" data-i="${i}">${archCard(faceOf(id, 0, bk).e, bk, false, {act: 'dflip', i, cls: 'grid cback', name: 1}).replace('<button ', `<button aria-label="Show the ${FN(bk)} side" `)}${archCard(faceOf(id, 0, fr).e, fr, false, {act: o.act || 'drft', i, cls: 'grid cfront', name: 1})}</div>`; };
   return `${topBar()}<div class="screen center"><h2>${o.h || 'Choose a card'}</h2>${o.sub || ''}
-    <div class="drafts${d.length === 4 ? ' d4' : ''}${dSel() != null ? ' has-sel' : ''}${deal}">${d.map((id, i) => `<div class="cslot${dSel() === i ? ' sel' : ''}">${stack(id, i)}${cardLine(id, 0, sideOf(i))}${DUO().coll[id] || o.act === 'edrft' ? '' : `<span class="dcap new">${forgeTag(id)}</span>`}</div>`).join('')}</div>
+    <div class="drafts${d.length === 4 ? ' d4' : d.length === 2 ? ' d2' : ''}${dSel() != null ? ' has-sel' : ''}${deal}">${d.map((id, i) => `<div class="cslot${dSel() === i ? ' sel' : ''}">${stack(id, i)}${cardLine(id, 0, sideOf(i))}${DUO().coll[id] || o.act === 'edrft' || (S.p && P().deck.some(c => c.id === id)) ? '' : `<span class="dcap new">${forgeTag(id)}</span>`}</div>`).join('')}</div>
     ${sfoot(o.foot || `<div class="row eacts dno">${S.endless || !rrLeft() ? '' : '<button class="btn rrb" data-act="drftreroll" aria-label="Reroll the choices">Reroll</button>'}<button class="btn" data-act="drftskip">Skip</button></div><div class="row eacts dyes"><button class="btn dpass" data-act="drftskip">Skip</button><button class="btn pri dadd" data-act="drft" data-i="${dSel() || 0}">Add</button></div>`)}</div>`;
 }
 function vFate() { const L = S.fatePick || [];
@@ -7092,7 +7092,7 @@ function vLoot() {
     return `<div class="rw r-${d.r}${sel === i && L.length > 1 ? ' sel' : ''}${blocked ? ' blocked' : ''}${d.t === 'card' || d.t === 'copies' ? ' iscard' : ''}" style="--i:${i}"><i class="rwtint"></i>
       <span class="rwart">${d.r === 'legendary' ? '<i class="rwrays"></i>' : ''}${art}</span>
       <span class="rwtxt"><span class="rwrar">${RAR[d.r].n} · ${LTYPE[d.t]}</span><b class="rwname">${inf.n}</b><span class="rwdesc">${blocked ? 'Storm Heart: no spells' : inf.s}</span></span>
-      ${blocked ? '' : `<button class="rwtake" data-act="ltake" data-i="${i}">Take</button>`}</div>`; }).join('');
+      ${blocked ? '' : `<button class="rwtake" data-act="ltake" data-i="${i}">${(S.lootTakes || 1) === 1 && L.length > 1 ? 'Pick' : 'Take'}</button>`}</div>`; }).join(''); /* v0.198: in a pick-one chest the row button only selects, so it says so; the footer Take takes */
   const chosen = sel != null && L[sel], fromChest = !S.lootTitle, ch = Stage.back('chest1_' + (S.lootBoss ? 2 : S.chestT || 0));
   const head = fromChest ? `<div class="schest" style="--cc:${RRGB[top]}"><span class="crays"></span><span class="cglow"></span><img src="${ch.url}" alt=""></div>` : vista('chest', (intro ? 'pop' : '') + ' small');
   const rew = [S.lastGold ? `${coin()}<b>+${S.lastGold}</b> gold` : '', S.lastXp ? `<b>+${S.lastXp}</b> exp` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('');
@@ -7120,7 +7120,7 @@ function vShop() { const sh = S.shop, p = P(), g = S.gold;
   const b = sh.boon && BOONS.find(x => x.id === sh.boon);
   return `${topBar()}<div class="screen">${vista('merchant', 'small tiny')}<h2 style="text-align:center">The Merchant</h2><p class="dim small mquote" style="text-align:center">"Everything has a price."</p><i class="pg-split"></i>
     <div class="cgrid shopc">${cards}</div>
-    ${b ? shopRow({icon: bIco(b), n: b.n + (b.k ? ' <small class="ktag">Keystone</small>' : ''), d: b.d, on: !!b.k && !sh.sold.b, dim: sh.sold.b, act: btn('b', shopPrice(b.k ? 120 : 80), !(S.boons || []).includes(b.id), 'shopboon', 0)}) : ''}
+    ${b ? shopRow({icon: bIco(b), n: b.n + (b.k ? ' <small class="ktag">Keystone</small>' : ''), d: fw(b.d) + (b.x ? ` <span class="bx">${fw(b.x)}</span>` : ''), on: !!b.k && !sh.sold.b, dim: sh.sold.b, act: btn('b', shopPrice(b.k ? 120 : 80), !(S.boons || []).includes(b.id), 'shopboon', 0)}) : ''}
     ${shopRow({icon: sprite('art-rune-angel'), n: 'Forge copies', d: '3 copies of a card in your deck. Yours to keep', dim: sh.sold.rm, act: btn('rm', shopPrice(50), p.deck.some(c => DUO().coll[c.id] && cRank(c.id) < cardMax(c.id)), 'shopmode', 'rm')})}
     ${shopRow({icon: sprite('art-rage-angel'), n: 'Temper a card', d: '', dim: sh.sold.up, act: btn('up', shopPrice(55), p.deck.some(canUp), 'shopmode', 'up')})}
     ${shopRow({icon: sprite('art-rage-demon'), n: 'Cut a card', d: 'Gone for the rest of the run', dim: sh.sold.cut, act: btn('cut', shopPrice(40), p.deck.length > 1, 'shopmode', 'cut')})}     ${shopRow({icon: sprite('item-potion_h'), n: 'Heal 15 potion', d: `${p.pots.length}/3`, dim: sh.sold.pot, act: btn('pot', shopPrice(35), p.pots.length < 3, 'shoppot', 0)})}
@@ -8093,8 +8093,8 @@ function pinOffer() { const tag = baseKey(), have = inRun(), fit = id => cardTag
 function prePin() { S.draft = null; S.pinOffer = pinN() ? pinOffer() : []; if (!pinPool().length) return preDone(); S.pin = pinN(); S.pinSel = null; S.screen = 'pinnacle'; render(); }
 function preDone() { S.pre = 0; S.pin = 0; S.pinSel = null; S.pinOffer = null; S.edeck = null; runIntro(); }
 function vPinnacle() { const RO = {epic: 0, rare: 1}, L = pinPool().sort((a, b) => (RO[baseRar(a)] ?? 2) - (RO[baseRar(b)] ?? 2)), sel = L.includes(S.pinSel) ? S.pinSel : null;
-  return `${topBar()}<div class="screen pinn"><h2 style="text-align:center">Choose a pinnacle</h2>${S.pin > 1 ? `<p class="dim small" style="text-align:center">${S.pin} to take</p>` : ''}
-    ${faceBar()}<i class="pg-split"></i><div class="cgrid${sel ? ' has-sel' : ''}">${L.map(id => `<div class="cslot${sel === id ? ' sel' : ''}">${bigCard(id, 'pin', id)}<span class="cap">${cRank(id) ? rkLabel(cRank(id)) : ''}</span></div>`).join('')}</div>
+  return `${topBar()}<div class="screen pinn"><h2 style="text-align:center">Choose a pinnacle</h2>${pinN() > 1 ? `<p class="dim small" style="text-align:center">Pick ${pinN() - S.pin + 1} of ${pinN()}</p>` : ''}
+    ${faceBar()}<i class="pg-split"></i><div class="cgrid${sel ? ' has-sel' : ''}">${L.map(id => `<div class="cslot${sel === id ? ' sel' : ''}">${bigCard(id, 'pin', id)}${cardLine(id, cLv(id))}<span class="cap">${cRank(id) ? rkLabel(cRank(id)) : ''}</span></div>`).join('')}</div>
     ${sfoot(`<div class="row eacts"><button class="btn" data-act="pinskip">Skip</button><button class="btn pri" data-act="pin" data-i="${sel || ''}"${sel ? '' : ' disabled'}>Take</button></div>`)}</div>`; }
 const baseRow = () => `<div class="dtabs sub pbase">${Object.keys(BASES[META.duoSel] || {}).map(t => `<button class="dtab${t === baseKey() ? ' on' : ''}" data-act="pbase" data-i="${t}">${BUILDS[t].n}</button>`).join('')}</div>`; // v0.189: the three base decks are buttons
 const cName = id => CARDS[id].a.n === CARDS[id].d.n ? CARDS[id].a.n : CARDS[id].a.n + ' / ' + CARDS[id].d.n;
@@ -9180,6 +9180,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.198', d: '23 Dec', n: ['Fixed a chest that could get stuck on Spoils after a reload; tapping an open chest moves on', 'Chest rows say Pick; the bottom button takes', 'End turn with energy left now asks End anyway?', 'Pinnacle cards show their text, and Pick 1 of 2 when you take two', 'The Merchant shows an omen\'s drawback before you buy', 'Cards already in your deck are no longer tagged New', 'Tips no longer point to a Merchant or Black Market you cannot reach', 'Fight tips move below an enemy\'s intent', 'The Lean Road says which cards it cut', 'Two-card offers sit centred', 'Bigger Dread buttons', 'The Daily never shares rules with this week\'s Trial']},
   {v: '0.197', d: '23 Dec', n: ['Harder: enemies have 25% more life and hit 12% harder', 'Dread 6 to 10 climb faster: +4% enemy life and +2% damage per level']},
   {v: '0.196', d: '23 Dec', n: ['20 new Common cards: 5 each for Verdict, Tension, Affliction and Burn. You own them all', 'Card offers after fights: 2 of the 3 fit your base deck', 'Overheat: 20 damage and burns you for 2 (was 28 and 4)', 'Hoarder now needs 45 cards'],},
   {v: '0.195.1', d: '23 Dec', n: ['Ember Heat: Overheat deals 28 (was 16), Vent cards give +2 more per Heat']},
@@ -10339,7 +10340,7 @@ const ACT = {
   melt: d => { const x = ALL_GEAR().find(y => y.id === d.i); if (!x || !META.arm.own[d.i] || S.p) return; const v = meltVal(x); Object.keys(META.arm.eq).forEach(k => { if (META.arm.eq[k] === x.id) META.arm.eq[k] = null; }); delete META.arm.own[x.id]; (META.arm.melt = META.arm.melt || {})[x.id] = 1; META.souls = (META.souls || 0) + v; S.sheet = null; sfx('coin'); toast(`${x.n} melted · +${v} souls`); save(); render(); },
 
   // the legendary chest: the room darkens, the chest shakes, three chains snap in violet bursts, then it opens
-  chest: () => { if (S.chest !== 'drop') return; { const wait = (S.chestAt || 0) + 720 - performance.now(); if (wait > 0 && !FAST && !REDUCED) { if (!S.chestQ) { S.chestQ = 1; const s0 = S; setTimeout(() => { if (S === s0) { S.chestQ = 0; ACT.chest(); } }, wait); } return; } } /* a tap while it is still dropping opens it once it lands, so it never jumps mid-fall */
+  chest: () => { if (S.chest === 'open') { if (performance.now() - (S.openAt || 0) < 500) return; S.chest = null; return winFight(); } /* v0.198: tapping the open chest moves on, so it can never stall */ if (S.chest !== 'drop') return; { const wait = Math.min(720, (S.chestAt || 0) + 720 - performance.now()); if (wait > 0 && !FAST && !REDUCED) { if (!S.chestQ) { S.chestQ = 1; const s0 = S; setTimeout(() => { if (S === s0) { S.chestQ = 0; ACT.chest(); } }, wait); } return; } } /* a tap while it is still dropping opens it once it lands, so it never jumps mid-fall */
     if (S.chestT === 3 && !S.lgBroke && !REDUCED && !FAST) { const el = document.querySelector('.chest2'); if (!el || el.classList.contains('break')) return;
       el.classList.add('break'); const dk = document.createElement('div'); dk.className = 'lgdark'; el.parentElement.insertBefore(dk, el); sfx('legend'); buzz([40, 120, 40, 120, 40, 120, 200]);
       [0, 450, 900].forEach((t, i) => setTimeout(() => { const r = el.getBoundingClientRect(); FX.spawn({k: 'chest', tier: i, cc: '190,120,255', quiet: 1}, r, null); FX.start(); sfx('hit'); }, t));
@@ -10347,7 +10348,7 @@ const ACT = {
     if (S.chestT !== 3 && topRar(S.preLoot) === 'epic' && !S.epBroke && !REDUCED && !FAST) { const el = document.querySelector('.chest2'); if (!el || el.classList.contains('break')) return; /* v0.164: an epic gets a short version: one shake, one chain snap, a purple beam */
       el.classList.add('break'); sfx('crit'); buzz([30, 60, 30]); FX.spawn({k: 'chest', tier: 1, cc: '172,110,240', quiet: 1}, el.getBoundingClientRect(), null); FX.start();
       return setTimeout(() => { S.epBroke = true; ACT.chest(); }, 560); }
-    S.lgBroke = false; S.epBroke = false; if (S.chest !== 'drop') return; S.chest = 'open'; SFXV = S.chestT || 0; sfx('chest'); buzz([20, 40, 60]); render(); const el = document.querySelector('.chest2'); if (el && !REDUCED) { FX.spawn({k: 'chest', tier: S.chestT || 0, cc: RRGB[topRar(S.preLoot)], rar: topRar(S.preLoot)}, el.getBoundingClientRect(), null); FX.start(); }
+    S.lgBroke = false; S.epBroke = false; if (S.chest !== 'drop') return; S.chest = 'open'; S.openAt = performance.now(); SFXV = S.chestT || 0; sfx('chest'); buzz([20, 40, 60]); render(); const el = document.querySelector('.chest2'); if (el && !REDUCED) { FX.spawn({k: 'chest', tier: S.chestT || 0, cc: RRGB[topRar(S.preLoot)], rar: topRar(S.preLoot)}, el.getBoundingClientRect(), null); FX.start(); }
     setTimeout(() => { if (S.chest !== 'open') return; S.chest = null; winFight(); }, 1150); },
   camptap: d => campTap(+d.i),
   duocycle: d => { if (S.p) return; const ids = Object.keys(DUOS); if (ids.length < 2) { S.sheet = {msg: 'More duos are coming'}; return render(); }
@@ -10672,7 +10673,8 @@ function saveRun() { if (!S.p || busy || S.screen === 'end' || S.screen === 'cam
 function dropRun() { try { localStorage.removeItem(RUN_KEY); } catch (e) {} }
 { const r0 = render; render = function () { const out = r0.apply(this, arguments); saveRun(); return out; }; }
 // big enemies stand tall enough to push their intent under the top bar: nudge any intent down until it clears the bar
-{ const r0 = render; render = function () { const out = r0.apply(this, arguments); if (S.screen === 'fight') { const top = $app.querySelector('.top'); if (top) { const lim = top.getBoundingClientRect().bottom + 3; $app.querySelectorAll('.intent').forEach(el => { el.style.translate = ''; const d = lim - el.getBoundingClientRect().top; if (d > 0) el.style.translate = '0 ' + Math.ceil(d) + 'px'; }); } } return out; }; }
+{ const r0 = render; render = function () { const out = r0.apply(this, arguments); if (S.screen === 'fight') { const top = $app.querySelector('.top'); if (top) { const lim = top.getBoundingClientRect().bottom + 3; $app.querySelectorAll('.intent').forEach(el => { el.style.translate = ''; const d = lim - el.getBoundingClientRect().top; if (d > 0) el.style.translate = '0 ' + Math.ceil(d) + 'px'; }); }
+    const lg = $app.querySelector('.field.stg>.log.info'); if (lg && !lg.querySelector('.coach')) { lg.style.translate = ''; const r = lg.getBoundingClientRect(); let low = 0; $app.querySelectorAll('.intent').forEach(el => { const q = el.getBoundingClientRect(); if (q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) low = Math.max(low, q.bottom); }); if (low) lg.style.translate = '0 ' + Math.ceil(low + 4 - r.top) + 'px'; } } return out; }; } // v0.198: a tip never covers an enemy's intent
 // first-sight tips: the first time a term shows up, one line explains it, once ever. It never blocks a tap; any touch dismisses it
 const FTIPS = [
   ['energy', () => S.screen === 'fight', '<b>Energy</b> pays for cards. 5 a turn.'],
@@ -10691,8 +10693,8 @@ const FTIPS = [
   ['echo', () => S.screen === 'fight' && !!$app.querySelector('.hand .card.echo'), '<b>Green glow</b>: your companion joins in.'],
   ['streak', () => S.screen === 'fight' && (P().chain || 0) >= 2, '<b>Streak</b>: 3rd card on hits harder.'],
   ['doorhold', () => S.screen === 'doors' && S.doors && S.doors.length > 1, 'Hold a door for details.'],
-  ['gold', () => S.screen === 'doors' && S.gold > 0, 'Spend <b>gold</b> at the Merchant.'],
-  ['souls', () => S.screen === 'camp' && !S.p && (META.souls || 0) > 0, 'Spend <b>souls</b> in the Black Market.'],
+  ['gold', () => S.screen === 'doors' && S.gold > 0 && (S.doors || []).includes('shop'), 'Spend <b>gold</b> at the Merchant.'],
+  ['souls', () => S.screen === 'camp' && !S.p && (META.souls || 0) > 0 && CAMP_PLACES[10].ok(), 'Spend <b>souls</b> in the Black Market.'],
 ];
 { let el = null, shown = null, scr = null, tm = 0; const hideTip = () => { clearTimeout(tm); if (el && shown) { el.classList.remove('on'); shown = null; } };
   addEventListener('pointerdown', hideTip, true);
@@ -10749,7 +10751,7 @@ const mvpOf = () => { const M = S.mvp || {}, id = Object.keys(M).sort((a, b) => 
   setTimeout(() => idle(step), 2500); }
 addEventListener('pagehide', saveRun); document.addEventListener('visibilitychange', () => { if (document.hidden) saveRun(); });
 { let r = null; try { r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); } catch (e) {}
-  if (r && r.S && r.S.p) { S = r.S; delete S.chain; delete S.runType; delete S.trRun; /* runs saved before Tension drop the Chain */ if (S.p && S.p.deck) S.p.deck = S.p.deck.filter(c => CARDS[c.id]); if (S.f) ['hand', 'draw', 'disc', 'gone'].forEach(k => { if (S.f[k]) S.f[k] = S.f[k].filter(c => CARDS[c.id]); }); uid = Math.max(uid, r.uid || 0); if (r.duo && DUOS[r.duo]) META.duoSel = r.duo; busy = false; S.opening = false;
+  if (r && r.S && r.S.p) { S = r.S; delete S.chain; delete S.runType; delete S.trRun; /* runs saved before Tension drop the Chain */ if (S.p && S.p.deck) S.p.deck = S.p.deck.filter(c => CARDS[c.id]); if (S.f) ['hand', 'draw', 'disc', 'gone'].forEach(k => { if (S.f[k]) S.f[k] = S.f[k].filter(c => CARDS[c.id]); }); uid = Math.max(uid, r.uid || 0); if (r.duo && DUOS[r.duo]) META.duoSel = r.duo; busy = false; S.opening = false; if (S.chest) { S.chest = 'drop'; S.chestQ = 0; S.chestAt = 0; S.lgBroke = S.epBroke = false; } /* v0.198: a chest saved mid-open re-drops; its old timers died with the page */
     if (S.daily && r.rs != null) Math.random = seeded(r.rs);
     try { render(); } catch (e) { logErr(String(e && e.message || e), 'resume'); dropRun(); Math.random = NATIVE_RANDOM; S = {screen:'camp'}; } } }
 if (!FAST && !navigator.webdriver) S.title = true; // the title page on every fresh launch (headless tests and the sim skip it)
