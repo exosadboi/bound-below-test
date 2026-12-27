@@ -1415,7 +1415,7 @@ small.ktag{display:inline;margin:0 0 0 4px}
 .medal.sw.can .marrows{animation:mspin 9s linear infinite}
 .medal.sw .mlab b{color:var(--to)}
 .medal.sw .mcost{position:absolute;z-index:4;top:46px;right:2px;display:flex;align-items:center;gap:1px;padding:2px 5px;font:700 12px/1 var(--num);color:#cfe0ff;background:#0b0f1a;box-shadow:0 0 0 1px #4a6aa8;border-radius:8px}
-.medal.sw .mcost .ic{width:10px;height:10px}
+.medal.sw .mcost .ic{width:10px;height:10px} .medal.sw .swpips{position:absolute;z-index:4;top:80px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:3px 5px;background:#0b0a10;box-shadow:0 0 0 1px #2a2530;border-radius:2px} .medal.sw .swpips i{width:7px;height:7px;transform:rotate(45deg);background:#2a2530;box-shadow:inset 0 0 0 1px #3c3644} .medal.sw .swpips i.on{background:var(--to);box-shadow:0 0 4px var(--to),inset 0 0 0 1px rgba(255,255,255,.35)} .medal.sw .swpips.out{box-shadow:0 0 0 1px #6a2a2a}
 .medal.sw.off{filter:grayscale(.7) brightness(.7)}.medal.sw.off .mlab small{color:#ff8a7a}
 @media (max-height:720px){.actbar{min-height:84px}.medal{height:84px;transform:scale(.88);transform-origin:50% 0}.spells.stack.none{height:72px}}
 
@@ -3139,7 +3139,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.206-test'; // bump for every build you send to testers
+const VERSION = '0.207-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -5147,10 +5147,12 @@ function castUlt() {
   const p = P(); if (p.ult < p.ultNeed) return;
   p.ult = 0; S.heroAct = 'cast'; sfx('ult'); fxe('ult', {form: p.form}); S.shake = 2; S.medalFx = 'ult'; applyEff(DUO_DEF().ult[p.form].e); log(DUO_DEF().ult[p.form].n + '!'); after();
 }
+const SW_CAP = 3, swLeft = () => Math.max(0, SW_CAP - ((P() && P().swT) || 0)); // v0.207: 3 switches a turn, so free switching can't loop the ult or per-switch heals
 const freeSwitch = () => { const p = P(); return p.free || p.swFree || p.swTurn || p.freeLeft > 0; };
 function switchForm() {
   if (F().bound) { toast('The chains hold. No switching here'); return; }
   if (boon('coin')) { toast('The coin decides your side'); return; }
+  if (!swLeft()) { toast('No switches left this turn'); buzz(30); return render(); }
   const p = P(); let cost = freeSwitch() ? 0 : swCost();
   if (boon('splitsoul') && !freeSwitch()) { if (p.ap < 1) { toast('Switching needs 1 energy'); buzz(30); return render(); } p.ap--; }
   if (p.mana < cost) { log('Switching needs ' + cost + ' mana.'); toast('Switching needs ' + cost + ' mana'); buzz(30); return render(); }
@@ -6306,16 +6308,16 @@ function vFight() {
   const nk = f.hand.filter(c => c.keep).length;
   const foot = f.keepMode
     ? `<button class="btn grow" data-act="keepX">Back</button><button class="btn pri grow" data-act="end">Keep ${nk} · end turn</button>`
-    : `${potRow()}<button class="btn pri grow${S.endArm ? ' armed' : ''}${!f.eTurn && !freeSwitch() && p.mana < swCost() && !f.hand.some((c, i) => { const e = costed(side(c)); return !c.chained && e.c <= p.ap && p.mana >= (e.mc || 0); }) ? ' idle' : ''}" data-act="end">${S.endArm ? 'End anyway?' : 'End turn'}</button>`;
-  const of2 = of, pct = Math.min(1, p.ult / p.ultNeed), cost = freeSwitch() ? 0 : swCost(), canSw = p.mana >= cost && !F().bound;
+    : `${potRow()}<button class="btn pri grow${S.endArm ? ' armed' : ''}${!f.eTurn && (!swLeft() || (!freeSwitch() && p.mana < swCost())) && !f.hand.some((c, i) => { const e = costed(side(c)); return !c.chained && e.c <= p.ap && p.mana >= (e.mc || 0); }) ? ' idle' : ''}" data-act="end">${S.endArm ? 'End anyway?' : 'End turn'}</button>`;
+  const of2 = of, pct = Math.min(1, p.ult / p.ultNeed), cost = freeSwitch() ? 0 : swCost(), swl = swLeft(), canSw = p.mana >= cost && !F().bound && swl > 0;
   const ua = Pix.get((HEATD() ? 'ult-er-' : 'ult-') + fm) || Pix.get('art-' + artFor(u.e) + '-' + artK(fm)), por = Pix.get(DK('duo-' + of2));
   const mfx = S.medalFx; S.medalFx = null;
   const ult = `<button class="medal ult ${S.arm === 'u' ? 'armed' : ur ? 'ready' : 'charging'}${mfx === 'ult' ? ' boom' : ''}" data-act="ult" style="--pct:${pct}" aria-label="Ultimate: ${u.n}${ur ? ', ready' : ''}">
     <span class="mring"></span><span class="mrays"></span><span class="mface">${ua ? `<img src="${ua.url}" alt="">` : ic('star')}</span><span class="utag">Ult</span>${ur ? '' : `<span class="ucnt" aria-label="${p.ultNeed - p.ult} cards to charge">${p.ultNeed - p.ult}</span>`}
     <span class="mlab"><b>${u.n}</b><small>${S.arm === 'u' ? 'Tap again' : ur ? 'Ready' : ''}</small></span></button>`;
-  const sw = `<button class="medal sw f-${of2} ${canSw ? 'can' : 'off'}${mfx === 'sw' ? ' boom' : ''}" data-act="switch" data-hold="sw:0" aria-label="Become ${FN(of2)}${canSw ? '' : ', need ' + cost + ' mana'}">
+  const sw = `<button class="medal sw f-${of2} ${canSw ? 'can' : 'off'}${mfx === 'sw' ? ' boom' : ''}" data-act="switch" data-hold="sw:0" aria-label="Become ${FN(of2)}${!swl ? ', no switches left this turn' : canSw ? '' : ', need ' + cost + ' mana'} · ${swl} of ${SW_CAP} switches left">
     <span class="mring"></span><span class="marrows">⟲</span><span class="mface">${por ? `<img src="${por.url}" alt="">` : ''}</span>
-    <span class="mcost">${ic('drop') + cost}</span>${tenLinks(p)}</button>`;
+    <span class="mcost">${ic('drop') + cost}</span><span class="swpips${swl ? '' : ' out'}" aria-hidden="true">${Array.from({length: SW_CAP}, (_, k) => `<i${k < swl ? ' class="on"' : ''}></i>`).join('')}</span>${tenLinks(p)}</button>`;
   // energy as the cards' own bolt pips, spent ones dark
   const eMax = Math.max(5, p.ap), pOn = ARCH.pips(1, 1, []).url, pOff = ARCH.pips(1, 0, []).url;
   const epips = tipBtn('ap', `<span class="epip${eMax > 5 ? ' many' : ''}" aria-label="Energy ${p.ap} of ${eMax}">${Array.from({length: eMax}, (_, k) => `<img src="${k < p.ap ? pOn : pOff}"${k < p.ap ? '' : ' class="off"'} alt="">`).join('')}</span>`);
@@ -7051,7 +7053,7 @@ function holdInfo(k, el) { const [kind, n] = k.split(':'), i = +n;
     const bn = S.doorRew && DOOR_BON[S.doorRew[i]]; if (bn) o.push(`Chest: ${bn[1]}`);
     if (!o.length) o.push(doorHint(dk, i));
     return `<h3>${head}</h3>${o.map(x => `<p>${x}</p>`).join('')}`; }
-  if (kind === 'sw' && S.f) { const p = P(), c = freeSwitch() ? 0 : swCost(); return `<h3>Switch to the ${FN(p.form === 'angel' ? 'demon' : 'angel')}</h3><p>${c ? `Costs ${c} mana` : 'Free right now'}</p>` + (HEATD() ? (p.form === 'angel' ? '<p>Your Heat becomes block, and every enemy is Chilled.</p>' : '<p>Your next Ember hit on a Chilled enemy deals +4.</p>') : '<p>Your hand plays its other face. Spending one meter fills the other by half.</p>'); }
+  if (kind === 'sw' && S.f) { const p = P(), c = freeSwitch() ? 0 : swCost(); return `<h3>Switch to the ${FN(p.form === 'angel' ? 'demon' : 'angel')}</h3><p>${c ? `Costs ${c} mana` : 'Free right now'} · ${swLeft()} of ${SW_CAP} switches left this turn</p>` + (HEATD() ? (p.form === 'angel' ? '<p>Your Heat becomes block, and every enemy is Chilled.</p>' : '<p>Your next Ember hit on a Chilled enemy deals +4.</p>') : '<p>Your hand plays its other face. Spending one meter fills the other by half.</p>'); }
   if (kind === 'en' && S.f) { const e = F().en[i]; if (!e || e.hp <= 0) return ''; const it = el && el.querySelector('.intent');
     return `<h3>${e.n}</h3><p><b>${e.hp}</b> / ${e.max} life${e.blk ? ` · ${e.blk} block` : ''}</p>${it && it.title ? `<p>Next: ${it.title}</p>` : ''}${traitTag(e, true) ? `<div class="htr">${traitTag(e, true)}</div>` : ''}${e.aff ? Object.keys(e.aff).map(k => `<p><b>${TRAITS[k].n}</b>: ${TRAITS[k].d(e.aff[k])}</p>`).join('') : ''}${TAGH[i] ? `<div class="htr htags">${TAGH[i]}</div>` : ''}`; }
   return ''; }
@@ -9220,6 +9222,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.207', d: '27 Dec', n: ['You can switch 3 times a turn. The pips under the switch button show how many are left']},
   {v: '0.206', d: '27 Dec', n: ['A Purge card glows green when its Purge would finish an enemy']},
   {v: '0.205', d: '27 Dec', n: ['Purge: the Poison hits twice now, then clears. Use it to finish enemies off']},
   {v: '0.204', d: '25 Dec', n: ['Upgrading a card turns it over so you see both sides', 'The scales event, the altar and Bone Dice now show the upgrade too']},
