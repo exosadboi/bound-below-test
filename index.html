@@ -3139,7 +3139,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
               A season pass would add a track of cosmetics here, earned from runs and Dailies.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.204-test'; // bump for every build you send to testers
+const VERSION = '0.205-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -4958,7 +4958,7 @@ function applyEff(e) {
   if (e.healL && p.lostT) { const h = healP(Math.floor(e.healL * tollN())); if (h) { sfx('heal'); log('Your wounds close. +' + h + ' life.'); } }
   if (e.blkL) p.blk += Math.floor(e.blkL * tollN());
   if ((e.dmgL || e.blkL || e.healL) && p.ampT && !e.ampT) { p.ampT = 0; ampGo('Toll'); }
-  if (e.purge) { const k = e.purge * (p.ampP && !e.ampP ? 2 : 1); if (k > e.purge) { p.ampP = 0; ampGo('Purge'); } let any = 0; ts.forEach(t => { if (!purgeOn(t)) return; any = 1; /* v0.204: Purge hits for the Poison now and halves it, instead of clearing it */ for (let r = 0; r < k; r++) if (t.hp > 0 && t.st.poison) { pureHit(t, t.st.poison.v, 'Purge! '); t.st.poison.v = Math.floor(t.st.poison.v / 2); if (t.st.poison.v <= 0) delete t.st.poison; } }); if (any) { fxe('call', {txt: k > 1 ? 'Purge ×' + k : 'Purge!', small: 1}); S.shake = true; } }
+  if (e.purge) { const k = e.purge * (p.ampP && !e.ampP ? 2 : 1); if (k > e.purge) { p.ampP = 0; ampGo('Purge'); } let any = 0; ts.forEach(t => { const v = purgeOn(t); if (!v) return; any = 1; delete t.st.poison; /* v0.205: each Purge is the Poison hitting twice, then it clears: a finisher */ for (let r = 0; r < 2 * k; r++) if (t.hp > 0) pureHit(t, v, 'Purge! '); }); if (any) { fxe('call', {txt: k > 1 ? 'Purge ×' + k : 'Purge!', small: 1}); S.shake = true; } }
   // Detonate: burst a status for twice its strength; Spread: copy it to every enemy; Double: twice the stacks
   if (e.detonate) { const sx = p.ampSm && !e.ampSm ? 2 : 1; if (sx > 1) ampGo('Steam'); p.ampSm = 0; ts.forEach(t => { const x = t.st && t.st[e.detonate]; if (t.hp <= 0 || !x || x.v <= 0) return; const d0 = x.v * (e.detX || 2) * sx; delete t.st[e.detonate]; pureHit(t, d0, 'Steam! '); }); }
   if (e.spread && tg.hp > 0) { const v = stV(tg, e.spread); if (v) { alive().forEach(t => { if (t !== tg) addSt(t, e.spread, v); }); log(STATUS[e.spread].n + ' spreads to every enemy.'); } }
@@ -5814,7 +5814,7 @@ function cardWords(e, live, skip) {
   if (e.rel) { const on = live && P().tenR; add('', `Release +${e.rel}${on ? ' ✓' : ''}`, on ? 'on' : ''); }
   if (e.reck) { const a = /-a$/.test(e.pic || ''); add('', `Reckon: +${e.reck} per ${a ? 'Sin' : 'Judgement'}`, a ? 'shadow' : 'holy'); }
   if (e.bash) add('', 'Bash: + your block');
-  if (e.purge) add('', `Purge${e.purge > 1 ? ' twice' : ''}: Poison hits now, then halves${e.all ? ' · all' : ''}`, 'bad');
+  if (e.purge) add('', `Purge${e.purge > 1 ? ' twice' : ''}: Poison hits ${e.purge > 1 ? 'four times' : 'twice'} now, then clears${e.all ? ' · all' : ''}`, 'bad');
   if (e.ampJ) add('', 'Your next Judgement gain ×2', 'holy'); if (e.ampS) add('', 'Your next Sin gain ×2', 'shadow'); if (e.ampT) add('', 'Your next Toll counts twice', 'ok');
   if (e.ampBl) add('', 'Toll counts double this turn'); if (e.ampB) add('', 'Your next Bash hits twice'); if (e.ampP) add('', 'Your next Purge hits twice', 'bad');
   if (e.ampHt) add('', 'Your next Heat gain ×2', 'heatw'); if (e.ampV) add('', 'Your next Vent ×2', 'vent'); if (e.ampBu) add('', 'Your next Burn ×2', 'bad'); if (e.ampSm) add('', 'Your next Steam ×2', 'bad');
@@ -5959,7 +5959,7 @@ function acMain(e, fm, live) { e = mainLock(e);
   if (e.bellJ || (e.markMv === 'j')) { k = 'judge'; m.n = e.bellJ ? '+1/' : 'POUR'; m.x = ''; } if (e.bellS || (e.markMv === 's')) { k = 'sin'; m.n = e.bellS ? '+1/' : 'POUR'; m.x = ''; }
   if (e.blkSw) { k = 'block'; m.n = e.blkSw + '/'; m.x = ''; } if (e.cov) { k = 'rage'; m.n = '+' + e.cov; m.x = ''; } if (e.mirror) { k = 'draw'; m.n = 'REPLAY'; m.x = ''; } if (e.seal) { k = 'rage'; m.n = 'BOTH'; m.x = ''; }
   if (e.reapS) { k = 'sin'; m.n = e.reapS + '/'; m.x = ''; } if (e.reapJ) { k = 'judge'; m.n = e.reapJ + '/'; m.x = ''; } if (e.swBlk) { if (fm === 'angel') { k = 'block'; m.n = e.swBlk + '/'; } else { k = 'aoe_' + dt; m.n = e.swDmg + '/'; } m.x = ''; } if (e.wound) { k = 'heal'; m.n = e.wound + '%'; m.x = ''; } if (e.heatBurst) { k = 'heat'; m.n = e.heatBurst + '/'; m.x = ''; } if (e.tick === 'burn') { k = 'burn'; m.n = e.tickV; m.x = ''; } if (e.tick === 'chill') { k = 'block'; m.n = e.tickV; m.x = ''; }
-  if (e.purge && e.dmg == null) { k = 'poison'; m.x = ''; if (live && S.f) { const ts = e.all ? alive() : [liveTgt()]; m.n = ts.reduce((a, t) => { let v = purgeOn(t); for (let r = 0; r < e.purge && v; r++) { a += v; v = Math.floor(v / 2); } return a; }, 0); } else m.n = 'PURGE'; }
+  if (e.purge && e.dmg == null) { k = 'poison'; m.x = ''; if (live && S.f) { const ts = e.all ? alive() : [liveTgt()]; m.n = 2 * e.purge * ts.reduce((a, t) => a + purgeOn(t), 0); } else m.n = 'PURGE'; }
   { const AMP = {ampJ: 'judge', ampS: 'sin', ampT: 'heal', ampBl: 'heal', ampB: 'block', ampP: 'poison', ampR: 'swap', ampHt: 'heat', ampV: 'heat', ampBu: 'burn', ampSm: 'burn', ampSh: 'freeze', ampFz: 'freeze'}; for (const a in AMP) if (e[a]) { k = AMP[a]; m.n = '×2'; m.x = ''; } }
   if (e.stXn) m.n = '×' + e.stXn; if (e.tenUp) { k = 'swap'; m.n = '+' + e.tenUp; m.x = ''; } if (e.reapAll || e.reapOne) { k = 'judge'; m.n = (e.reapAll || e.reapOne) + '/'; m.x = ''; }
   if (e.swFree) { k = 'swap'; m.n = 'FREE'; m.x = ''; } if (e.swTen) { k = 'aoe_' + dt; m.n = e.swTen + '/'; m.x = ''; }
@@ -8188,7 +8188,7 @@ const GLOSSARY = [
   ['Sin', 'Demon cards fill it. The Angel\'s next block spends it: +2 block a point. Cools 2 a turn.'],
   ['Tension', 'Every card adds 1. Switching pours it into your next attack, block or heal.'],
   ['Fade', 'Each turn you stay, the Angel loses 1 damage. From the 3rd turn, 1 block and healing too.'],
-  ['Purge', 'The target\'s Poison hits now, then halves.'],
+  ['Purge', 'The target\'s Poison hits twice now, then clears.'],
   ['Heat', 'Ember & Rime meter. Heat cards fill it. +1 Ember damage per 2.'],
   ['Overheat', 'At full Heat, your next card hits every enemy for 10 and you for 4.'],
   ['Vent', 'Spends all your Heat for the bonus shown per point.'],
@@ -9218,7 +9218,8 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
-  {v: '0.204', d: '25 Dec', n: ['Purge: Poison hits now, then halves, instead of clearing', 'Upgrading a card turns it over so you see both sides', 'The scales event, the altar and Bone Dice now show the upgrade too']},
+  {v: '0.205', d: '27 Dec', n: ['Purge: the Poison hits twice now, then clears. Use it to finish enemies off']},
+  {v: '0.204', d: '25 Dec', n: ['Upgrading a card turns it over so you see both sides', 'The scales event, the altar and Bone Dice now show the upgrade too']},
   {v: '0.203', d: '24 Dec', n: ['Every deck on Prepare has its own picture', 'New art for 19 cards: Writ, Vigil, Last Rites, Testimony, Parry, Feint, Coil, Mercy\'s Lash, Split Soul, Holy Lance, Ash Ward, Mercy, Sanctify, Bitter Cure, Kindle, Ash Cloud, Flashover, Deep Brand, Pyre Ward and their other sides']},
   {v: '0.202', d: '24 Dec', n: ['Prepare: each deck now has a picture (Verdict first, more to come)', 'New art for Gavel']},
   {v: '0.201', d: '24 Dec', n: ['Prepare: the doorway behind the pair is gone, just the backdrop', 'Enemies with many statuses show the first few and +N; tap it or the intent to see them all', 'Your bonus chips scroll sideways instead of running off a small screen']},
