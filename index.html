@@ -1368,7 +1368,7 @@ small.ktag{display:inline;margin:0 0 0 4px}
 .boons .boonc{transition:transform .15s,opacity .15s,filter .15s}.boons .boonc.sel{filter:drop-shadow(0 0 7px rgba(242,212,138,.85));transform:translateY(-3px)}
 .hand .card.acard.dead .acb>*{filter:saturate(.25) brightness(.65)} /* .acb itself runs a filter animation */
 .acard .ac-why{display:none;position:absolute;left:-20%;right:-20%;top:-20px;text-align:center;font:700 11px/1.2 var(--display);color:#e8d8bc;text-shadow:0 1px 0 #000,0 0 4px #000;pointer-events:none}.acard.armd .ac-why{display:block}
-/* v0.139: Tension as chain links curved over the swap medal */.medal .mten{position:absolute;z-index:5;left:50%;top:34px;width:0;height:0;pointer-events:none;--R:44px;--st:30deg}.hudrow .medal .mten{top:46px;--R:58px;--st:24deg}.medal .mten i{position:absolute;left:-12px;top:-8px;width:24px;height:16px;transform:rotate(calc((var(--k) - (var(--n) - 1) / 2) * var(--st))) translateY(calc(-1 * var(--R)));filter:drop-shadow(1px 0 #07060a) drop-shadow(-1px 0 #07060a) drop-shadow(0 1px #07060a) drop-shadow(0 -1px #07060a)}.medal .mten i b{position:absolute;inset:0;display:block;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h6v1h2v1h1v4h-1v1h-2v1H3V7H1V6H0V2h1V1h2zM3 2v1H2v2h1v1h6V5h1V3H9V2z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h6v1h2v1h1v4h-1v1h-2v1H3V7H1V6H0V2h1V1h2zM3 2v1H2v2h1v1h6V5h1V3H9V2z'/%3E%3C/svg%3E") center/100% 100% no-repeat;background:#3a3040;opacity:.75}.medal .mten i.sd b{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M2 2h8v1h2v2h-2v1H2V5H0V3h2zM3 3.5v1h6v-1z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M2 2h8v1h2v2h-2v1H2V5H0V3h2zM3 3.5v1h6v-1z'/%3E%3C/svg%3E")}.medal .mten i.on b{opacity:1;background:linear-gradient(#fff4c0,#e8c860 40%,#a07828 75%,#5a3c14)}.medal .mten i.on{filter:drop-shadow(1px 0 #07060a) drop-shadow(-1px 0 #07060a) drop-shadow(0 1px #07060a) drop-shadow(0 -1px #07060a) drop-shadow(0 0 4px #e8c86099)}.medal .mten i.go b{opacity:1;background:linear-gradient(#fff,#fff0b0 50%,#ffc850);animation:tenp .5s ease-in-out infinite alternate}.medal .mten i.go{filter:drop-shadow(1px 0 #07060a) drop-shadow(-1px 0 #07060a) drop-shadow(0 1px #07060a) drop-shadow(0 -1px #07060a) drop-shadow(0 0 7px #ffe080)}@keyframes tenp{to{opacity:.55;transform:scale(1.12)}}.medal .mten i.nw b{animation:tenNew .65s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--d,0) * -1ms)}@keyframes tenNew{0%{transform:translateY(-14px) scale(2.2) rotate(-40deg);opacity:0;filter:brightness(2.4)}35%{opacity:1;filter:brightness(2.4)}60%{transform:translateY(1px) scale(.9) rotate(6deg)}100%{transform:none}}.medal .mten i.nw::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(#fff 0,#ffe08099 30%,transparent 65%);animation:tenSpk .5s ease-out both;animation-delay:calc(150ms - var(--d,0) * 1ms)}@keyframes tenSpk{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}.medal .mten i.nw2 b{animation:tenTug .4s ease-out .1s both}@keyframes tenTug{50%{transform:translateY(-2px)}}.medal .mten i.brk b{animation:tenBrk .7s ease-out both}@keyframes tenBrk{0%{opacity:1;filter:brightness(2.4);transform:none}100%{opacity:0;filter:brightness(1.3);transform:translate(calc(var(--dx) * 1px),-22px) rotate(calc(var(--dx) * 14deg)) scale(.5)}}.medal .mten i.go2 b{animation:tenFlare .5s ease-out both}@keyframes tenFlare{0%{transform:scale(1.8);filter:brightness(2.4)}100%{transform:none}}
+
 .acard .ac-oth{position:absolute;right:6%;top:4%;width:18px;height:18px;border-radius:50%;background:rgba(8,6,12,.88);border:1px solid var(--shadow);display:grid;place-items:center;opacity:.9;pointer-events:none}.acard .ac-oth.f-angel{border-color:var(--holy)}.acard .ac-oth img,.acard .ac-oth svg,.acard .ac-oth x-i{width:12px;height:12px}
 .bondp{margin:10px 16px;color:var(--mut,#b8a890);font-size:13px}.medal.sw.f-angel{--to:var(--holy)}
 #app[data-duo=ember] .medal.sw.f-angel{--to:#ff8a3a}#app[data-duo=ember] .medal.sw.f-demon{--to:#8fd0ff}
@@ -1835,7 +1835,7 @@ html,body{overscroll-behavior:none}
 .field.stg.aiming .en.hov .shape::before{opacity:1!important;filter:brightness(1.6);transform:translateX(-50%) scale(1.25)}
 .field.stg.aiming .en.hov .shape img{filter:drop-shadow(0 0 6px var(--form)) brightness(1.2)!important}
 /* the hero's buffs and curses, under the hero */
-.htags{position:absolute;z-index:46;transform:translate(-50%,2px);display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:44%;pointer-events:auto}
+
 /* touch: press feedback instead of hover glows */
 @media (hover:none){.btn:active,.mini:active,.dtab:active,.abtn:active,.mbuy:active,.prow:active,.chip:active,.door:active{filter:brightness(1.25)}}
 /* achievements: claim */
@@ -2453,7 +2453,7 @@ body.calm #fx{z-index:0} /* dust drifts behind the text, not over it */
 #app .field .intent{z-index:30}
 @media (max-width:420px){#app .market2 .ahead .arack{width:28px!important;height:28px!important;flex:0 0 28px;margin-right:-2px}} #app .market2 .ahead h2{white-space:nowrap}
 #app .spdot .spcd,#app .spdot .spm{display:inline-flex;align-items:center;gap:1px} #app .spdot .spi{width:9px!important;height:9px!important;flex:0 0 9px}
-.pi.trs{width:12px;height:12px} #app .sb.more b{color:#e6dcc8} #app .htags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px} #app .sb.pend{filter:drop-shadow(0 0 4px rgba(255,214,120,.55))} #app .sb.pend b{color:#ffe08a} #app .field.stg .en .intent[data-act]{cursor:pointer} #app .field.stg .en .intent[data-act]:not(.isil)::after{content:'';position:absolute;inset:-20px -11px -24px} #app .fvial .bleedc{display:flex;align-items:center;justify-content:center;gap:2px} #app .fvial .bleedc .fic{width:14px;height:14px;flex:none}
+.pi.trs{width:12px;height:12px} #app .sb.more b{color:#e6dcc8} #app .sb.pend{filter:drop-shadow(0 0 4px rgba(255,214,120,.55))} #app .sb.pend b{color:#ffe08a} #app .field.stg .en .intent[data-act]{cursor:pointer} #app .field.stg .en .intent[data-act]:not(.isil)::after{content:'';position:absolute;inset:-20px -11px -24px} #app .fvial .bleedc{display:flex;align-items:center;justify-content:center;gap:2px} #app .fvial .bleedc .fic{width:14px;height:14px;flex:none}
 #app .fvial .bleedc.lethal{color:#fff;background:#b3261e;animation:lethalp 1s ease-in-out infinite} @keyframes lethalp{50%{box-shadow:0 0 0 1px #ff8a7a,0 0 10px 2px rgba(255,80,60,.7)}}
 #holdz .hinfo{max-width:300px;margin:auto;padding:16px 18px;background:#141019;box-shadow:0 0 0 2px #3a3040,0 0 0 4px #0a080c,0 12px 40px rgba(0,0,0,.6);text-align:center} #holdz .hinfo h3{margin:0 0 8px;color:#e8d9b0} #holdz .hinfo p{margin:4px 0;font-size:15px;line-height:1.3} #holdz .hinfo .ok{color:#9be8a6} #holdz .hinfo .bad{color:#ff8a7a} #holdz .hinfo .htr{margin-top:8px}
 #app .biomel .nextk{color:#c9b98a}
@@ -2838,10 +2838,10 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 .omenl .arow .aicon{overflow:hidden}.omenl .arow .aicon img{width:46px;height:46px;max-width:none;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 3px rgba(var(--oc),.6))}
 .omenl .arow .aname{color:var(--gold)}
 /* v0.183 PixelLab chains: Tension links are forged iron, gold when held, white-gold when released; the talent chain and medallions too */
-.medal .mten{--tlI:url(data:image/webp;base64,UklGRnoAAABXRUJQVlA4TG4AAAAvD8ADECcgJCBTshVWEQiQKQUWPBESkCnJDufMfwDUv0oFDNo2kpQy6MwhmL0hcA+C3eXP6g5DRP8ngJ+OEODreQ5Brb074eoxZuJ5RFTLb0ItuQX+uuUnoZY8M6Ja1DnulVBz705wjZECHCF+Ag==);--tsI:url(data:image/webp;base64,UklGRnoAAABXRUJQVlA4TG4AAAAvD8ADECcgJCBTshVWEQiQKQUWPBESkCnJDufMfwDUv0oFDNo2kpQy6MwhmL0hcA+C3eXP6g5DRP8ngJ+OEODreQ5Brb074eoxZuJ5RFTLb0ItuQX+uuUnoZY8M6Ja1DnulVBz705wjZECHCF+Ag==);--tlG:url(data:image/webp;base64,UklGRn4AAABXRUJQVlA4THIAAAAvD8ADECcgJCBTsh+GIci2GcEodsfjE2Ybx/aaxY7j5j8A6n+VNmDQtpGklEFnDsHsDYF7EOwuf1Z3GCL6PwH8dIQAX89zCGrt3QlXjzETzyOiWn4Taskt8NctPwm15JkR1aLOca+Emnt3gmuMFOAI8RM=);--tsG:url(data:image/webp;base64,UklGRn4AAABXRUJQVlA4THIAAAAvD8ADECcgJCBTsh+GIci2GcEodsfjE2Ybx/aaxY7j5j8A6n+VNmDQtpGklEFnDsHsDYF7EOwuf1Z3GCL6PwH8dIQAX89zCGrt3QlXjzETzyOiWn4Taskt8NctPwm15JkR1aLOca+Emnt3gmuMFOAI8RM=);--tlH:url(data:image/webp;base64,UklGRoIAAABXRUJQVlA4THYAAAAvD8ADECcgJCBk/6f54BJBts0I5s82iR+BMNtor/nbjOWOZv4DoK78eQcGbRtJShl0dINgdwncQ2Dmlj+rOwwR/Z8AfjpCgM/7PgQ1x+iEs/deidcRUS1fCTXlFvjrke+EmvLKiGpR735mQq0xOsG1dwpwhPgJ);--tsH:url(data:image/webp;base64,UklGRoIAAABXRUJQVlA4THYAAAAvD8ADECcgJCBk/6f54BJBts0I5s82iR+BMNtor/nbjOWOZv4DoK78eQcGbRtJShl0dINgdwncQ2Dmlj+rOwwR/Z8AfjpCgM/7PgQ1x+iEs/deidcRUS1fCTXlFvjrke+EmvLKiGpR735mQq0xOsG1dwpwhPgJ)}
-.medal .mten i b,.medal .mten i.sd b,.medal .mten i.on b,.medal .mten i.go b{-webkit-mask:none;mask:none;background:var(--tlI) center/16px 16px no-repeat;image-rendering:pixelated;top:-4px;bottom:-4px;opacity:.85}
-.medal .mten i.sd b{background-image:var(--tsI);background-size:16px 8px} #app .medal .mten{--st:14deg} #app .hudrow .medal .mten{--st:11deg} #app .medal .mten i.sd{z-index:1} #app .medal .mten i{filter:none} #app .medal .mten i.on{filter:drop-shadow(0 0 4px #e8c86099)} #app .medal .mten i.go{filter:drop-shadow(0 0 7px #ffe080)} .medal .mten i.on b{background-image:var(--tlG);opacity:1} .medal .mten i.on.sd b{background-image:var(--tsG)}
-.medal .mten i.go b{background-image:var(--tlH);opacity:1} .medal .mten i.go.sd b{background-image:var(--tsH)}
+/* v0.215: Tension as a real chain: oval links lying flat, joined by links seen edge-on. Pictures from tools/ui/tenchain.py, drawn at exactly twice their size and never tilted: small tilted links read as broken circles */
+.medal .mten{--tlI:url(data:image/webp;base64,UklGRmIAAABXRUJQVlA4TFUAAAAvCwACECdAJm2b610FPccIs41jA5jAvndq2jZgU4HQv/ea/wCoblf2BxRCtlXdDDovg/cImpvAz18qiYj+hwDU33tue9kVe8CMPaQPM7btil6Z2QQgAA==);--tcI:url(data:image/webp;base64,UklGRlIAAABXRUJQVlA4TEYAAAAvCQABECdAJm2b610FPccIs41jA5jAvndq2jZgU4HQv/ea/wCoblf2BxRCkuSG6ww2GKzB1RJ8iOh/gOSc/79PW20SgeQA);--tlG:url(data:image/webp;base64,UklGRmQAAABXRUJQVlA4TFgAAAAvCwACECegoG0bNlUGRXV2CbONc+MYwHRO5Yi0bXND0zB+YZ//AKD+pzbqoBCyrepm0HkZvEfQ3AR+/lJJRPQ/BKD+3nPby67YA2bsIX2YsW1X9MrMJgAB);--tcG:url(data:image/webp;base64,UklGRlQAAABXRUJQVlA4TEgAAAAvCQABECegoG0bNlUGRXV2CbONc+MYwHRO5Yi0bXND0zB+YZ//AKD+pzbqoBCSJDdcZ7DBYA2uluBDRP8DJOf8/33aapMIJAc=);--tlH:url(data:image/webp;base64,UklGRmQAAABXRUJQVlA4TFcAAAAvCwACECdAkG0z0JFP4gjXEAgkee3PNWG20fwpprDf2d38B/B/EtmAQdtIjuYLgSsEfnQIdglcCX9STyKi/yEAzVKK3/7ZcfqGcfqWfhin244zIzNfAQgA);--tcH:url(data:image/webp;base64,UklGRlIAAABXRUJQVlA4TEYAAAAvCQABECdAkG0z0JFP4gjXEAgkee3PNWG20fwpprDf2d38B/B/EtlAQSNJbf4fMNAUXHBwBigb0f84QFu997ck/W37H6AB)}
+.medal .mten{position:absolute;z-index:5;left:50%;bottom:calc(100% + 5px);margin-left:calc(var(--w) * -.5px);display:flex;pointer-events:auto;cursor:pointer}.medal .mten::after{content:"";position:absolute;inset:-4px -10px -29px}.medal .mten i{position:relative;flex:none;width:24px;height:18px;margin-right:calc(var(--p) * 1px - 24px)}.medal .mten i:last-child{margin-right:0}.medal .mten i b,.medal .mten i+i::before{position:absolute;image-rendering:pixelated;background:var(--tlI) 0 0/100% 100% no-repeat}.medal .mten i b{inset:0}.medal .mten i+i::before{content:"";z-index:1;left:-13px;top:4px;width:20px;height:10px;background-image:var(--tcI)}.medal .mten.tight i+i::before{display:none}.medal .mten i.on b{background-image:var(--tlG)}.medal .mten i.on+i.on::before{background-image:var(--tcG)}.medal .mten i.go b{background-image:var(--tlH);animation:tenp .5s ease-in-out infinite alternate}.medal .mten i.go+i.go::before{background-image:var(--tcH)}.medal .mten i.on{filter:drop-shadow(0 0 4px #e8c86099)}.medal .mten i.go{filter:drop-shadow(0 0 7px #ffe080)}
+.medal .mten i.nw b{animation:tenNew .65s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--d,0) * -1ms)}.medal .mten i.nw::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(#fff 0,#ffe08099 30%,transparent 65%);animation:tenSpk .5s ease-out both;animation-delay:calc(150ms - var(--d,0) * 1ms)}.medal .mten i.nw2 b{animation:tenTug .4s ease-out .1s both}.medal .mten i.brk b{animation:tenBrk .7s ease-out both}.medal .mten i.go2 b{animation:tenFlare .5s ease-out both}@keyframes tenp{to{opacity:.55;transform:scale(1.12)}}@keyframes tenNew{0%{transform:translateY(-14px) scale(2.2) rotate(-40deg);opacity:0;filter:brightness(2.4)}35%{opacity:1;filter:brightness(2.4)}60%{transform:translateY(1px) scale(.9) rotate(6deg)}100%{transform:none}}@keyframes tenSpk{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}@keyframes tenTug{50%{transform:translateY(-2px)}}@keyframes tenBrk{0%{opacity:1;filter:brightness(2.4);transform:none}100%{opacity:0;filter:brightness(1.3);transform:translate(calc(var(--dx) * 1px),-22px) rotate(calc(var(--dx) * 14deg)) scale(.5)}}@keyframes tenFlare{0%{transform:scale(1.8);filter:brightness(2.4)}100%{transform:none}}
 #app .bnd::before{left:-38px;width:16px;background-size:16px 32px}
 #app .bnode{left:-54px;top:2px;width:48px;height:48px;background-size:48px 48px}
 /* v0.184 Prepare: the head (title + mode dots) stays put and only the mode scrolls; the mode tabs are dots (swipe or tap), the title already names the mode */
@@ -2920,8 +2920,9 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 /* v0.213.1: the last thin-line boxes wear the bone frame; the longest button text fits the smallest phone */
 :is(.dmod,.wallm,.wtile):not(.x),#holdz .hinfo{border:4px solid #000!important;border-image:var(--k-inset) 10 fill / 10px stretch!important;box-shadow:none!important;background:none!important} .wallm.due:not(.x){border-image-source:var(--k-t-legendary)!important} .wallm:not(.x),.wtile:not(.x){padding:2px!important} .dmod:not(.x){padding:4px 8px!important}
 #app .top>.boonbar.boonbar{background:none;box-shadow:none}
-/* v0.214: the enemy hold borrows the battlefield's status row, which floats; in the panel it must sit in the text */
-#holdz .hinfo .htags{position:static;transform:none;max-width:none;gap:6px;margin-top:12px}
+.hudrow>.tip.t-ten{bottom:calc(100% + 30px);max-width:min(310px,88vw);text-wrap:balance} /* clear of the chain it explains */
+/* v0.215: one row a fact in the enemy panel, icon first */
+#holdz .hinfo:has(.frs){max-width:340px;padding:14px 14px 12px} .hinfo .frs{margin-top:10px;text-align:left} .hinfo .fr{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #4a4054;font-size:15px;line-height:1.25} .hinfo .fr>span{flex:1;min-width:0} .hinfo .fr b{color:#f0dca8} .hinfo .fr.ok>span{color:#9be8a6} .hinfo .fr.bad>span{color:#ff9488} .hinfo .fr.ok b,.hinfo .fr.bad b{color:inherit} .hinfo .fic{flex:none;width:52px;display:flex;justify-content:center;align-items:center;font-style:normal}
 #app .btn.pri.armed{letter-spacing:0;padding-inline:4px}
 #app .rwdesc .shadow{color:#ff9488}
 @media (max-width:400px) and (min-height:760px){.rws:not(.one) .rw{padding-block:7px!important}} @media (max-width:400px) and (max-height:759px){.rws:not(.one) .rw{padding-block:5px!important}}
@@ -3029,7 +3030,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
    LOOKS      COSMETICS lists every skin and card frame; SKINS says how a skin looks and where painted art goes. Both show in the Wardrobe.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.214-test'; // bump for every build you send to testers
+const VERSION = '0.215-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3734,15 +3735,15 @@ function takeDraft(i) { const id = S.draft && S.draft[i]; if (!id) return; seeDr
 const ampGo = w => { fxe('call', {txt: w + ' ×2'}); sfx('chime'); }; // an amp paying off says what it doubled
 const ST_FX = {burn: 'flame', chill: 'crystal', poison: 'toxic', doom: 'circle'}; // the animated effect each enemy status plays as it lands
 const STATUS = {
-  burn:   {n:'Burn',      on:'foe',  bad:1, col:'255,140,40',  d:(v, t) => `Takes ${v} damage at the start of each turn, ignoring block. On enemies it grows by 1 each turn`},
+  burn:   {n:'Burn',      on:'foe',  bad:1, col:'255,140,40',  d:(v, t) => `${v} damage a turn, ignoring block. Grows by 1 a turn on enemies`},
   chill:  {n:'Chill',     on:'foe',  bad:1, col:'150,210,255', d:() => 'Deals 25% less damage. Ember hits on it deal +4'},
-  poison: {n:'Poison',    on:'foe',  bad:1, col:'140,220,90',  d:v => `Takes ${v} damage at the start of each turn, 1 less each time. Ignores block`},
-  doom:   {n:'Doom',      on:'foe',  bad:1, col:'168,122,216', d:(v, t) => `Takes ${v} damage when the count runs out`},
+  poison: {n:'Poison',    on:'foe',  bad:1, col:'140,220,90',  d:v => `${v} damage a turn, 1 less each time. Ignores block`},
+  doom:   {n:'Doom',      on:'foe',  bad:1, col:'168,122,216', d:(v, t) => `${v} damage when the count runs out`},
   weak:   {n:'Weak',      on:'foe',  bad:1, d:() => 'Deals 25% less damage'},
   frail:  {n:'Frail',     on:'foe',  bad:1, d:() => 'Gains 25% less block'},
-  regen:  {n:'Regen',     on:'self', col:'143,227,154', d:v => `Heals ${v} at the start of each turn`},
-  ward:   {n:'Ward',      on:'self', d:v => `Gains ${v} block at the start of each turn`},
-  focus:  {n:'Focus',     on:'self', d:v => `Gains ${v} mana at the start of each turn`},
+  regen:  {n:'Regen',     on:'self', col:'143,227,154', d:v => `Heals ${v} a turn`},
+  ward:   {n:'Ward',      on:'self', d:v => `Gains ${v} block a turn`},
+  focus:  {n:'Focus',     on:'self', d:v => `Gains ${v} mana a turn`},
   might:  {n:'Might',     on:'self', d:v => `+${v} damage on every hit`},
   thorns: {n:'Thorns',    on:'self', d:v => `Attackers take ${v} damage`},
   vamp:   {n:'Lifesteal', on:'self', d:v => `Heals for ${v}% of the damage dealt`},
@@ -3767,6 +3768,8 @@ const BADGE_TIP = {block: ['Block', 'Soaks damage before life. Enemy block stays
   eweak: ['Weak', 'Deals 25% less damage'], str: ['Strength', 'Its attacks hit harder'], frozen: ['Frozen', 'Skips its next turn'], fury: ['Fury', '+3 damage on every hit'],
   halo: ['Halo', 'Extra mana at the start of each turn'], bless: ['Blessing', 'Heals you at the start of each turn'], nextfree: ['Free card', 'Your next card of that form costs nothing'],
   tug: ['Chain Tug', 'At 0 the chain drags you to your other side, free'], freesw: ['Free switch', 'Your next form change costs no mana'], empholy: ['Empowered', 'Your damage of that type is 50% higher'], empshadow: ['Empowered', 'Your damage of that type is 50% higher']};
+const tagWords = k => { if (k.startsWith('st:')) { const [, id, v, t] = k.split(':'), st = STATUS[id]; return `<b>${st.n}${+t ? ' · ' + t + ' turn' + (+t > 1 ? 's' : '') : ''}:</b> ${fw(st.d(+v, +t))}`; }
+  const b = BADGE_TIP[k] || [k, '']; return `<b>${b[0]}:</b> ${fw(b[1])}`; };
 const badge = (key, icon, v, t, cls) => `<span class="sb ${cls || ''}" data-act="sttip" data-i="${key}" role="button">${ic(icon)}${v != null && v !== '' ? `<b>${v}</b>` : ''}${t ? `<i>${t}</i>` : ''}</span>`;
 // v0.200: anything a card set up for later sits in the buff row until it goes off, so a "next X ×2" is never forgotten
 const PEND = [
@@ -4549,8 +4552,9 @@ function startFight(kind, pre) { if (!S.tut) S.p.deck.forEach(c => { if (!DUO().
   log(kind === 'boss' ? FOES[S.bossId].n + ' turns to face you.' : kind === 'guardian' ? FOES[S.guardId].n + ' bars the way.' : 'They come for you.');
   startTurn(); render();
 }
+const sigV = v => Math.round(v * ((S.act || 1) === 1 && !S.heat ? .75 : 1)); // a signature hit is gentler in a first act at no Dread
 function pick(e) { const d = FOES[e.id];
-  if (e.charge) { e.next = {k:'big', v:Math.round(e.charge.v * ((S.act || 1) === 1 && !S.heat ? .75 : 1)), sig:e.charge.sig, pierce:e.charge.pierce, st:e.charge.st}; const bf = e.charge.brkF; e.charge = null; e.brk = {f: bf, need: Math.round((Math.max(8, foeVal(e)) + ((S.act || 1) > 1 || S.heat ? Math.round((hz(17) ? .15 : .05) * e.max) : 0)) * (bf ? .75 : 1)), got: 0}; /* a side stagger needs less */ return; } // a signature hit takes real damage to stagger past Act I
+  if (e.charge) { e.next = {k:'big', v:sigV(e.charge.v), sig:e.charge.sig, pierce:e.charge.pierce, st:e.charge.st}; const bf = e.charge.brkF; e.charge = null; e.brk = {f: bf, need: Math.round((Math.max(8, foeVal(e)) + ((S.act || 1) > 1 || S.heat ? Math.round((hz(17) ? .15 : .05) * e.max) : 0)) * (bf ? .75 : 1)), got: 0}; /* a side stagger needs less */ return; } // a signature hit takes real damage to stagger past Act I
   const mv = e.boss ? d.moves[e.form] : e.p2on && d.p2.moves ? d.p2.moves : d.moves; e.next = mv[e.mi++ % mv.length]; }
 // a boss at half life enters its second phase: a banner, a shake, and a new pattern
 function bossPhase() { if (!S.f) return; S.f.en.forEach(e => { const d = FOES[e.id]; if (!d.p2 || e.p2on || e.hp <= 0 || e.hp > e.max / 2) return;
@@ -4851,12 +4855,13 @@ function charge(k = 1) { const p = P(); if (!p) return; p.ultAcc = (p.ultAcc || 
 /* v0.139: Tension links — newest link forges in, a release flares, a spent release snaps apart (time-based so re-renders don't restart it) */
 const tenLinks = p => { const n = tenMax(), t = p.ten || 0, r = p.tenR || 0, now = Date.now(), ag = x => now - (x || 0);
   let h = '';
-  for (let k = 0; k < n; k++) { let c = k % 2 ? 'sd' : '', st = `--k:${k}`;
-    if (k < t) { c += ' on'; const a = ag(p.tenAt); if (k === t - 1 && a < 650) { c += ' nw'; st += `;--d:${a}`; } else if (a < 500) c += ' nw2'; }
+  for (let k = 0; k < n; k++) { let c = '', st = '';
+    if (k < t) { c += ' on'; const a = ag(p.tenAt); if (k === t - 1 && a < 650) { c += ' nw'; st = `--d:${a}`; } else if (a < 500) c += ' nw2'; }
     else if (k < r) { c += ' go'; const a = ag(p.tenRAt); if (a < 500) c += ' go2'; }
-    else { const a = ag(p.tenBrk); if (k < (p.tenBrkN || 0) && a < 700) { c += ' brk'; st += `;--dx:${k - (n - 1) / 2}`; } }
+    else { const a = ag(p.tenBrk); if (k < (p.tenBrkN || 0) && a < 700) { c += ' brk'; st = `--dx:${k - (n - 1) / 2}`; } }
     h += `<i class="${c}" style="${st}"><b></b></i>`; }
-  return `<span class="mten" style="--n:${n}" aria-label="Tension ${t} of ${n}">${h}</span>`; };
+  const w = Math.min(30, 2 * Math.floor(135 / Math.max(1, n - 1))); // past ten links the chain closes up instead of outgrowing a small phone
+  return `<span class="mten${w < 30 ? ' tight' : ''}" style="--p:${w};--w:${w * (n - 1) + 24}" data-act="tip" data-i="ten" role="button" aria-label="Tension ${t} of ${n}: what is this?">${h}</span>`; };
 const fadeN = () => { const p = S && S.f && S.p; return p && p.form === 'angel' && !HEATD() && !p.sil ? Math.max(0, (p.stack || 0) - 1) : 0; };
 // a waiting amp: does this card cash it in?
 const ampFor = e => { const p = P(); return !!((p.ampJ && e.judge) || (p.ampS && e.sinN) || (p.ampT && (e.dmgL || e.blkL || e.healL)) || (p.ampB && (e.bash || e.blkdmg)) || (p.ampP && e.purge) || (p.ampR && p.tenR) || (p.ampHt && e.ht > 0) || (p.ampV && (e.vent || e.heatBurst)) || (p.ampBu && (e.st || []).some(x => x[0] === 'burn')) || (p.ampSm && e.detonate) || (p.ampSh && (e.xChill || e.xFrozen)) || (p.ampFz && e.freeze) || (p.ampIO && ovhB(e)) || (p.ampOv && (e.ovh || e.ht > 0 && (p.heat || 0) + e.ht * (p.ampHt ? 2 : 1) >= heatMax()))); };
@@ -4998,7 +5003,7 @@ function strike0(v, pierce, by) { if (boon('tr_thorns') && v > 0) v = Math.max(0
   if (a) fxe('blocked', {a, full: a >= v}); }
 const FX_LINE = {rally:'roars and swells with power', smother:'smothers you in ash', immolate:'sets you alight', curse:'whispers a curse', blight:'spews a cloud of blight', swarm:'knits its flesh back together', knell:'tolls a bell for you'};
 // what an enemy's move will deal (or guard) right now; the intent shows the same number
-function foeVal(e, m) { m = m || e.next; return Math.round(((m.vf ? m.vf[P().form] : m.v || 0) + e.str + (m.k !== 'blk' ? stV(e, 'might') : 0) + (hz(3) && m.k !== 'blk' && m.v ? (hz(18) ? 4 : 2) : 0) + (hz(1) && m.k !== 'blk' && m.v ? 1 : 0) + (m.k !== 'blk' && m.v ? bX('edmg') : 0)) * (m.k === 'blk' ? (stOn(e, 'frail') ? .75 : 1) : TUNE.dmg * (HEATD() ? EMB_DMG * (1 - .02 * Math.min(9, S.heat || 0)) : FAL_DMG) * heatDmg() * (e.dm || 1) * (mut('glass') ? 1.4 : 1) * (boon('lonely') && S.f && alive().length >= 3 ? 1.3 : 1) * (stOn(e, 'weak') ? .75 : 1) * (stOn(e, 'chill') ? .75 - .03 * 0 : 1))); }
+function foeVal(e, m, fm) { m = m || e.next; return Math.round(((m.vf ? m.vf[fm || P().form] : m.v || 0) + (m.k !== 'blk' ? e.str + stV(e, 'might') : 0) + (hz(3) && m.k !== 'blk' && m.v ? (hz(18) ? 4 : 2) : 0) + (hz(1) && m.k !== 'blk' && m.v ? 1 : 0) + (m.k !== 'blk' && m.v ? bX('edmg') : 0)) * (m.k === 'blk' ? (stOn(e, 'frail') ? .75 : 1) : TUNE.dmg * (HEATD() ? EMB_DMG * (1 - .02 * Math.min(9, S.heat || 0)) : FAL_DMG) * heatDmg() * (e.dm || 1) * (mut('glass') ? 1.4 : 1) * (boon('lonely') && S.f && alive().length >= 3 ? 1.3 : 1) * (stOn(e, 'weak') ? .75 : 1) * (stOn(e, 'chill') ? .75 - .03 * 0 : 1))); }
 const foeHits = m => ['atk', 'big', 'brk'].includes(m.k) || false;
 function incoming() { return alive().reduce((a, e) => a + (e.frozen || e.stag || !e.next || !foeHits(e.next) ? 0 : foeVal(e)), 0); } // a staggered enemy loses its turn, so it threatens nothing
 function enemyAct(e, again) {
@@ -6033,7 +6038,7 @@ const MODE_T = {fallen: {bound: '<b>One Body</b>: spending one meter fills the o
     unA: '<b>Unbound Ember</b>: Heat caps at 15 and never cools. Overheat deals 2 more and doesn\'t hurt you. Rime loses its +2 block.',
     unD: '<b>Unbound Rime</b>: Chill never fades, 4 Chill freezes, Rime deals +4 vs Chilled. No Heat.'}};
 const blkKeep = () => { const p = P(); if (!p) return ''; if (p.keepBlk) return 'All of it stays next turn.'; const v = Math.max(10 * Math.min(10, 0 + 0), boon('bastion') ? 50 : 0); return v ? (v === 50 ? 'Half' : v + '%') + ' stays next turn.' : 'Resets each turn.'; };
-const tipTxt = k => k === 'block' ? TIPS.block.replace('Resets each turn.', blkKeep()) : k === 'heat_angel' && S.p ? TIPS[k].replace('At 10 Heat', 'At ' + heatMax() + ' Heat') : TIPS[k];
+const tipTxt = k => k === 'ten' ? (p => p.tenR ? `<b>Release</b>: your next attack, block or heal this turn gets +${p.tenR * (p.ampR ? 2 : 1)}.` : `<b>Tension ${p.ten || 0}/${tenMax()}</b>: cards add links. After a switch, your next attack, block or heal gets +1 a link.`)(P()) : k === 'block' ? TIPS.block.replace('Resets each turn.', blkKeep()) : k === 'heat_angel' && S.p ? TIPS[k].replace('At 10 Heat', 'At ' + heatMax() + ' Heat') : TIPS[k];
 const tipBtn = (k, inner, cls) => `<button class="tipb ${cls || ''}${S.tip === k ? ' on' : ''}" data-act="tip" data-i="${k}" aria-label="What is this?">${inner}</button>`;
 function formPerks(p) {
   const ang = p.form === 'angel', chip = (cls, v, icon) => `<span class="${cls}">${v}${pxi(icon)}</span>`, wrap = (k, up, dn) => tipBtn(k, `<span class="perks">${up}${dn ? '<i></i>' + dn : ''}</span>`);
@@ -6068,7 +6073,7 @@ function vFight() {
     const iv = e.frozen || e.stag ? '' : foeHits(e.next) || e.next.k === 'blk' ? foeVal(e) : e.next.k === 'cast' ? castVal(e.next) : '';
     const tagL = [e.blk ? badge('block', 'shield', e.blk, 0, 'blkb') : '', ...Object.keys(e.st || {}).map(id => stBadge(e, id)), e.frozen ? badge('frozen', 'st-frozen', '', e.frozen, 'bad s-chill') : '', e.sil ? badge('silence', 'st-silence', '', e.sil, 'bad') : '', e.vuln ? badge('hex', 'st-hex', '+' + e.vuln, e.vulnT, 'bad') : '',
       e.ex && e.ex.holy ? badge('exholy', 'st-expose', '', e.ex.holy, 'bad holy') : '', e.ex && e.ex.shadow ? badge('exshadow', 'st-expose', '', e.ex.shadow, 'bad shadow') : '', e.leechT ? badge('leech', 'st-leech', '', e.leechT, 'bad') : '', e.weakT ? badge('eweak', 'st-weak', '', e.weakT, 'bad') : '', e.str ? badge('str', 'st-str', '+' + e.str, 0, 'good') : '', e.p2on && FOES[e.id].p2.tug ? badge('tug', 'st-silence', '', FOES[e.id].p2.tug - (e.tugN || 0), 'bad') : '',
-      ].filter(Boolean), cap = f.en.filter(x => x.hp > 0).length >= 3 ? 4 : 5; TAGH[i] = tagL.join(''); /* v0.201: a long status row would run across other enemies: show the first few, the rest behind +N */
+      ].filter(Boolean), cap = f.en.filter(x => x.hp > 0).length >= 3 ? 4 : 5; TAGH[i] = tagL; /* v0.201: a long status row would run across other enemies: show the first few, the rest behind +N */
     const tags = tagL.slice(0, tagL.length > cap ? cap - 1 : cap).join('') + (tagL.length > cap ? `<span class="sb more" data-act="pick" data-i="en:${i}" role="button" aria-label="All statuses"><b>+${tagL.length - cap + 1}</b></span>` : '');
     const wasHit = !!e.fx; e.fx = null;
     const ac = dying ? ' dying' : act === 'atk' || act === 'big' || act === 'brk' ? ' act-atk' : act ? ' act-cast' : wasHit ? ' hit' : '';
@@ -6124,7 +6129,7 @@ function vFight() {
       <div class="fvial l">${vial('hp', p.hp, p.maxHp, p.hp, 'php', 'Life')}${foreChip(p)}</div>
       ${(() => { const inc = S.f && S.f.eTurn ? 0 : incoming(), net = Math.max(0, inc - p.blk); return tipBtn('block', `<span class="sico blk">${ic('shield')}<b>${p.blk}</b>${inc ? `<em class="inc${net ? '' : ' safe'}">${net ? '−' + net : '✓'}</em>` : ''}</span>`); })()}${sw}${epips}
       <div class="fvial r">${vial('mn', p.mana, p.maxMana, p.mana, 'pmn', 'Mana')}</div>
-      ${(p.chain || 0) >= 2 ? `<button class="chainb c${Math.min(5, p.chain)}" data-act="tip" data-i="chain" aria-label="Streak: next card +${Math.min(2, p.chain - 1)} damage"><b>×${p.chain}</b></button>` : ''}${S.tip ? `<div class="tip">${tipTxt(S.tip)}</div>` : ''}${spPop}</div>
+      ${(p.chain || 0) >= 2 ? `<button class="chainb c${Math.min(5, p.chain)}" data-act="tip" data-i="chain" aria-label="Streak: next card +${Math.min(2, p.chain - 1)} damage"><b>×${p.chain}</b></button>` : ''}${S.tip ? `<div class="tip${S.tip === 'ten' ? ' t-ten' : ''}">${tipTxt(S.tip)}</div>` : ''}${spPop}</div>
     <div class="perkrow">${S.info && !coach() ? `<div class="finfo">${S.info}</div>` : ''}${tags ? `<span class="btags ptags">${tags}</span>` : ''}${heat}</div>
     <div class="hand ${flip}" style="--n:${Math.max(1, f.hand.length)}">${hand}</div>
     <div class="foot">${foot}</div>
@@ -6527,7 +6532,7 @@ function trK(k) { return typeof HEATD === 'function' && HEATD() ? (k === 'holy' 
 function foeNotes(e) { const n = [], c = f => formIc(f) === 'holy' || formIc(f) === 'heat' ? 'holy' : 'shadow';
   if (e.iron) n.push({ic: 'shield', c: 'shadow', t: `${TYN('shadow')} halved while it guards`});
   if (REACT[e.id]) n.push({ic: REACT[e.id].ic || 'star', c: '', t: `<b>${REACT[e.id].n}:</b> ${REACT[e.id].d}`});
-  if (e.next && e.next.vf) { const bad = vfBad(e.next), ok = bad === 'angel' ? 'demon' : 'angel'; n.push({ic: 'sword', c: c(bad), v: e.next.vf[bad], t: `Hits the ${FN(bad)} ${e.next.vf[bad]}, the ${FN(ok)} ${e.next.vf[ok]}`}); }
+  if (e.next && e.next.vf) { const bad = vfBad(e.next), ok = bad === 'angel' ? 'demon' : 'angel'; n.push({ic: 'sword', c: c(bad), v: foeVal(e, null, bad), t: `Hits the ${FN(bad)} for ${foeVal(e, null, bad)}, the ${FN(ok)} for ${foeVal(e, null, ok)}`}); }
   { const v = veilOf(e); if (v) n.push({c: c(v), t: `Only the ${FN(v)} can hurt it this turn`, side: 1});
     const b = e.brk && e.brk.f || e.next && e.next.k === 'charge' && e.next.brkF; if (b) n.push({c: c(b), t: e.brk ? `Only the ${FN(b)} can stagger it` : `Next turn, only the ${FN(b)} can stagger it`, side: 1}); }
   const im = immOf(e); if (im) { const k = e.boss ? 2 - e.bt % 2 : IMM_T - (e.immT || 0); n.push({ic: im, c: 'immt ' + im, v: '✕' + k, t: `Immune to ${TYN(im)} · ${k} turn${k > 1 ? 's' : ''}`}); }
@@ -6540,12 +6545,6 @@ function foeNotes(e) { const n = [], c = f => formIc(f) === 'holy' || formIc(f) 
   return n; }
 // the fight plate: one small icon per rule (the side marks already sit on the intent); tap one to read it
 const noteChips = (e, i) => foeNotes(e).map((x, k) => x.side ? '' : `<i class="enc ${x.c}" data-act="enote" data-i="${i}:${k}" role="button" aria-label="${x.t.replace(/<[^>]+>/g, '')}">${pxi(x.ic)}${x.v != null ? `<b>${x.v}</b>` : ''}</i>`).join('');
-function traitTag(e, notesOnly) {
-  // compact chips: ▲ takes extra damage from that type, ▼ takes less (notesOnly: just the special rules, for the hold sheet)
-  const t = notesOnly ? [] : Object.entries(e.tr || {}).map(([k, v]) => `<span class="trc ${k} ${v > 0 ? 'wk' : 'rs'}" title="${v > 0 ? 'Vulnerable to' : 'Resists'} ${TYN(k)}">${pxi(v > 0 ? 'st-expose' : 'shield', 'trs')}${PIC[k] ? pxi(trK(k)) : ''}${TYN(k)}</span>`);
-  foeNotes(e).forEach(x => t.push(`<span class="${x.c || 'dim'}">${x.t}</span>`));
-  return t.length ? `<span class="traits${notesOnly ? ' enote' : ''}">${t.join('<br>')}</span>` : '';
-}
 
 const HERO_ROBE = 'M80 24C68 24 63 36 65 47L52 116H108L95 47C97 36 92 24 80 24Z', HERO_HORNS = 'M72 32C64 24 63 14 67 5C70 15 74 22 79 27ZM88 32C96 24 97 14 93 5C90 15 86 22 81 27Z';
 // wings are generated: feathers fan off a curved bone (Angel), membranes stretch between finger bones (Demon)
@@ -6811,8 +6810,26 @@ const DOOR_BON = {gold: ['gold', '+Gold'], pot: ['elixir', '+Potion'], spell: ['
 function doorFoes(i) { const ids = S.doorIds && S.doorIds[i]; if (!ids) return ''; const bn = S.doorRew && DOOR_BON[S.doorRew[i]]; const tr = {}; ids.forEach(id => Object.entries(FOES[id].tr || {}).forEach(([k, v]) => { tr[k] = (tr[k] || 0) + v; }));
   const t = Object.entries(tr).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<i class="trc ${k} ${v > 0 ? 'wk' : 'rs'}">${pxi(v > 0 ? 'st-expose' : 'shield', 'trs')}${PIC[k] ? pxi(trK(k)) : TYN(k)}</i>`);
   return `<em class="dfoes"><i class="dcount">${pxi('skull')}×${ids.length}</i>${t.join('')}</em>${bn ? `<em class="dbon">${pxi(bn[0])}${bn[1]}</em>` : ''}`; }
+// an enemy's next move in words, with the damage it will really do before your block
+function foeMove(e) { const m = e.next, hits = foeHits(m), o = [];
+  if (e.frozen) return ['st-frozen', 'Frozen. It loses this turn']; if (e.stag) return ['hourglass', 'Staggered. It loses this turn'];
+  if (m.k === 'charge') return ['hourglass', `Charging ${m.sig}. Next turn it hits for <b>${foeVal(e, {k: 'big', v: sigV(m.v)})}</b>${m.pierce ? ', ignoring block' : ''}`];
+  if (e.sil && !hits) return ['st-silence', 'Silenced. It does nothing'];
+  if (hits) o.push(`${m.sig || INTENT[m.k][1]}: <b>${foeVal(e)}</b> damage${m.pierce ? ', ignoring block' : m.k === 'brk' ? ', and your block is lost first' : ''}`);
+  else if (m.k === 'blk') o.push(`Gains <b>${foeVal(e)}</b> block`); else if (CAST_IC[m.fx]) o.push(CAST_IC[m.fx][1]);
+  if (m.st) { const [id, v, t] = m.st, st = STATUS[id]; const d = st.d(v, t).split('. ')[0]; o.push(st.on === 'foe' ? `Gives you <b>${stText(id, {v, t})}</b>: ${d.replace(/^Deals/, 'you deal').replace(/^Gains/, 'you gain')}` : `Gains <b>${stText(id, {v, t})}</b>: ${d[0].toLowerCase() + d.slice(1)}`); }
+  return [m.k === 'cast' ? m.st && PIC['st-' + m.st[0]] ? 'st-' + m.st[0] : castIntent(m)[0] : INTENT[m.k][0], o.join('. ') || castIntent(m)[1]]; }
+// v0.215: everything about one enemy in one list: next move, what hurts it, its rules, every status. Holding it anywhere, or tapping its intent, shows this
+function foeRows(e, i) { const row = (icon, t, c) => `<div class="fr ${c || ''}"><i class="fic">${icon}</i><span>${t}</span></div>`, mv = foeMove(e), o = [row(pxi(mv[0]), '<b>Next:</b> ' + mv[1], 'nx')];
+  if (e.brk && !e.stag) o.push(row(pxi('hourglass'), `Stagger ${e.brk.got}/${e.brk.need}: deal that much and it loses this turn`));
+  foeNotes(e).filter(x => x.side && x.c !== 'p2how').forEach(x => o.push(row(pxi('switch'), x.t)));
+  Object.entries(e.tr || {}).forEach(([k, v]) => o.push(row(pxi(v > 0 ? 'st-expose' : 'shield'), `${v > 0 ? 'Weak to' : 'Resists'} ${TYN(k)}: ${v > 0 ? '+' : '−'}${Math.abs(v)} damage a hit`, v > 0 ? 'ok' : 'bad')));
+  foeNotes(e).filter(x => !x.side || x.c === 'p2how').forEach(x => o.push(row(pxi(x.ic || 'skull'), x.t)));
+  Object.keys(e.aff || {}).forEach(k => o.push(row(pxi(TRAITS[k].ic), `<b>${TRAITS[k].n}:</b> ${TRAITS[k].d(e.aff[k])}`)));
+  (TAGH[i] || []).forEach(h => { const k = h.match(/data-i="([^"]*)"/)[1]; if (k !== 'block') o.push(row(h.replace(' data-act="sttip"', ''), tagWords(k))); });
+  return `<div class="frs">${o.join('')}</div>`; }
 // hold a door or an enemy to read it: the door's icons in words, or the enemy's life, next move and rules
-function holdInfo(k, el) { const [kind, n] = k.split(':'), i = +n;
+function holdInfo(k) { const [kind, n] = k.split(':'), i = +n;
   if (kind === 'door') { const dk = S.doors && S.doors[i]; if (!dk) return '';
     const head = compOn('crow') && SCOUT[dk] ? SCOUT[dk] : dk === 'boss' ? 'The last door' : dk === 'guardian' ? 'The gate' : 'Behind this door', o = [];
     const ids = S.doorIds && S.doorIds[i];
@@ -6829,8 +6846,7 @@ function holdInfo(k, el) { const [kind, n] = k.split(':'), i = +n;
   if (kind === 'gear') { const g = gearOf(n); return g ? `<h3>${g.n}</h3><p>${fw(g.t)}</p>` : ''; }
   if (kind === 'omen') { const b = BOONS.find(x => x.id === n); return b ? `<h3>${b.n}</h3><p>${fw(b.d)}</p>${b.x ? `<p class="bx">${fw(b.x)}</p>` : ''}` : ''; }
   if (kind === 'sw' && S.f) { const p = P(), c = freeSwitch() ? 0 : swCost(); return `<h3>Switch to the ${FN(p.form === 'angel' ? 'demon' : 'angel')}</h3><p>${c ? `Costs ${c} mana` : 'Free right now'} · ${swLeft()} of ${SW_CAP} switches left this turn</p>` + (HEATD() ? (p.form === 'angel' ? '<p>Your Heat becomes block, and every enemy is Chilled.</p>' : '<p>Your next Ember hit on a Chilled enemy deals +4.</p>') : '<p>Your hand plays its other face. Spending one meter fills the other by half.</p>'); }
-  if (kind === 'en' && S.f) { const e = F().en[i]; if (!e || e.hp <= 0) return ''; const it = el && el.querySelector('.intent');
-    return `<h3>${e.n}</h3><p><b>${e.hp}</b> / ${e.max} life${e.blk ? ` · ${e.blk} block` : ''}</p>${it && it.title ? `<p>Next: ${it.title}</p>` : ''}${traitTag(e, true) ? `<div class="htr">${traitTag(e, true)}</div>` : ''}${e.aff ? Object.keys(e.aff).map(k => `<p><b>${TRAITS[k].n}</b>: ${TRAITS[k].d(e.aff[k])}</p>`).join('') : ''}${TAGH[i] ? `<div class="htr htags">${TAGH[i]}</div>` : ''}`; }
+  if (kind === 'en' && S.f) { const e = F().en[i]; if (!e || e.hp <= 0) return ''; return `<h3>${e.n}</h3><p><b>${e.hp}</b> / ${e.max} life${e.blk ? ` · ${e.blk} block` : ''}</p>${foeRows(e, i)}`; }
   return ''; }
 // one step of the map ahead, from the act's fixed shape: where the next door leads, so a choice can be planned
 const aheadLine = () => { if (S.endless || !S.step) return ''; const n = S.step + 1; if (S.step > ACT_STEPS) return '';
@@ -7720,7 +7736,7 @@ function vPrepOne() {
 }
 // the pickers that open from Prepare your run
 function vPick(k) {
-  if (String(k).startsWith('en:') && S.f) { const e = F().en[+k.slice(3)]; return e ? `<h2>${e.n}</h2><i class="pg-split"></i><div class="hinfo esheet">${holdInfo(k, $app.querySelector(`.en[data-i="${k.slice(3)}"]`)).replace(/<h3>.*?<\/h3>/, '')}</div>` : ''; } // v0.199: tapping an intent reads the enemy, same as holding it
+  if (String(k).startsWith('en:') && S.f) { const e = F().en[+k.slice(3)]; return e ? `<h2>${e.n}</h2><i class="pg-split"></i><div class="hinfo esheet">${holdInfo(k).replace(/<h3>.*?<\/h3>/, '')}</div>` : ''; } // v0.199: tapping an intent reads the enemy, same as holding it
   if (k === 'penance') { const L = S.penSel || [], n = penOpen();
     return `<h2>${penLv(L) ? 'Penance ' + penLv(L) : 'Penance: none'}</h2><i class="pg-split"></i>${PENANCE.map((x, i) => i < n ? shopRow({icon: pxi(x.ic), n: x.n, d: x.d, on: L.includes(x.id), attr: ` data-act="pentog" data-i="${x.id}"`, act: `<span class="penw">+${x.w * 10}%</span><span class="ptick${L.includes(x.id) ? ' on' : ''}" aria-hidden="true"></span>`})
       : i === n ? `<p class="ahint pnext">${pxi('lock')} Next at Dread ${penNeed(i)}</p>` : '').join('')}`; } // v0.193: a tick on each, one line for what unlocks next
@@ -8805,6 +8821,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.215', d: '29 Dec', n: ['Hold an enemy anywhere to read everything about it: its next move, what it is weak to, its rules and every status', 'Tension is a proper chain now. Tap it to see what it does', 'The block an enemy says it will gain is always the block it gains']},
   {v: '0.214', d: '29 Dec', n: ['Your companion no longer Purges your Poison, or turns your Burn to Steam, behind your back', 'Fewer cards Purge. Conflagrate Weakens, Holy Lance hits harder the more Poison there is, and Sanctify blocks more for it', 'Tension hits harder: Turncoat deals 9 and Releases 6, and Crossing attacks as the Demon', 'No more empty upgrades. Cards with nothing to grow now gain Judgement, Sin, Heat, mana or a card', 'The last door no longer promises a chest it does not give, and Storm Heart no longer finds spell doors', 'Hold an enemy to see all its status icons inside the panel, and when you can stagger it']},
   {v: '0.213.1', d: '29 Dec', n: ['Card numbers in a fight match what you get: Heat, healing bonuses, first hits and frozen enemies are all counted', 'Crossing, Ice Mirror and Bloodtithe now gain something useful when Tempered', 'No two things share a name any more, so nine cards, spells, omens, fates and talents are renamed', 'An omen that did nothing is gone. Coffer finds better chests, as it always claimed', 'The Daily only lends you companions your duo can bring', 'The black cat is called Midnight now', 'Tidier boxes, chest labels and buttons on small phones']},
   {v: '0.213', d: '28 Dec', n: ['The striped tent is open. It is the Wardrobe: tap a skin or a card frame to try it on', 'A skin now shows in fights, at the campfire and on Prepare', 'A first skin for Ember & Rime. Win 10 runs with them', 'The Black Market is one page: the Wanderer, potions and Forge copies', 'Souls can only be earned. New card packs and provisions are gone']},
@@ -10006,8 +10023,7 @@ const ACT = {
   comp: d => { META.comp = COMPANIONS[d.i] && META.comps[d.i] ? d.i : null; save(); render(); toast(META.comp ? `${COMPANIONS[META.comp].n} comes with you` : 'You go alone'); },
   helptab: d => { S.helpTab = d.i; render(); },
   buyduo: d => { const x = DUO_STORE.find(y => y.id === d.i); if (!x || x.soon || duoOwned(x.id) || (META.souls || 0) < x.souls) return; META.souls -= x.souls; (META.duosOwned = META.duosOwned || {})[x.id] = 1; duoJoin(x.id); },
-  sttip: d => { const k = d.i; if (k.startsWith('st:')) { const [, id, v, t] = k.split(':'), st = STATUS[id]; S.info = `<b>${st.n}${+t ? ' · ' + t + ' turn' + (+t > 1 ? 's' : '') : ''}:</b> ${fw(st.d(+v, +t))}`; }
-    else { const b = BADGE_TIP[k] || [k, '']; S.info = `<b>${b[0]}:</b> ${fw(b[1])}`; } render(); },
+  sttip: d => { S.info = tagWords(d.i); render(); },
   fbopen: () => { S.sheet = {fb: 1}; render(); },
   fbcopy: () => { const n = (document.getElementById('fbnote') || {}).value || ''; copyText(bugReport(n)); S.sheet = {fb: 1, note: n, copied: 1}; render(); },
   fbsend: () => { const n = (document.getElementById('fbnote') || {}).value || ''; location.href = 'mailto:' + FEEDBACK_EMAIL + '?subject=' + encodeURIComponent('Bound Below feedback ' + VERSION) + '&body=' + encodeURIComponent(bugReport(n)); },
@@ -10112,7 +10128,7 @@ const Hold = (() => { const WAIT = 240, MOVE = 10; let pend = null, t = 0, box =
   const stop = () => { clearTimeout(t); pend = null; };
   function mk() { box = document.createElement('div'); box.id = 'holdz'; box.className = 'zoom'; document.body.appendChild(box); box.addEventListener('pointerdown', hide); box.addEventListener('contextmenu', ev => ev.preventDefault()); }
   function hide() { stop(); if (!on) return; on = false; box.classList.remove('on'); noClickUntil = performance.now() + 350; }
-  function show(el) { pend = null; if (el.dataset.hold) { const h = holdInfo(el.dataset.hold, el); if (!h) return; if (drag) dropDrag(); if (!box) mk(); box.classList.add('noanim'); box.innerHTML = `<div class="hinfo">${h}</div>`; box.classList.add('on'); on = true; sfx('tap'); buzz(10); return; }
+  function show(el) { pend = null; if (el.dataset.hold) { const h = holdInfo(el.dataset.hold); if (!h) return; if (drag) dropDrag(); if (!box) mk(); box.classList.add('noanim'); box.innerHTML = `<div class="hinfo">${h}</div>`; box.classList.add('on'); on = true; sfx('tap'); buzz(10); return; }
     const id = el.dataset.cid, hc = el.closest('.hand .card'), c = hc && S.f ? F().hand[+hc.dataset.i] : null; if (!CARDS[id]) return;
     if (drag) dropDrag();
     if (!box) mk();
