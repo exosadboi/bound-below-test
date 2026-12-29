@@ -1607,7 +1607,7 @@ html,body{overscroll-behavior:none}
 .perkrow{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:-4px;position:relative;z-index:2}
 .perkrow .btags{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
 .perkrow .stats{display:flex;justify-content:center}
-.chest2{position:absolute;left:60%;top:60%;transform:translate(-50%,-100%);background:none;border:0;padding:0;z-index:45;cursor:pointer;animation:chdrop .7s cubic-bezier(.4,0,.6,1)}
+.chest2{position:absolute;left:60%;top:60%;transform:translate(-50%,-100%);background:none;border:0;padding:0;z-index:45;cursor:pointer;animation:chdrop .7s cubic-bezier(.4,0,.6,1) var(--cd,0s)} /* --cd: how long ago it dropped or opened, so a redraw joins in instead of dropping it again */
 .chest2 img{display:block;width:calc(26px * var(--k,1.3) * 1.6);image-rendering:pixelated;filter:drop-shadow(0 0 12px rgba(255,200,110,.45))}
 .chest2.drop::after{content:"";position:absolute;left:50%;top:-14px;width:6px;height:6px;margin-left:-3px;background:#ffd27a;transform:rotate(45deg);animation:pulse 1.2s ease-in-out infinite}
 .chest2.open{animation:chopen .35s ease-out}
@@ -1714,7 +1714,7 @@ html,body{overscroll-behavior:none}
 .chest2{left:61%!important;top:63%!important;--cc:255,206,96}
 .chest2.rr-legendary .crays{animation-duration:6s} .chest2.rr-legendary .cglow,.chest2.rr-epic .cglow{animation-duration:.9s}
 .chest2 img{position:relative;z-index:2;width:calc(46px * var(--k,1.3) * 2.1)!important;filter:drop-shadow(0 0 1px rgba(255,240,210,.6)) drop-shadow(0 4px 0 rgba(0,0,0,.5))!important}
-.chest2.drop img{animation:chwob 2.2s ease-in-out .9s infinite}
+.chest2.drop img{animation:chwob 2.2s ease-in-out calc(.9s + var(--cd,0s)) infinite}
 @keyframes chwob{0%,70%,100%{transform:none}76%{transform:rotate(-4deg) translateY(-3px)}82%{transform:rotate(4deg) translateY(-5px)}88%{transform:rotate(-2deg) translateY(-2px)}94%{transform:none}}
 .chest2 .cglow{position:absolute;z-index:1;left:50%;bottom:-6%;width:170%;height:60%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(var(--cc),.55),rgba(var(--cc),0));animation:chglow 1.6s ease-in-out infinite alternate}
 @keyframes chglow{to{opacity:.55;transform:translateX(-50%) scale(.9)}}
@@ -1722,11 +1722,11 @@ html,body{overscroll-behavior:none}
   background:repeating-conic-gradient(rgba(var(--cc),.22) 0 6deg,transparent 6deg 22deg);-webkit-mask-image:radial-gradient(closest-side,#000 20%,transparent 75%);mask-image:radial-gradient(closest-side,#000 20%,transparent 75%);animation:chrays 14s linear infinite}
 @keyframes chrays{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .chest2.drop::after{top:-22px!important;width:9px!important;height:9px!important;margin-left:-4.5px!important;background:rgb(var(--cc))!important;box-shadow:0 0 10px rgb(var(--cc))}
-.chest2.open{animation:chopen2 .45s ease-out!important}
+.chest2.open{animation:chopen2 .45s ease-out var(--cd,0s)!important}
 @keyframes chopen2{0%{transform:translate(-50%,-100%) scale(1)}25%{transform:translate(-50%,-100%) scale(1.18,.86)}55%{transform:translate(-50%,-104%) scale(.95,1.1)}100%{transform:translate(-50%,-100%)}}
 .chest2.open .crays{width:420%;background:repeating-conic-gradient(rgba(var(--cc),.45) 0 7deg,transparent 7deg 20deg);animation-duration:5s}
 .chest2.open .cglow{background:radial-gradient(closest-side,rgba(255,240,200,.85),rgba(var(--cc),0))}
-.chest2.open::before{content:"";position:absolute;z-index:1;left:50%;bottom:45%;width:42%;height:260%;transform:translateX(-50%);background:linear-gradient(rgba(var(--cc),0),rgba(255,244,214,.75) 70%,rgba(255,244,214,.9));filter:blur(4px);animation:chbeam .5s ease-out}
+.chest2.open::before{content:"";position:absolute;z-index:1;left:50%;bottom:45%;width:42%;height:260%;transform:translateX(-50%);background:linear-gradient(rgba(var(--cc),0),rgba(255,244,214,.75) 70%,rgba(255,244,214,.9));filter:blur(4px);animation:chbeam .5s ease-out var(--cd,0s)}
 @keyframes chbeam{from{transform:translateX(-50%) scaleY(0);transform-origin:50% 100%}}
 .chestcap p{font-size:12.5px}
 @media (prefers-reduced-motion:reduce){.chest2 img,.chest2 .crays,.chest2 .cglow{animation:none!important}}
@@ -2417,7 +2417,7 @@ body.calm #fx{z-index:0} /* dust drifts behind the text, not over it */
 #app .hudduo{display:flex;align-items:flex-end;justify-content:center;gap:2px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.7))} #app .hudfig>img{height:78px;width:auto;image-rendering:pixelated} #app .hudpet>img{width:calc(var(--bw) * 1.4px);height:auto;image-rendering:pixelated} #app .hudpet{margin-bottom:2px} #app .hudpet.ifly{margin-bottom:22px;animation:cfly 1.6s ease-in-out infinite}
 @media (max-height:760px){#app .wstage .wduo .ifig{width:50%} #app .hudfig>img,#app .hudfig>img.fa8{height:64px}}
 /* 8-frame hero idle (HERO_ANIM): every frame cycles visibility for 1/8 of the loop; frame i shows from i*.2s. The stage keeps its bob/float on every frame */
-.fa8{visibility:hidden;animation:hf8 calc(var(--fs,.2s) * 8) steps(1) infinite;animation-delay:calc(var(--now,0s) - (8 - var(--fi,0)) * var(--fs,.2s))} .fx8{position:absolute;left:0;top:0;margin:0!important} @keyframes hf8{0%{visibility:visible}12.5%{visibility:hidden}100%{visibility:hidden}}
+.fa8{visibility:hidden;animation:hf8 calc(var(--fs,.2s) * 8) steps(1) infinite;animation-delay:calc(var(--now,0s) - (8 - var(--fi,0)) * var(--fs,.2s))} .fx8{position:absolute;left:0;top:0;margin:0!important} /* 1/8 of the loop is 12.5%. The extra 1.1% (one screen refresh) overlaps the next frame: meeting edge to edge, iPhone rounding sometimes showed no body at all */ @keyframes hf8{0%{visibility:visible}13.6%{visibility:hidden}100%{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.fa8:not(.fx8){visibility:visible}} /* with Reduce Motion on, nothing plays: show the first standing frame, or there's no body at all */
 #app .hero2.hanim .fig.fa8{animation-name:h2bob,hf8;animation-duration:3.2s,1.6s;animation-timing-function:ease-in-out,steps(1);animation-iteration-count:infinite;animation-delay:var(--now,0s),calc(var(--now,0s) - (8 - var(--fi,0)) * .2s)} #app .hero2.hanim.angel .fig.fa8{animation-name:h2float,hf8;animation-duration:3.6s,1.6s} #app .hero2.hanim.morph .fig.fa8{animation-name:h2morph,hf8;animation-duration:.5s,1.6s;animation-iteration-count:1,infinite}
 #app .hudfig>img.fa8{height:78px!important;width:auto!important;image-rendering:pixelated} @media (max-height:760px){#app .hudfig>img.fa8{height:64px!important}}
@@ -2452,7 +2452,7 @@ body.calm #fx{z-index:0} /* dust drifts behind the text, not over it */
 #app .fvial .bleedc.lethal{color:#fff;background:#b3261e;animation:lethalp 1s ease-in-out infinite} @keyframes lethalp{50%{box-shadow:0 0 0 1px #ff8a7a,0 0 10px 2px rgba(255,80,60,.7)}}
 #holdz .hinfo{max-width:300px;margin:auto;padding:16px 18px;background:#141019;box-shadow:0 0 0 2px #3a3040,0 0 0 4px #0a080c,0 12px 40px rgba(0,0,0,.6);text-align:center} #holdz .hinfo h3{margin:0 0 8px;color:#e8d9b0} #holdz .hinfo p{margin:4px 0;font-size:15px;line-height:1.3} #holdz .hinfo .ok{color:#9be8a6} #holdz .hinfo .bad{color:#ff8a7a} #holdz .hinfo .htr{margin-top:8px}
 #app .biomel .nextk{color:#c9b98a}
-#app .lgweak{margin:2px 0 0;font-size:12px;color:#c8a2ff;text-shadow:0 0 6px rgba(172,110,240,.7);letter-spacing:.06em} #ftip.low{top:auto!important;bottom:calc(140px + env(safe-area-inset-bottom))} #ftip{position:fixed;left:50%;top:64px;z-index:60;width:max-content;max-width:min(300px,calc(100vw - 180px));transform:translate(-50%,-8px);opacity:0;pointer-events:none;padding:5px 10px;font:400 13px/1.25 var(--body,inherit);color:#e8e0d0;text-align:center;background:#16111c;box-shadow:0 0 0 2px #c9a24a,0 0 0 4px #0a080c,0 10px 30px rgba(0,0,0,.6);transition:opacity .25s,transform .25s} #ftip.on{opacity:1;transform:translate(-50%,0)} #ftip b{color:#f0d070}
+#app .lgweak{position:absolute;left:0;right:0;bottom:8px;margin:0;font-size:12px;color:#c8a2ff;text-shadow:0 0 6px rgba(172,110,240,.7);letter-spacing:.06em} #ftip.low{top:auto!important;bottom:calc(140px + env(safe-area-inset-bottom))} #ftip{position:fixed;left:50%;top:64px;z-index:60;width:max-content;max-width:min(300px,calc(100vw - 180px));transform:translate(-50%,-8px);opacity:0;pointer-events:none;padding:5px 10px;font:400 13px/1.25 var(--body,inherit);color:#e8e0d0;text-align:center;background:#16111c;box-shadow:0 0 0 2px #c9a24a,0 0 0 4px #0a080c,0 10px 30px rgba(0,0,0,.6);transition:opacity .25s,transform .25s} #ftip.on{opacity:1;transform:translate(-50%,0)} #ftip b{color:#f0d070}
 #app .field.stg .en .enote>span{display:block;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:normal}
 #app .oclaim,.oclaim{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px}
 .cgrid .cback2{position:relative} .cgrid .cback2 .cb-arch{position:absolute;left:50%;top:50%;margin:0!important;transform:translate(-50%,-50%)!important} .cgrid .gcard.cback2:not(.hinted){border-image:none!important;border:2px solid #4a3f36!important;box-shadow:inset 0 0 0 2px #15111a,0 4px 0 rgba(0,0,0,.6)!important}
@@ -2897,7 +2897,7 @@ body.ddin #app .dk2 .dchain{border-image:var(--k-pri-s) 8 / 8px stretch;box-shad
 .ndot{background:var(--k-dot) 0 0/8px 8px!important;box-shadow:none!important;border-radius:0!important;image-rendering:pixelated}
 #app :is(.sslot .ilb),.sb i:not(.ic){background:none!important;box-shadow:none!important;border-radius:0!important;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000!important}
 .sb i:not(.ic){color:#e8dcc4!important}
-.medal.sw .swpips{background:none;box-shadow:none!important} .medal.sw .swpips.out i{background:#6a2a2a}
+.medal.sw .swpips{top:94px;background:none;box-shadow:none!important} .medal.sw .swpips.out i{background:#6a2a2a}
 .ctag:not(.hot){background:none;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 6px #000}
 /* status icons look the same on every enemy; the ones you are not aiming at only drop the turn count */
 .field.stg .en .sb.sb.sb{height:20px!important;border:3px solid #000!important;border-image:var(--k-inset) 10 fill / 10px stretch!important;padding:0 2px 0 0!important;background:none!important} .field.stg .en .sb.sb.sb.bad{border-image-source:var(--k-t-legendary)!important}
@@ -3040,7 +3040,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
    LOOKS      COSMETICS lists every skin and card frame; SKINS says how a skin looks and where painted art goes. Both show in the Wardrobe.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.221-test'; // bump for every build you send to testers
+const VERSION = '0.222-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -5125,7 +5125,13 @@ function legRoll(k) { if (S.daily || (k !== 'boss' && k !== 'guardian')) return 
   const ch = k === 'boss' ? .05 + .02 * META.lchest : .015; if (Math.random() >= ch) { if (k === 'boss') META.lchest++; return null; } META.lchest = 0; return shuffle(pool)[0]; }
 // the Codex tally: every enemy slain in a won fight, counted once whether the chest is opened or not
 function countKills() { const f = F(); if (!f || f.counted) return; f.counted = 1; META.kills = META.kills || {}; f.en.forEach(e => { if (e.hp <= 0 && FOES[e.id]) META.kills[e.id] = (META.kills[e.id] || 0) + 1; }); }
-function winChest() { countKills(); if (FAST || S.screen !== 'fight') return winFight(); const k = F().kind, lg = legRoll(k); S.chestT = lg ? 3 : k === 'boss' ? 2 : k === 'elite' || k === 'guardian' ? 1 : 0; S.preLoot = lg ? [lg] : rollLoot(k); if (lg && (k === 'guardian' || lastHoard(k))) { const M = rollLoot(k); if (M.length) { S.moreLoot = M; S.moreTakes = Math.min(lootN(k), M.length); } } /* a companion never costs you the gate's gear or the last hoard */ S.lootTakes = S.preLoot.length; /* v0.158: one item per chest, both kept with Dry Flasks */ S.chest = 'drop'; S.chestAt = performance.now(); render(); }
+// Joel sometimes sees the chest and heroes shake for seconds and it has never been reproduced (0.222). This notes what was moving, in the report under Send feedback. Remove once it's found
+function chestWatch() { const s0 = S, t0 = performance.now(), log = []; let py = null, dir = 0, n = 0;
+  const f = () => { const t = performance.now() - t0; if (S !== s0 || t > 9000 || !['fight', 'draft', 'loot'].includes(S.screen)) return;
+    const h = $app.querySelector('.field.ch .hero2') || $app.firstElementChild, y = h ? Math.round(h.getBoundingClientRect().top) : 0, d = py == null ? 0 : y - py, vv = window.visualViewport;
+    if (Math.abs(d) > 2) { if (dir && Math.sign(d) !== dir) n++; dir = Math.sign(d); log.push([Math.round(t), S.chest || S.screen, y, document.documentElement.style.getPropertyValue('--shk') || '-', innerHeight, vv ? Math.round(vv.offsetTop) + '/' + vv.scale.toFixed(2) : '', scrollY].join(' ')); } py = y;
+    if (n >= 6) { (META.errs = META.errs || []).push({t: Date.now(), v: VERSION, m: 'chest shake: ' + log.slice(-8).join(' | '), w: 'T' + S.chestT + ' ' + LAST_ACT, scr: S.screen}); META.errs.splice(0, META.errs.length - 10); return save(); } requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function winChest() { countKills(); if (FAST || S.screen !== 'fight') return winFight(); const k = F().kind, lg = legRoll(k); S.chestT = lg ? 3 : k === 'boss' ? 2 : k === 'elite' || k === 'guardian' ? 1 : 0; S.preLoot = lg ? [lg] : rollLoot(k); if (lg && (k === 'guardian' || lastHoard(k))) { const M = rollLoot(k); if (M.length) { S.moreLoot = M; S.moreTakes = Math.min(lootN(k), M.length); } } /* a companion never costs you the gate's gear or the last hoard */ S.lootTakes = S.preLoot.length; /* v0.158: one item per chest, both kept with Dry Flasks */ S.chest = 'drop'; S.chestAt = performance.now(); render(); chestWatch(); }
 function winFight() {
   countKills(); compFeats();
   { const k0 = F().kind; if (S.p && (deckBuilds(S.p.deck.map(c => c.id)).filter(x => BUILDS[x[0]])[0] || [0, 0])[1] >= 4) bounty('build'); if (k0 === 'elite') bounty('elite'); if (k0 === 'boss') bounty('boss'); if (!F().hurt) bounty('nohit'); }
@@ -6144,8 +6150,8 @@ function vFight() {
   const heat = HEATD() ? hudStats(p, false).replace(/^<div class="stats">[\s\S]*?<\/button>/, '<div class="stats">') : jsMeters(p);
   if (S.chest === 'drop') { const o = Stage.back('chest1_' + (S.chestT || 0)); if (o && !o.pre) { o.pre = new Image(); o.pre.src = o.url; if (o.pre.decode) o.pre.decode().catch(() => {}); } } // the open chest is decoded before the tap, so it can't pop
   if (S.chest) return `${topBar()}<div class="field stg ch">${stageHero(fm, false, false)}${stageComp(fm)}
-      <button class="chest2 ${S.chest} t${S.chestT || 0} rr-${topRar(S.preLoot)}" data-act="chest" aria-label="Open the chest" style="--cc:${RRGB[topRar(S.preLoot)]}"><span class="crays"></span><span class="cglow"></span>${(c => `<img src="${c.url}" width="${c.w || 41}" height="${c.h || 44}" style="aspect-ratio:${c.w || 41}/${c.h || 44};height:auto" alt="">`)(Stage.back('chest' + (S.chest === 'open' ? 1 : 0) + '_' + (S.chestT || 0)))}</button></div>
-    <div class="chestcap"><h2>Victory</h2>${S.chest === 'open' ? '<p>Spoils!</p>' + (S.chestT === 2 && (META.lchest || 0) >= 2 ? `<p class="lgweak">The chains weaken${'.'.repeat(Math.min(3, META.lchest - 1))}</p>` : '') : ''}</div>`; /* v0.164: legendary pity, shown */
+      <button class="chest2 ${S.chest} t${S.chestT || 0} rr-${topRar(S.preLoot)}" data-act="chest" aria-label="Open the chest" style="--cc:${RRGB[topRar(S.preLoot)]};--cd:${Math.round(((S.chest === 'open' ? S.openAt : S.chestAt) || 0) - performance.now())}ms"><span class="crays"></span><span class="cglow"></span>${(c => `<img src="${c.url}" width="${c.w || 41}" height="${c.h || 44}" style="aspect-ratio:${c.w || 41}/${c.h || 44};height:auto" alt="">`)(Stage.back('chest' + (S.chest === 'open' ? 1 : 0) + '_' + (S.chestT || 0)))}</button></div>
+    <div class="chestcap"><h2>Victory</h2><p${S.chest === 'open' ? '' : ' style="visibility:hidden"'}>Spoils!</p>${S.chest === 'open' ? (S.chestT === 2 && (META.lchest || 0) >= 2 ? `<p class="lgweak">The chains weaken${'.'.repeat(Math.min(3, META.lchest - 1))}</p>` : '') : ''}</div>`; /* v0.164: legendary pity, shown. The Spoils line keeps its place while hidden, or the scene jumps up when the chest opens */
   const early = !(META.runs > 0) && !S.daily && !S.endless && Object.values(S.rs || {}).reduce((a, b) => a + (+b || 0), 0) < 2; /* v0.163: first run, fights 1-2: no Ult or Judgement/Sin yet */
   return `${topBar()}<div class="field stg${early ? ' early' : ''}" style="--rim:${biome().glow || '214,206,255'}"><div class="foes${f.en.filter(x => x.hp > 0).length >= 3 ? ' crowd' : ''}">${foes}</div><div class="log${coach() ? ' info' : ''}">${coach() || S.log.slice(-1).join('')}</div>
       <div class="stl">${ult}<div class="spdots">${sp}</div></div>${stageHero(fm, morph, fx)}${stageComp(fm)}</div>
@@ -6190,14 +6196,16 @@ function heroPlay(fm, ha, fx) { if (REDUCED || typeof HERO_ACT !== 'object') ret
   const im = (w ? pic(I.f[0], I, w) : '') + A.f.map((u, i) => pic(u, A, A.d[i] + (i === A.f.length - 1 ? 60 : 0))).join(''); // the last one stays until the standing loop is back
   return {im, k: HPLAY.k, dl: Math.round((HPLAY.k === 'hurt' ? w : 0) + t - now)}; }
 // an enemy's drawn attack (FOE_ACT, tools/foes/act.py) plays over its standing picture while it lunges. Its pictures are opened when the fight starts, so the first swing isn't blank
-const FPLAY = new WeakMap(), FPRE = {};
+const FPLAY = new WeakMap(), FPRE = {}, HPRE = new Map();
+const warm = L => L.map(u => { const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); return im; });
+const warmHero = () => ['angel', 'demon'].forEach(f => [heroAnim(f), ...Object.values(typeof HERO_ACT === 'object' && HERO_ACT[DS() + f] || {})].forEach(A => { if (A && !HPRE.has(A)) HPRE.set(A, warm(A.f)); })); // both forms, so a first swing, spell or switch isn't blank
 function foePlay(e, atk) { if (REDUCED || FAST || typeof FOE_ACT !== 'object') return null; const k = e.id + '-' + (e.id === 'boss' || e.id === 'guardian' ? (atk || FPLAY.has(e)) && e.wardWas || e.ward || e.form || '' : ''), A = FOE_ACT[k], sp = Pix.get('foe-' + k), now = performance.now(); if (!A || !sp) return null;
-  for (const q in FOE_ACT) if (!FPRE[q] && q.startsWith(e.id + '-')) FPRE[q] = FOE_ACT[q].f.map(u => { const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); return im; });
+  for (const q in FOE_ACT) if (!FPRE[q] && q.startsWith(e.id + '-')) FPRE[q] = warm(FOE_ACT[q].f);
   const all = A.d.reduce((a, b) => a + b); if (atk) { FPLAY.set(e, now); setTimeout(() => { if (FPLAY.get(e) !== now) return; FPLAY.delete(e); const b = $app.querySelector(`.en.fac[data-i="${F() ? F().en.indexOf(e) : -1}"]`); if (b) b.classList.remove('fac'); }, all); }
   const t = FPLAY.get(e); if (t == null || e.hp <= 0 || now - t >= all) return null;
   let at = Math.round(t - now); const pc = (a, b) => (a / b * 100).toFixed(3) + '%', st = `width:${pc(A.w, sp.w)};height:${pc(A.h, sp.h)};left:${pc(A.ox, sp.w)};top:${pc(A.oy, sp.h)}`;
   return {cls: ' act-atk fac', el: Math.round(now - t), im: A.f.map((u, i) => { const h = `<img class="fat" src="${u}" alt="" style="${st};--at:${at}ms;--ad:${A.d[i] + (i === A.f.length - 1 ? 60 : 0)}ms">`; at += A.d[i]; return h; }).join('')}; }
-function stageHero(fm, morph, fx) { const A = heroAnim(fm); castD = castLag(); dyeActs(fm); if (A) { const ha = S.heroAct, H = heroPlay(fm, ha, fx), on = ha || H && H.k !== 'hurt' && H.k; S.heroAct = null; if (DS() === 'fallen~glass') FX.glass();
+function stageHero(fm, morph, fx) { const A = heroAnim(fm); castD = castLag(); dyeActs(fm); warmHero(); if (A) { const ha = S.heroAct, H = heroPlay(fm, ha, fx), on = ha || H && H.k !== 'hurt' && H.k; S.heroAct = null; if (DS() === 'fallen~glass') FX.glass();
     return `<div class="hero hero2 hanim ${S.banner === 'fell' ? 'slain ' : ''}${fm}${morph ? ' morph' : ''}${fx || H && H.k === 'hurt' ? ' hurt' : ''}${on ? ' act-' + on : ''}${H ? ' acting' : ''}" style="left:${HERO_AT[0]}%;top:${HERO_AT[1]}%${H && H.dl ? `;animation-delay:${H.dl}ms` : ''}">${animImgs(A, 'fig')}${H ? H.im : ''}</div>`; }
   const sp = Stage.back(backKey(fm)), ha = S.heroAct, sb = HERO_B && HERO_B[DUO_DEF().id + fm]; S.heroAct = null; // a second idle frame breathes over the first. HERO_B is a var: a resumed run renders before the art loader's line runs
   return `<div class="hero hero2 ${S.banner === 'fell' ? 'slain ' : ''}${fm}${morph ? ' morph' : ''}${fx ? ' hurt' : ''}${ha ? ' act-' + ha : ''}" style="left:${HERO_AT[0]}%;top:${HERO_AT[1]}%"><img class="fig" src="${sp.url}" alt="" style="--bw:${sp.w}">${sb && sb.w === sp.w ? `<img class="fig fig2" src="${sb.url}" alt="" style="--bw:${sb.w}">` : ''}</div>`; }
@@ -8886,6 +8894,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.222', d: '30 Dec', n: ['Fixed: the heroes no longer blink out for an instant while standing', 'Fixed: the scene no longer jumps when you open a chest, and a chest never drops twice', 'Stained Glass shields and pillars now stand behind the figures instead of hiding them', 'The three switch charges no longer sit under the mana cost']},
   {v: '0.221', d: '30 Dec', n: ['Seven events have new pictures that match their stories, from the Wounded Angel to the Grave Angel', 'Broken Wall, Unbind, Reckoning and Slander have brighter Demon pictures', 'Coffer, Grimshell, the Fledgling and Morrow are redrawn for fights, so you can tell what they are', 'Unbind now uses one of your three switches a turn. With none left, it can\'t be played']},
   {v: '0.220.2', d: '30 Dec', n: ['Gear and omens at the top of a fight sit inside their squares', 'Hit, spell and switch effects are drawn in the same chunky pixels as the rest of the game, and circles lie on the floor behind your hero', 'Life drops when the blow lands, and your hero falls when you lose', 'Smoother, cleaner attack movements for the heroes and many enemies', 'Around a dozen card pictures cleaned up, and bosses are drawn clearly in the Codex', 'Fixed: opening the Twin Seraph in the Codex broke the page']},
   {v: '0.220.1', d: '29 Dec', n: ['Stained Glass: the wings now sit in front of the swords when they face away']},
@@ -9256,10 +9265,10 @@ let SHK_END = 0;
    Written as one CSS variable read by `translate`, so a re-render can't restart it and it never fights an element's own animation.
    The variable is removed at rest, so nothing stays offset. */
 const Shake = (() => { const DECAY = 2, MX = 18, MY = 10; let tr = 0, t = 0, last = 0, raf = 0; const root = document.documentElement.style;
-  const tick = n => { const dt = Math.min(.05, (n - last) / 1000); last = n; tr = Math.max(0, tr - DECAY * dt); t += dt * 30;
+  const tick = n => { if (S.chest) tr = 0; /* never while a chest is out */ const dt = Math.max(0, Math.min(.05, (n - last) / 1000)); last = n; tr = Math.max(0, tr - DECAY * dt); t += dt * 30;
     if (!tr) { root.removeProperty('--shk'); raf = 0; return; }
     const k = tr * tr; root.setProperty('--shk', Math.round(MX * k * Math.sin(t * 1.7)) + 'px ' + Math.round(MY * k * Math.sin(t * 2.3 + 1)) + 'px'); raf = requestAnimationFrame(tick); };
-  return { add(a) { tr = Math.min(1, tr + a); if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }, ms: a => a / DECAY * 1000, get on() { return tr > 0; } }; })();
+  return { add(a) { if (S.chest) return; tr = Math.min(1, tr + a); if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }, ms: a => a / DECAY * 1000, get on() { return tr > 0; } }; })();
 function render() {
   const v = {fate:vFate, act:vAct, shop:vShop, journal:vJournal, edraft:vEDraft, board:vBoard, draft:vDraft, boon:vBoon, camp:vCamp, companions:vCompanions, market:vMarket, wardrobe:vWardrobe, forge:vForgeHub, options:vOptions, deckcheck:vDeckCheck, codex:vCodex, talents:vTalents, doors:vDoors, fight:vFight, reward:vReward, loot:vLoot, hood:vHood, chance:vChance, end:vEnd,
     rest: vRest}[S.screen];
@@ -9293,7 +9302,7 @@ function render() {
   snapArt();
   if (S.screen === 'camp') PGBG = null; else if ($app.querySelector('.screen.armory')) { PGBG = PGBG || Camp.snap(0); const k = PGBG ? PGBG.x + ',' + PGBG.y : '';
     if (k !== PGBGK && PGBG) { PGBGK = k; $app.style.setProperty('--pgbg', `url(${PGBG.u})`); $app.style.setProperty('--pgbgp', `calc(50% + ${195 - PGBG.x * 2}px) ${120 - PGBG.y * 2}px`); } }
-  FX_FIN = 0; const nums0 = {}; $app.querySelectorAll('[data-k]>em').forEach(em => { nums0[em.parentNode.dataset.k] = em.innerHTML; }); animBars(); Object.assign(BARN, nums0); numFx(); fxAfterRender(snap); if (shk && META.opt.shake && !REDUCED) { const tr = shk === 2 ? .85 : .6, w = FX_FIN ? FX_FIN * 1000 : S.f && S.f.eTurn ? 170 : 0; SHK_END = performance.now() + w + Shake.ms(tr); const f0 = S.f; w && !FAST ? setTimeout(() => S.chest || S.f !== f0 || Shake.add(tr), w) : Shake.add(tr); } /* the screen shakes on the blow, yours or theirs, not before it */ Scene.layout(); if (FX.lowHp()) FX.start();
+  FX_FIN = 0; const nums0 = {}; $app.querySelectorAll('[data-k]>em').forEach(em => { nums0[em.parentNode.dataset.k] = em.innerHTML; }); animBars(); Object.assign(BARN, nums0); numFx(); fxAfterRender(snap); if (shk && META.opt.shake && !REDUCED) { const tr = shk === 2 ? .85 : .6, w = FX_FIN ? FX_FIN * 1000 : S.f && S.f.eTurn ? 170 : 0; SHK_END = performance.now() + w + Shake.ms(tr); const f0 = S.f, sc0 = S.screen; w && !FAST ? setTimeout(() => S.chest || S.f !== f0 || S.screen !== sc0 || Shake.add(tr), w) : Shake.add(tr); } /* the screen shakes on the blow, yours or theirs, not before it */ Scene.layout(); if (FX.lowHp()) FX.start();
   startFire();
 }
 
@@ -9350,7 +9359,7 @@ const FX = (() => {
   function draw(q) {
     const t = q.age / q.life, fade = 1 - t;
     if (q.type === 'shard') { x.globalCompositeOperation = 'source-over'; x.globalAlpha = Math.min(1, fade * 3); x.imageSmoothingEnabled = false; x.drawImage(shardPic(q.c, q.k, ((Math.floor(q.rot) % 8) + 8) % 8), Math.round(q.x - 4.5 * q.s), Math.round(q.y - 4.5 * q.s), 9 * q.s, 9 * q.s); return; }
-    if (q.type === 'rose') { const im = ROSE[q.f]; if (!im) return; const g = Math.min(1, t * 5), w = 48 * q.s * g, h = q.up ? w : w * .4; x.globalCompositeOperation = q.up ? 'source-over' : 'lighter'; x.globalAlpha = Math.min(q.up ? .6 : 1, fade * 2); /* on the floor, or upright as a shield you see through */ x.imageSmoothingEnabled = false; x.drawImage(im, Math.round(q.x - w / 2), Math.round(q.y - h / 2), Math.round(w), Math.round(h)); return; }
+    if (q.type === 'rose') { const im = ROSE[q.f]; if (!im) return; const g = Math.min(1, t * 5), w = 48 * q.s * g, h = q.up ? w : w * .4; x.globalCompositeOperation = q.up ? 'source-over' : 'lighter'; x.globalAlpha = Math.min(q.up ? .6 : 1, fade * 2); /* on the floor, or upright as a window behind the Angel */ x.imageSmoothingEnabled = false; x.drawImage(im, Math.round(q.x - w / 2), Math.round(q.y - h / 2), Math.round(w), Math.round(h)); return; }
     if (q.type === 'sheet') { const V = VFX_SHEETS[q.k], im = SHEET[q.k]; if (!im || !im.complete) return; const f = Math.min(V.n - 1, Math.floor(q.age * 1000 / V.ms)), sx = (f % V.cols) * V.fw, sy = Math.floor(f / V.cols) * V.fh;
       x.globalCompositeOperation = 'source-over'; x.globalAlpha = (q.al || 1) * (q.fo ? Math.min(1, (q.life - q.age) / (q.life * .25)) : 1); x.imageSmoothingEnabled = false; x.save(); x.translate(Math.round(q.x), Math.round(q.y)); if (q.flip) x.scale(-1, 1); const sq = q.sq || 1; x.drawImage(im, sx, sy, V.fw, V.fh, -V.ax * q.sc, -V.ay * q.sc * sq, V.fw * q.sc, Math.round(V.fh * q.sc * sq)); x.restore(); return; }
     if (q.type === 'glow') { x.globalCompositeOperation = 'lighter'; x.globalAlpha = q.a * fade * Math.min(1, q.age * 12); const s = Math.max(3, G3(q.s * (q.grow ? 1 + t * q.grow : 1)));
@@ -9380,7 +9389,7 @@ const FX = (() => {
       x.fillStyle = `rgb(${q.c})`; x.fillText(q.txt, q.x, q.y); x.shadowBlur = 0; }
   }
   // rings, cuts, beams and sparks are drawn at a third of the size and blown up, so their edges are as blocky as the rest of the art
-  const LINE = {ring: 1, slash: 1, beam: 1, spark: 1}, onFloor = q => q.sq ? q.type === 'sheet' || q.type === 'ring' : q.type === 'rose' && !q.up;
+  const LINE = {ring: 1, slash: 1, beam: 1, spark: 1}, onFloor = q => q.sq ? q.type === 'sheet' || q.type === 'ring' : q.type === 'rose' || String(q.k).startsWith('pillar~'); // drawn behind the figures
   function layer(L) { const thin = L.filter(q => LINE[q.type]), to = x;
     if (thin.length) { x = xl; x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, low3.width, low3.height); x.setTransform(1 / 3, 0, 0, 1 / 3, 0, 0); thin.forEach(draw); x = to;
       x.globalCompositeOperation = 'lighter'; x.globalAlpha = 1; x.imageSmoothingEnabled = false; x.drawImage(low3, 0, 0, low3.width * 3, low3.height * 3); }
