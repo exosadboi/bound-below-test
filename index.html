@@ -3025,7 +3025,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
    LOOKS      COSMETICS lists every skin and card frame; SKINS says how a skin looks and where painted art goes. Both show in the Wardrobe.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.217-test'; // bump for every build you send to testers
+const VERSION = '0.217.1-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3439,7 +3439,7 @@ const ecL = () => compLv() - 1, ecP = () => ecL() ? `, plus ${ecL()}` : '', ratU
 const compTag = c => c.starter ? 'Starter' : c.helps + ' · ' + c.spell.n;
 // loyalty: earned by winning fights with a companion, 5 levels. Shown in the Den, on its panel and on the end screen
 const LOY_AT = [0, 10, 30, 60, 100], LOY = () => META.loy || (META.loy = {});
-const loyLv = id => { const x = LOY()[id] || 0; let l = 1; LOY_AT.forEach((t, i) => { if (x >= t) l = i + 1; }); return l; };
+const loyOf = x => LOY_AT.filter(t => x >= t).length, loyLv = id => loyOf(LOY()[id] || 0);
 const compLv = () => S && S.comp && COMPANIONS[S.comp] && !COMPANIONS[S.comp].starter ? loyLv(S.comp) : 1;
 const cs = n => Math.round(n * (1 + .2 * (compLv() - 1))); // a companion number at this loyalty
 function loyGain(k) { const cp = COMPANIONS[S.comp]; if (!cp || cp.starter) return; const b = loyLv(S.comp); const n = {elite: 2, guardian: 3, boss: 5}[k] || 1; LOY()[S.comp] = (LOY()[S.comp] || 0) + n; (S.loyGot = S.loyGot || {})[S.comp] = (S.loyGot[S.comp] || 0) + n; save(); if (loyLv(S.comp) > b) { log(cp.n + ' grows more loyal: level ' + loyLv(S.comp) + '.'); fxe('call', {txt: cp.n + ' · loyalty ' + loyLv(S.comp)}); } }
@@ -3447,10 +3447,13 @@ function loyGain(k) { const cp = COMPANIONS[S.comp]; if (!cp || cp.starter) retu
 const loyAt = id => { const lv = loyLv(id), x = LOY()[id] || 0, base = LOY_AT[lv - 1]; return {lv, into: x - base, need: LOY_AT[lv] ? LOY_AT[lv] - base : 0}; };
 // what a companion says at a loyalty level, and what the next level changes, in its own words
 const compSay = (id, lv) => { const c = COMPANIONS[id], S0 = S.comp, x0 = LOY()[id]; S.comp = id; LOY()[id] = LOY_AT[lv - 1]; try { const sp = compSpell(); return {buff: fnT(c.buff), spell: sp.txt ? fnT(sp.txt) : cardWords(sp.e, false).map(w => w.replace(/<[^>]+>/g, '')).join(', '), echo: fnT(c.echo)}; } finally { S.comp = S0; if (x0 == null) delete LOY()[id]; else LOY()[id] = x0; } };
-const loyGives = (id, lv) => { const a = compSay(id, lv - 1), b = compSay(id, lv), old = a.buff.split('. ').map(t => t.replace(/\.$/, '')); return [...b.buff.split('. ').map(t => t.replace(/\.$/, '')).filter(t => !old.includes(t)), a.spell !== b.spell && `${COMPANIONS[id].spell.n}: ${b.spell}`, 'Echo +1 damage', lv === 3 && 'Can find its own door'].filter(Boolean).join('. ') + '.'; };
+const loyGives = (id, lv, was = lv - 1) => { const a = compSay(id, was), b = compSay(id, lv), old = a.buff.split('. ').map(t => t.replace(/\.$/, '')); return [...b.buff.split('. ').map(t => t.replace(/\.$/, '')).filter(t => !old.includes(t)), a.spell !== b.spell && `${COMPANIONS[id].spell.n}: ${b.spell}`, `Echo +${lv - was} damage`, was < 3 && lv >= 3 && 'Can find its own door'].filter(Boolean).join('. ') + '.'; };
 // three companions are earned by a feat in a won fight. The Daily and the Trial don't count
 const FEATS = {cat: (p, f) => p.hp > 0 && p.hp <= 5, vesper: (p, f) => f.kind === 'boss' && f.bothFull, ashwing: (p, f) => f.kind === 'boss' && f.ovhN >= 3};
-function compFeats() { if (S.daily) return; Object.keys(FEATS).filter(id => !META.comps[id] && FEATS[id](P(), F())).forEach(id => { META.comps[id] = 1; if (!META.comp) META.comp = id; (S.compNew = S.compNew || []).push(id); save(); sfx('chime'); toast(COMPANIONS[id].n + ' joins you. It waits in the Den'); }); }
+function compFeats() { if (S.daily) return; Object.keys(FEATS).filter(id => !META.comps[id] && FEATS[id](P(), F())).forEach(id => { META.comps[id] = 1; if (!META.comp) META.comp = id; (S.compNew = S.compNew || []).push(id); save(); sfx('chime'); toast(COMPANIONS[id].n + ' joins you. It waits in the Den', 'keep'); }); }
+// the end screen's row for a companion that fought: its level, or what every level gained this run gives
+function loyRow(id) { const L = loyAt(id), got = S.loyGot[id], was = loyOf((LOY()[id] || 0) - got), up = L.lv > was, pc = n => L.need ? Math.round(100 * n / L.need) : 100; if (!L.need && !up) return ''; // nothing left to earn
+  return `<div class="elv"><span>${COMPANIONS[id].n}</span><span class="elvb kbar"><i style="--from:${up ? 0 : pc(L.into - got)}%;width:${pc(L.into)}%"></i></span><span>${up ? `<b class="holy lvstamp">Loyalty ${L.lv}!</b> <span class="enext">${loyGives(id, L.lv, was)}</span>` : `<span class="enext">Loyalty ${L.lv} · ${L.need - L.into} to level ${L.lv + 1}</span>`}</span></div>`; }
 const compGet = id => COMPANIONS[id].feat || 'From a rare chest, or sold at the Black Market.';
 // the companion's spell: a third spell slot, either form
 function compSpell() { const cp = COMPANIONS[S && S.comp]; if (!cp || !cp.spell) return null; const e = {...cp.spell.e}; ['dmg', 'blk', 'heal'].forEach(k => { if (e[k]) e[k] = cs(e[k]); }); if (e.st) e.st = e.st.map(x => [x[0], cs(x[1]), x[2]]); return {...cp.spell, id: 'c_' + S.comp, f: S.p ? S.p.form : 'angel', e, comp: 1}; }
@@ -6993,7 +6996,7 @@ const bountyUnclaimed = () => bounties().filter(b => { const B = BOUNTIES.find(x
 const VENG = () => META.veng && FOES[META.veng.id] ? META.veng : null;
 /* ---------- menu helpers shared by every screen ---------- */
 // a short confirmation line at the bottom of the screen ("Equipped Thorn Ring")
-function toast(msg, kind) { if (FAST) return; let t = document.getElementById('toast2'); if (!t) { t = document.createElement('div'); t.id = 'toast2'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+function toast(msg, kind) { if (FAST) return; const now = Date.now(); if (toast.hold > now) return void setTimeout(() => toast(msg, kind), toast.hold - now + 20); if (kind === 'keep') toast.hold = now + 1800; /* 'keep': later messages wait their turn */ let t = document.getElementById('toast2'); if (!t) { t = document.createElement('div'); t.id = 'toast2'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
   t.className = ''; void t.offsetWidth; t.innerHTML = msg; t.className = 'on ' + (kind || ''); clearTimeout(toast.t); toast.t = setTimeout(() => { t.className = ''; }, 1800); }
 // each menu remembers the tab you last looked at
 const UI = () => META.ui || (META.ui = {});
@@ -7785,7 +7788,7 @@ const BASES = {fallen: {verdict: ['smite','aegis','guard','radiance','brandsin',
 // decks are earned by playing, never sold. A deck without a line here is open from the start; earned ones sit in the duo's save (dk) and never close
 const DECK_GET = {turncoat: 'Switch with full Tension 5 times in one run', blood: 'Beat the Act II boss with The Fallen', shatter: 'Break a gatekeeper with Ember & Rime', vent: 'Beat the Act II boss with Ember & Rime', overheat: 'Overheat 10 times'};
 const deckOpen = t => !DECK_GET[t] || !!(DUO().dk || {})[t];
-function earnDeck(t) { if (!(BASES[META.duoSel] || {})[t] || deckOpen(t)) return; (DUO().dk = DUO().dk || {})[t] = 1; (S.deckNew = S.deckNew || []).push(t); save(); toast(BUILDS[t].n + ' deck earned'); /* now too, in case the run is quit */ }
+function earnDeck(t) { if (!(BASES[META.duoSel] || {})[t] || deckOpen(t)) return; (DUO().dk = DUO().dk || {})[t] = 1; (S.deckNew = S.deckNew || []).push(t); save(); toast(BUILDS[t].n + ' deck earned', 'keep'); /* now too, in case the run is quit */ }
 const baseKey = () => { const B = BASES[META.duoSel] || {}; return B[DUO().base] && deckOpen(DUO().base) ? DUO().base : Object.keys(B)[0]; }, baseDeck = () => (BASES[META.duoSel] || {})[baseKey()] || DUO_DEF().start;
 const inRun = () => P().deck.map(c => c.id), poolIds = () => { const have = inRun(); return ownedIds().filter(id => !have.includes(id)); };
 // Hollow Deck drops the signature and the last three plan cards; Dread 9 drops the signature
@@ -8800,6 +8803,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.217.1', d: '29 Dec', n: ['The end screen shows the right loyalty for every companion that fought, and no longer says you levelled up at the top level', 'The message when a companion or deck is earned stays up long enough to read']},
   {v: '0.217', d: '29 Dec', n: ['Companions are rebuilt. After you switch, yours joins your next two cards and hits for the thing it helps you build: Grimshell for your block, Ashwing for your Heat', 'Each companion now has one buff, one ability and one echo. Combos and hidden bonuses are gone', 'Hold a glowing card to see exactly what your companion will do', 'Loyalty is clear now: a bar, what the next level gives, and what you gained at the end of a run', 'Three companions are now earned by a feat instead of found or bought. Tap one marked Earn it in the Den to see how']},
   {v: '0.216', d: '29 Dec', n: ['Ember & Rime have new talents that change how you play: Carried Over, Smother, Winterkill and Twice Told. Pick yours again', 'On short phones, an enemy with two tags no longer hides one behind your spell buttons', 'When something turns you at the start of a turn, the block it gives now lasts that turn', 'Holding the switch button or tapping the Tension chain now counts your talents']},
   {v: '0.215', d: '29 Dec', n: ['Hold an enemy anywhere to read everything about it: its next move, what it is weak to, its rules and every status', 'Tension is a proper chain now. Tap it to see what it does', 'The block an enemy says it will gain is always the block it gains']},
@@ -9032,7 +9036,7 @@ function vEnd() {
     ${S.endless ? `<p class="heat">Endless: ${S.endScore} round${S.endScore === 1 ? '' : 's'} cleared${S.endBest ? ' · new best' : ''}${S.lbRank ? ' · #' + S.lbRank + ' on the board' : ''}</p>` : ''}
     ${er(1, `<div class="egains"><div><b>+${cnt(S.xp || 0)}</b><small>exp</small></div><div><b>${soul()}${cnt(S.soulsRun || 0)}</b><small>souls${S.goldSouls ? ` · ${S.goldSouls} from gold` : ''}</small></div>${S.newCards ? `<div><b>${S.newCards}</b><small>new card${S.newCards > 1 ? 's' : ''}</small></div>` : ''}</div>`)}
     ${er(2, `<div class="elv"><span>Level ${lv.L}</span><span class="elvb kbar"><i style="--from:${from}%;width:${pct}%"></i></span><span>${up ? `<b class="holy lvstamp">Level ${lv.L}!</b>` : opened.length ? '' : `<span class="enext">${toNext} exp to Level ${lv.L + 1}</span>`}</span></div>`)}
-    ${er(2, S.loyGot && S.loyGot[S.comp] ? (L => `<div class="elv"><span>${COMPANIONS[S.comp].n}</span><span class="elvb kbar"><i style="--from:${L.need ? Math.max(0, Math.round(100 * (L.into - S.loyGot[S.comp]) / L.need)) : 0}%;width:${L.need ? Math.round(100 * L.into / L.need) : 100}%"></i></span><span>${L.need && S.loyGot[S.comp] <= L.into ? `<span class="enext">Loyalty ${L.lv} · ${L.need - L.into} to level ${L.lv + 1}</span>` : `<b class="holy lvstamp">Loyalty ${L.lv}!</b> <span class="enext">${loyGives(S.comp, L.lv)}</span>`}</span></div>`)(loyAt(S.comp)) : '')}
+    ${er(2, Object.keys(S.loyGot || {}).filter(id => META.comps[id]).map(loyRow).join(''))}
     ${er(3, opened.map(t => `<p class="heat eopen">${t}</p>`).join('') + (S.newAch || []).map(a => `<p class="achpop">${pxi('trophy')}<span><b>${a.n}</b> · ${a.sl} souls in the Journal</span></p>`).join(''))}
     ${er(4, vf ? `<p class="eveng1"><b>Vengeance</b> · +25% damage to ${vf.n} next run</p>` : S.vengPaid ? '<p class="holy">Vengeance paid in full.</p>' : '')}
     ${S.p ? er(4, '<button class="alink edet" data-act="enddet">Run details</button>') : ''}
