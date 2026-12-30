@@ -1449,8 +1449,8 @@ small.ktag{display:inline;margin:0 0 0 4px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:60;max-width:min(90vw,400px);transform:translate(-50%,30px);opacity:0;pointer-events:none;padding:10px 14px;font:400 14px/1.35 var(--body);color:var(--ink);background:#17131c;border:1px solid var(--holy);box-shadow:0 6px 20px #000;transition:all .25s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 /* iPhone notch and home bar: keep the game inside the safe area when installed full screen */
-html,body{height:100%;height:100dvh}
-#app{height:100%;height:100dvh;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+html,body{height:100%;height:var(--sh,100dvh)}
+#app{height:100%;height:var(--sh,100dvh);overflow-y:clip;/* the chest's turning rays stick out below, and iPhone Safari then grows the page: the chest "shake" (0.226) */padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 /* dragging: the card follows the finger exactly, on its own layer, with no easing to fight it */
 .card.lift{transition:none!important;will-change:transform}
 .hand,.hand .card{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -3042,7 +3042,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
    LOOKS      COSMETICS lists every skin and card frame; SKINS says how a skin looks and where painted art goes. Both show in the Wardrobe.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.225-test'; // bump for every build you send to testers
+const VERSION = '0.226-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -5135,11 +5135,11 @@ function legRoll(k) { if (S.daily || (k !== 'boss' && k !== 'guardian')) return 
   const ch = k === 'boss' ? .05 + .02 * META.lchest : .015; if (Math.random() >= ch) { if (k === 'boss') META.lchest++; return null; } META.lchest = 0; return shuffle(pool)[0]; }
 // the Codex tally: every enemy slain in a won fight, counted once whether the chest is opened or not
 function countKills() { const f = F(); if (!f || f.counted) return; f.counted = 1; META.kills = META.kills || {}; f.en.forEach(e => { if (e.hp <= 0 && FOES[e.id]) META.kills[e.id] = (META.kills[e.id] || 0) + 1; }); }
-// Joel sometimes sees the chest and heroes shake for seconds and it has never been reproduced (0.222). This notes what was moving, in the report under Send feedback. Remove once it's found
+// notes the chest and heroes jumping, or the screen height flipping under them (see fitScreen), in the report under Send feedback. Remove once Joel says the shake is gone
 function chestWatch() { const s0 = S, t0 = performance.now(), log = []; let py = null, dir = 0, n = 0;
   const f = () => { const t = performance.now() - t0; if (S !== s0 || t > 9000 || !['fight', 'draft', 'loot'].includes(S.screen)) return;
-    const h = $app.querySelector('.field.ch .hero2') || $app.firstElementChild, y = h ? Math.round(h.getBoundingClientRect().top) : 0, d = py == null ? 0 : y - py, vv = window.visualViewport;
-    if (Math.abs(d) > 2) { if (dir && Math.sign(d) !== dir) n++; dir = Math.sign(d); log.push([Math.round(t), S.chest || S.screen, y, document.documentElement.style.getPropertyValue('--shk') || '-', innerHeight, vv ? Math.round(vv.offsetTop) + '/' + vv.scale.toFixed(2) : '', scrollY].join(' ')); } py = y;
+    const h = $app.querySelector('.field.ch .hero2') || $app.firstElementChild, y = h ? Math.round(h.getBoundingClientRect().top) : 0, at = y + innerHeight, d = py == null ? 0 : at - py, vv = window.visualViewport;
+    if (Math.abs(d) > 2) { if (dir && Math.sign(d) !== dir) n++; dir = Math.sign(d); log.push([Math.round(t), S.chest || S.screen, y, document.documentElement.style.getPropertyValue('--shk') || '-', innerHeight, vv ? Math.round(vv.offsetTop) + '/' + vv.scale.toFixed(2) : '', scrollY].join(' ')); } py = at;
     if (n >= 6) { (META.errs = META.errs || []).push({t: Date.now(), v: VERSION, m: 'chest shake: ' + log.slice(-8).join(' | '), w: 'T' + S.chestT + ' ' + LAST_ACT, scr: S.screen}); META.errs.splice(0, META.errs.length - 10); return save(); } requestAnimationFrame(f); }; requestAnimationFrame(f); }
 function winChest() { countKills(); if (FAST || S.screen !== 'fight') return winFight(); const k = F().kind, lg = legRoll(k); S.chestT = lg ? 3 : k === 'boss' ? 2 : k === 'elite' || k === 'guardian' ? 1 : 0; S.preLoot = lg ? [lg] : rollLoot(k); if (lg && (k === 'guardian' || lastHoard(k))) { const M = rollLoot(k); if (M.length) { S.moreLoot = M; S.moreTakes = Math.min(lootN(k), M.length); } } /* a companion never costs you the gate's gear or the last hoard */ S.lootTakes = S.preLoot.length; /* v0.158: one item per chest, both kept with Dry Flasks */ S.chest = 'drop'; S.chestAt = performance.now(); render(); chestWatch(); }
 function winFight() {
@@ -8906,6 +8906,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.226', d: '31 Dec', n: ['Opening a chest no longer makes the whole screen bounce on iPhone']},
   {v: '0.225', d: '31 Dec', n: ['A quick double tap no longer skips your card or omen', 'The Hooded Man keeps the same three cards for each card you show him', 'Blind Faith is Banished once played', 'Dying to Thorns says so', 'Door names fit on small phones, and nothing covers the pause menu']},
   {v: '0.224', d: '30 Dec', n: ['The number by your block now counts hits that ignore, break or halve block. A tick means safe', 'Holding the last door tells you what every boss does at half life', 'A reroll never offers the same cards again', 'Spoils names the bounty you finished', 'Card offers are easier to read, and the light sits behind the Spoils chest']},
   {v: '0.223', d: '30 Dec', n: ['Cards that cost life now show it beside their energy cost', 'Clearer icons for Weak, Sin, Hex, Shadow and Silence', 'An enemy about to break your block shows a cracked shield', 'Hints no longer cover the switch charges']},
@@ -10073,7 +10074,10 @@ function snapArt(root = $app) {
 }
 FX.size(); Scene.size();
 $app.addEventListener('scroll', () => { if (S.screen !== 'fight') Scene.layout(); }, true);
-addEventListener('resize', () => { FX.size(); Scene.size(); if (S.screen === 'camp') render(); fitStage(); Scene.layout(); });
+// the chest "shake" (found 31 Dec from Joel's report): as a chest opens, a Home Screen app on iOS 27 can flip its height between 879 and 926 about 14 times a second, and the page chased it.
+// The likely trigger was the chest's rays sticking out below the screen, now clipped on #app. The layout also uses --sh, which follows a new height only once it has held still for 150 ms
+const fitScreen = () => { if (!window.visualViewport || Math.abs(visualViewport.scale - 1) < .01) document.documentElement.style.setProperty('--sh', innerHeight + 'px'); }; fitScreen();
+addEventListener('resize', () => { clearTimeout(fitScreen.t); fitScreen.t = setTimeout(() => { fitScreen(); FX.size(); Scene.size(); if (S.screen === 'camp') render(); fitStage(); Scene.layout(); }, 150); });
 
 /* ---------- input ---------- */
 const ACT = {
