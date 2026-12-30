@@ -2552,6 +2552,8 @@ body:has(#app>.sheet) #titlepg{visibility:hidden}
 /* doors: bigger, centred, captions as plain dim text under each arch */
 .screen .doors{gap:14px;margin:8px 0 4px} .door{max-width:176px!important} .door.boss{max-width:200px!important} .door.last{max-width:240px!important}
 .door>span:not(.d-art){background:none!important;box-shadow:none!important;font-size:16px!important;color:#cfc4b4!important;line-height:1.2!important}
+.doors:has(.door:nth-child(3)) .door>span:not(.d-art){padding:3px 0!important} /* three names side by side need the whole width on small phones */
+body:has(#app .mopts) #turnban{visibility:hidden} body:has(#app .mopts) #fx{z-index:0} /* nothing draws over the pause menu */
 /* draft: three big cards, tap one to take it */
 .drafts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 8px;padding-left:15px}
 .drafts .cslot{display:flex;flex-direction:column;align-items:center;gap:6px} .drafts .acard{width:100%!important;max-width:none!important;--cw:100%!important} .drafts .acard .acb{width:100%!important;transform:scale(1.2);transform-origin:50% 40%} .drafts .cslot{padding-top:10px} .drafts .dcap{margin-top:12px}
@@ -2640,7 +2642,7 @@ body.ddout.ddrop .dghost{filter:grayscale(1) brightness(.55) drop-shadow(0 10px 
 /* v0.150: "Black Market" fits beside the souls chip; bond lines readable (the pixel font only snaps to 8 or 16) */
 @media (max-width:420px){#app .market2 .ahead .arack{display:none!important}} #app .bopt b{font-size:16px} #app .bopt small{font-size:16px;line-height:1.05}
 /* v0.149: the tutorial box fits its line; Skip is a small link */
-#app .coach{gap:2px;padding:6px 10px} #app .field>.log:has(.coach){width:auto!important;max-width:190px}
+#app .coach{gap:2px;padding:6px 10px} #app .field>.log:has(.coach){width:auto!important;max-width:190px;z-index:90}
 #app .coach .tskip{background:none;border:0;padding:6px 8px 0;font:400 11px/1 var(--body);color:#a69cad;text-decoration:underline;cursor:pointer}
 /* v0.148: enemy rules are small tappable icons, not a text plate */
 #app .field.stg .en .erow .enc{position:relative;display:inline-flex;align-items:center;gap:1px;height:20px;min-width:21px;padding:0 3px;font-style:normal;cursor:pointer;pointer-events:auto;background:rgba(12,10,14,.88);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
@@ -3040,7 +3042,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
    LOOKS      COSMETICS lists every skin and card frame; SKINS says how a skin looks and where painted art goes. Both show in the Wardrobe.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.224-test'; // bump for every build you send to testers
+const VERSION = '0.225-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3143,7 +3145,7 @@ const CARDS = {
   // v0.161 lopsided: one side well above the budget, the other harsh
   mcrown:   {a:{n:"Martyr's Crown",c:1,blk:20}, d:{n:'Thorned Crown',c:1,draw:1,selfP:8}},
   wrathub:  {a:{n:'Withheld Wrath',c:2,blk:4,hold:4}, d:{n:'Wrath Unbound',c:2,dmg:28}},
-  blindfaith:{a:{n:'Blind Faith',c:0,ap:2,draw:2}, d:{n:'Faithless',c:0,ap:1,selfP:6}},
+  blindfaith:{a:{n:'Blind Faith',c:0,ap:2,draw:2,spent:1}, d:{n:'Faithless',c:0,ap:1,selfP:6}},
   pwall:    {a:{n:'Penitent Wall',c:2,blk:24,keepBlk:1}, d:{n:'Broken Wall',c:1,blk:3,hold:6}},
   redmoon:  {a:{n:'Red Eclipse',c:1,judge:4,selfP:6}, d:{n:'Blood Moon',c:1,dmg:9,all:1,sinN:4}},
   oathbrk:  {a:{n:'Forsworn',c:1,flip:1,hold:8}, d:{n:'Oathbreaker',c:1,dmg:40,spent:1}},
@@ -4735,7 +4737,7 @@ function applyEff(e) {
     if (t.hp <= 0) return; if (veiled(t)) { if (!n) fxe('etxt', {t, txt: 'Veiled', c: '200,200,230'}); return; } let dd = calc(e, t); if (p.opener && dd > 0) dd *= 2; const ice = boon('brittle') && t.frozen && dd > 0; if (ice) { dd *= 3; log('Brittle Ice: the Freeze shatters.'); } const crit = dd > 0 && (p.critNext ? !(p.critNext = 0) : Math.random() < critP());
     if (crit) { dd = Math.round(dd * 2); sfx('crit'); bounty('crits'); } if (t.id === 'gargoyle' && dd < 6) dd = 0; const hp0 = t.hp, ab = e.pierce ? 0 : Math.min(t.blk || 0, Math.max(0, dd)); // ab: what the enemy's block soaks, shown apart from the number
     const h = hit(t, dd, e.pierce); if (ice) t.frozen = 0; stat('dmg', h); if (dd > (STATS().maxHit || 0)) STATS().maxHit = dd; if (eqd('serpentfang') && dd > 0 && purgeOn(t)) addSt(t, 'poison', 1); if (((boon('holyfire') && p.form === 'angel') || 0) && h > 0 && !e.ty && t.hp > 0) addSt(t, 'burn', 2, 2); if (boon('reaper') && t.hp > 0 && t.hp < t.max * .1) { t.hp = 0; venge(t); contagion(t); } if (boon('tr_exec') && h > 0 && t.hp > 0 && t.hp < t.max * .2) { t.hp = 0; venge(t); contagion(t); } dealt += h; p.lsAcc = (p.lsAcc || 0) + h * (AT('siphon') / 2 + 0 / 2 + stV(p, 'vamp')) / 100;
-    if (stV(t, 'thorns') && h > 0) loseHp(stV(t, 'thorns')); // status: thorns on enemies
+    if (stV(t, 'thorns') && h > 0) loseHp(stV(t, 'thorns'), t.n + "'s Thorns"); // status: thorns on enemies
     if (hz(19) && FOES[t.id] && FOES[t.id].final && t.hp > 0 && t.hp <= t.max / 4 && !t.rage25) { t.rage25 = 1; t.str += 6; fxe('etxt', {t, txt: 'Enraged +6', c: '255,90,70'}); }
     if (t.id === 'bloodknight' && p.form === 'demon' && h > 0 && t.hp > t.max / 2) { const hl = Math.floor(h / 2); t.hp = Math.min(t.max, t.hp + hl); fxe('etxt', {t, txt: 'Drinks ' + hl, c: '255,110,100'}); }
     if (!HEATD() && p.form === 'demon' && !e.ty && dd > 0) p.vUsed = true;
@@ -4974,7 +4976,7 @@ function switchForm() {
   p.mana -= cost;
   if (boon('stubborn')) { loseHp(3, 'the Stubborn Chain'); p.stub = 0; }
   flipForm(); if (boon('twinwounds') && !HEATD()) { p.judg = 0; p.sin = 0; } P().swPend = true; carryOver(); /* before any draw, which could shuffle the card away */ countSw(); tutEvent('switch'); S.medalFx = 'sw'; charge(2); reactSwitch();
-  if (boon('martyr')) { loseHp(2); log("Martyr's Turn: the change costs 2 life."); return after(); }
+  if (boon('martyr')) { loseHp(2, "Martyr's Turn"); log("Martyr's Turn: the change costs 2 life."); return after(); }
   after(); // a switch can kill (Twice Damned, the tide omen, Overflowing Cup)
 }
 function flipForm(forced) { const p = P(), opening = S.f && S.f.opening && !S.f.bound, b0 = p.blk; turnForm(forced); if (opening) { p.blkCarry = (p.blkCarry || 0) + p.blk - b0; p.blk = b0; } } // a switch at the start of a turn comes before old block fades, so its block waits
@@ -5287,7 +5289,7 @@ function openDoor(i) {
   if (k === 'cdoor') { S.ev = 'c_' + S.comp; S.msg = null; S.altar = null; S.scale = null; S.screen = 'chance'; }
   if (k === 'scales' || k === 'bell') { S.ev = k; S.msg = null; S.altar = null; S.scale = null; S.screen = 'chance'; }
   if (k === 'rest') { S.restDone = false; S.restPick = null; S.msg = null; S.screen = 'rest'; } // the fire offers one of three: rest, sharpen a card, or let a card go
-  if (k === 'hood') { S.burns = 0; S.burnPick = null; S.trade = null; S.screen = 'hood'; }
+  if (k === 'hood') { S.burns = 0; S.burnPick = null; S.trade = null; S.hoodOf = {}; S.screen = 'hood'; }
   if (k === 'shop') openShop();
   if (k === 'chance') { const seen = S.evSeen || (S.evSeen = []), all = Object.keys(EVENTS).filter(x => !EVENTS[x].door && !EVENTS[x].off && (!EVENTS[x].need || EVENTS[x].need())), pool = all.filter(x => !seen.includes(x)), local = pool.filter(x => EVENTS[x].place);
     S.ev = local.length && Math.random() < .35 ? local[0] : shuffle(pool.length ? pool : all)[0]; seen.push(S.ev); S.msg = null; S.altar = null; S.scale = null; S.screen = 'chance'; }
@@ -5300,7 +5302,7 @@ const tradeRar = id => ({common: 'rare', rare: 'epic', epic: 'epic'})[baseRar(id
 function hoodPay() { const g = hoodPrice(); if (S.gold < g) return false; S.gold -= g; S.burns++; return true; }
 function burn() { const p = P(); if (S.burnPick == null || !hoodPay()) return; p.deck.splice(S.burnPick, 1); S.burnPick = null; render(); }
 function hoodTrade() { const p = P(), c = p.deck[S.burnPick], r = c && tradeRar(c.id); if (!r) return;
-  const pool = DUO_DEF().pool.filter(id => baseRar(id) === r && id !== c.id); S.trade = shuffle(pool).slice(0, 3); if (!S.trade.length) S.trade = null; render(); }
+  const pool = DUO_DEF().pool.filter(id => baseRar(id) === r && id !== c.id); const O = S.hoodOf = S.hoodOf || {}; S.trade = O[c.u] = O[c.u] || shuffle(pool).slice(0, 3); /* one offer per card, or backing out is a free reroll */ if (!S.trade.length) S.trade = null; save(); render(); }
 function hoodTake(i) { const p = P(), id = S.trade && S.trade[i]; if (!id || S.burnPick == null || !hoodPay()) return; const k = DUO().coll[id]; if (k) copyFor(k); else { DUO().coll[id] = newColl(id); S.newCards++; }
   p.deck.splice(S.burnPick, 1, {id, u: ++uid, lv: 1}); S.trade = null; S.burnPick = null; save(); render(); }
 /* ---------- random events (Chance doors) ---------- */
@@ -7145,8 +7147,7 @@ function vOffer(day, pend) { const L = META.login || {};
 function vHood() {
   const p = P(), done = S.burns >= 2 || p.deck.length < 2, price = hoodPrice(), pay = price ? `${price} gold` : 'free', poor = price && S.gold < price;
   let body;
-  if (S.trade) body = `<p class="dim hq">"Choose. The old one burns."</p>${faceBar()}<div class="drafts">${S.trade.map((id, i) => `<div class="cslot">${bigCard(id, 'htake', i)}${cardLine(id)}<span class="dcap${DUO().coll[id] ? '' : ' new'}">${forgeTag(id)}</span></div>`).join('')}</div>
-    <button class="btn" data-act="unpick">Keep my card</button>`;
+  if (S.trade) body = `<p class="dim hq">"Choose. The old one burns."</p><p class="hq">${(c => c.a.n === c.d.n ? c.a.n : c.a.n + ' / ' + c.d.n)(CARDS[p.deck[S.burnPick].id])} · ${pay}</p>${faceBar()}<div class="drafts">${S.trade.map((id, i) => `<div class="cslot">${bigCard(id, 'htake', i)}${cardLine(id)}<span class="dcap${DUO().coll[id] ? '' : ' new'}">${forgeTag(id)}</span></div>`).join('')}</div>`;
   else if (S.burnPick != null) { const c = p.deck[S.burnPick], up = tradeRar(c.id);
     body = `<div class="cgrid"><span></span>${bigCard(c.id, 0, 0, c.lv)}</div><p class="dim hq">"Ash, or something better?"</p>
     <button class="btn pri" data-act="htrade" ${poor || !up ? 'disabled' : ''}>Trade up · ${pay}</button>
@@ -7154,7 +7155,7 @@ function vHood() {
     <button class="btn" data-act="unpick">Back</button>`; }
   else if (done) body = '<p class="dim hq">"Enough. Go."</p>';
   else body = `<p class="dim hq">${S.burns ? `"Another? ${price} gold."` : '"Give me a card. I have a fire, and a ledger."'}</p>${S.burns ? '' : '<p class="small dim" style="text-align:center">Burn a card or trade it up. The first is free.</p>'}${faceBar()}<div class="cgrid q4">` + p.deck.map((c, i) => bigCard(c.id, 'pickburn', i, c.lv)).join('') + '</div>';
-  return `${topBar()}<div class="screen">${vista('hood', S.burnPick != null || !done ? 'small' : '')}<h2 style="text-align:center">The Hooded Man</h2><i class="pg-split"></i>${body}${sfoot(`<button class="btn${done ? ' pri' : ''}" data-act="next">Walk on</button>`)}</div>`;
+  return `${topBar()}<div class="screen">${vista('hood', S.burnPick != null || !done ? 'small' : '')}<h2 style="text-align:center">The Hooded Man</h2><i class="pg-split"></i>${body}${sfoot(S.trade ? '<button class="btn" data-act="unpick">Keep my card</button>' : `<button class="btn${done ? ' pri' : ''}" data-act="next">Walk on</button>`)}</div>`;
 }
 const restHeal = () => { const p = P(); return Math.max(0, Math.min(Math.round((mut('feast') ? 999 : Math.round(p.maxHp * .3) + (boon('gravecandle') ? 15 : 0) - bX('rest'))), p.maxHp - p.hp)); };
 function vRest() { const p = P();
@@ -7768,7 +7769,7 @@ const tutStep = () => S.tut && S.p ? TUT[S.tut - 1] : null;
 function tutEvent(ev) {
   const s = tutStep(); if (s && s.ev === 'zoom' && ev === 'play') { S.tut += 2; return; } // holding is optional: someone who just plays a card moves on
   if (!s || s.ev !== ev) return;
-  S.tut++; if (S.tut > TUT.length) tutDone();
+  S.tut++; { const n = tutStep(); if (n && n.ev === 'switch' && !swLeft()) S.tut++; } /* already used every switch: that lesson is learned */ if (S.tut > TUT.length) tutDone();
 }
 function tutDone() { S.tut = 0; META.tut = true; save(); }
 function coach() {
@@ -8905,6 +8906,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.225', d: '31 Dec', n: ['A quick double tap no longer skips your card or omen', 'The Hooded Man keeps the same three cards for each card you show him', 'Blind Faith is Banished once played', 'Dying to Thorns says so', 'Door names fit on small phones, and nothing covers the pause menu']},
   {v: '0.224', d: '30 Dec', n: ['The number by your block now counts hits that ignore, break or halve block. A tick means safe', 'Holding the last door tells you what every boss does at half life', 'A reroll never offers the same cards again', 'Spoils names the bounty you finished', 'Card offers are easier to read, and the light sits behind the Spoils chest']},
   {v: '0.223', d: '30 Dec', n: ['Cards that cost life now show it beside their energy cost', 'Clearer icons for Weak, Sin, Hex, Shadow and Silence', 'An enemy about to break your block shows a cracked shield', 'Hints no longer cover the switch charges']},
   {v: '0.222', d: '30 Dec', n: ['Fixed: the heroes no longer blink out for an instant while standing', 'Fixed: the scene no longer jumps when you open a chest, and a chest never drops twice', 'Stained Glass shields and pillars now stand behind the figures instead of hiding them', 'The three switch charges no longer sit under the mana cost']},
@@ -9285,7 +9287,7 @@ const Shake = (() => { const DECAY = 2, MX = 18, MY = 10; let tr = 0, t = 0, las
 function render() {
   const v = {fate:vFate, act:vAct, shop:vShop, journal:vJournal, edraft:vEDraft, board:vBoard, draft:vDraft, boon:vBoon, camp:vCamp, companions:vCompanions, market:vMarket, wardrobe:vWardrobe, forge:vForgeHub, options:vOptions, deckcheck:vDeckCheck, codex:vCodex, talents:vTalents, doors:vDoors, fight:vFight, reward:vReward, loot:vLoot, hood:vHood, chance:vChance, end:vEnd,
     rest: vRest}[S.screen];
-  const html = v(), entering = S.screen !== lastScreen; lastScreen = S.screen;
+  const html = v(), entering = S.screen !== lastScreen; lastScreen = S.screen; if (entering) newAt = performance.now();
   const snap = fxSnap();
   const ob = $app.querySelector('.pg-body') || $app.querySelector('.screen.dk2'); if (ob && $app.dataset.sk) SCROLL[$app.dataset.sk] = ob.scrollTop;
   $app.dataset.form = S.p ? S.p.form : 'angel'; $app.dataset.duo = META.duoSel;
@@ -10103,7 +10105,7 @@ const ACT = {
   achall: () => { let n = 0; achUnclaimed().forEach(a => { n += claimAch(a.id); }); if (n) { sfx('chime'); buzz([20, 30, 40]); save(); render(); } },
   unpack: d => { const k = META.stash[+d.i]; if (!k) return; META.stash.splice(+d.i, 1); META.souls = (META.souls || 0) + unpackVal(k); sfx('coin'); save(); render(); },
   bclaim: d => { const b = bounties().find(x => x.id === d.i), B = BOUNTIES.find(x => x.id === d.i); if (!b || b.c || b.p < B.g) return; b.c = 1; META.souls = (META.souls || 0) + B.sl; toast(`Bounty claimed · +${soul()}${B.sl}`, 'buy'); sfx('coin'); buzz(20); save(); render(); },
-  todaydaily: () => ACT.pdaily(), drftreroll: () => { if (!rrLeft() || !S.draft) return; S.rrN = S.rrAct === S.act ? (S.rrN || 1) + 1 : 1; S.rrAct = S.act; seeDraft(); S.draft = draftPicks(S.draft); S.draft.rv = true; render(); }, sharerun: () => shareRun(), giftopen: () => { if (!offerDue()) return; S.sheet = {offer: offerNext(), pend: 1}; render(); }, // the gift opens first and waits for a Claim tap, like bounties and achievements
+  todaydaily: () => ACT.pdaily(), drftreroll: () => { if (!rrLeft() || !S.draft) return; S.rrN = S.rrAct === S.act ? (S.rrN || 1) + 1 : 1; S.rrAct = S.act; seeDraft(); S.draft = draftPicks(S.draft); S.draft.rv = true; newAt = performance.now(); render(); }, sharerun: () => shareRun(), giftopen: () => { if (!offerDue()) return; S.sheet = {offer: offerNext(), pend: 1}; render(); }, // the gift opens first and waits for a Claim tap, like bounties and achievements
   introskip: () => { if (!S.intro || S.intro.done) return; S.intro.done = true; render(); }, // a tap jumps to the end card
   introgo: () => { const id = S.intro && S.intro.id; if (!id) return; (META.met = META.met || {})[id] = 1; META.duoSel = id; save(); S = {screen: 'camp'};
     if (!(META.runs > 0) && !META.tut) { newRun(0, false, defLen(), []); return; } // first ever meeting: straight into the first run, the camp comes after
@@ -10228,7 +10230,7 @@ const ACT = {
   enote: d => { const [i, k] = d.i.split(':'), e = F().en[+i], x = e && foeNotes(e)[+k]; if (x) toast(x.t.replace(/<[^>]+>/g, '')); },
   etrtip: d => { const [k, v] = d.i.split(':'), n = Math.abs(+v), fm = k === 'holy' ? 'angel' : 'demon'; toast(+v > 0 ? `Weak to ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} extra damage to it.` : `Resists ${TYN(k)}. Your ${FN(fm)}'s hits do ${n} less damage to it.`); },
   drft: d => pickDraft(+d.i, '.menubtn', takeDraft), edrft: d => { if (pickDraft(+d.i, '.dpile', takeEDraft)) setTimeout(() => { const pl = $app.querySelector('.dpile'); if (pl && !REDUCED) pl.animate([{transform: 'scale(1.3)'}, {transform: 'none'}], {duration: 260, easing: 'ease-out'}); }, 600); }, drftskip: () => { seeDraft(); S.draft = null; afterLoot(); }, bpick: d => { if (bSel() !== d.i) { SEL.b = {of: S.boonPick, i: d.i}; const fy = $app.querySelector('.byes [data-i]'); if (fy) fy.dataset.i = d.i; return markSel('.boons', '.boonc', el => el.dataset.i === d.i); } SEL.b = null; rewardFx(d.i, '.boonbar'); takeBoon(d.i); }, boons: () => { S.sheet = 'boons'; render(); }, dflip: d => { const i = +d.i; (S.dFl = S.dFl || {})[i] = !S.dFl[i]; S.dSw = {i, t: Date.now()}; sfx('tap'); render(); }, bskip: () => { SEL.b = null; takeBoon(null); },
-  pickburn: d => { S.burnPick = +d.i; S.trade = null; render(); }, unpick: () => { S.burnPick = null; S.trade = null; render(); }, burn: () => burn(), htrade: () => hoodTrade(), htake: d => hoodTake(+d.i), chance: chance,
+  pickburn: d => { S.burnPick = +d.i; S.trade = null; render(); }, unpick: () => { S.burnPick = null; S.trade = null; newAt = performance.now(); render(); }, burn: () => burn(), htrade: () => hoodTrade(), htake: d => hoodTake(+d.i), chance: chance,
   altpick: d => altarDo(d.i), altseal: altarSeal,
   scalepick: d => { const p = P(), c = p.deck[+d.i]; if (!c || !S.scale) return; const n = faceOf(c.id, c.lv, S.face || 'angel').e.n; if (S.scale === 'cut') { p.deck.splice(+d.i, 1); S.msg = `The pan rises. ${n} is gone from this run.`; if (S.cut2) { S.cut2 = 0; S.msg = `${n} is cut away. One more.`; render(); return; } } else if (S.scale[0] === 'u') { const up = S.scale === 'up2' ? 2 : 1; if (up === 2) hurt(8); const k = runUp(c, up); S.msg = `Sparks fly. ${n} is now ${rkLabel(c.lv - 1)}.`; if (k) sharpFx(c, 'Tempered', k); } else { p.deck.push({id: c.id, u: ++uid, lv: c.lv}); p.maxHp -= 6; p.hp = Math.min(p.hp, p.maxHp); S.msg = `The pan sinks. A second ${n} joins your deck. 6 max life lost.`; } S.scale = null; render(); },
   scaleback: () => { S.scale = null; render(); },
@@ -10239,6 +10241,8 @@ const ACT = {
   altback: () => { const a = S.altar; if (!a) return; if (a.step === 'sac') S.altar = null; else if (a.step === 'up') { a.step = 'sac'; a.sac = null; } else { a.step = 'up'; a.up = null; } render(); },
 };
 let drag = null, noClickUntil = 0;
+// buttons that throw something away wait half a second on a new screen: they sit where the last screen's Take or Add was. Tapping on and on keeps them waiting
+let newAt = 0; const THROWS = ['drftskip', 'bskip', 'lootleave', 'next'];
 // does this card face need an enemy to land on? (single-target damage or curses)
 const aimed = e => !e.all && (e.dmg != null || e.blkdmg || e.xferAff || e.exp || e.leech || e.weak || e.mark || e.silence || e.vuln || e.judge || e.sinN || e.detonate || e.spread || e.freeze || e.healCurse || e.cHeal || (e.st || []).some(([id]) => STATUS[id] && STATUS[id].on !== 'self'));
 // targeted cards hit the nearest enemy under the finger (with a generous margin); the rest drop anywhere on the field
@@ -10355,6 +10359,7 @@ $app.addEventListener('click', ev => {
   if (S.arm != null || S.info) { const a = el && el.dataset.act; if (a === 'tgt' && S.arm != null && S.screen === 'fight') { const w = S.arm; F().tgt = +el.dataset.i; S.info = null; if (w === 'u') ACT.ult(); else ACT.spell({i: w}); return; } if (a !== 'spell' && a !== 'ult') { S.arm = null; S.info = null; if (!el) render(); } } // tapping an enemy while a spell or the ultimate is raised casts it at that enemy
   if (S.tip && !(el && el.dataset.act === 'tip')) { S.tip = null; if (!el) render(); }
   if (!el || el.disabled) return;
+  if (!FAST && THROWS.includes(el.dataset.act) && performance.now() < newAt + 500) { newAt = Math.max(newAt, performance.now() - 150); return; }
   if ((el.dataset.act === 'close' || el.dataset.act === 'duoX') && ev.target.closest('.sheet>div') && !ev.target.closest('button')) return;
   if (el.dataset.act !== 'confirmx' && el.dataset.ok !== '1' && CONFIRMS[el.dataset.act] && (confirmOn() || el.classList.contains('askfirst') || ['upg', 'restpick', 'shoppick'].includes(el.dataset.act)) && !busy) { const c = CONFIRMS[el.dataset.act](el.dataset);
     if (c) { sfx('tap'); S.confirm = Object.assign({a: el.dataset.act, i: el.dataset.i}, c); return render(); } }
