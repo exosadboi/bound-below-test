@@ -264,7 +264,7 @@ svg.ic{width:1em;height:1em;fill:currentColor;vertical-align:-.12em;flex:none}
 .drafts:not(.dealt) .cslot{animation:deal1 .42s cubic-bezier(.2,1.3,.4,1) calc(var(--dd,0s) - var(--el,0s)) backwards}
 .drafts .cslot:nth-child(2){--dd:.12s}.drafts .cslot:nth-child(3){--dd:.24s}.drafts .cslot:nth-child(4){--dd:.36s}
 @keyframes deal1{from{transform:translate(0,70vh) rotate(-14deg) scale(.6);opacity:0}60%{opacity:1}}
-.cstack{position:relative;isolation:isolate;align-self:stretch;padding:14px 0 0 12px;touch-action:pan-y} .drafts .cslot .cline{position:relative;z-index:2;margin-top:10px;min-height:3.75em} .drafts .cslot.sel .cback .acb{filter:none}
+.cstack{position:relative;isolation:isolate;align-self:stretch;padding:14px 0 0 12px;touch-action:pan-y} .drafts .cslot .cline{position:relative;z-index:2;margin-top:24px;min-height:3.75em} .drafts .cslot.sel .cback .acb{filter:none}
 .cstack .cback{position:absolute!important;left:0;top:0;width:calc(100% - 12px)!important;filter:brightness(.55) saturate(.7);z-index:0;transform:rotate(-6deg);transform-origin:0 100%}
 .cstack .cfront{position:relative;z-index:1;width:100%!important}
 .cstack.sw .cfront{animation:dswf .26s ease-out}.cstack.sw .cback{animation:dswb .26s ease-out}
@@ -311,7 +311,7 @@ svg.ic{width:1em;height:1em;fill:currentColor;vertical-align:-.12em;flex:none}
 @keyframes fog{to{transform:translateX(6px)}}
 .d-seep{animation:seep 2.4s ease-in-out infinite;animation-delay:var(--now,0s)}
 @keyframes seep{50%{opacity:.45}}
-.door.coach-hl .d-art{outline:2px solid var(--ember);outline-offset:3px;border-radius:50% 50% 0 0/30% 30% 0 0}
+#app .door.coach-hl{outline:0;animation:none} #app .door.coach-hl .d-art{filter:drop-shadow(0 0 1px var(--ember)) drop-shadow(0 0 7px var(--ember))!important} /* one glow round the stone, not a box and an arch */
 .big{border:1px solid var(--line);border-radius:5px;background:var(--panel);display:grid;grid-template-columns:1fr 1fr;text-align:center;width:100%}
 .big>div{padding:8px 6px;display:flex;flex-direction:column;gap:3px;align-items:center;font-size:13px}
 .big>div+div{border-left:1px solid var(--line)}
@@ -1746,7 +1746,7 @@ html,body{overscroll-behavior:none}
 .spoils2{gap:6px} .spoils2 h2{margin:2px 0 0;font-size:40px}
 .schest{position:relative;align-self:center;display:grid;place-items:center;width:150px;height:130px;margin-top:4px}
 .schest img{position:relative;z-index:2;width:124px;image-rendering:pixelated;filter:drop-shadow(0 0 14px rgba(var(--cc),.65))}
-.schest .cglow{position:absolute;z-index:1;inset:20% -10% -6%;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--cc),.7),rgba(var(--cc),0));animation:chglow 1.4s ease-in-out infinite alternate}
+.schest .cglow{position:absolute;z-index:1;inset:20% -10% -6%;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--cc),.7),rgba(var(--cc),0));animation:schglow 1.4s ease-in-out infinite alternate} @keyframes schglow{to{opacity:.55;transform:scale(.9)}} /* its own: chglow also shifts left by half, for the fight chest */
 .schest .crays{position:absolute;z-index:0;left:50%;top:55%;width:520px;max-width:none;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(var(--cc),.2) 0 6deg,transparent 6deg 20deg);
   -webkit-mask-image:radial-gradient(closest-side,#000 15%,transparent 37%);mask-image:radial-gradient(closest-side,#000 15%,transparent 37%);animation:chrays 18s linear infinite;pointer-events:none}
 .intro .schest img{animation:schpop .5s cubic-bezier(.2,1.6,.4,1) backwards}
@@ -3040,7 +3040,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
    LOOKS      COSMETICS lists every skin and card frame; SKINS says how a skin looks and where painted art goes. Both show in the Wardrobe.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.223-test'; // bump for every build you send to testers
+const VERSION = '0.224-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -3732,7 +3732,7 @@ function takeBoon(id) { if (id) gainBoon(id);
   if (then === 'doors') { S.screen = 'doors'; render(); } else if (then === 'event') { S.screen = 'chance'; S.msg = id ? BOONS.find(b => b.id === id).n + ' is yours for this run.' : 'You leave it be.'; render(); } else afterLoot(); }
 /* ---------- the card draft: after an elite, the Gatekeeper or a boss, add one of three cards to this run's deck (a copy if you own it) ---------- */
 const DRAFT_RAR = ['common', 'rare']; // epics and legendaries only ever come from chests
-function draftPicks() { const DR = S.lastKind && S.lastKind !== 'fight' ? DRAFT_RAR.concat('epic') : DRAFT_RAR, pool = poolIds().filter(id => DR.includes(baseRar(id))), owned = pool.length >= 3 ? pool : Object.keys(DUO().coll).filter(id => DR.includes(baseRar(id))), /* drafts offer owned cards not already in this run */ fresh = DUO_DEF().pool.filter(id => !DUO().coll[id] && DR.includes(baseRar(id))), out = []; /* hard fights can offer epics */
+function draftPicks(not = []) { const DR = S.lastKind && S.lastKind !== 'fight' ? DRAFT_RAR.concat('epic') : DRAFT_RAR, pool = poolIds().filter(id => DR.includes(baseRar(id)) && !not.includes(id)), owned = pool.length >= 3 ? pool : Object.keys(DUO().coll).filter(id => DR.includes(baseRar(id))), /* drafts offer owned cards not already in this run */ fresh = DUO_DEF().pool.filter(id => !DUO().coll[id] && !not.includes(id) && DR.includes(baseRar(id))), out = []; /* hard fights can offer epics */
   const N = 3 - (fate('lean') ? 1 : 0); for (let k = 0; k < N && out.length < N; k++) { const src = fresh.length && Math.random() < (S.lastKind === 'fight' ? .5 : .2) ? fresh : owned; const c = shuffle(src.filter(id => !out.includes(id)))[0]; if (c) out.push(c); }
   const pt = S.daily ? [] : [baseKey()], fits = id => cardTags(id).some(t => pt.includes(t)); /* the base deck's build */
   if (pt.length) { const more = shuffle(owned.concat(fresh).filter(id => fits(id) && !out.includes(id))); /* v0.196: two of three grow the base deck's build, like the run-start draft */
@@ -5012,7 +5012,9 @@ function usePot(i) {
 function strike(v, pierce, by) { const p0 = P(), h0 = p0.hp;
   if (boon('veil') && S.f && !S.f.veil && v - (pierce ? 0 : Math.min(p0.blk, v)) >= 10) { v -= 7; S.f.veil = 1; log("The Mourner's Veil takes 7 off the blow."); }
   strike0(v, pierce, by); if (boon('woundtithe') && S.f) p0.wtM = (p0.wtM || 0) + Math.max(0, h0 - p0.hp); }
-function strike0(v, pierce, by) { if (boon('tr_thorns') && v > 0) v = Math.max(0, v - 2); const p = P(), a = pierce ? 0 : by && by.id === 'archon' && p.switched ? Math.min(Math.floor(p.blk / 2), v) : Math.min(p.blk, v), h0 = p.hp; if (by && by.id === 'furnace' && v > 0 && a >= v) addSt(p, 'burn', 3, 2); p.blk -= a; if (v - a > 0) S.hurt = {why: by ? by.n + (by.next && by.next.sig ? "'s " + by.next.sig : '') : 'a blow', v: v - a, pierce: !!pierce, sig: !!(by && by.next && by.next.sig), by: by && by.id};
+// how much of a hit your block takes
+const soak = (v, blk, pierce, by) => pierce ? 0 : Math.min(by && by.id === 'archon' && P().switched ? Math.floor(blk / 2) : blk, v);
+function strike0(v, pierce, by) { if (boon('tr_thorns') && v > 0) v = Math.max(0, v - 2); const p = P(), a = soak(v, p.blk, pierce, by), h0 = p.hp; if (by && by.id === 'furnace' && v > 0 && a >= v) addSt(p, 'burn', 3, 2); p.blk -= a; if (v - a > 0) S.hurt = {why: by ? by.n + (by.next && by.next.sig ? "'s " + by.next.sig : '') : 'a blow', v: v - a, pierce: !!pierce, sig: !!(by && by.next && by.next.sig), by: by && by.id};
   if (by && a >= 1 && 0 && by.hp > 0) { const r = a; by.hp = Math.max(0, by.hp - r); fxe('hit', {t: by, d: r, col: 'angel', dead: by.hp <= 0}); if (by.hp <= 0) by.dying = true; log('Retribution: ' + r + ' back.'); } p.hp = Math.max(0, p.hp - woundCap(v - a)); if (p.hp < h0 && S.f) { S.f.hurt = 1; p.lostT = (p.lostT || 0) + h0 - p.hp; /* Toll counts enemy hits too */ p.hurtAcc = (p.hurtAcc || 0) + (h0 - p.hp); while (p.hurtAcc >= 5) { p.hurtAcc -= 5; charge(1); } } p.fx = '-' + v; nineLives(); S.lastStrike = Math.max(0, h0 - p.hp);
   { const late = S.f && S.f.eTurn && !FAST, snd = k => late ? setTimeout(() => sfx(k), 180) : sfx(k); // enemy turn: the sound lands with the lunge, not before it
   if (v - a > 0) { snd(v - a >= 12 ? 'big' : 'hurt'); if (v - a >= 12) S.shake = true; } else snd('block'); }
@@ -5021,6 +5023,12 @@ const FX_LINE = {rally:'roars and swells with power', smother:'smothers you in a
 // what an enemy's move will deal (or guard) right now; the intent shows the same number
 function foeVal(e, m, fm) { m = m || e.next; return Math.round(((m.vf ? m.vf[fm || P().form] : m.v || 0) + (m.k !== 'blk' ? e.str + stV(e, 'might') : 0) + (hz(3) && m.k !== 'blk' && m.v ? (hz(18) ? 4 : 2) : 0) + (hz(1) && m.k !== 'blk' && m.v ? 1 : 0) + (m.k !== 'blk' && m.v ? bX('edmg') : 0)) * (m.k === 'blk' ? (stOn(e, 'frail') ? .75 : 1) : TUNE.dmg * (HEATD() ? EMB_DMG * (1 - .02 * Math.min(9, S.heat || 0)) : FAL_DMG) * heatDmg() * (e.dm || 1) * (mut('glass') ? 1.4 : 1) * (boon('lonely') && S.f && alive().length >= 3 ? 1.3 : 1) * (stOn(e, 'weak') ? .75 : 1) * (stOn(e, 'chill') ? .75 - .03 * 0 : 1))); }
 const foeHits = m => ['atk', 'big', 'brk'].includes(m.k) || false;
+// life the enemies' next hits will really take, one after another, as strike() does it: some ignore block, break it or halve it
+function netHit() { let blk = P().blk, lost = 0, up = 0, veil = boon('veil') && !S.f.veil;
+  alive().forEach(e => { const m = e.next; if (e.frozen || e.stag || !m) return; if (m.k === 'cast' && m.fx === 'str' && !e.sil) up += 2; /* a chant lifts everyone after it */ if (!foeHits(m)) return; e.str += up; let v = foeVal(e); e.str -= up; const brk = m.k === 'brk', pr = !brk && m.pierce; if (brk) blk = 0;
+    if (veil && v - (pr ? 0 : Math.min(blk, v)) >= 10) { v -= 7; veil = false; } if (boon('tr_thorns') && v > 0) v = Math.max(0, v - 2); const a = soak(v, blk, pr, brk ? null : e); blk -= a; lost += v - a; }); return lost; }
+// a hit nobody can show yet: a called ally attacks the turn it lands, a Swift enemy picks its second move after its first, and a forced switch changes what follows
+const hiddenHit = () => alive().some(e => !e.frozen && !e.stag && e.next && (e.next.k === 'cast' && !e.sil && (e.next.fx === 'twist' || e.next.fx === 'summon' && alive().length < 3) || e.p2on && FOES[e.id].p2.tug && (e.tugN || 0) + 1 >= FOES[e.id].p2.tug || F().turn === 1 && e.aff && e.aff.swift));
 function incoming() { return alive().reduce((a, e) => a + (e.frozen || e.stag || !e.next || !foeHits(e.next) ? 0 : foeVal(e)), 0); } // a staggered enemy loses its turn, so it threatens nothing
 function enemyAct(e, again) {
   S.lastFoe = e.id; if (!again) stTick(e, false);
@@ -6017,7 +6025,7 @@ const bar = (v, max, cls, txt, key) => { const w = Math.max(0, Math.min(100, 100
 // what will hurt you on its own before your next turn: the Demon's bleed plus your own Burn, Poison and a Doom about to land. Red when it, with the hits on their way, would kill you
 function foreChip(p) { const st = p.st || {}, parts = [], bl = !HEATD() && p.form === 'demon' && !F().bound ? Math.floor((p.stack + 1) * 1) : 0;
   if (bl) parts.push(['bleed', bl]); if (st.burn && st.burn.v > 0) parts.push(['Burn', st.burn.v]); if (st.poison && st.poison.v > 0) parts.push(['Poison', st.poison.v]); if (st.doom && st.doom.v > 0 && (st.doom.t || 0) <= 1) parts.push(['Doom', st.doom.v]);
-  if (!parts.length) return ''; const tot = parts.reduce((a, x) => a + x[1], 0), inc = S.f && S.f.eTurn ? 0 : Math.max(0, incoming() - p.blk), lethal = tot + inc >= p.hp;
+  if (!parts.length) return ''; const tot = parts.reduce((a, x) => a + x[1], 0), inc = S.f && S.f.eTurn ? 0 : netHit(), lethal = tot + inc >= p.hp;
   TIPS.fore = (lethal ? '<b>This could kill you.</b> ' : '') + 'Before your next turn: ' + parts.map(([k, v]) => (k === 'bleed' ? 'the Demon bleeds ' : k + ' ') + v).join(', ') + (bl ? '. Switch to stop the bleed.' : '.');
   const top = parts.slice().sort((a, b) => b[1] - a[1])[0][0], tic = top === 'bleed' ? '' : pxi('st-' + top.toLowerCase(), 'fic'); /* v0.199: the chip shows what is taking the life */
   return tipBtn('fore', `<span class="bleedc${lethal ? ' lethal' : ''}">${tic}−${tot}</span>`); }
@@ -6069,7 +6077,7 @@ const MODE_T = {fallen: {bound: '<b>One Body</b>: spending one meter fills the o
     unA: '<b>Unbound Ember</b>: Heat caps at 15 and never cools. Overheat deals 2 more and doesn\'t hurt you. Rime loses its +2 block.',
     unD: '<b>Unbound Rime</b>: Chill never fades, 4 Chill freezes, Rime deals +4 vs Chilled. No Heat.'}};
 const blkKeep = () => { const p = P(); if (!p) return ''; if (p.keepBlk) return 'All of it stays next turn.'; const v = Math.max(10 * Math.min(10, 0 + 0), boon('bastion') ? 50 : 0, compOn('tortoise') ? shellPct() : 0); return v ? (v === 50 ? 'Half' : v + '%') + ' stays next turn.' : 'Resets each turn.'; };
-const tipTxt = k => k === 'ten' ? (p => p.tenR ? `<b>Release</b>: your next ${p.tenR2 ? 'two attacks, blocks or heals' : 'attack, block or heal'} this turn ${p.tenR2 ? 'get' : 'gets'} +${p.tenR * (p.ampR ? 2 : 1)}${p.tenR2 ? ' each' : ''}.` : `<b>Tension ${p.ten || 0}/${tenMax()}</b>: cards add links. After a switch, your next attack, block or heal gets +1 a link.`)(P()) : k === 'block' ? TIPS.block.replace('Resets each turn.', blkKeep()) : k === 'heat_angel' && S.p ? TIPS[k].replace('At 10 Heat', 'At ' + heatMax() + ' Heat') : k === 'heat_demon' && S.p && bd('bankcoals') ? TIPS[k].replace(' Cools 1 Heat a turn.', '') : TIPS[k];
+const tipTxt = k => k === 'ten' ? (p => p.tenR ? `<b>Release</b>: your next ${p.tenR2 ? 'two attacks, blocks or heals' : 'attack, block or heal'} this turn ${p.tenR2 ? 'get' : 'gets'} +${p.tenR * (p.ampR ? 2 : 1)}${p.tenR2 ? ' each' : ''}.` : `<b>Tension ${p.ten || 0}/${tenMax()}</b>: cards add links. After a switch, your next attack, block or heal gets +1 a link.`)(P()) : k === 'block' ? TIPS.block.replace('Resets each turn.', blkKeep()) + (S.f && hiddenHit() ? ' <b>+</b> or <b>?</b>: more may land than shown.' : '') : k === 'heat_angel' && S.p ? TIPS[k].replace('At 10 Heat', 'At ' + heatMax() + ' Heat') : k === 'heat_demon' && S.p && bd('bankcoals') ? TIPS[k].replace(' Cools 1 Heat a turn.', '') : TIPS[k];
 const tipBtn = (k, inner, cls) => `<button class="tipb ${cls || ''}${S.tip === k ? ' on' : ''}" data-act="tip" data-i="${k}" aria-label="What is this?">${inner}</button>`;
 function formPerks(p) {
   const ang = p.form === 'angel', chip = (cls, v, icon) => `<span class="${cls}">${v}${pxi(icon)}</span>`, wrap = (k, up, dn) => tipBtn(k, `<span class="perks">${up}${dn ? '<i></i>' + dn : ''}</span>`);
@@ -6110,7 +6118,7 @@ function vFight() {
     const wasHit = !!e.fx; e.fx = null;
     const ac = dying ? ' dying' : act === 'atk' || act === 'big' || act === 'brk' ? ' act-atk' : act ? ' act-cast' : wasHit && (!blowLag() || FAST) ? ' hit' : ''; // a card's flinch comes later, with its blow
     const play = foePlay(e, ac === ' act-atk'), at = spotOf(e, i, f), edge = at[0] > 76 ? ' er' : at[0] < 30 ? ' el' : '';
-    return `<button class="en ${i === f.tgt && !dying ? 'tgt' : ''}${play ? play.cls : ac}${edge}" data-act="tgt" data-i="${i}" data-hold="en:${i}" style="${play ? `--fl:${-play.el}ms;` : ''}${dying ? `--hl:${Math.round(DIES.get(e) - now)}ms;` : ''}left:${at[0]}%;top:${at[1]}%;z-index:${i === f.tgt && !dying ? 79 : Math.min(78, Math.round(at[1]))}"><span class="intent i-${e.next.k}${e.next.sig && e.next.k !== 'charge' ? ' bsig' : ''}${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? ' isil' : ''}" data-act="pick" data-i="en:${i}" role="button" title="${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? 'Silenced: this does nothing' : it[1]}">${sideOf(e) ? `<i class="vmark v-${HEATD() ? 'h' : ''}${sideOf(e)}${veiled(e) || (e.brk && e.brk.f && P().form !== e.brk.f) ? ' off' : ''}">${pxi(formIc(sideOf(e)))}</i>` : ''}${ic(it[0])}${iv !== '' ? `<b class="iv">${iv}</b>` : ''}<span class="itx">${e.frozen ? pxi('st-frozen') : e.next.vf && !e.stag ? pxi(formIc(vfBad(e.next))) : e.next.sig ? e.next.sig + (e.brk && e.next.k !== 'charge' ? ` ${e.brk.got}/${e.brk.need}` : '') : e.next.st && !e.stag ? (it[0] === 'st-' + e.next.st[0] ? '' : PIC['st-' + e.next.st[0]] ? pxi('st-' + e.next.st[0]) : STATUS[e.next.st[0]].n) : ''}</span></span>
+    return `<button class="en ${i === f.tgt && !dying ? 'tgt' : ''}${play ? play.cls : ac}${edge}" data-act="tgt" data-i="${i}" data-hold="en:${i}" style="${play ? `--fl:${-play.el}ms;` : ''}${dying ? `--hl:${Math.round(DIES.get(e) - now)}ms;` : ''}left:${at[0]}%;top:${at[1]}%;z-index:${i === f.tgt && !dying ? 79 : Math.min(78, Math.round(at[1]))}"><span class="intent i-${e.next.k}${e.next.sig && e.next.k !== 'charge' ? ' bsig' : ''}${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? ' isil' : ''}" data-act="pick" data-i="en:${i}" role="button" title="${e.sil && !['atk', 'big', 'brk', 'charge'].includes(e.next.k) ? 'Silenced: this does nothing' : it[1]}">${sideOf(e) ? `<i class="vmark v-${HEATD() ? 'h' : ''}${sideOf(e)}${veiled(e) || (e.brk && e.brk.f && P().form !== e.brk.f) ? ' off' : ''}">${pxi(formIc(sideOf(e)))}</i>` : ''}${ic(it[0])}${iv !== '' ? `<b class="iv">${iv}</b>` : ''}<span class="itx">${e.next.pierce && !e.next.sig && !e.frozen && !e.stag ? pxi('crit') : '' /* ignores block: the same mark as a card with Pierce */}${e.frozen ? pxi('st-frozen') : e.next.vf && !e.stag ? pxi(formIc(vfBad(e.next))) : e.next.sig ? e.next.sig + (e.brk && e.next.k !== 'charge' ? ` ${e.brk.got}/${e.brk.need}` : '') : e.next.st && !e.stag ? (it[0] === 'st-' + e.next.st[0] ? '' : PIC['st-' + e.next.st[0]] ? pxi('st-' + e.next.st[0]) : STATUS[e.next.st[0]].n) : ''}</span></span>
       ${play ? foeArt(e.id, e.ward || e.form).replace(/<\/span>$/, play.im + '</span>') : foeArt(e.id, e.ward || e.form)}<span class="elab"><span class="erow">${traitChips(e)}${noteChips(e, i)}<span class="etrs">${Object.entries(e.tr || {}).map(([k, v]) => `<i class="etr ${k} ${v > 0 ? 'wk' : 'rs'}" data-act="etrtip" data-i="${k}:${v}" role="button" aria-label="${v > 0 ? 'Weak to' : 'Resists'} ${TYN(k)}">${pxi(v > 0 ? 'st-expose' : 'shield', 'trs')}${PIC[k] ? pxi(trK(k)) : ''}</i>`).join('')}</span>${pvBar(e, i, f)}</span><span class="tags">${tags}</span></span></button>`; }).join('');
   const tags = Object.keys(p.st || {}).map(id => stBadge(p, id, p.st[id].f && p.st[id].f !== p.form)).join('') + (p.em ? ['holy', 'shadow'].filter(k => p.em[k]).map(k => badge('emp' + k, 'rage', '+50%', p.em[k], 'good ' + k)).join('') : '') + (p.nextFree ? badge('nextfree', 'cards', '0', 0, 'good ' + (p.nextFree === 'angel' ? 'holy' : 'shadow')) : '') + (p.free ? badge('freesw', 'st-free', '', 0, 'good') : '') + (p.furyT ? badge('fury', 'rage', '+3', p.furyT, 'good') : '') + (p.haloT ? badge('halo', 'st-manaup', '+' + (p.haloV || 2), p.haloT, 'good mn') : '') + (p.blessT ? badge('bless', 'st-bless', p.blessV, p.blessT, 'good') : '') + (S.f ? pendTags(p) : '');
   const fx = p.fx; p.fx = null;
@@ -6159,7 +6167,7 @@ function vFight() {
       <div class="stl">${ult}<div class="spdots">${sp}</div></div>${stageHero(fm, morph, fx)}${stageComp(fm)}</div>
     <div class="hudrow">
       <div class="fvial l">${vial('hp', p.hp, p.maxHp, p.hp, 'php', 'Life')}${foreChip(p)}</div>
-      ${(() => { const inc = S.f && S.f.eTurn ? 0 : incoming(), net = Math.max(0, inc - p.blk); return tipBtn('block', `<span class="sico blk">${ic('shield')}<b>${p.blk}</b>${inc ? `<em class="inc${net ? '' : ' safe'}">${net ? '−' + net : '✓'}</em>` : ''}</span>`); })()}${sw}${epips}
+      ${(() => { const inc = S.f && S.f.eTurn ? 0 : incoming(), net = inc ? netHit() : 0, more = !(S.f && S.f.eTurn) && hiddenHit(); return tipBtn('block', `<span class="sico blk">${ic('shield')}<b>${p.blk}</b>${inc || more ? `<em class="inc${net || more ? '' : ' safe'}">${net ? '−' + net + (more ? '+' : '') : more ? '?' : '✓'}</em>` : ''}</span>`); })()}${sw}${epips}
       <div class="fvial r">${vial('mn', p.mana, p.maxMana, p.mana, 'pmn', 'Mana')}</div>
       ${(p.chain || 0) >= 2 ? `<button class="chainb c${Math.min(5, p.chain)}" data-act="tip" data-i="chain" aria-label="Streak: next card +${Math.min(2, p.chain - 1)} damage"><b>×${p.chain}</b></button>` : ''}${S.tip ? `<div class="tip${S.tip === 'ten' ? ' t-ten' : ''}">${tipTxt(S.tip)}</div>` : ''}${spPop}</div>
     <div class="perkrow">${S.info && !coach() ? `<div class="finfo">${S.info}</div>` : ''}${tags ? `<span class="btags ptags">${tags}</span>` : ''}${heat}</div>
@@ -6581,7 +6589,8 @@ function traitIcons(e) { const t = Object.entries(e.tr || {}).map(([k, v]) => `<
 const P2_HOW = {boss: 'Only the form it is weak to can hurt it.', tyrant: 'A shell blocks one form, then the other.',
   starfall: 'Drains mana. Spend it fast.', plague: 'Kill the rats first.',
   hollow: 'Break or Pierce the bone.'};
-const P2_PRE = id => 'At half life: ' + P2_HOW[id][0].toLowerCase() + P2_HOW[id].slice(1);
+const P2_SAY = {gravewarden: 'Husks rise. He switches your form every 3 turns.', ashchoir: 'It hits harder and burns you every turn.', drowned: 'He poisons you every turn and switches your form every 3.', abbess: 'She gains block and Thorns.', voidmother: 'She hits harder and drains 1 mana a turn.'}; // the rest: said before the fight and in the hold sheet, no icon in the fight
+const P2_PRE = id => { const t = P2_HOW[id] || P2_SAY[id]; return t ? 'At half life: ' + t[0].toLowerCase() + t.slice(1) : ''; };
 function trK(k) { return typeof HEATD === 'function' && HEATD() ? (k === 'holy' ? 'st-burn' : k === 'shadow' ? 'st-chill' : k) : k; } // weakness chips show fire and frost for Ember & Rime
 // an enemy's special rules: icon, colour class and one short line each. Text in the hold sheet, tappable icons on the fight plate
 function foeNotes(e) { const n = [], c = f => formIc(f) === 'holy' || formIc(f) === 'heat' ? 'holy' : 'shadow';
@@ -6596,7 +6605,7 @@ function foeNotes(e) { const n = [], c = f => formIc(f) === 'holy' || formIc(f) 
   if (e.mirror) { const m = e.mform === 'angel' ? 'holy' : 'shadow'; n.push({ic: 'st-ward', c: m, t: `Mirrors you: halves ${TYN(m)}`}); }
   if (e.mark) n.push({ic: 'st-expose', c: 'holy', v: '+' + e.mark, t: `Marked +${e.mark}`});
   if (e.boss) { const w = e.form === 'light' ? 'demon' : 'angel', k = 2 - e.bt % 2; n.push({ic: w === 'angel' ? 'holy' : 'shadow', c: c(w), v: '▲' + k, t: `Weak to the ${FN(w)} · ${k} turn${k > 1 ? 's' : ''}`}); }
-  if (P2_HOW[e.id]) n.push(e.p2on ? {ic: 'star', c: 'p2how', t: P2_HOW[e.id]} : {c: 'p2how', side: 1, t: P2_PRE(e.id)}); // before phase two it is only in the hold sheet
+  if (e.p2on ? P2_HOW[e.id] : P2_PRE(e.id)) n.push(e.p2on ? {ic: 'star', c: 'p2how', t: P2_HOW[e.id]} : {c: 'p2how', side: 1, t: P2_PRE(e.id)}); // before phase two it is only in the hold sheet
   return n; }
 // the fight plate: one small icon per rule (the side marks already sit on the intent); tap one to read it
 const noteChips = (e, i) => foeNotes(e).map((x, k) => x.side ? '' : `<i class="enc ${x.c}" data-act="enote" data-i="${i}:${k}" role="button" aria-label="${x.t.replace(/<[^>]+>/g, '')}">${pxi(x.ic)}${x.v != null ? `<b>${x.v}</b>` : ''}</i>`).join('');
@@ -6906,7 +6915,7 @@ function holdInfo(k) { const [kind, n] = k.split(':'), i = +n;
     if (dk === 'elite') o.push('A hard fight. An elite omen waits behind it: a power only elites give');
     if (dk === 'elite' && (S.eliteSkip || 0) === 1 && S.hunted !== S.act) o.push('<span class="bad">Skip another elite and the boss hunts you</span>');
     if (dk === 'bound') o.push(`Only the ${FN(S.doorBound)} may fight here`);
-    if (dk === 'boss' && P2_HOW[S.bossId]) o.push(`<span class="bad">${P2_PRE(S.bossId)}</span>`);
+    if (dk === 'boss' && P2_PRE(S.bossId)) o.push(`<span class="bad">${P2_PRE(S.bossId)}</span>`);
     const bn = S.doorRew && DOOR_BON[S.doorRew[i]]; if (bn) o.push(`Chest: ${bn[1]}`);
     if (!o.length) o.push(doorHint(dk, i));
     return `<h3>${head}</h3>${o.map(x => `<p>${x}</p>`).join('')}`; }
@@ -6995,7 +7004,7 @@ function vLoot() {
   const head = fromChest ? `<div class="schest" style="--cc:${RRGB[top]}"><span class="crays"></span><span class="cglow"></span><img src="${ch.url}" alt=""></div>` : vista('chest', (intro ? 'pop' : '') + ' small');
   const rew = [S.lastGold ? `${coin()}<b>+${S.lastGold}</b> gold` : '', S.lastXp ? `<b>+${S.lastXp}</b> exp` : '', copiesLine().replace(/^\+\d+/, '<b>$&</b>')].filter(Boolean).map(x => `<span>${x}</span>`).join('');
   return `${topBar()}<div class="screen center spoils2${intro ? ' intro' : ''}">${head}<h2>${S.lootBoss ? 'The boss\'s hoard' : S.lootTitle || 'Spoils'}</h2>
-    <div class="srew">${rew}</div><p class="lootsub">${S.bountyNote ? '<span class="lucky">Bounty complete</span> · ' : ''}${(S.lootTakes || 1) > 1 && L.length > 1 ? (S.lootTakes >= L.length ? 'Both are yours' : `Take ${S.lootTakes} of ${L.length}`) : L.length > 1 ? `Take one of ${L.length}` : 'Yours to take'}</p><i class="pg-split"></i>
+    <div class="srew">${rew}</div><p class="lootsub">${S.bountyNote ? `<span class="lucky" style="display:block;line-height:1.45;margin-bottom:6px">Bounty done${typeof S.bountyNote === 'string' ? ': ' + S.bountyNote : ''}</span>` : ''}${(S.lootTakes || 1) > 1 && L.length > 1 ? (S.lootTakes >= L.length ? 'Both are yours' : `Take ${S.lootTakes} of ${L.length}`) : L.length > 1 ? `Take one of ${L.length}` : 'Yours to take'}</p><i class="pg-split"></i>
     <div class="rws${L.length === 1 ? ' one' : ''}${chosen && (S.lootTakes || 1) === 1 ? ' has-sel' : ''}">${cards}</div>
     ${sfoot(`<div class="row eacts lno"><button class="btn" data-act="lootleave">Skip</button></div><div class="row eacts lyes"><button class="btn" data-act="lootleave">Skip</button><button class="btn pri" data-act="ltake" data-i="${sel || 0}">Take</button></div>`)}</div>`;
 }
@@ -7076,7 +7085,7 @@ function bounties() { const day = dayKey(); if (!META.bounty || META.bounty.day 
   return META.bounty.list; }
 // progress: add n (or, for "max" bounties, keep the best value)
 function bounty(id, n = 1) { if (FAST && !window.SIMB || S && S.practice) return; const L = bounties(); L.forEach(b => { if (b.id !== id) return; const B = BOUNTIES.find(x => x.id === id); if (b.p >= B.g) return;
-  b.p = B.max ? Math.max(b.p, n) : b.p + n; if (b.p >= B.g) { b.p = B.g; S.bountyDone = (S.bountyDone || []).concat(B.n(B.g)); S.bountyNote = 1; } }); }
+  b.p = B.max ? Math.max(b.p, n) : b.p + n; if (b.p >= B.g) { b.p = B.g; S.bountyDone = (S.bountyDone || []).concat(B.n(B.g)); S.bountyNote = (typeof S.bountyNote === 'string' ? S.bountyNote + ', ' : '') + B.n(B.g); } }); }
 const bountyUnclaimed = () => bounties().filter(b => { const B = BOUNTIES.find(x => x.id === b.id); return b.p >= B.g && !b.c; });
 // vengeance: whatever killed you is marked; next run you hit it harder and it pays souls
 const VENG = () => META.veng && FOES[META.veng.id] ? META.veng : null;
@@ -8896,6 +8905,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.224', d: '30 Dec', n: ['The number by your block now counts hits that ignore, break or halve block. A tick means safe', 'Holding the last door tells you what every boss does at half life', 'A reroll never offers the same cards again', 'Spoils names the bounty you finished', 'Card offers are easier to read, and the light sits behind the Spoils chest']},
   {v: '0.223', d: '30 Dec', n: ['Cards that cost life now show it beside their energy cost', 'Clearer icons for Weak, Sin, Hex, Shadow and Silence', 'An enemy about to break your block shows a cracked shield', 'Hints no longer cover the switch charges']},
   {v: '0.222', d: '30 Dec', n: ['Fixed: the heroes no longer blink out for an instant while standing', 'Fixed: the scene no longer jumps when you open a chest, and a chest never drops twice', 'Stained Glass shields and pillars now stand behind the figures instead of hiding them', 'The three switch charges no longer sit under the mana cost']},
   {v: '0.221', d: '30 Dec', n: ['Seven events have new pictures that match their stories, from the Wounded Angel to the Grave Angel', 'Broken Wall, Unbind, Reckoning and Slander have brighter Demon pictures', 'Coffer, Grimshell, the Fledgling and Morrow are redrawn for fights, so you can tell what they are', 'Unbind now uses one of your three switches a turn. With none left, it can\'t be played']},
@@ -10093,7 +10103,7 @@ const ACT = {
   achall: () => { let n = 0; achUnclaimed().forEach(a => { n += claimAch(a.id); }); if (n) { sfx('chime'); buzz([20, 30, 40]); save(); render(); } },
   unpack: d => { const k = META.stash[+d.i]; if (!k) return; META.stash.splice(+d.i, 1); META.souls = (META.souls || 0) + unpackVal(k); sfx('coin'); save(); render(); },
   bclaim: d => { const b = bounties().find(x => x.id === d.i), B = BOUNTIES.find(x => x.id === d.i); if (!b || b.c || b.p < B.g) return; b.c = 1; META.souls = (META.souls || 0) + B.sl; toast(`Bounty claimed · +${soul()}${B.sl}`, 'buy'); sfx('coin'); buzz(20); save(); render(); },
-  todaydaily: () => ACT.pdaily(), drftreroll: () => { if (!rrLeft() || !S.draft) return; S.rrN = S.rrAct === S.act ? (S.rrN || 1) + 1 : 1; S.rrAct = S.act; seeDraft(); S.draft = draftPicks(); S.draft.rv = true; render(); }, sharerun: () => shareRun(), giftopen: () => { if (!offerDue()) return; S.sheet = {offer: offerNext(), pend: 1}; render(); }, // the gift opens first and waits for a Claim tap, like bounties and achievements
+  todaydaily: () => ACT.pdaily(), drftreroll: () => { if (!rrLeft() || !S.draft) return; S.rrN = S.rrAct === S.act ? (S.rrN || 1) + 1 : 1; S.rrAct = S.act; seeDraft(); S.draft = draftPicks(S.draft); S.draft.rv = true; render(); }, sharerun: () => shareRun(), giftopen: () => { if (!offerDue()) return; S.sheet = {offer: offerNext(), pend: 1}; render(); }, // the gift opens first and waits for a Claim tap, like bounties and achievements
   introskip: () => { if (!S.intro || S.intro.done) return; S.intro.done = true; render(); }, // a tap jumps to the end card
   introgo: () => { const id = S.intro && S.intro.id; if (!id) return; (META.met = META.met || {})[id] = 1; META.duoSel = id; save(); S = {screen: 'camp'};
     if (!(META.runs > 0) && !META.tut) { newRun(0, false, defLen(), []); return; } // first ever meeting: straight into the first run, the camp comes after
