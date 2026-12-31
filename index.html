@@ -2419,15 +2419,20 @@ body.calm #fx{z-index:0} /* dust drifts behind the text, not over it */
 /* 8-frame hero idle (HERO_ANIM): every frame cycles visibility for 1/8 of the loop; frame i shows from i*.2s. The stage keeps its bob/float on every frame */
 .fa8{visibility:hidden;animation:hf8 calc(var(--fs,.2s) * 8) steps(1) infinite;animation-delay:calc(var(--now,0s) - (8 - var(--fi,0)) * var(--fs,.2s))} .fx8{position:absolute;left:0;top:0;margin:0!important} /* 1/8 of the loop is 12.5%. The extra 1.1% (one screen refresh) overlaps the next frame: meeting edge to edge, iPhone rounding sometimes showed no body at all */ @keyframes hf8{0%{visibility:visible}13.6%{visibility:hidden}100%{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.fa8:not(.fx8){visibility:visible}} /* with Reduce Motion on, nothing plays: show the first standing frame, or there's no body at all */
-#app .hero2.hanim .fig.fa8{animation-name:h2bob,hf8;animation-duration:3.2s,1.6s;animation-timing-function:ease-in-out,steps(1);animation-iteration-count:infinite;animation-delay:var(--now,0s),calc(var(--now,0s) - (8 - var(--fi,0)) * .2s)} #app .hero2.hanim.angel .fig.fa8{animation-name:h2float,hf8;animation-duration:3.6s,1.6s} #app .hero2.hanim.morph .fig.fa8{animation-name:h2morph,hf8;animation-duration:.5s,1.6s;animation-iteration-count:1,infinite}
+#app .hero2.hanim .fig.fa8{animation:hf8 1.6s steps(1) infinite;animation-delay:calc(var(--now,0s) - (8 - var(--fi,0)) * .2s)}
 #app .hudfig>img.fa8{height:78px!important;width:auto!important;image-rendering:pixelated} @media (max-height:760px){#app .hudfig>img.fa8{height:64px!important}}
 #app .field.stg .en.dying .shape,#app .field.stg .en.dying .shape img,.en.dying>:not(.shape){animation-delay:var(--hl,0s)} /* a kill waits for the blade */
 /* a drawn movement: each frame shows for its own time, over the hidden standing loop, on the same pixel grid */
-.hero2.acting .fa8{visibility:hidden!important} .hero2:not(.acting) .fact{display:none} #app .hero2 .fig.fact{--pu:var(--px,1.75);max-width:none;position:absolute;margin:0;visibility:hidden;left:calc(var(--ox) * var(--pu) * 1px);top:calc(var(--oy) * var(--pu) * 1px);animation:h2bob 3.2s ease-in-out var(--now,0s) infinite,hact var(--ad) linear var(--at)} #app .field.stg:has(.foes.crowd) .hero2 .fig.fact{--pu:var(--pxc,1)}
+.hero2.acting .fa8{visibility:hidden!important} .hero2:not(.acting) .fact{display:none} #app .hero2 .fig.fact{--pu:var(--px,1.75);max-width:none;position:absolute;margin:0;visibility:hidden;left:calc(var(--ox) * var(--pu) * 1px);top:calc(var(--oy) * var(--pu) * 1px);animation:hact var(--ad) linear var(--at)} #app .field.stg:has(.foes.crowd) .hero2 .fig.fact{--pu:var(--pxc,1)}
 #app .en.fac .shape.px img:not(.fat){visibility:hidden} #app .en:not(.fac) .fat{display:none} #app .field.stg .en.act-atk .shape{animation-delay:var(--fl,0s)} #app .field.stg .en .shape.px img.fat{position:absolute;max-width:none;visibility:hidden;animation:hact var(--ad) linear var(--at)}
-#app .hero2.angel .fig.fact{animation-name:h2float,hact;animation-duration:3.6s,var(--ad)} @keyframes hact{0%,100%{visibility:visible}}
+@keyframes hact{0%,100%{visibility:visible}}
 /* 8-frame idles for front portraits and companions (IDLE_ANIM, animFig): every frame is the first frame's size; ground pets and portraits step slower (--fs .3s) */
 .ianim>img.fx8{width:100%!important;height:100%!important}
+/* one glow round the whole figure, never one per picture: pictures overlap for a refresh, and two glows at once made it flash (0.228). The float moves this box, not the pictures: iPhone Safari drops a glow round anything moving inside it */
+.hero2 .hlit{filter:drop-shadow(1px 0 0 rgba(255,238,210,.55)) drop-shadow(-1px 0 0 rgba(255,238,210,.55)) drop-shadow(0 -1px 0 rgba(255,238,210,.55)) drop-shadow(0 0 10px color-mix(in srgb,var(--form) 45%,transparent));display:block;animation:h2bob 3.2s ease-in-out var(--now,0s) infinite}
+.hero2.angel .hlit{animation:h2float 3.6s ease-in-out var(--now,0s) infinite}
+#app .hero2 .hlit .fig,.comp2.anim .cfly img{filter:none!important}
+.comp2.anim .cfly{filter:drop-shadow(1px 0 0 rgba(255,238,210,.45)) drop-shadow(-1px 0 0 rgba(255,238,210,.45)) drop-shadow(0 -1px 0 rgba(255,238,210,.45))}
 #app .comp2.anim.slow{--fs:.3s}
 #app .comp2.anim .cfly>img.fa8.fa8{animation:hf8 calc(var(--fs,.2s) * 8) steps(1) infinite;animation-delay:calc(var(--now,0s) - (8 - var(--fi,0)) * var(--fs,.2s))}
 #app .comp2.anim .cfly>img.fx8{position:absolute;left:0;top:0}
@@ -3047,7 +3052,7 @@ setTimeout(function () { if (!window.__booted) window.__bootErr('It took too lon
    LOOKS      COSMETICS lists every skin and card frame; SKINS says how a skin looks and where painted art goes. Both show in the Wardrobe.
    BALANCE    TUNE (enemy life and damage), heatHp/heatDmg (the heat curve, endless past 10), HEAT (heat modifiers).
    ===================================================================================================== */
-const VERSION = '0.227-test'; // bump for every build you send to testers
+const VERSION = '0.228-test'; // bump for every build you send to testers
 const FEEDBACK_EMAIL = ''; // set this to receive tester reports by email; empty means testers copy the report instead
 const FAST = location.hash === '#fast';
 const MR = Math.random.bind(Math); // visuals use this so seeding Math.random (the Daily Descent) only affects the game itself
@@ -6223,7 +6228,7 @@ function foePlay(e, atk) { if (REDUCED || FAST || typeof FOE_ACT !== 'object') r
   let at = Math.round(t - now); const pc = (a, b) => (a / b * 100).toFixed(3) + '%', st = `width:${pc(A.w, sp.w)};height:${pc(A.h, sp.h)};left:${pc(A.ox, sp.w)};top:${pc(A.oy, sp.h)}`;
   return {cls: ' act-atk fac', el: Math.round(now - t), im: A.f.map((u, i) => { const h = `<img class="fat" src="${u}" alt="" style="${st};--at:${at}ms;--ad:${A.d[i] + (i === A.f.length - 1 ? 60 : 0)}ms">`; at += A.d[i]; return h; }).join('')}; }
 function stageHero(fm, morph, fx) { const A = heroAnim(fm); castD = castLag(); dyeActs(fm); warmHero(); if (A) { const ha = S.heroAct, H = heroPlay(fm, ha, fx), on = ha || H && H.k !== 'hurt' && H.k; S.heroAct = null; if (DS() === 'fallen~glass') FX.glass();
-    return `<div class="hero hero2 hanim ${S.banner === 'fell' ? 'slain ' : ''}${fm}${morph ? ' morph' : ''}${fx || H && H.k === 'hurt' ? ' hurt' : ''}${on ? ' act-' + on : ''}${H ? ' acting' : ''}" style="left:${HERO_AT[0]}%;top:${HERO_AT[1]}%${H && H.dl ? `;animation-delay:${H.dl}ms` : ''}">${animImgs(A, 'fig')}${H ? H.im : ''}</div>`; }
+    return `<div class="hero hero2 hanim ${S.banner === 'fell' ? 'slain ' : ''}${fm}${morph ? ' morph' : ''}${fx || H && H.k === 'hurt' ? ' hurt' : ''}${on ? ' act-' + on : ''}${H ? ' acting' : ''}" style="left:${HERO_AT[0]}%;top:${HERO_AT[1]}%${H && H.dl ? `;animation-delay:${H.dl}ms` : ''}"><span class="hlit">${animImgs(A, 'fig')}${H ? H.im : ''}</span></div>`; }
   const sp = Stage.back(backKey(fm)), ha = S.heroAct, sb = HERO_B && HERO_B[DUO_DEF().id + fm]; S.heroAct = null; // a second idle frame breathes over the first. HERO_B is a var: a resumed run renders before the art loader's line runs
   return `<div class="hero hero2 ${S.banner === 'fell' ? 'slain ' : ''}${fm}${morph ? ' morph' : ''}${fx ? ' hurt' : ''}${ha ? ' act-' + ha : ''}" style="left:${HERO_AT[0]}%;top:${HERO_AT[1]}%"><img class="fig" src="${sp.url}" alt="" style="--bw:${sp.w}">${sb && sb.w === sp.w ? `<img class="fig fig2" src="${sb.url}" alt="" style="--bw:${sb.w}">` : ''}</div>`; }
 // cs-: a companion drawn at fight size. The slot is half the picture's width, so w doubles
@@ -8911,6 +8916,7 @@ const optRow = (k, n, d) => `<button class="orow" data-act="opt" data-i="${k}" r
 // What's new: one entry per tester update, newest first, in plain player words (one short line each).
 // Testers see the entries they haven't seen once, at the camp; Options › What's new shows them all. Add an entry with every build.
 var CHANGELOG = [
+  {v: '0.228', d: '31 Dec', n: ['The glow round your fighters and companions no longer flickers']},
   {v: '0.227', d: '31 Dec', n: ['New rusted iron frames on every box and button']},
   {v: '0.226', d: '31 Dec', n: ['Opening a chest no longer makes the whole screen bounce on iPhone']},
   {v: '0.225', d: '31 Dec', n: ['A quick double tap no longer skips your card or omen', 'The Hooded Man keeps the same three cards for each card you show him', 'Blind Faith is Banished once played', 'Dying to Thorns says so', 'Door names fit on small phones, and nothing covers the pause menu']},
